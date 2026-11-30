@@ -56,6 +56,7 @@ const G = {
 const glifo = (n, cor) => `<span class="mod" style="--c:${cor}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G[n]}</svg></span>`;
 
 // Marcas (preenchidas)
+const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg>';
 const TIKTOK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>';
 
 function rede() {
@@ -106,15 +107,41 @@ function grafico(serie, rotulos, max) {
 function render({ nome, foto, email, dados }) {
   dados = dados || {};
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
-  const ws = esc(marca ? marca.nome : 'Velo');
+  const ws = esc(marca ? marca.nome : 'Seu projeto');
   const wsLogo = marca && marca.logo
     ? '<img src="' + esc(marca.logo) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'
-    : esc((marca ? marca.nome : 'G').charAt(0).toUpperCase());
-  const wsCor = marca && marca.cores && marca.cores[0] ? esc(marca.cores[0]) : '';
-  const agente = marca ? 'Lia' : 'Marina';
-  const conta1 = dados.hosted && dados.hosted.contas && dados.hosted.contas[0];
-  const handle = esc(conta1 ? conta1.handle : 'marina.nodia');
+    : esc((marca ? marca.nome : 'P').charAt(0).toUpperCase());
+  const corValida = (c) => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '';
+  const wsCor = corValida(marca && marca.cores && marca.cores[0]);
+  const auto = dados.automacao || {};
+  const time = Array.isArray(dados.time) ? dados.time : [];
+  const hosted = dados.hosted || {};
+  const contasPedidas = !hosted.pulou && Array.isArray(hosted.contas) ? hosted.contas : [];
+  const plano = dados.plano || {};
+  const NOMES_PLANO = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Ultra', agency: 'Agency' };
   const dmsPrimeiro = dados.objetivo === 'dms';
+  // shortcut: ainda não há integração com as redes, então nenhuma conta está conectada; trocar quando "Contas" existir.
+  const redesConectadas = 0;
+
+  // Próximo passo: lista real do que já foi feito na conta
+  const passos = [
+    ['Criar a marca', !!marca, 'Nome, cores e tom de voz da sua marca.'],
+    ['Escolher os agentes', !!marca, 'A Lia cria os posts e o Téo atende.'],
+    ['Ligar respostas automáticas', !!(auto.comentarios || auto.dms), 'O Téo responde comentários e DMs por você.'],
+    ['Chamar o time', time.length > 0, 'Convide quem aprova, edita ou atende com você.'],
+    ['Escolher o plano', !!plano.escolhido, 'Escolha como o Perseu continua.'],
+    ['Conectar uma rede', redesConectadas > 0, 'Conecte o TikTok ou o Instagram da sua marca.'],
+    ['Publicar o primeiro post', false, 'Peça o primeiro post para a Lia.'],
+  ];
+  const feitos = passos.filter((p) => p[1]).length;
+  const proximo = passos.find((p) => !p[1]) || ['Tudo pronto', true, 'Você completou os primeiros passos.'];
+
+  // Precisa de você: pendências reais
+  const pendencias = [];
+  if (!redesConectadas) pendencias.push(['contas', '#ef4470', 'Conectar uma rede', 'Sem isso a Lia não consegue publicar']);
+  if (plano.status === 'aguardando_pagamento') pendencias.push(['aprovar', '#f59e0b', 'Pagamento do plano ' + (NOMES_PLANO[plano.escolhido] || ''), 'Plano reservado · pagamento ainda não feito']);
+  if (!plano.escolhido) pendencias.push(['aprovar', '#f59e0b', 'Escolher um plano', 'Você pulou essa etapa na criação da conta']);
+  if (contasPedidas.length) pendencias.push(['contas', '#8b5cf6', contasPedidas.length + ' contas Hosted pedidas', 'Aguardando criação pela equipe']);
   const { hora, data } = agora();
   const primeiro = esc(String(nome || email || '').split(/[\s@]/)[0] || 'você');
   const inicial = esc((primeiro[0] || 'P').toUpperCase());
@@ -122,10 +149,9 @@ function render({ nome, foto, email, dados }) {
   const dm = (n) => fmt(addDias(data, n), { day: 'numeric', month: 'short' }).replace(' de ', '/').replace('.', '');
   const mes = fmt(data, { month: 'long' });
 
-  // Views das contas: 7 dias (de hoje-5 a amanhã) e 30 dias
-  const g7 = grafico([0, 0, 0, 0, 0, 175, 0], [{ i: 1, t: dm(-4) }, { i: 3, t: dm(-2) }, { i: 5, t: dm(0) }], 300);
-  const s30 = Array.from({ length: 30 }, (_, i) => (i === 28 ? 175 : i === 21 ? 40 : i === 12 ? 22 : 0));
-  const g30 = grafico(s30, [{ i: 5, t: dm(-23) }, { i: 15, t: dm(-13) }, { i: 28, t: dm(0) }], 300);
+  // Views das contas: sem conta conectada não há dados; o gráfico mostra só os eixos com as datas reais.
+  const g7 = grafico(new Array(7).fill(0), [{ i: 0, t: dm(-6) }, { i: 3, t: dm(-3) }, { i: 6, t: dm(0) }], 300);
+  const g30 = grafico(new Array(30).fill(0), [{ i: 0, t: dm(-29) }, { i: 15, t: dm(-14) }, { i: 29, t: dm(0) }], 300);
 
   const avatar = foto
     ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">`
@@ -291,7 +317,18 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .aprovar{padding:5.5px 9px;border-radius:769px;background:#1d2236;color:#7c9cff;font-weight:600;font-size:12.5px}
 .vazio-ab{display:none;color:var(--sub);font-size:11.5px;padding:5px 6px 3px}
 .mascote{height:300px;padding:12.5px;display:flex;flex-direction:column;gap:11px}
-.mascote .esq{flex:none}.mascote .esq.a{height:138.5px}.mascote .esq.b{height:92.5px;opacity:.6}
+.mascote{padding:20px 22px}.mascote h3{font-size:18.5px}.mascote-txt{margin:2px 0 0;color:var(--sub);font-size:13.5px;line-height:1.45}
+.estado-teo{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.estado-teo span{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:7px}
+.estado-teo span::before{content:"";width:7px;height:7px;border-radius:50%;background:#3a3b40}
+.estado-teo span.on{color:#d7d8dc}.estado-teo span.on::before{background:var(--verde)}
+.agente-capa{height:100px}
+.redes-ag{display:flex;gap:8px}.redes-ag svg{width:20px;height:20px}
+.vazio{margin:10px 0 0;color:var(--sub);font-size:13px;line-height:1.5}
+.pontos i.feito{background:#1f9d63}
+.views.sem-dados .g-serie{display:none}
+.aviso-graf{margin:2px 0 4px;text-align:center;color:var(--sub);font-size:13px}
+.precisa .item{padding:6px 6px}
 .robo{position:absolute;left:50%;bottom:26.5px;width:92.5px;transform:translateX(-50%);animation:flutua 3.2s ease-in-out infinite}
 @keyframes flutua{50%{transform:translate(-50%,-5px)}}
 
@@ -320,9 +357,9 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
     </div>
     <div class="passo">
       ${rede()}
-      <div class="passo-txt"><small>PRÓXIMO PASSO · 6/8 FEITOS</small><b>Chamar o time</b><p>Convide quem aprova, edita ou atende com você.</p></div>
+      <div class="passo-txt"><small>PRÓXIMO PASSO · ${feitos}/${passos.length} FEITOS</small><b>${esc(proximo[0])}</b><p>${esc(proximo[2])}</p></div>
     </div>
-    <div class="pontos"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="pontos" title="${feitos} de ${passos.length} passos feitos">${passos.map((p) => `<i class="${p[1] ? 'feito' : ''}${p === proximo ? ' on' : ''}"></i>`).join('')}</div>
     <div class="rodape-lado">
       <a href="#">${icon('tour')}Refazer o tour</a>
       <a href="#">${icon('feedback')}Enviar feedback</a>
@@ -349,7 +386,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
       <div class="cab">
         <div>
           <h1>${saudacao(hora)}, ${primeiro}.</h1>
-          <div class="data">${esc(dataTxt)} · <b>1 post sai hoje</b> ${icon('chevDown')} · ${ws}</div>
+          <div class="data">${esc(dataTxt)} · <b>Nenhum post agendado hoje</b> · ${ws}</div>
         </div>
         <div class="acoes">
           <div class="bt-novo"><a href="#"><span class="mais-ic">${icon('plus')}</span>Novo post</a><button aria-label="Mais opções">${icon('chevDown')}</button></div>
@@ -364,67 +401,72 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
             <button class="bt-circ" aria-label="Opções">${icon('mais')}</button>
             <svg class="gauge" viewBox="0 0 445 150" aria-hidden="true">
               <path d="M -10 150 Q 222 -50 455 150" fill="none" class="trilho" stroke-width="14" stroke-linecap="round"/>
-              <path d="M -10 150 Q 222 -50 455 150" fill="none" class="prog" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="38 100"/>
-              <circle cx="176" cy="55" r="40" fill="#17181a"/>
-              <circle cx="176" cy="55" r="27" fill="none" stroke="#1f9d63" stroke-width="6"/>
+              <circle cx="36" cy="114" r="34" fill="#17181a"/>
+              <circle cx="36" cy="114" r="22" fill="none" stroke="#3a3b40" stroke-width="6"/>
             </svg>
-            <div class="meta"><div class="n">2</div><p><em>+40%</em>da meta do mês</p></div>
+            <div class="meta"><div class="n">0</div><p>posts publicados em ${esc(mes)}</p></div>
             <div class="sep"></div>
             <div class="por-rede">
               <h3>Por rede</h3>
-              <p>O que os agentes publicaram em ${esc(mes)}.</p>
-              <div class="linha-rede">${TIKTOK}<span>TikTok</span><span>+2</span></div>
-              <a class="bt-larga" href="#">Ver nas Análises ${icon('externo')}</a>
+              <p>Nenhuma rede conectada ainda.</p>
+              <a class="bt-larga" href="#contas">Conectar uma rede ${icon('seta')}</a>
             </div>
           </div>
           <div class="card proximos">
-            <header><h3>Próximos posts</h3><a href="#">Calendário ${icon('externo')}</a></header>
-            <div class="post"><img src="/_img/0ee72141e7b81bc3.jpg" alt=""><div><b>passei uma noite inteira abrindo abas de app de hábito</b><small>${TIKTOK}${agente} · amanhã, 09:00</small></div></div>
-            <div class="post"><img src="/_img/10dcf397b57fb505.jpg" alt=""><div><b>abas de fornecedor que me fizeram desistir de planilha</b><small>${TIKTOK}${agente} · amanhã, 13:00</small></div></div>
-            <div class="post"><img src="/_img/119d0c5fb5dc7955.jpg" alt=""><div><b>o que mudou depois de 30 dias anotando tudo</b><small>${TIKTOK}${agente} · ${esc(cap(fmt(addDias(data, 2), { weekday: 'long' })))}, 09:00</small></div></div>
+            <header><h3>Próximos posts</h3></header>
+            <p class="vazio">Nada agendado. Os posts que a Lia preparar aparecem aqui, com dia e hora.</p>
           </div>
         </div>
 
         <div class="col">
           <div class="centro-topo">
             <div class="feixe"></div><div class="brilho"></div>
-            <form class="prompt" onsubmit="return false">
-              <textarea rows="2" placeholder="Peça ao Perseu para criar, planejar ou postar. @ marca, / playbook"></textarea>
+            <form class="prompt" id="prompt">
+              <textarea rows="2" id="pedido" maxlength="500" placeholder="Peça ao Perseu para criar, planejar ou postar. @ marca, / playbook"></textarea>
               <div class="prompt-pe">${icon('clip')}<button class="enviar" aria-label="Enviar">${SIMBOLO}</button></div>
             </form>
           </div>
           <div class="atalhos">
-            <a href="#">${glifo('criar', '#7c5cff')}Criar</a>
-            <a href="#">${glifo('agente', '#3d63f5')}Agente</a>
-            <a href="#">${glifo('pesquisar', '#22c55e')}Pesquisar</a>
-            <a href="#">${glifo('pautas', '#ec4899')}Pautas</a>
+            <a href="#" data-modelo="Crie um carrossel sobre ">${glifo('criar', '#7c5cff')}Criar</a>
+            <a href="#" data-modelo="Lia, planeje os posts desta semana sobre ">${glifo('agente', '#3d63f5')}Agente</a>
+            <a href="#" data-modelo="Pesquise o que está em alta sobre ">${glifo('pesquisar', '#22c55e')}Pesquisar</a>
+            <a href="#" data-modelo="Sugira 5 pautas sobre ">${glifo('pautas', '#ec4899')}Pautas</a>
           </div>
-          <div class="card views" id="views">
-            <header><h2>Views das contas</h2>${icon('info')}<a class="analises" href="#">Análises ${icon('externo')}</a></header>
-            <div class="views-linha"><span class="n" id="views-n">169</span>
+          <div class="card views sem-dados" id="views">
+            <header><h2>Views das contas</h2>${icon('info')}</header>
+            <div class="views-linha"><span class="n">—</span>
               <div class="seg"><button class="on" data-p="7">7 dias</button><button data-p="30">30 dias</button></div></div>
             <div class="g7">${g7}</div><div class="g30">${g30}</div>
+            <p class="aviso-graf">Conecte uma conta do TikTok ou do Instagram para ver as views aqui.</p>
           </div>
-          <div class="card caixa"><h3>Caixa de entrada</h3><div class="esq"></div><div class="esq"></div></div>
+          <div class="card caixa"><h3>Caixa de entrada</h3><p class="vazio">Nenhuma conversa ainda. Quando alguém comentar ou mandar DM nas suas contas, aparece aqui.</p></div>
         </div>
 
         <div class="col dir">
           <div class="card agente-card">
-            <div class="agente-capa"><img src="/landing/hero-lago-1280.jpg" alt=""></div>
+            <div class="agente-capa" style="background:linear-gradient(135deg,${wsCor || '#3d63f5'},#17181a)"></div>
             <div class="agente-corpo">
               <div class="agente-av"><i></i></div>
-              <h3>${agente}</h3>
-              <p>Postando em @${handle}.</p>
-              ${TIKTOK}
+              <h3>Lia</h3>
+              <p>${contasPedidas.length
+                ? `Vai postar em ${contasPedidas.length} contas novas, aguardando criação.`
+                : 'Agente de conteúdo. Nenhuma conta conectada ainda.'}</p>
+              ${contasPedidas.length ? `<span class="redes-ag">${[...new Set(contasPedidas.map((c) => c.rede))].map((r) => (r === 'tiktok' ? TIKTOK : IG)).join('')}</span>` : ''}
             </div>
-            <div class="abas" id="abas"><button class="on" data-a="agora">Agora · 1</button><button data-a="agenda">Agenda</button><button data-a="pub">Publicados</button></div>
+            <div class="abas" id="abas"><button class="on" data-a="agora">Agora · ${pendencias.length}</button><button data-a="pedidos">Pedidos <span id="n-pedidos"></span></button><button data-a="pub">Publicados</button></div>
             <div class="precisa" id="aba-agora">
               <small>Precisa de você</small>
-              <div class="item">${glifo('aprovar', '#ef4444')}<div><b>o produto mais barato nem sempre é o melhor</b><small>${TIKTOK}${agente} · há 1 d</small></div><button class="aprovar" id="bt-aprovar">Aprovar</button></div>
+              ${pendencias.map((p) => `<div class="item">${glifo(p[0], p[1])}<div><b>${esc(p[2])}</b><small>${esc(p[3])}</small></div></div>`).join('') || '<p class="vazio">Nada pendente.</p>'}
             </div>
-            <div class="vazio-ab" id="aba-outra">Nada por aqui ainda.</div>
+            <div class="precisa" id="aba-pedidos" style="display:none"></div>
+            <div class="vazio-ab" id="aba-pub">Nada publicado ainda.</div>
           </div>
-          <div class="card mascote"><div class="esq a"></div><div class="esq b"></div>${robo()}</div>
+          <div class="card mascote">
+            <h3>Téo</h3>
+            <p class="mascote-txt">Atendente. Responde comentários e DMs com a voz da sua marca.</p>
+            <div class="estado-teo"><span class="${auto.comentarios ? 'on' : ''}">Comentários: ${auto.comentarios ? 'ligado' : 'desligado'}</span><span class="${auto.dms ? 'on' : ''}">DMs: ${auto.dms ? 'ligado' : 'desligado'}</span></div>
+            ${robo()}
+          </div>
         </div>
       </div>
     </section>
@@ -440,11 +482,25 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
   document.addEventListener('click',function(){$('#menu-av').classList.remove('aberto')});
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});
-    $('#views').classList.toggle('trinta',b.dataset.p==='30');$('#views-n').textContent=b.dataset.p==='30'?'237':'169';}});
+    $('#views').classList.toggle('trinta',b.dataset.p==='30');}});
+  var abas={agora:'#aba-agora',pedidos:'#aba-pedidos',pub:'#aba-pub'};
   document.querySelectorAll('#abas button').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('#abas button').forEach(function(x){x.classList.toggle('on',x===b)});
-    var ag=b.dataset.a==='agora';$('#aba-agora').style.display=ag?'':'none';$('#aba-outra').style.display=ag?'none':'block';}});
-  $('#bt-aprovar').onclick=function(){this.textContent='Aprovado';this.disabled=true;this.style.opacity=.6};
+    Object.keys(abas).forEach(function(k){$(abas[k]).style.display=k===b.dataset.a?'block':'none'});}});
+  // Pedidos à Lia: guardados neste navegador.
+  // shortcut: localStorage até existir o backend do agente; depois salvar no Supabase.
+  var CH='perseu:pedidos:${esc(email)}';
+  var lista=function(){try{return JSON.parse(localStorage.getItem(CH)||'[]')}catch(e){return []}};
+  var escH=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var mostra=function(){var l=lista();$('#n-pedidos').textContent=l.length?'· '+l.length:'';
+    $('#aba-pedidos').innerHTML=l.length?'<small>Aguardando a Lia</small>'+l.slice().reverse().map(function(p){return '<div class="item"><div><b>'+escH(p.t)+'</b><small>'+new Date(p.em).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div></div>'}).join(''):'<p class="vazio">Nenhum pedido ainda. Escreva na caixa do meio.</p>';};
+  mostra();
+  var ta=$('#pedido');
+  $('#prompt').onsubmit=function(e){e.preventDefault();var t=ta.value.trim();if(!t)return;
+    var l=lista();l.push({t:t,em:Date.now()});localStorage.setItem(CH,JSON.stringify(l.slice(-50)));ta.value='';mostra();
+    document.querySelector('#abas [data-a="pedidos"]').click();};
+  ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#prompt').requestSubmit();}});
+  document.querySelectorAll('.atalhos a').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.value=a.dataset.modelo;ta.focus();}});
 })();
 </script>
 </body></html>`;
