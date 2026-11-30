@@ -68,7 +68,7 @@ async function readBody(req) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function page(title, inner) {
+function page(title, inner, extraCss = '') {
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/perseu.css">
 <style>
@@ -81,6 +81,7 @@ img.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bott
 h1{font-size:22px;margin:0 0 6px}p{margin:0 0 24px;color:#a3a3a3;font-size:14px}
 a.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:#262626;color:#f2f2f2;text-decoration:none;font-size:14px}
 a.btn:hover{background:#303030}
+${extraCss}
 </style></head><body><div class="card">
 <div class="logo"><svg viewBox="12 6 176 176"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"><path d="M142.9,49.2 L108.1,23.9 Q100.0,18.0 95.9,27.1 L71.8,81.4"/><path d="M161.6,125.1 L174.9,84.2 Q178.0,74.7 168.0,73.6 L109.0,67.4"/><path d="M95.2,166.3 L138.2,166.3 Q148.2,166.3 146.1,156.6 L133.8,98.5"/><path d="M35.4,115.9 L48.7,156.8 Q51.8,166.3 60.5,161.3 L111.9,131.6"/><path d="M64.9,43.5 L30.1,68.8 Q22.0,74.7 29.4,81.4 L73.6,121.1"/></g></svg>PERSEU</div>
 ${inner}</div></body></html>`;
@@ -198,7 +199,20 @@ async function onboardingApi(req, res) {
 }
 
 // Página estática /auth/callback (gerada em site/auth/callback.html).
-const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um instante.</p>
+// Tela "Entrando": foto do Partenon e card de vidro fosco, com texto escuro para contraste.
+const VIDRO = `
+:root{color-scheme:light}
+body{background:#2b5fa8 url(/assets/entrando.jpg) center/cover no-repeat;color:#0f1d3a}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.08),rgba(8,20,45,.18))}
+.card{position:relative;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:0 30px 70px -25px rgba(10,25,60,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.logo{color:#0f1d3a}.logo svg{color:#a8742a}
+h1{color:#0b1733;font-weight:700}
+p{color:#2c3e66}
+.carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}`;
+const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
 <script>
 (async function(){
   var h = new URLSearchParams(location.hash.slice(1));
@@ -210,6 +224,6 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
   var de = q.get('de');
   location.replace(r.ok ? (de && de.charAt(0) === '/' && de.charAt(1) !== '/' ? de : '/painel') : '/login?erro=sessao');
 })();
-</script>`);
+</script>`, VIDRO);
 
 module.exports = { google, session, sair, painel, comecar, onboardingApi, configured, callbackHtml };
