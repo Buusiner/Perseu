@@ -133,13 +133,8 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
 .ajuda-wrap{position:relative;margin-top:auto;padding:8px 12px}
 .ajuda{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:#a1a1aa;font-size:13px;transition:background .15s,color .15s}
-.ajuda:hover,.ajuda[aria-expanded="true"]{background:#1d1d21;color:var(--txt)}
+.ajuda:hover{background:#1d1d21;color:var(--txt)}
 .ajuda .ic{width:15px;height:15px}
-.ajuda-menu{position:absolute;left:12px;bottom:calc(100% + 4px);width:236px;padding:6px;border-radius:12px;background:#1b1b1f;border:1px solid var(--linha);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);display:none;z-index:5}
-.ajuda-menu.aberto{display:block}
-.ajuda-menu a{display:block;padding:8px 10px;border-radius:8px;font-size:13.5px;color:#d4d4d8}
-.ajuda-menu a:hover{background:#26262b;color:var(--txt)}
-.ajuda-menu small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 .eu{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--linha)}
 .av{width:32px;height:32px;border-radius:50%;background:#26262b;display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -235,15 +230,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
-    <div class="ajuda-wrap">
-      <div class="ajuda-menu" id="ajuda-menu" role="menu">
-        <a href="/ajuda" role="menuitem">Central de ajuda<small>Perguntas e respostas sobre o Perseu</small></a>
-        <a href="/comecar" role="menuitem">Rever a criação de conta<small>Marca, agentes, time e plano</small></a>
-        <a href="/termos" role="menuitem">Termos de uso</a>
-        <a href="/privacidade" role="menuitem">Privacidade</a>
-      </div>
-      <button class="ajuda" id="bt-ajuda" aria-haspopup="menu" aria-expanded="false" aria-controls="ajuda-menu">${ic('ajuda')}Ajuda</button>
-    </div>
+    <div class="ajuda-wrap"><a class="ajuda" href="/ajuda">${ic('ajuda')}Ajuda</a></div>
     <div class="eu"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
   </aside>
 
@@ -303,11 +290,6 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   function abre(id){$$('.abas button').forEach(function(b){b.classList.toggle('on',b.dataset.aba===id)});
     $$('.painel-aba').forEach(function(p){p.classList.toggle('on',p.id==='aba-'+id)});}
   $$('.abas button').forEach(function(b){b.onclick=function(){abre(b.dataset.aba)}});
-  var ba=$('#bt-ajuda'),am=$('#ajuda-menu');
-  function ajuda(abrir){am.classList.toggle('aberto',abrir);ba.setAttribute('aria-expanded',abrir)}
-  ba.onclick=function(e){e.stopPropagation();ajuda(!am.classList.contains('aberto'))};
-  document.addEventListener('click',function(e){if(!am.contains(e.target))ajuda(false)});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')ajuda(false)});
   $$('[data-ir]').forEach(function(a){a.onclick=function(e){e.preventDefault();abre(a.dataset.ir)}});
   $$('#views .seg button').forEach(function(b){b.onclick=function(){$$('#views .seg button').forEach(function(x){x.classList.toggle('on',x===b)});$('#views').classList.toggle('trinta',b.dataset.p==='30')}});
   // Pedidos à Lia — shortcut: guardados no navegador até existir o backend do agente; depois salvar no Supabase.
