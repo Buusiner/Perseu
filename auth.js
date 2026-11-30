@@ -136,11 +136,12 @@ async function painel(req, res) {
   const cu = await currentUser(req);
   if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
   const m = cu.user.user_metadata || {};
-  const nome = m.full_name || m.name || cu.user.email;
-  const foto = m.avatar_url || m.picture;
-  send(res, 200, page('Painel', `${foto ? `<img class="avatar" src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : ''}
-<h1>Olá, ${esc(nome)}</h1><p>Você entrou como ${esc(cu.user.email)}.</p>
-<a class="btn" href="/api/auth/sair">Sair</a>`), cu.cookie ? { 'set-cookie': cu.cookie } : {});
+  const html = require('./painel').render({
+    nome: m.full_name || m.name || cu.user.email,
+    foto: m.avatar_url || m.picture,
+    email: cu.user.email,
+  });
+  send(res, 200, html, cu.cookie ? { 'set-cookie': cu.cookie } : {});
 }
 
 // Página estática /auth/callback (gerada em site/auth/callback.html).

@@ -50,6 +50,11 @@ async function handle(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
   if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
   if (routes[pathname]) return routes[pathname](req, res);
+  // Só no servidor local: prévia do painel sem login, com um usuário de exemplo.
+  if (pathname === '/painel-previa') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com' }));
+  }
   const file = staticFile(pathname);
   if (file) return serve(res, file);
   console.log('404:', req.url);
