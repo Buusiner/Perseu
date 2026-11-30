@@ -21,8 +21,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50
     inset 1.5px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.2),inset 0 0 22px rgba(255,255,255,.12)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(90% 50% at 100% 100%,rgba(255,255,255,.14),transparent 50%)}
+.card.liquido{-webkit-backdrop-filter:url(#lente) saturate(135%) brightness(1.14);backdrop-filter:url(#lente) saturate(135%) brightness(1.14)}
 .logo{color:#0f1d3a}.logo svg{color:#8a5a14}
-h1,p,.logo{text-shadow:0 0 14px rgba(255,255,255,.75),0 1px 2px rgba(255,255,255,.6)}
+h1,p,.logo{text-shadow:0 0 18px rgba(255,255,255,.9),0 0 6px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.7)}
 h1{color:#0b1733;font-weight:700}
 p{color:#1c2c52}
 .carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
@@ -30,6 +31,25 @@ p{color:#1c2c52}
 </style></head><body><div class="card">
 <div class="logo"><svg viewBox="12 6 176 176"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"><path d="M142.9,49.2 L108.1,23.9 Q100.0,18.0 95.9,27.1 L71.8,81.4"/><path d="M161.6,125.1 L174.9,84.2 Q178.0,74.7 168.0,73.6 L109.0,67.4"/><path d="M95.2,166.3 L138.2,166.3 Q148.2,166.3 146.1,156.6 L133.8,98.5"/><path d="M35.4,115.9 L48.7,156.8 Q51.8,166.3 60.5,161.3 L111.9,131.6"/><path d="M64.9,43.5 L30.1,68.8 Q22.0,74.7 29.4,81.4 L73.6,121.1"/></g></svg>PERSEU</div>
 <h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lente" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feImage id="lente-mapa" x="0" y="0" preserveAspectRatio="none" result="mapa"/>
+<feDisplacementMap in="SourceGraphic" in2="mapa" scale="70" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.4"/></filter></svg>
+<script>
+(function(){
+  var c=document.querySelector('.card');if(!c||!(navigator.userAgentData||/Chrome\//.test(navigator.userAgent)))return;
+  var w=Math.round(c.offsetWidth),h=Math.round(c.offsetHeight),r=24,borda=46;
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d'),img=x.createImageData(w,h),d=img.data;
+  for(var py=0;py<h;py++)for(var px=0;px<w;px++){
+    var qx=Math.max(r-px,0,px-(w-1-r)),qy=Math.max(r-py,0,py-(h-1-r));
+    var dist=Math.min(px,py,w-1-px,h-1-py);if(qx&&qy)dist=r-Math.hypot(qx,qy);
+    var t=Math.max(0,1-dist/borda);t=t*t*t;
+    var nx=(px-w/2)/(w/2),ny=(py-h/2)/(h/2),i=(py*w+px)*4;
+    d[i]=128-127*t*nx;d[i+1]=128-127*t*ny;d[i+2]=128;d[i+3]=255;}
+  x.putImageData(img,0,0);
+  var m=document.getElementById('lente-mapa');m.setAttribute('width',w);m.setAttribute('height',h);m.setAttribute('href',cv.toDataURL());
+  c.classList.add('liquido');
+})();
+</script>
 <script>
 (async function(){
   var h = new URLSearchParams(location.hash.slice(1));
