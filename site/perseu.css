@@ -1,0 +1,86 @@
+/* Perseu — identidade própria, aplicada por cima do tema base. */
+
+/* 1. Cor de destaque: azul Egeu, mais profundo e sóbrio */
+:root {
+  --accent: #2b45b5;
+  --accent-hover: #233a9a;
+  --accent-ink: #2b45b5;
+  --perseu-ouro: #b8893f;
+}
+.dark, [data-theme="dark"] {
+  --accent: #5a74f0;
+  --accent-hover: #4a63dc;
+  --accent-ink: #93a5ff;
+}
+
+/* 2. Acabamento de texto */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: 76px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* 3. Logo: caixa-alta espaçada, como uma inscrição */
+.lp-perseu { letter-spacing: .14em !important; font-weight: 650 !important; gap: .5em; }
+.lp-perseu__simbolo { color: var(--perseu-ouro); }
+
+/* 4. Títulos: palavras em itálico com serifa clássica */
+.lp-titulo em, .lp-titulo i, h1 em, h2 em {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+/* 5. Topo: título legível sobre a foto clara */
+.lp-hero .lp-titulo { text-shadow: 0 1px 2px rgba(10, 30, 80, .28), 0 6px 28px rgba(10, 30, 80, .22); }
+
+/* 6. Foto do topo: aproximação lenta, quase imperceptível */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-pintura__img { animation: perseu-respira 28s ease-in-out infinite alternate; }
+}
+@keyframes perseu-respira { from { scale: 1; } to { scale: 1.045; } }
+
+/* 7. Botão principal: leve elevação e brilho no hover */
+.lp-entrada button[type="submit"], .lp-entrada button {
+  transition: background-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease !important;
+}
+.lp-entrada button:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 24px -8px color-mix(in srgb, var(--accent) 75%, transparent) !important;
+}
+.lp-entrada button:active { transform: translateY(0); }
+
+/* 8. Campo de link: anel de foco discreto na cor da marca */
+.lp-entrada .field-shell:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 10px 30px -12px rgba(15, 30, 80, .35) !important;
+}
+
+/* 9. Foco visível para teclado */
+a:focus-visible, button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+
+/* 10. Links do menu: sublinhado fino que surge da esquerda */
+.lp-topo__link { position: relative; }
+.lp-topo__link::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 1px;
+  background: currentColor; opacity: .45; transform: scaleX(0); transform-origin: left;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.lp-topo__link:hover::after { transform: scaleX(1); }
+
+/* 11. Barra de rolagem fina */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent; }
+
+/* 12. Login: imagem com sombra suave e entrada em fade */
+.split-screen__img {
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .split-screen__img { animation: perseu-surge .9s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes perseu-surge { from { opacity: 0; scale: .985; } to { opacity: 1; scale: 1; } }

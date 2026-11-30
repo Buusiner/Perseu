@@ -62,13 +62,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 function page(title, inner) {
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} — Perseu</title><link rel="icon" href="/icon.svg">
+<title>${esc(title)} — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/perseu.css">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0c0c;color:#f2f2f2;font-family:Manrope,Inter,system-ui,sans-serif}
-.card{width:min(440px,92vw);padding:36px;border-radius:24px;background:#161616;border:1px solid #262626;text-align:center}
-.logo{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:20px;letter-spacing:.3px;margin-bottom:28px}
-.logo svg{width:22px;height:22px}
+.card{width:min(440px,92vw);padding:40px 36px;border-radius:24px;background:linear-gradient(180deg,#171717,#121212);border:1px solid #262626;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);text-align:center}
+.logo{display:inline-flex;gap:10px;align-items:center;font-weight:650;font-size:18px;letter-spacing:.14em;margin-bottom:28px}
+.logo svg{width:20px;height:20px;color:#b8893f}
 img.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:14px}
 h1{font-size:22px;margin:0 0 6px}p{margin:0 0 24px;color:#a3a3a3;font-size:14px}
 a.btn,button.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:#262626;color:#f2f2f2;text-decoration:none;font:inherit;font-size:14px;border:0;cursor:pointer}
