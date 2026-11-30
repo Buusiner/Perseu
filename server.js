@@ -17,6 +17,9 @@ const routes = {
   '/api/auth/session': require('./api/auth/session'),
   '/api/auth/sair': require('./api/auth/sair'),
   '/painel': require('./api/painel'),
+  '/comecar': require('./api/comecar'),
+  '/api/onboarding': require('./api/onboarding'),
+  '/api/ler-link': require('./api/ler-link'),
   '/_next/image': require('./api/image'),
 };
 const noop = require('./api/noop');
@@ -51,6 +54,10 @@ async function handle(req, res) {
   if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
   if (routes[pathname]) return routes[pathname](req, res);
   // Só no servidor local: prévia do painel sem login, com um usuário de exemplo.
+  if (pathname === '/comecar-previa') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end(require('./onboarding').render({ nome: 'Felipe', email: 'felipe@exemplo.com', estado: null, salvaNoServidor: false }));
+  }
   if (pathname === '/painel-previa') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com' }));

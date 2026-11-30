@@ -45,7 +45,7 @@ async function currentUser(req) {
   const s = readCookie(req);
   if (!s || !configured()) return null;
   let r = await getUser(s.access_token);
-  if (r.ok) return { user: r.body };
+  if (r.ok) return { user: r.body, token: s.access_token };
   if (!s.refresh_token) return null;
   const t = await supa('/auth/v1/token?grant_type=refresh_token', {
     method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }),
@@ -53,7 +53,7 @@ async function currentUser(req) {
   if (!t.ok) return null;
   r = await getUser(t.body.access_token);
   if (!r.ok) return null;
-  return { user: r.body, cookie: sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) };
+  return { user: r.body, token: t.body.access_token, cookie: sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) };
 }
 
 async function readBody(req) {
@@ -135,13 +135,66 @@ async function sair(req, res) {
 async function painel(req, res) {
   const cu = await currentUser(req);
   if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
+  const ob = await lerOnboarding(cu);
+  const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
+  // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
+  if (ob.ok && !(ob.linha && ob.linha.concluido_em)) return redirect(res, '/comecar', extra);
   const m = cu.user.user_metadata || {};
   const html = require('./painel').render({
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
+    dados: (ob.linha && ob.linha.dados) || {},
   });
   send(res, 200, html, cu.cookie ? { 'set-cookie': cu.cookie } : {});
+}
+
+// ---- Criação de conta (onboarding) ----
+// Tabela public.onboarding no Supabase (ver supabase/onboarding.sql). ok=false se a tabela ainda não existe.
+async function lerOnboarding(cu) {
+  const r = await supa('/rest/v1/onboarding?select=passo,dados,concluido_em&limit=1', {
+    headers: { authorization: 'Bearer ' + cu.token },
+  }).catch(() => ({ ok: false }));
+  if (!r.ok) return { ok: false };
+  return { ok: true, linha: Array.isArray(r.body) ? r.body[0] || null : null };
+}
+
+async function salvarOnboarding(cu, { passo, dados, concluir }) {
+  const linha = { user_id: cu.user.id, passo: Math.max(1, Math.min(20, +passo || 1)), dados: dados || {}, atualizado_em: new Date().toISOString() };
+  if (concluir) linha.concluido_em = new Date().toISOString();
+  return supa('/rest/v1/onboarding?on_conflict=user_id', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + cu.token, prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(linha),
+  });
+}
+
+// GET /comecar — passo a passo de criação de conta.
+async function comecar(req, res) {
+  const cu = await currentUser(req);
+  if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
+  const ob = await lerOnboarding(cu);
+  const m = cu.user.user_metadata || {};
+  const html = require('./onboarding').render({
+    nome: m.full_name || m.name || '',
+    email: cu.user.email,
+    estado: ob.linha || null,
+    salvaNoServidor: ob.ok,
+  });
+  send(res, 200, html, cu.cookie ? { 'set-cookie': cu.cookie } : {});
+}
+
+// GET/POST /api/onboarding — lê e grava o progresso.
+async function onboardingApi(req, res) {
+  const cu = await currentUser(req);
+  const json = (st, obj) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  if (!cu) return json(401, { erro: 'sem sessão' });
+  if (req.method === 'GET') { const ob = await lerOnboarding(cu); return json(ob.ok ? 200 : 503, ob); }
+  if (req.method !== 'POST') return json(405, {});
+  const b = await readBody(req);
+  if (JSON.stringify(b.dados || {}).length > 400000) return json(413, { erro: 'dados grandes demais' });
+  const r = await salvarOnboarding(cu, b);
+  json(r.ok ? 200 : 503, { ok: r.ok });
 }
 
 // Página estática /auth/callback (gerada em site/auth/callback.html).
@@ -159,4 +212,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`);
 
-module.exports = { google, session, sair, painel, configured, callbackHtml };
+module.exports = { google, session, sair, painel, comecar, onboardingApi, configured, callbackHtml };
