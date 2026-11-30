@@ -237,7 +237,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
     </div>
     <div class="ajuda-wrap">
       <div class="ajuda-menu" id="ajuda-menu" role="menu">
-        <a href="/#perguntas" role="menuitem">Perguntas frequentes<small>Como o Perseu funciona</small></a>
+        <a href="/ajuda" role="menuitem">Central de ajuda<small>Perguntas e respostas sobre o Perseu</small></a>
         <a href="/comecar" role="menuitem">Rever a criação de conta<small>Marca, agentes, time e plano</small></a>
         <a href="/termos" role="menuitem">Termos de uso</a>
         <a href="/privacidade" role="menuitem">Privacidade</a>

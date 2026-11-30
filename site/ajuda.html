@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de ajuda — Perseu</title><link rel="icon" href="/icon.svg">
+<meta name="description" content="Respostas sobre a criação de conta, os agentes Lia e Téo, contas Hosted e planos do Perseu.">
+<style>
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2")}
+:root{--fundo:#0c0c0e;--app:#141416;--linha:#25252a;--txt:#ececef;--sub:#8c8c95;--sub2:#62626b;--acento:#7cc8ff;--acento-bg:rgba(124,200,255,.09);--acento-borda:rgba(124,200,255,.24)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fundo);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;padding:28px 18px 60px}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
+.ic{width:20px;height:20px;flex:none}
+.moldura{max-width:1040px;margin:0 auto;background:var(--app);border:1px solid var(--linha);border-radius:22px;overflow:hidden}
+.hero{position:relative;padding:22px 28px 140px;border-bottom:1px solid var(--linha);background:url(/assets/entrando.jpg) center 30%/cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,22,.72),rgba(20,20,22,.94) 85%)}
+.hero>*{position:relative}
+.topo{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:500}
+.logo svg{width:20px;height:20px;color:#c99a4b}
+.logo em{font-style:normal;color:var(--acento)}
+.bt-borda{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--acento-borda);color:var(--acento);font-size:13.5px;transition:background .15s}
+.bt-borda:hover{background:var(--acento-bg)}
+.hero h1{margin:44px 0 22px;text-align:center;font-size:30px;font-weight:500;letter-spacing:-.02em}
+.busca{max-width:560px;margin:0 auto;display:flex;align-items:center;background:#0f0f11;border:1px solid var(--linha);border-radius:30px;padding:5px 5px 5px 22px;box-shadow:0 18px 40px -20px rgba(0,0,0,.8);transition:border-color .15s,box-shadow .15s}
+.busca:focus-within{border-color:var(--acento-borda);box-shadow:0 0 0 4px rgba(124,200,255,.08),0 18px 40px -20px rgba(0,0,0,.8)}
+.busca input{flex:1;background:none;border:0;outline:none;font-size:14.5px;padding:10px 0}
+.busca input::placeholder{color:var(--sub2)}
+.busca span{width:42px;height:42px;border-radius:50%;background:var(--acento);color:#061523;display:grid;place-items:center}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:860px;margin:-100px auto 0;padding:0 28px;position:relative}
+.card{text-align:center;padding:26px 22px 24px;border-radius:16px;background:#18181b;border:1px solid var(--linha);box-shadow:0 20px 40px -24px rgba(0,0,0,.8);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#34343a}
+.card.on{border-color:var(--acento-borda);background:linear-gradient(180deg,var(--acento-bg),#18181b 70%)}
+.card .ic{width:30px;height:30px;color:var(--acento)}
+.card b{display:block;margin:14px 0 8px;font-size:15px;font-weight:500}
+.card p{margin:0;color:var(--sub);font-size:13px;line-height:1.55}
+.artigos{max-width:860px;margin:0 auto;padding:44px 28px 36px}
+.artigos h2{margin:0 0 16px;font-size:22px;font-weight:500;letter-spacing:-.015em}
+.artigos h2 small{font-size:13px;color:var(--sub);font-weight:400;margin-left:8px}
+.art{border:1px solid var(--linha);border-radius:12px;margin-bottom:10px;background:#161619;transition:border-color .15s}
+.art.aberto{border-color:#34343a}
+.art button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;text-align:left;font-size:14.5px}
+.art button i{width:24px;height:24px;border-radius:50%;background:var(--acento-bg);color:var(--acento);display:grid;place-items:center;flex:none;transition:transform .25s}
+.art button i svg{width:12px;height:12px}
+.art.aberto button i{transform:rotate(180deg)}
+.art .resp{display:none;padding:0 18px 18px;color:#b5b5bd;font-size:14px;line-height:1.65}
+.art.aberto .resp{display:block}
+.art .resp a{color:var(--acento)}
+.nada{display:none;color:var(--sub);padding:14px 4px}
+@media (max-width:760px){.cards{grid-template-columns:1fr;margin-top:-110px}.hero h1{font-size:24px}}
+</style></head>
+<body>
+<div class="moldura">
+  <header class="hero">
+    <div class="topo">
+      <a class="logo" href="/"><svg viewBox="12 6 176 176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"><path d="M142.9,49.2 L108.1,23.9 Q100.0,18.0 95.9,27.1 L71.8,81.4"/><path d="M161.6,125.1 L174.9,84.2 Q178.0,74.7 168.0,73.6 L109.0,67.4"/><path d="M95.2,166.3 L138.2,166.3 Q148.2,166.3 146.1,156.6 L133.8,98.5"/><path d="M35.4,115.9 L48.7,156.8 Q51.8,166.3 60.5,161.3 L111.9,131.6"/><path d="M64.9,43.5 L30.1,68.8 Q22.0,74.7 29.4,81.4 L73.6,121.1"/></svg>Perseu <em>Ajuda</em></a>
+      <a class="bt-borda" href="/painel">Voltar ao painel</a>
+    </div>
+    <h1>Olá, como podemos ajudar?</h1>
+    <label class="busca"><input id="busca" type="search" placeholder="Busque por uma palavra, como plano, Lia ou contas" autocomplete="off"><span aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg></span></label>
+  </header>
+
+  <div class="cards">
+    <button class="card" data-cat="inicio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c1-3 3-5 3-5l2 2s-2 2-5 3z"/><path d="M14.5 4.5c3-1 5-1 5-1s0 2-1 5l-6 6-4-4z"/><circle cx="15" cy="9" r="1.3"/></svg><b>Primeiros passos</b><p>Criação de conta, marca e como conectar as suas redes.</p></button>
+    <button class="card" data-cat="agentes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9z"/></svg><b>Agentes</b><p>O que a Lia e o Téo fazem e como pedir posts.</p></button>
+    <button class="card" data-cat="planos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 15h3"/></svg><b>Planos e contas</b><p>Planos, contas Hosted e pagamento.</p></button>
+  </div>
+
+  <section class="artigos">
+    <h2>Perguntas frequentes<small id="filtro-txt"></small></h2>
+    <div id="lista">
+      <div class="art" data-cat="inicio"><button>Como funciona a criação de conta?<i></i></button><div class="resp">São 10 passos rápidos depois do primeiro login com o Google: o que você quer fazer primeiro, a sua marca, os agentes, o time, as redes e, se quiser, contas novas. O progresso é salvo a cada clique, então dá para sair e voltar de onde parou. Para rever as respostas, use <a href="/comecar">Rever a criação de conta</a>.</div></div>
+      <div class="art" data-cat="inicio"><button>Como conecto o TikTok ou o Instagram?<i></i></button><div class="resp">A conexão das redes ainda está sendo construída. Quando ficar pronta, ela aparece na área <b>Contas</b> do painel. Até lá, o painel mostra 0 contas conectadas e não exibe views nem posts.</div></div>
+      <div class="art" data-cat="inicio"><button>Posso mudar o nome, a logo ou as cores da marca?<i></i></button><div class="resp">Sim. Abra <a href="/comecar">Rever a criação de conta</a> e altere o passo "Conte da sua marca". O painel passa a usar os dados novos na hora.</div></div>
+      <div class="art" data-cat="agentes"><button>Quem são a Lia e o Téo?<i></i></button><div class="resp">A <b>Lia</b> é a agente de conteúdo: ela cria e publica os posts com a sua marca. O <b>Téo</b> é o atendente: responde comentários e DMs com o seu tom de voz. Você liga ou desliga as respostas do Téo na criação de conta.</div></div>
+      <div class="art" data-cat="agentes"><button>Como faço um pedido para a Lia?<i></i></button><div class="resp">No painel, abra a aba <b>Pedidos à Lia</b>, escreva o que precisa (ou use um atalho, como "Criar carrossel") e clique em Enviar. Por enquanto os pedidos ficam guardados neste navegador, aguardando a Lia.</div></div>
+      <div class="art" data-cat="planos"><button>Quais são os planos?<i></i></button><div class="resp">Basic: R$ 27 por conta, por mês. Pro: R$ 249 por mês (2 contas). Plus: R$ 449 (4 contas). Ultra: R$ 899 (8 contas). Agency: R$ 1.799 (20 contas). No anual você ganha 2 meses grátis.</div></div>
+      <div class="art" data-cat="planos"><button>O que são as contas Perseu Hosted?<i></i></button><div class="resp">São perfis novos no TikTok e no Instagram que a nossa equipe cria e opera para você, num celular de verdade no Brasil, com nome e jeito de postar próprios. Custam R$ 59 por conta, por mês, à parte do plano. Depois de pedidas, elas aparecem como "aguardando criação".</div></div>
+      <div class="art" data-cat="planos"><button>Como pago o meu plano?<i></i></button><div class="resp">O pagamento online (cartão e Pix) ainda não está ativo. Quando você escolhe um plano, ele fica reservado e aparece em "Precisa de você" no painel até o pagamento ser liberado.</div></div>
+      <div class="art" data-cat="inicio"><button>Meus dados ficam seguros?<i></i></button><div class="resp">O login é feito com a sua conta Google, e cada pessoa só consegue ver e alterar os próprios dados. Veja os detalhes em <a href="/privacidade">Privacidade</a> e nos <a href="/termos">Termos de uso</a>.</div></div>
+      <div class="art" data-cat="inicio"><button>Como saio da minha conta?<i></i></button><div class="resp">No painel, clique no ícone de sair ao lado do seu nome, no rodapé da lateral.</div></div>
+    </div>
+    <p class="nada" id="nada">Nenhuma pergunta encontrada. Tente outra palavra.</p>
+  </section>
+</div>
+<script>
+(function(){
+  var SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  var arts=[].slice.call(document.querySelectorAll('.art')),cards=[].slice.call(document.querySelectorAll('.card')),busca=document.getElementById('busca'),cat='';
+  var NOMES={inicio:'Primeiros passos',agentes:'Agentes',planos:'Planos e contas'};
+  var norm=function(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
+  function filtra(){var q=norm(busca.value.trim()),n=0;
+    arts.forEach(function(a){var ok=(!cat||a.dataset.cat===cat)&&(!q||norm(a.textContent).indexOf(q)>=0);a.style.display=ok?'':'none';if(ok)n++;});
+    document.getElementById('nada').style.display=n?'none':'block';
+    document.getElementById('filtro-txt').textContent=cat?'· '+NOMES[cat]:'';}
+  arts.forEach(function(a){a.querySelector('i').innerHTML=SETA;var b=a.querySelector('button');b.setAttribute('aria-expanded','false');
+    b.onclick=function(){var ab=a.classList.toggle('aberto');b.setAttribute('aria-expanded',ab)}});
+  cards.forEach(function(c){c.onclick=function(){cat=cat===c.dataset.cat?'':c.dataset.cat;cards.forEach(function(x){x.classList.toggle('on',x.dataset.cat===cat)});filtra();document.querySelector('.artigos').scrollIntoView({behavior:'smooth'})}});
+  busca.oninput=filtra;
+})();
+</script>
+</body></html>
