@@ -211,36 +211,13 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50
     inset 1.5px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.2),inset 0 0 22px rgba(255,255,255,.12)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(90% 50% at 100% 100%,rgba(255,255,255,.14),transparent 50%)}
-.card.liquido{-webkit-backdrop-filter:url(#lente) saturate(135%) brightness(1.14);backdrop-filter:url(#lente) saturate(135%) brightness(1.14)}
 .logo{color:#0f1d3a}.logo svg{color:#8a5a14}
-h1,p,.logo{text-shadow:0 0 18px rgba(255,255,255,.9),0 0 6px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.7)}
+h1,p,.logo{text-shadow:0 0 14px rgba(255,255,255,.75),0 1px 2px rgba(255,255,255,.6)}
 h1{color:#0b1733;font-weight:700}
 p{color:#1c2c52}
 .carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}`;
-// Vidro líquido: um mapa de deslocamento entorta o fundo perto das bordas (como uma lente) e deixa o centro limpo.
-// Só navegadores Chromium aceitam backdrop-filter com filtro SVG; nos outros fica o vidro claro com blur leve.
-const LENTE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lente" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-<feImage id="lente-mapa" x="0" y="0" preserveAspectRatio="none" result="mapa"/>
-<feDisplacementMap in="SourceGraphic" in2="mapa" scale="70" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.4"/></filter></svg>
-<script>
-(function(){
-  var c=document.querySelector('.card');if(!c||!(navigator.userAgentData||/Chrome\\//.test(navigator.userAgent)))return;
-  var w=Math.round(c.offsetWidth),h=Math.round(c.offsetHeight),r=24,borda=46;
-  var cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d'),img=x.createImageData(w,h),d=img.data;
-  for(var py=0;py<h;py++)for(var px=0;px<w;px++){
-    var qx=Math.max(r-px,0,px-(w-1-r)),qy=Math.max(r-py,0,py-(h-1-r));
-    var dist=Math.min(px,py,w-1-px,h-1-py);if(qx&&qy)dist=r-Math.hypot(qx,qy);
-    var t=Math.max(0,1-dist/borda);t=t*t*t;
-    var nx=(px-w/2)/(w/2),ny=(py-h/2)/(h/2),i=(py*w+px)*4;
-    d[i]=128-127*t*nx;d[i+1]=128-127*t*ny;d[i+2]=128;d[i+3]=255;}
-  x.putImageData(img,0,0);
-  var m=document.getElementById('lente-mapa');m.setAttribute('width',w);m.setAttribute('height',h);m.setAttribute('href',cv.toDataURL());
-  c.classList.add('liquido');
-})();
-</script>`;
 const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
-${LENTE}
 <script>
 (async function(){
   var h = new URLSearchParams(location.hash.slice(1));
