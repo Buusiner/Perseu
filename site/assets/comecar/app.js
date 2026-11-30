@@ -137,10 +137,12 @@
       acoes({ rotulo: D.origem ? 'Continuar' : 'Pular por agora' });
   };
 
+  var ICONES = {"Locket Widget":"locket","Yuka":"yuka","Finch":"finch","Partiful":"partiful","Lensa":"lensa","Fitted":"fitted","Opal":"opal","Ladder":"ladder","Flamingo":"flamingo","Humans Anonymous":"humans","Stronger":"stronger","Pray Screen":"prayscreen","Glorify":"glorify","Upward":"upward","Bible Chat":"biblechat","Duolingo":"duolingo","Cal AI":"calai","Wispr Flow":"wispr","Umax":"umax","Swipewipe":"swipewipe","Hallow":"hallow"};
   var APPS = [['Locket Widget', '#f5b301', '♥'], ['Yuka', '#f97316', 'Y'], ['Finch', '#94a3b8', 'F'], ['Partiful', '#111', 'P'], ['Lensa', '#111', 'O'], ['Fitted', '#fff', 'f'], ['Opal', '#111', '◯'], ['Ladder', '#d9f99d', 'H'], ['Flamingo', '#1e1b4b', 'fl'], ['Humans Anonymous', '#14532d', 'ha'], ['Stronger', '#111', 'I'], ['Rayz AI', '#fb923c', 'R'], ['Pray Screen', '#111', '✝'], ['Glorify', '#fde7d6', 'G'], ['Upward', '#1c1917', 'U'], ['Bible Chat', '#5eead4', '✚'], ['Duolingo', '#58cc02', 'D'], ['Cal AI', '#18181b', ''], ['Wispr Flow', '#18181b', '|||'], ['Umax', '#18181b', 'U'], ['Swipewipe', '#fcd5b5', '≋'], ['Hallow', '#6d28d9', 'h']];
   P[3] = function () {
     var apps = APPS.map(function (a) {
       var claro = /^#(fff|fde7d6|fcd5b5|d9f99d|5eead4)$/.test(a[1]);
+      if (ICONES[a[0]]) return '<div class="app"><i style="background:#fff url(/assets/apps/' + ICONES[a[0]] + '.png) center/cover"></i><span>' + esc(a[0]) + '</span></div>';
       return '<div class="app"><i style="background:' + a[1] + ';color:' + (claro ? '#18181b' : '#fff') + (a[1] === '#fff' ? ';box-shadow:0 0 0 1px #ececf0' : '') + '">' + esc(a[2]) + '</i><span>' + esc(a[0]) + '</span></div>';
     }).join('');
     return titulo('As pessoas pulam o que parece anúncio.', 'Por isso os apps que mais crescem aparecem em conteúdo que parece de gente.') +
