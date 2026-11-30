@@ -29,6 +29,7 @@ const I = {
   pedido: '<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/>',
   passos: '<path d="m5 12 4 4L19 6"/>',
   visao: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>',
   sair: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   enviar: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
@@ -130,7 +131,16 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .nav.ativo::before{content:"";position:absolute;left:-13px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--acento);box-shadow:0 0 12px rgba(124,200,255,.6)}
 .nav .num{margin-left:auto;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
-.eu{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--linha)}
+.ajuda-wrap{position:relative;margin-top:auto;padding:8px 12px}
+.ajuda{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:#a1a1aa;font-size:13px;transition:background .15s,color .15s}
+.ajuda:hover,.ajuda[aria-expanded="true"]{background:#1d1d21;color:var(--txt)}
+.ajuda .ic{width:15px;height:15px}
+.ajuda-menu{position:absolute;left:12px;bottom:calc(100% + 4px);width:236px;padding:6px;border-radius:12px;background:#1b1b1f;border:1px solid var(--linha);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);display:none;z-index:5}
+.ajuda-menu.aberto{display:block}
+.ajuda-menu a{display:block;padding:8px 10px;border-radius:8px;font-size:13.5px;color:#d4d4d8}
+.ajuda-menu a:hover{background:#26262b;color:var(--txt)}
+.ajuda-menu small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.eu{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--linha)}
 .av{width:32px;height:32px;border-radius:50%;background:#26262b;display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
 .av img{width:100%;height:100%;object-fit:cover}
 .eu div{min-width:0;flex:1}.eu b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -225,6 +235,15 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
+    <div class="ajuda-wrap">
+      <div class="ajuda-menu" id="ajuda-menu" role="menu">
+        <a href="/#perguntas" role="menuitem">Perguntas frequentes<small>Como o Perseu funciona</small></a>
+        <a href="/comecar" role="menuitem">Rever a criação de conta<small>Marca, agentes, time e plano</small></a>
+        <a href="/termos" role="menuitem">Termos de uso</a>
+        <a href="/privacidade" role="menuitem">Privacidade</a>
+      </div>
+      <button class="ajuda" id="bt-ajuda" aria-haspopup="menu" aria-expanded="false" aria-controls="ajuda-menu">${ic('ajuda')}Ajuda</button>
+    </div>
     <div class="eu"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
   </aside>
 
@@ -284,6 +303,11 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   function abre(id){$$('.abas button').forEach(function(b){b.classList.toggle('on',b.dataset.aba===id)});
     $$('.painel-aba').forEach(function(p){p.classList.toggle('on',p.id==='aba-'+id)});}
   $$('.abas button').forEach(function(b){b.onclick=function(){abre(b.dataset.aba)}});
+  var ba=$('#bt-ajuda'),am=$('#ajuda-menu');
+  function ajuda(abrir){am.classList.toggle('aberto',abrir);ba.setAttribute('aria-expanded',abrir)}
+  ba.onclick=function(e){e.stopPropagation();ajuda(!am.classList.contains('aberto'))};
+  document.addEventListener('click',function(e){if(!am.contains(e.target))ajuda(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')ajuda(false)});
   $$('[data-ir]').forEach(function(a){a.onclick=function(e){e.preventDefault();abre(a.dataset.ir)}});
   $$('#views .seg button').forEach(function(b){b.onclick=function(){$$('#views .seg button').forEach(function(x){x.classList.toggle('on',x===b)});$('#views').classList.toggle('trinta',b.dataset.p==='30')}});
   // Pedidos à Lia — shortcut: guardados no navegador até existir o backend do agente; depois salvar no Supabase.
