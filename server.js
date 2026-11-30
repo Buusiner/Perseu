@@ -23,6 +23,7 @@ const routes = {
   '/_next/image': require('./api/image'),
   '/admin': require('./api/admin'),
   '/api/track': require('./api/track'),
+  '/api/eu': require('./api/eu'),
 };
 const noop = require('./api/noop');
 

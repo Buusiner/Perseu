@@ -67,6 +67,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
 .art .resp a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .tema{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .15s}
 .tema:hover{background:rgba(255,255,255,.22)}.tema svg{width:16px;height:16px}.tema .sol{display:none}[data-tema=claro] .tema .sol{display:block}[data-tema=claro] .tema .lua{display:none}
+.pe[hidden]{display:none}
 .pe{display:flex;justify-content:flex-end;max-width:none;margin:40px 0 0;padding:0 8px}
 .admin{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 13px;border-radius:21px;
   background:var(--txt);color:var(--fundo);font-size:13.5px;font-weight:600;box-shadow:0 12px 28px -10px var(--sombra);transition:transform .2s,box-shadow .2s}
@@ -123,7 +124,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
   </div>
   <p class="nada" id="nada">Nenhuma pergunta encontrada. Tente outra palavra.</p>
 </main>
-<footer class="pe"><a class="admin" href="/admin" title="Área do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</a></footer>
+<footer class="pe" id="pe-admin" hidden><a class="admin" href="/admin" title="Área do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</a></footer>
 <script>
 (function(){
   var SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -140,6 +141,8 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
     var vis=arts.filter(function(a){return a.style.display!=='none'});if(cat&&vis[0]&&!vis[0].classList.contains('aberto'))vis[0].querySelector('button').click();
     document.querySelector('.faq').scrollIntoView({behavior:'smooth',block:'start'})}});
   busca.oninput=filtra;
+  // Botão Admin só para administradores
+  fetch('/api/eu',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j.admin)document.getElementById('pe-admin').hidden=false}).catch(function(){});
   var bt=document.getElementById('bt-tema'),H=document.documentElement;
   function rotula(){var t=H.dataset.tema==='claro'?'Mudar para modo escuro':'Mudar para modo claro';bt.title=t;bt.setAttribute('aria-label',t)}
   rotula();bt.onclick=function(){if(H.dataset.tema==='claro'){delete H.dataset.tema;localStorage.setItem('perseu:tema','escuro')}else{H.dataset.tema='claro';localStorage.setItem('perseu:tema','claro')}rotula()};

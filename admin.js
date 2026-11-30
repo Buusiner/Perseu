@@ -79,4 +79,12 @@ function render(dados, email) {
 </body></html>`;
 }
 
-module.exports = { admin, render };
+// GET /api/eu — diz se quem está logado é admin (usado para mostrar o botão Admin).
+async function eu(req, res) {
+  const cu = await currentUser(req).catch(() => null);
+  const ehAdmin = !!cu && admins().includes((cu.user.email || '').toLowerCase());
+  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie ? { 'set-cookie': cu.cookie } : {}) });
+  res.end(JSON.stringify({ logado: !!cu, admin: ehAdmin }));
+}
+
+module.exports = { admin, render, eu };
