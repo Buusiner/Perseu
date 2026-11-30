@@ -238,6 +238,10 @@
     var resto = Math.max(0, tot - fixo);
     livres.forEach(function (p, i) { linhas[p] = Math.floor(resto / livres.length) + (i < resto % livres.length ? 1 : 0); });
     H.linhas = linhas;
+    // Linhas travadas podem somar mais que a quantidade escolhida: a quantidade passa a ser a soma.
+    var soma = Object.keys(linhas).reduce(function (a, k) { return a + linhas[k]; }, 0);
+    if (!soma && ps.length) { linhas[ps[0]] = 1; soma = 1; }
+    if (soma !== H.qtd) { H.qtd = Math.max(1, soma); H.contas = []; }
   }
   var GEN = { mulher: 'Mulher', homem: 'Homem', semrosto: 'Sem rosto' };
   function porRede() {
