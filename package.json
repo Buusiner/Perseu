@@ -4,8 +4,5 @@
   "description": "Site do Perseu",
   "scripts": {
     "dev": "node server.js"
-  },
-  "engines": {
-    "node": "22.x"
   }
 }
