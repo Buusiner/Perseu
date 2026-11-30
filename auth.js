@@ -204,12 +204,17 @@ const VIDRO = `
 :root{color-scheme:light}
 body{background:#2b5fa8 url(/assets/entrando.jpg) center/cover no-repeat;color:#0f1d3a}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.08),rgba(8,20,45,.18))}
-.card{position:relative;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.55);
-  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
-  box-shadow:0 30px 70px -25px rgba(10,25,60,.45),inset 0 1px 0 rgba(255,255,255,.7)}
-.logo{color:#0f1d3a}.logo svg{color:#a8742a}
+.card{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.10));
+  border:1px solid rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(5px) saturate(160%) brightness(1.06);backdrop-filter:blur(5px) saturate(160%) brightness(1.06);
+  box-shadow:0 24px 60px -28px rgba(10,25,60,.45),inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),
+    inset 1.5px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.2),inset 0 0 22px rgba(255,255,255,.12)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(90% 50% at 100% 100%,rgba(255,255,255,.14),transparent 50%)}
+.logo{color:#0f1d3a}.logo svg{color:#8a5a14}
+h1,p,.logo{text-shadow:0 0 14px rgba(255,255,255,.75),0 1px 2px rgba(255,255,255,.6)}
 h1{color:#0b1733;font-weight:700}
-p{color:#2c3e66}
+p{color:#1c2c52}
 .carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}`;
 const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
