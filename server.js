@@ -21,6 +21,8 @@ const routes = {
   '/api/onboarding': require('./api/onboarding'),
   '/api/ler-link': require('./api/ler-link'),
   '/_next/image': require('./api/image'),
+  '/admin': require('./api/admin'),
+  '/api/track': require('./api/track'),
 };
 const noop = require('./api/noop');
 
@@ -57,6 +59,22 @@ async function handle(req, res) {
   if (pathname === '/comecar-previa') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./onboarding').render({ nome: 'Felipe', email: 'felipe@exemplo.com', estado: null, salvaNoServidor: false }));
+  }
+  if (pathname === '/admin-previa') {
+    // Dados de exemplo só para ver a tela no computador; não existe na Vercel.
+    const agora = Date.now(), h = (x) => new Date(agora - x * 3600e3).toISOString();
+    const usuarios = [
+      { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana Exemplo', provedor: 'google', criado: h(50), ultimo: h(2) },
+      { id: 'u2', email: 'bruno@exemplo.com', nome: 'Bruno Exemplo', provedor: 'google', criado: h(5), ultimo: h(5) },
+    ];
+    const onboarding = [
+      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', status: 'aguardando_pagamento', pagamento: 'pix' } } },
+      { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { objetivo: 'criar', origem: 'amigo' } },
+    ];
+    const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
+    const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i * 7), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: 'BR', regiao: 'SP', cidade: i % 2 ? 'São Paulo' : 'Campinas', aparelho: i % 3 ? 'celular' : 'computador', navegador: 'Chrome' }));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
   if (pathname === '/painel-previa') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });

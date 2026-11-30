@@ -9,7 +9,7 @@
 :root{--fundo:#0c0c0e;--cartao:#141416;--txt:#ececef;--sub:#9a9aa3;--sub2:#71717a;--linha:#25252a;--acento:#7cc8ff;--acento-claro:#7cc8ff;--link:#ececef;--sombra:rgba(0,0,0,.6);color-scheme:dark}
 [data-tema=claro]{--fundo:#ffffff;--cartao:#ffffff;--txt:#101828;--sub:#475467;--sub2:#667085;--linha:#eaecf0;--acento:#2a8fd8;--acento-claro:#7cc8ff;--link:#101828;--sombra:var(--sombra);color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;padding:14px 14px 70px}
+body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;padding:14px 14px 18px}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
 .ic{width:20px;height:20px;flex:none}
 
@@ -67,7 +67,8 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
 .art .resp a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .tema{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .15s}
 .tema:hover{background:rgba(255,255,255,.22)}.tema svg{width:16px;height:16px}.tema .sol{display:none}[data-tema=claro] .tema .sol{display:block}[data-tema=claro] .tema .lua{display:none}
-.admin{position:fixed;right:22px;bottom:22px;z-index:10;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 13px;border-radius:21px;
+.pe{display:flex;justify-content:flex-end;max-width:none;margin:40px 0 0;padding:0 8px}
+.admin{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 13px;border-radius:21px;
   background:var(--txt);color:var(--fundo);font-size:13.5px;font-weight:600;box-shadow:0 12px 28px -10px var(--sombra);transition:transform .2s,box-shadow .2s}
 .admin:hover{transform:translateY(-2px);box-shadow:0 16px 32px -10px var(--sombra)}.admin svg{width:17px;height:17px}
 .nada{display:none;color:var(--sub2);padding:18px 0}
@@ -122,7 +123,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
   </div>
   <p class="nada" id="nada">Nenhuma pergunta encontrada. Tente outra palavra.</p>
 </main>
-<a class="admin" href="/admin" title="Área do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</a>
+<footer class="pe"><a class="admin" href="/admin" title="Área do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</a></footer>
 <script>
 (function(){
   var SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -144,4 +145,4 @@ h2 small{font-size:13px;font-weight:400;color:var(--sub2);margin-left:8px}
   rotula();bt.onclick=function(){if(H.dataset.tema==='claro'){delete H.dataset.tema;localStorage.setItem('perseu:tema','escuro')}else{H.dataset.tema='claro';localStorage.setItem('perseu:tema','claro')}rotula()};
 })();
 </script>
-</body></html>
+<script src="/assets/visita.js" defer></script></body></html>

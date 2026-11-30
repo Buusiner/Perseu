@@ -231,4 +231,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { google, session, sair, painel, comecar, onboardingApi, configured, callbackHtml };
+module.exports = { google, session, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };

@@ -319,6 +319,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   $$('.atalhos button').forEach(function(b){b.onclick=function(){ta.value=b.dataset.modelo;ta.focus();}});
 })();
 </script>
+<script src="/assets/visita.js" defer></script>
 </body></html>`;
 }
 
