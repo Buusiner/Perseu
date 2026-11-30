@@ -150,7 +150,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var n = e.target.closest('.nav'); if (n) { vista = n.dataset.v; menu(); desenha(); return; }
+    var n = e.target.closest('.nav'); if (n) { vista = n.dataset.v; busca = ''; $('#busca').value = ''; menu(); desenha(); return; }
     var r = e.target.closest('.recente[data-email]'); if (r) { vista = 'usuarios'; busca = r.dataset.email; $('#busca').value = busca; menu(); desenha(); return; }
     var th = e.target.closest('thead tr.nomes th[data-c]');
     if (th) { var c = +th.dataset.c; ordem = ordem && ordem.v === vista && ordem.c === c ? { v: vista, c: c, dir: -ordem.dir } : { v: vista, c: c, dir: 1 }; desenha(); return; }

@@ -10,7 +10,7 @@ async function servico(caminho) {
   const r = await fetch(env().url + caminho, { headers: { apikey: chave, authorization: 'Bearer ' + chave } }).catch(() => null);
   if (!r) return { erro: 'rede' };
   const corpo = await r.json().catch(() => null);
-  return r.ok ? corpo : { erro: r.status };
+  return r.ok ? corpo : { erro: r.status, msg: (corpo && (corpo.message || corpo.msg || corpo.error)) || '' };
 }
 
 async function coletar() {
@@ -21,8 +21,9 @@ async function coletar() {
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');
-  if (!Array.isArray(ob)) avisos.push('Não consegui ler a criação de conta (rode supabase/onboarding.sql).');
-  if (!Array.isArray(pv)) avisos.push('Não consegui ler as visitas (rode supabase/admin.sql).');
+  const motivo = (x) => (x && x.msg ? ': ' + x.msg : x && x.erro ? ' (erro ' + x.erro + ')' : '');
+  if (!Array.isArray(ob)) avisos.push('Não consegui ler a criação de conta' + motivo(ob) + '. Rode supabase/onboarding.sql no Supabase.');
+  if (!Array.isArray(pv)) avisos.push('Não consegui ler as visitas' + motivo(pv) + '. Rode supabase/admin.sql no Supabase.');
   const usuarios = ((u && u.users) || []).map((x) => ({
     id: x.id, email: x.email, nome: (x.user_metadata && (x.user_metadata.full_name || x.user_metadata.name)) || '',
     provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at,

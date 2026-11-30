@@ -23,3 +23,6 @@ create index if not exists page_views_criado_em on public.page_views (criado_em 
 -- Ninguém de fora lê nem escreve: só o servidor, com a chave secreta (service role).
 alter table public.page_views enable row level security;
 revoke all on public.page_views from anon, authenticated;
+
+-- O servidor (chave secreta) grava as visitas e lê tudo para a área de admin.
+grant select, insert on public.page_views to service_role;
