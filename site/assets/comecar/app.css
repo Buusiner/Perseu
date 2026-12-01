@@ -422,4 +422,4 @@ h1 em{font-style:normal;color:#8a8a93}
 @media (max-width:1100px){.ob,.ob.largo,.ob.planos{grid-template-columns:1fr}.dir{display:none}body{overflow:auto}.ob{height:auto;min-height:100vh}.palco{padding-left:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-.pm{display:block;object-fit:cover;border-radius:24%}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px;border-radius:7px}.orbita .centro .pm{width:84px;height:84px;border-radius:18px}.aba-marca .pm{width:20px;height:20px;border-radius:6px;margin-right:7px}
+.pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:84px;height:84px}.aba-marca .pm{width:20px;height:20px;margin-right:7px}
