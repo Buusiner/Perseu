@@ -73,7 +73,7 @@ async function handle(req, res) {
       { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { objetivo: 'criar', origem: 'amigo' } },
     ];
     const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
-    const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i * 7), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: 'BR', regiao: 'SP', cidade: i % 2 ? 'São Paulo' : 'Campinas', aparelho: i % 3 ? 'celular' : 'computador', navegador: 'Chrome' }));
+    const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i * 7), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: i % 7 ? 'Brasil' : 'Outro' }));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }

@@ -17,7 +17,7 @@ async function coletar() {
   const [u, ob, pv] = await Promise.all([
     servico('/auth/v1/admin/users?per_page=1000'),
     servico('/rest/v1/onboarding?select=user_id,passo,dados,concluido_em,criado_em,atualizado_em'),
-    servico('/rest/v1/page_views?select=criado_em,caminho,origem,utm,visitante,email,pais,regiao,cidade,aparelho,navegador&order=criado_em.desc&limit=10000'),
+    servico('/rest/v1/page_views?select=criado_em,caminho,origem,utm,visitante,email,pais&order=criado_em.desc&limit=10000'),
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');

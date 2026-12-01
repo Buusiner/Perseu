@@ -30,11 +30,10 @@
     usuarios: { tit: 'Usuários', ic: 'pessoas', n: function () { return D.usuarios.length; } },
     conta: { tit: 'Criação de conta', ic: 'lista', n: function () { return D.onboarding.length; } },
     pedidos: { tit: 'Planos e Hosted', ic: 'cartao' },
-    visitas: { tit: 'Visitas', ic: 'olho', n: function () { return D.visitas.length; } },
+    visitas: { tit: 'Visitas', ic: 'olho', n: function () { return pessoas(D.visitas).length; } },
     paginas: { tit: 'Páginas', ic: 'doc' },
     origens: { tit: 'Origens', ic: 'link' },
-    locais: { tit: 'Países e cidades', ic: 'globo' },
-    aparelhos: { tit: 'Aparelhos', ic: 'tela' },
+    locais: { tit: 'País', ic: 'globo' },
     dias: { tit: 'Por dia', ic: 'cal' },
   };
   var IC = {
@@ -46,10 +45,22 @@
     doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1-1"/>',
     globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    tela: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; };
+
+  // Uma linha por pessoa: e-mail (ou visitante anônimo), quantas visitas, última e primeira entrada.
+  function pessoas(lista) {
+    var g = {};
+    lista.forEach(function (v) {
+      var k = v.email ? v.email.toLowerCase() : 'Anônimo · ' + (v.visitante || '?').slice(0, 8);
+      var p = g[k] || (g[k] = [k, 0, v.criado_em, v.criado_em]);
+      p[1]++;
+      if (v.criado_em > p[2]) p[2] = v.criado_em;
+      if (v.criado_em < p[3]) p[3] = v.criado_em;
+    });
+    return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a[2] < b[2] ? 1 : -1; });
+  }
 
   function tabela(vid) {
     var vis = D.visitas.filter(function (v) { return noPeriodo(v.criado_em); });
@@ -82,13 +93,12 @@
       return { col: [['E-mail'], ['Pedido'], ['Ciclo'], ['Pagamento'], ['Status'], ['Detalhes'], ['Atualizado', 'd']], lin: lin };
     }
     if (vid === 'visitas') return {
-      col: [['Quando', 'd'], ['Página'], ['Origem'], ['Campanha'], ['Usuário'], ['País'], ['Região'], ['Cidade'], ['Aparelho'], ['Navegador'], ['Visitante']],
-      lin: vis.map(function (v) { var u = v.utm || {}; return [v.criado_em, v.caminho, host(v.origem), [u.source, u.medium, u.campaign].filter(Boolean).join(' / '), v.email || '', v.pais || '', v.regiao || '', v.cidade || '', v.aparelho || '', v.navegador || '', (v.visitante || '').slice(0, 8)]; }),
+      col: [['Pessoa'], ['Visitas', 'n'], ['Última entrada', 'd'], ['Primeira entrada', 'd']],
+      lin: pessoas(vis),
     };
     if (vid === 'paginas') return { col: [['Página'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return v.caminho; }) };
     if (vid === 'origens') return { col: [['Origem'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return v.utm && v.utm.source ? 'utm: ' + v.utm.source : host(v.origem); }) };
-    if (vid === 'locais') return { col: [['País · cidade'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return [v.pais, v.cidade].filter(Boolean).join(' · ') || '(sem local)'; }) };
-    if (vid === 'aparelhos') return { col: [['Aparelho · navegador'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return (v.aparelho || '?') + ' · ' + (v.navegador || '?'); }) };
+    if (vid === 'locais') return { col: [['País'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return v.pais === 'Brasil' || v.pais === 'BR' ? 'Brasil' : v.pais ? 'Outro país' : '(sem informação)'; }) };
     if (vid === 'dias') return { col: [['Dia'], ['Visitas', 'n'], ['Visitantes', 'n']], lin: agrupa(vis, function (v) { return dia(v.criado_em); }).sort(function (a, b) { return b[0].split('/').reverse().join('') > a[0].split('/').reverse().join('') ? 1 : -1; }) };
     // geral: resumo
     var novos = D.usuarios.filter(function (u) { return noPeriodo(u.criado); }).length;
