@@ -27,7 +27,7 @@ html {
 
 /* 3. Logo: caixa-alta espaçada, como uma inscrição */
 .lp-perseu { letter-spacing: .14em !important; font-weight: 650 !important; gap: .5em; }
-.lp-perseu__simbolo { color: var(--perseu-ouro); }
+.lp-perseu__simbolo { color: var(--perseu-ouro); width: 1.3em !important; margin: -.15em .05em -.15em -.1em !important; }
 
 /* 4. Títulos: palavras em itálico com serifa clássica */
 .lp-titulo em, .lp-titulo i, h1 em, h2 em {
