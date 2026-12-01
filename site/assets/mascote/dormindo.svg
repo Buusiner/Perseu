@@ -9,10 +9,7 @@
 @media (prefers-reduced-motion:reduce){.corpo,.z{animation:none}.z{opacity:1}}
 </style>
 <g stroke="#0d1a36" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-  <ellipse cx="70" cy="101" rx="54" ry="4" fill="#000" opacity=".22" stroke="none"/>
-  <!-- travesseiro -->
-  <path d="M68 74C68 65 78 62 100 62C122 62 130 65 130 77C130 92 122 97 100 97C78 97 68 93 68 85Z" fill="#eef2fa"/>
-  <path d="M120 70C124 76 124 84 120 90" fill="none" stroke="#c3cde0" stroke-width="2.5"/>
+  <ellipse cx="54" cy="101" rx="46" ry="4" fill="#000" opacity=".22" stroke="none"/>
   <g class="corpo">
     <!-- corpo -->
     <path d="M16 97C7 97 6 84 10 73C16 57 32 47 54 47C78 47 94 59 96 77C98 91 92 97 84 97Z" fill="#1f5ef5"/>
