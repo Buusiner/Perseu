@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 144 110">
+<!-- Mascote dormindo, no traço da logo: respira devagar e solta uns Zzz. -->
+<style>
+.corpo{transform-origin:56px 97px;animation:resp 3.6s ease-in-out infinite}
+.z{transform-box:fill-box;transform-origin:center;opacity:0;animation:zz 3.6s ease-in-out infinite}
+.z2{animation-delay:1.2s}.z3{animation-delay:2.4s}
+@keyframes resp{50%{transform:scale(1.025,1.05)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-10px) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.corpo,.z{animation:none}.z{opacity:1}}
+</style>
+<g stroke="#0d1a36" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="70" cy="101" rx="54" ry="4" fill="#000" opacity=".22" stroke="none"/>
+  <!-- travesseiro -->
+  <path d="M68 74C68 65 78 62 100 62C122 62 130 65 130 77C130 92 122 97 100 97C78 97 68 93 68 85Z" fill="#eef2fa"/>
+  <path d="M120 70C124 76 124 84 120 90" fill="none" stroke="#c3cde0" stroke-width="2.5"/>
+  <g class="corpo">
+    <!-- corpo -->
+    <path d="M16 97C7 97 6 84 10 73C16 57 32 47 54 47C78 47 94 59 96 77C98 91 92 97 84 97Z" fill="#1f5ef5"/>
+    <path d="M24 86C22 78 26 66 34 60" fill="none" stroke="#4d82ff" stroke-width="3" opacity=".7"/>
+    <!-- capacete -->
+    <path d="M16 67C18 45 34 32 55 32C77 32 92 46 94 67C80 59 30 59 16 67Z" fill="#e1e7f0"/>
+    <path d="M43 37C49 34 59 34 65 35C69 43 71 51 71 59C59 57 47 58 37 61C37 52 39 44 43 37Z" fill="#c3cde0" stroke="none"/>
+    <path d="M43 37C39 44 37 52 37 61M65 35C69 43 71 51 71 59" fill="none" stroke-width="3"/>
+    <path d="M12 71C28 59 82 59 98 71C99 76 97 78 94 77C80 67 30 67 16 78C13 78 11 75 12 71Z" fill="#f6f8fc"/>
+    <!-- asas, caídas de sono -->
+    <path d="M26 58C18 49 8 41 1 45C-2 48 0 53 4 54C-1 57 0 63 6 62C2 66 5 71 11 69C17 67 22 64 26 62Z" fill="#fff"/>
+    <path d="M5 54C10 55 14 56 18 58M6 62C11 62 15 61 19 60" fill="none" stroke-width="2.3"/>
+    <path d="M84 58C92 49 102 41 109 45C112 48 110 53 106 54C111 57 110 63 104 62C108 66 105 71 99 69C93 67 88 64 84 62Z" fill="#fff"/>
+    <path d="M105 54C100 55 96 56 92 58M104 62C99 62 95 61 91 60" fill="none" stroke-width="2.3"/>
+    <!-- olhos fechados, bochechas e boquinha -->
+    <path d="M38 80Q43 85 48 80M62 80Q67 85 72 80" fill="none" stroke-width="3.2"/>
+    <ellipse cx="34" cy="88" rx="4.5" ry="2.4" fill="#ff8fb4" opacity=".6" stroke="none"/>
+    <ellipse cx="77" cy="88" rx="4.5" ry="2.4" fill="#ff8fb4" opacity=".6" stroke="none"/>
+    <path d="M53 89Q55 91 57 89" fill="none" stroke-width="2.6"/>
+  </g>
+</g>
+<g fill="#7fa6ff" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800">
+  <text class="z" x="104" y="36" font-size="11">z</text>
+  <text class="z z2" x="114" y="24" font-size="14">z</text>
+  <text class="z z3" x="125" y="11" font-size="17">z</text>
+</g>
+</svg>

@@ -169,9 +169,10 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .cab{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .mascote{display:flex;align-items:center;gap:12px;min-width:0}
 .mascote img{width:88px;height:88px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--linha)}
+.mascote img.solto{width:132px;height:101px;border-radius:0;box-shadow:none;object-fit:contain}
 .balao{position:relative;max-width:260px;padding:9px 13px;border-radius:12px;background:var(--sup);border:1px solid var(--linha);color:var(--txt2);font-size:13.5px;line-height:1.4}
 .balao::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--sup);border-right:1px solid var(--linha);border-top:1px solid var(--linha);transform:rotate(45deg)}
-@media (max-width:640px){.balao{display:none}.mascote img{width:64px;height:64px}}
+@media (max-width:640px){.balao{display:none}.mascote img{width:64px;height:64px}.mascote img.solto{width:84px}}
 .abas-wrap{padding:14px 22px;border-bottom:1px solid var(--linha)}
 .abas{display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--campo);border:1px solid var(--linha)}
 .abas button{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:9px;color:var(--sub);font-size:14px;transition:.15s}
@@ -260,7 +261,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   <main class="principal">
     <div class="trilha">${ic('inicio')}<span>Painel</span>${ic('seta')}<b>Início</b></div>
     <div class="cab"><div><h1>Início</h1><p>${saudacao(hora)}, ${primeiro} · ${esc(dataTxt)}</p></div>
-      <div class="mascote"><span class="balao">${esc(fala)}</span><img src="/assets/mascote/${pose}.webp" alt="Mascote do Perseu" width="88" height="88"></div></div>
+      <div class="mascote"><span class="balao">${esc(fala)}</span>${pose === 'dormindo' ? '<img class="solto" src="/assets/mascote/dormindo.svg" alt="Mascote do Perseu dormindo" width="132" height="101">' : `<img src="/assets/mascote/${pose}.webp" alt="Mascote do Perseu" width="88" height="88">`}</div></div>
     <div class="abas-wrap"><div class="abas" role="tablist">
       <button class="on" data-aba="visao" role="tab">${ic('visao')}Visão geral</button>
       <button data-aba="pedidos" role="tab">${ic('pedido')}Pedidos à Lia</button>
