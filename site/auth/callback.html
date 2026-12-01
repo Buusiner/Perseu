@@ -6,6 +6,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0c0
 .card{width:min(440px,92vw);padding:40px 36px;border-radius:24px;background:linear-gradient(180deg,#171717,#121212);border:1px solid #262626;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);text-align:center}
 .logo{display:inline-flex;gap:10px;align-items:center;font-weight:650;font-size:18px;letter-spacing:.14em;margin-bottom:28px}
 .logo svg{width:20px;height:20px;color:#b8893f}
+.pm{display:block;object-fit:cover;border-radius:24%}.logo .pm{width:26px;height:26px}
 img.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:14px}
 h1{font-size:22px;margin:0 0 6px}p{margin:0 0 24px;color:#a3a3a3;font-size:14px}
 a.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:#262626;color:#f2f2f2;text-decoration:none;font-size:14px}
@@ -28,7 +29,7 @@ p{color:#1c2c52}
 .carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 </style></head><body><div class="card">
-<div class="logo"><svg viewBox="12 6 176 176"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"><path d="M142.9,49.2 L108.1,23.9 Q100.0,18.0 95.9,27.1 L71.8,81.4"/><path d="M161.6,125.1 L174.9,84.2 Q178.0,74.7 168.0,73.6 L109.0,67.4"/><path d="M95.2,166.3 L138.2,166.3 Q148.2,166.3 146.1,156.6 L133.8,98.5"/><path d="M35.4,115.9 L48.7,156.8 Q51.8,166.3 60.5,161.3 L111.9,131.6"/><path d="M64.9,43.5 L30.1,68.8 Q22.0,74.7 29.4,81.4 L73.6,121.1"/></g></svg>PERSEU</div>
+<div class="logo"><img class="pm" src="/assets/mascote/icone.webp" alt="">PERSEU</div>
 <h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
 <script>
 (async function(){

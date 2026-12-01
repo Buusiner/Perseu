@@ -12,6 +12,7 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;c
 .marca{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
 .marca .q{width:28px;height:28px;border-radius:7px;background:var(--txt);color:var(--fundo);display:grid;place-items:center}
 .marca .q svg{width:17px;height:17px}
+.marca .q:has(.pm){background:none}.marca .q .pm{width:28px;height:28px;border-radius:7px}
 .marca b{font-weight:500;font-size:15px}.marca small{margin-left:auto;font-size:11px;color:var(--sub);border:1px solid var(--linha);border-radius:6px;padding:2px 6px}
 .nav{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:9px;color:var(--txt);opacity:.8;font-size:14.5px;text-align:left}
 .nav:hover{background:var(--sup);opacity:1}.nav.on{background:var(--sup2);opacity:1}
