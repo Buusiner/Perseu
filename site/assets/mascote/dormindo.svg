@@ -12,8 +12,8 @@
   <ellipse cx="54" cy="101" rx="46" ry="4" fill="#000" opacity=".22" stroke="none"/>
   <g class="corpo">
     <!-- corpo -->
-    <path d="M16 97C7 97 6 84 10 73C16 57 32 47 54 47C78 47 94 59 96 77C98 91 92 97 84 97Z" fill="#1f5ef5"/>
-    <path d="M24 86C22 78 26 66 34 60" fill="none" stroke="#4d82ff" stroke-width="3" opacity=".7"/>
+    <path d="M21 97C14 97 13 88 15 77C18 60 32 50 54 50C78 50 92 60 94 77C96 91 92 97 84 97Z" fill="#1f5ef5"/>
+    <path d="M24 88C22 82 23 78 25 76" fill="none" stroke="#4d82ff" stroke-width="3" opacity=".7"/>
     <!-- capacete -->
     <path d="M16 67C18 45 34 32 55 32C77 32 92 46 94 67C80 59 30 59 16 67Z" fill="#e1e7f0"/>
     <path d="M43 37C49 34 59 34 65 35C69 43 71 51 71 59C59 57 47 58 37 61C37 52 39 44 43 37Z" fill="#c3cde0" stroke="none"/>
