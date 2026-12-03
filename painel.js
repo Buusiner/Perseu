@@ -34,7 +34,6 @@ const I = {
   enviar: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const BARRAS = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.5"/><rect x="10" y="9" width="4" height="11" rx="1.5"/><rect x="16" y="4" width="4" height="16" rx="1.5"/></svg>';
 
 // Gráfico vazio: só a grade e as datas reais (sem conta conectada não há números).
 function graficoVazio(rotulos) {
@@ -92,9 +91,6 @@ function render({ nome, foto, email, dados }) {
   const g7 = graficoVazio([-6, -5, -4, -3, -2, -1, 0].map(dia));
   const g30 = graficoVazio([-28, -24, -20, -16, -12, -8, -4, 0].map(dia));
 
-  const logo = marca && marca.logo
-    ? `<img src="${esc(marca.logo)}" alt="">`
-    : `<span class="barras">${BARRAS}</span>`;
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
 
   const item = (id, t, extra = '', ativo = false) =>
@@ -125,39 +121,36 @@ body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-
   font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
 .ic{width:18px;height:18px;flex:none}
-.app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100vh;padding:18px 18px 0;gap:0}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100vh;padding:18px 18px 0;gap:14px}
 .casca{display:contents}
 .lado,.principal{background:var(--app);border:1px solid var(--linha)}
-.lado{border-radius:18px 0 0 0;border-bottom:0;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.principal{border-left:0;border-radius:0 18px 0 0;border-bottom:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+.lado{border-radius:22px;margin-bottom:18px;padding:18px 14px 10px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.principal{border-radius:18px 18px 0 0;border-bottom:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 
-/* Lateral */
-.marca{display:flex;align-items:center;gap:13px;padding:18px 16px;border-bottom:1px solid var(--linha)}
-.marca .q{width:42px;height:42px;border-radius:11px;background:var(--sup);border:1px solid var(--linha);display:grid;place-items:center;overflow:hidden;flex:none}
-.marca .q img{width:100%;height:100%;object-fit:cover}
-.barras{color:var(--acento);display:grid}.barras svg{width:22px;height:22px}
-.marca b{display:block;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.marca small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
-.grupo{padding:16px 12px 12px;border-bottom:1px solid var(--linha)}
-.grupo h6{margin:0 4px 8px;font-size:11.5px;font-weight:500;letter-spacing:.09em;color:var(--sub2);text-transform:uppercase}
-.nav{position:relative;display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;color:var(--txt2);font-size:14px;border:1px solid transparent;transition:background .15s,color .15s}
+/* Lateral: Perseu no topo, cartão da conta, módulos separados por linhas, selecionado em azul cheio */
+.perseu{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
+.perseu img{width:36px;height:36px;object-fit:contain}
+.perseu b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.conta{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:var(--sup)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.conta div{min-width:0;flex:1}.conta b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta a{color:var(--sub);padding:6px;border-radius:8px;display:grid}.conta a:hover{color:var(--txt);background:var(--sup2)}
+.grupo{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-top:1px solid var(--linha)}
+.conta+.grupo{margin-top:16px}
+.nav{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;color:var(--txt2);font-size:15px;transition:background .15s,color .15s}
 .nav:hover{background:var(--sup);color:var(--txt)}
-.nav .ic{color:var(--txt3)}
-.nav.ativo{background:linear-gradient(90deg,var(--acento-bg),rgba(124,200,255,.03));border-color:var(--acento-borda);color:var(--txt)}
-.nav.ativo .ic{color:var(--acento)}
-.nav.ativo::before{content:"";position:absolute;left:-13px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--acento);box-shadow:0 0 12px rgba(124,200,255,.6)}
-.nav .num{margin-left:auto;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.nav .ic{width:20px;height:20px;color:var(--sub)}
+.nav.ativo{background:#2f6bf5;color:#fff;font-weight:500}
+.nav.ativo .ic,.nav.ativo .num{color:#fff}
+.nav .num{margin-left:auto;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
+.trilha .ws{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ajuda-wrap{position:relative}
 .ajuda{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:var(--txt3);font-size:13px;transition:background .15s,color .15s}
 .ajuda:hover{background:var(--sup);color:var(--txt)}
 .ajuda .ic{width:15px;height:15px}
-.eu{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--linha)}
-.av{width:32px;height:32px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
-.av img{width:100%;height:100%;object-fit:cover}
-.eu div{min-width:0;flex:1}.eu b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eu small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eu a{color:var(--sub);padding:6px;border-radius:7px}.eu a:hover{color:var(--txt);background:var(--sup)}
 
 /* Principal */
 .trilha{display:flex;align-items:center;gap:10px;height:64px;padding:0 22px;border-bottom:1px solid var(--linha);color:var(--sub);flex:none}
@@ -231,17 +224,18 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .atalhos button:hover{color:var(--txt);border-color:var(--linha2)}
 .vazio{padding:22px;color:var(--sub);font-size:14px}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
-@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0;border-left:1px solid var(--linha)}}
+@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0}}
 </style></head>
 <body>
 <div class="app">
   <aside class="lado">
-    <div class="marca"><span class="q">${logo}</span><div><b>${ws}</b><small>Painel</small></div></div>
-    <div class="grupo"><h6>Painel</h6>
+    <a class="perseu" href="/painel"><img src="/assets/mascote/icone.webp" alt=""><b>Perseu</b></a>
+    <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
+    <div class="grupo">
       ${item('inicio', 'Início', '', true)}
       ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
     </div>
-    <div class="grupo"><h6>Módulos</h6>
+    <div class="grupo">
       ${dmsPrimeiro ? item('conversas', 'Conversas') : ''}
       ${item('estudio', 'Estúdio')}
       ${item('calendario', 'Calendário e publicação')}
@@ -249,17 +243,16 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
       ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
       ${item('acervo', 'Acervo')}
     </div>
-    <div class="grupo"><h6>Mais módulos</h6>
+    <div class="grupo">
       ${item('automacao', 'Automação')}
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
     <div class="rodape-lado"><div class="ajuda-wrap"><a class="ajuda" href="/ajuda">${ic('ajuda')}Ajuda</a></div><button class="tema" id="bt-tema" title="Mudar para modo claro" aria-label="Mudar para modo claro"><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div>
-    <div class="eu"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
   </aside>
 
   <main class="principal">
-    <div class="trilha">${ic('inicio')}<span>Painel</span>${ic('seta')}<b>Início</b></div>
+    <div class="trilha">${ic('inicio')}<span class="ws">${ws}</span>${ic('seta')}<b>Início</b></div>
     <div class="cab"><div><h1>Início</h1><p>${saudacao(hora)}, ${primeiro} · ${esc(dataTxt)}</p></div>
       <div class="mascote"><span class="balao">${esc(fala)}</span>${pose === 'dormindo' ? '<img class="solto" src="/assets/mascote/dormindo.svg" alt="Mascote do Perseu dormindo" width="132" height="101">' : `<img src="/assets/mascote/${pose}.webp" alt="Mascote do Perseu" width="88" height="88">`}</div></div>
     <div class="abas-wrap"><div class="abas" role="tablist">
