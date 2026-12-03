@@ -124,6 +124,37 @@ async function session(req, res) {
   res.end();
 }
 
+// POST /api/auth/senha — { email, senha, criar } → entra (ou cria a conta e entra) e grava o cookie.
+// shortcut: conta criada já confirmada, sem checar o e-mail (fase de testes); ligar a verificação antes de abrir ao público.
+async function senha(req, res) {
+  const json = (status, obj, headers = {}) => {
+    res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers });
+    res.end(JSON.stringify(obj));
+  };
+  if (req.method !== 'POST') return json(405, { erro: 'Método não permitido.' });
+  if (!configured()) return json(503, { erro: 'Login ainda não configurado.' });
+  const b = await readBody(req);
+  const email = String(b.email || '').trim().toLowerCase();
+  const pass = String(b.senha || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return json(400, { erro: 'Confira o e-mail.' });
+  if (pass.length < 6 || pass.length > 72) return json(400, { erro: 'A senha precisa ter de 6 a 72 caracteres.' });
+  if (b.criar) {
+    const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    if (!sk) return json(503, { erro: 'Criação de conta ainda não configurada.' });
+    const c = await supa('/auth/v1/admin/users', {
+      method: 'POST', headers: { apikey: sk, authorization: `Bearer ${sk}` },
+      body: JSON.stringify({ email, password: pass, email_confirm: true }),
+    });
+    if (!c.ok) {
+      const ja = c.status === 422 || /already|registered|exists/i.test(JSON.stringify(c.body));
+      return json(ja ? 409 : 400, { erro: ja ? 'Esse e-mail já tem conta. Entre com a sua senha.' : 'Não deu para criar a conta agora.' });
+    }
+  }
+  const t = await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+  if (!t.ok) return json(401, { erro: 'E-mail ou senha errados.' });
+  json(200, { ok: true }, { 'set-cookie': sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) });
+}
+
 // GET /api/auth/sair — encerra a sessão.
 async function sair(req, res) {
   const s = readCookie(req);
@@ -232,4 +263,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { google, session, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };
+module.exports = { google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };

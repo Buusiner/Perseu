@@ -15,6 +15,7 @@ const auth = require('./auth');
 const routes = {
   '/api/auth/google': require('./api/auth/google'),
   '/api/auth/session': require('./api/auth/session'),
+  '/api/auth/senha': require('./api/auth/senha'),
   '/api/auth/sair': require('./api/auth/sair'),
   '/painel': require('./api/painel'),
   '/comecar': require('./api/comecar'),
