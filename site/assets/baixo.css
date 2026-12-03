@@ -37,7 +37,7 @@
   .lp .lp-chamada__texto { font-size: 19px !important; }
 }
 
-.pn { color: var(--pn-txt); }
+.pn, .pn-rodape { color: var(--pn-txt); background: #07080b; }
 .pn *, .pn-rodape * { box-sizing: border-box; }
 .pn-secao { position: relative; padding-block: clamp(80px, 10vw, 136px); scroll-margin-top: 64px; }
 .pn-wrap { width: min(1120px, 100% - 2 * var(--pn-borda)); margin-inline: auto; }
@@ -363,7 +363,7 @@
 .pn-final__nota { margin: 16px 0 0; color: rgba(255, 255, 255, .86); font-size: 14px; text-shadow: 0 1px 10px rgba(5, 8, 25, .4); }
 
 /* ---------- 9. Rodapé ---------- */
-.pn-rodape { color: var(--pn-txt); padding: clamp(48px, 6vw, 72px) 0 32px; }
+.pn-rodape { padding: clamp(48px, 6vw, 72px) 0 32px; }
 .pn-rodape__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 40px; }
 .pn-rodape__logo { display: inline-flex; align-items: center; gap: 10px; color: var(--pn-txt); font-size: 20px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
 .pn-rodape__logo img { width: 36px; height: 36px; border-radius: 10px; }
