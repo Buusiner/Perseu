@@ -118,20 +118,35 @@
       mascote.decoding = 'async';
       janela.appendChild(mascote);
 
+      var menu = document.querySelector('.lp-topo');
+      // Quanto do mascote fica acima da borda (a imagem é quadrada: altura = largura).
+      function espiada() { return mascote.offsetWidth * 0.56; }
+      function limiteMascote() {
+        var baseMenu = menu ? menu.getBoundingClientRect().bottom : 56;
+        return baseMenu + espiada() + 10;
+      }
+
       var alvo = 72;
       function medirTopo() {
-        // Fixa entre 72 px e 160 px do topo, sem deixar a janela passar do fim da tela.
-        alvo = Math.round(Math.max(72, Math.min(160, window.innerHeight - janela.offsetHeight - 16)));
+        // A janela fixa sempre abaixo do mascote, mesmo em telas baixas: assim ele
+        // continua visível enquanto a janela está presa. Em telas altas, desce até 200 px.
+        var minimo = Math.round(limiteMascote() + 8);
+        alvo = Math.max(minimo, Math.round(Math.min(200, window.innerHeight - janela.offsetHeight - 16)));
         janela.style.setProperty('--pf-topo', alvo + 'px');
       }
-      // O mascote só aparece depois que a pessoa rola de verdade (roda, toque ou teclado).
-      // Assim, ao abrir ou atualizar a página, ele nunca aparece parado atrás da janela.
+
+      // O mascote só aparece depois que a pessoa rola (roda, toque, teclado ou barra de rolagem).
+      // A rolagem que o navegador restaura ao atualizar a página acontece antes disto e não conta,
+      // então ele nunca aparece parado atrás da janela ao abrir a página.
       var rolou = false;
+      var montadoEm = performance.now();
       function marcarRolagem() { rolou = true; agendar(); }
-      ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+      ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function (ev) {
         window.addEventListener(ev, marcarRolagem, { passive: true });
       });
-      var menu = document.querySelector('.lp-topo');
+      window.addEventListener('scroll', function () {
+        if (performance.now() - montadoEm > 400) rolou = true;
+      }, { passive: true });
 
       var pedido = false;
       function aoRolar() {
@@ -143,11 +158,9 @@
 
         // Sobe quando a borda da janela entra na parte de baixo da tela e desce de volta
         // antes de chegar perto do menu, para nunca ficar escondido atrás dele.
-        var baseMenu = menu ? menu.getBoundingClientRect().bottom : 56;
-        var espiada = mascote.offsetHeight * 0.56;
         var visivel = rolou && window.scrollY > 24 &&
           topo < window.innerHeight * 0.82 &&
-          topo > baseMenu + espiada + 12;
+          topo >= limiteMascote();
         mascote.classList.toggle('is-espiando', visivel);
       }
       function agendar() {
