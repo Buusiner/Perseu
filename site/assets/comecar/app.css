@@ -134,7 +134,7 @@ h1 em{font-style:normal;color:#8a8a93}
 .apps::-webkit-scrollbar{height:6px}.apps::-webkit-scrollbar-track{background:var(--linha2);border-radius:6px}.apps::-webkit-scrollbar-thumb{background:#8d8d92;border-radius:6px}
 .app{flex:none;width:66px;text-align:center;font-size:12px;transition:transform .3s var(--ease)}
 .app:hover{transform:translateY(-3px)}
-.app i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 7px;border-radius:12px;font-style:normal;font-weight:700;font-size:16px;color:#fff;box-shadow:0 8px 16px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.app i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 7px;border-radius:12px;font-style:normal;font-weight:700;font-size:16px;color:#fff;box-shadow:0 8px 16px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);filter:saturate(1.8) contrast(1.12)}
 .app span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Passo 5 — carrossel */
