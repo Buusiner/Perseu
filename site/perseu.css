@@ -27,7 +27,7 @@ html {
 
 /* 3. Logo: caixa-alta espaçada, como uma inscrição */
 .lp-perseu { letter-spacing: .14em !important; font-weight: 650 !important; gap: .5em; }
-.lp-perseu__simbolo { color: var(--perseu-ouro); width: 1.3em !important; margin: -.15em .05em -.15em -.1em !important; }
+.lp-perseu__simbolo { color: var(--perseu-ouro); width: 1.75em !important; margin: -.4em 0 -.4em -.2em !important; }
 
 /* 4. Títulos: palavras em itálico com serifa clássica */
 .lp-titulo em, .lp-titulo i, h1 em, h2 em {
@@ -84,3 +84,156 @@ a:focus-visible, button:focus-visible { outline: 2px solid color-mix(in srgb, va
   .split-screen__img { animation: perseu-surge .9s cubic-bezier(.22, 1, .36, 1) both; }
 }
 @keyframes perseu-surge { from { opacity: 0; scale: .985; } to { opacity: 1; scale: 1; } }
+
+/* 14. Topo: título com nome rotativo, dois botões e janela escura que sobe e fixa ao rolar.
+       A foto de fundo continua a mesma. Os elementos novos vêm de /assets/topo.js. */
+
+/* Enquanto o script não monta o topo novo, esconde o antigo por no máximo 1,2 s (se falhar, ele volta). */
+.lp-hero:not(.pf-pronto) :is(.lp-chips, .lp-titulo, .lp-hero__acoes, .lp-hero__prova) {
+  animation: pf-espera 0s 1.2s both;
+}
+@keyframes pf-espera { from { visibility: hidden; } to { visibility: visible; } }
+
+/* Itens antigos que saem de cena (fichas e h1 continuam para leitores de tela) */
+.lp-hero.pf-pronto .lp-chips,
+.lp-hero.pf-pronto .lp-titulo {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.lp-hero.pf-pronto .lp-entrada,
+.lp-hero.pf-pronto .lp-hero__prova { display: none !important; }
+
+.lp-hero.pf-pronto .lp-hero__conteudo { padding-top: clamp(56px, 11vh, 112px); }
+
+/* Título */
+.pf-titulo {
+  display: flex; flex-direction: column; align-items: center;
+  margin: 0 auto; color: #fff;
+  font-weight: 500;
+  font-size: clamp(2rem, 1.1rem + 2.7vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -.038em;
+  text-shadow: 0 1px 2px rgba(5, 12, 30, .35), 0 8px 32px rgba(5, 12, 30, .3);
+  animation: pf-entra .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+.pf-titulo__linha { display: block; text-wrap: balance; }
+.pf-titulo__linha--rotor { display: flex; justify-content: center; }
+
+.pf-rotor {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr); /* a coluna acompanha a largura animada: cada nome fica centrado */
+  justify-items: center;
+  transition: width .6s cubic-bezier(.22, 1, .36, 1);
+}
+.pf-rotor__item {
+  grid-area: 1 / 1;
+  display: inline-flex; align-items: center; gap: .24em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(.5em);
+  filter: blur(8px);
+  transition: opacity .55s ease, transform .7s cubic-bezier(.22, 1, .36, 1), filter .55s ease;
+  pointer-events: none;
+}
+.pf-rotor__item.is-ativo { opacity: 1; transform: none; filter: none; }
+.pf-rotor__item.is-saindo { opacity: 0; transform: translateY(-.5em); filter: blur(8px); }
+.pf-rotor__logo { display: inline-flex; width: .82em; height: .82em; flex: none; transform: translateY(.03em); }
+.pf-rotor__logo svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 8px rgba(5, 12, 30, .35)); }
+
+/* Subtítulo: o texto antigo sai, entra o novo (.pf-sub) */
+.lp-hero.pf-pronto .lp-hero__sub { display: none; }
+.pf-sub {
+  margin: 18px auto 0; max-width: 34rem;
+  color: rgba(255, 255, 255, .82);
+  font-size: clamp(.98rem, .93rem + .25vw, 1.0625rem);
+  line-height: 1.55; letter-spacing: -.005em;
+  text-shadow: 0 1px 2px rgba(10, 34, 87, .55), 0 1px 14px rgba(10, 34, 87, .5);
+  animation: pf-entra .9s .08s cubic-bezier(.22, 1, .36, 1) both;
+}
+.lp-hero.pf-pronto .lp-hero__sub { margin-top: 18px; animation: pf-entra .9s .08s cubic-bezier(.22, 1, .36, 1) both; }
+.lp-hero.pf-pronto .lp-hero__lead {
+  max-width: 37rem;
+  color: rgba(255, 255, 255, .8);
+  font-size: clamp(.98rem, .93rem + .25vw, 1.0625rem);
+  line-height: 1.55;
+  letter-spacing: -.005em;
+}
+
+/* Botões */
+.lp-hero.pf-pronto .lp-hero__acoes { margin-top: 28px; }
+.pf-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; animation: pf-entra .9s .16s cubic-bezier(.22, 1, .36, 1) both; }
+.pf-botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; padding: 0 15px;
+  border-radius: 8px;
+  font-size: 14px; font-weight: 600; letter-spacing: -.005em;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.pf-botao:hover { transform: translateY(-1px); }
+.pf-botao:active { transform: none; }
+.pf-botao--claro { background: #fff; color: #0b0b0c; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.pf-botao--claro:hover { background: #ececec; }
+.pf-botao--escuro {
+  background: rgba(38, 38, 40, .72); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.pf-botao--escuro:hover { background: rgba(58, 58, 62, .8); }
+
+@keyframes pf-entra { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Janela do produto: painel escuro de cantos discretos, sem barra de navegador.
+   Ao rolar, sobe, cresce de leve e fica presa logo abaixo do menu. */
+.lp-hero.pf-pronto .lp-hero__janela {
+  position: sticky; top: var(--pf-topo, 72px);
+  margin-top: clamp(48px, 7vw, 72px);
+  transform: scale(calc(.94 + .06 * var(--pf-p, 1)));
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.lp-hero.pf-pronto .lp-janela { -webkit-mask-image: none; mask-image: none; position: relative; z-index: 1; }
+
+/* Mascote: escondido atrás da janela. Quando a pessoa rola e a janela entra na tela,
+   ganha .is-espiando e sobe pela borda de cima; desce de volta antes de chegar ao menu. */
+.pf-mascote {
+  position: absolute; z-index: 0;
+  top: 0; right: 9%;
+  width: clamp(104px, 12vw, 172px); height: auto;
+  opacity: 0;
+  transform: translateY(8%) rotate(-7deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35));
+  pointer-events: none; user-select: none;
+  /* ao descer: primeiro volta para trás da janela, só depois some */
+  transition: transform .55s cubic-bezier(.55, 0, .75, .2), opacity 0s linear .55s;
+}
+.pf-mascote.is-espiando {
+  opacity: 1;
+  transform: translateY(-56%) rotate(0deg);
+  /* ao subir: aparece já escondido e sobe com uma desaceleração suave */
+  transition: transform .8s cubic-bezier(.22, 1, .36, 1), opacity 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-mascote, .pf-mascote.is-espiando { transition: none; }
+}
+.lp-hero.pf-pronto .lp-janela__vidro {
+  padding: 0; border: 0; border-radius: 12px;
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 30px 80px -20px rgba(0, 0, 0, .7);
+}
+.lp-hero.pf-pronto .lp-janela__quadro {
+  border: 0; border-radius: 12px;
+  background: #0b0b0c;
+}
+.lp-hero.pf-pronto .lp-janela__barra { display: none; }
+
+@media (max-width: 767px) {
+  .lp-hero.pf-pronto .lp-hero__janela { position: relative; top: auto; transform: none; }
+  .pf-mascote { width: 92px; right: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-titulo, .pf-botoes, .lp-hero.pf-pronto .lp-hero__sub { animation: none; }
+  .pf-rotor, .pf-rotor__item { transition: none; }
+  .lp-hero.pf-pronto .lp-hero__janela { transform: none; }
+}
