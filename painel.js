@@ -20,7 +20,6 @@ const I = {
   quadro: '<rect x="4" y="4" width="5" height="16" rx="1.5"/><rect x="11" y="4" width="4" height="10" rx="1.5"/><rect x="17" y="4" width="3" height="13" rx="1.5"/>',
   contas: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',
   acervo: '<path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="m4 12 8 3.5 8-3.5M4 16.5 12 20l8-3.5"/>',
-  automacao: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
   conversas: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 3.5V17H6a2 2 0 0 1-2-2z"/>',
   metricas: '<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
   seta: '<path d="m9 6 6 6-6 6"/>',
@@ -33,8 +32,21 @@ const I = {
   sair: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   enviar: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
+// Ícones cheios da lateral, no estilo do modelo (bandeja, estrela, folha, avião, arquivo...).
+const F = {
+  inicio: '<path d="M3 13.5V18a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4.5h-4.6a.9.9 0 0 0-.8.5l-.5 1a2 2 0 0 1-1.8 1h-2.6a2 2 0 0 1-1.8-1l-.5-1a.9.9 0 0 0-.8-.5Z"/><path d="M3.2 11.5h4.4a2.9 2.9 0 0 1 2.6 1.6l.4.9h2.8l.4-.9a2.9 2.9 0 0 1 2.6-1.6h4.4L18.6 5.6A2.5 2.5 0 0 0 16.2 4H7.8a2.5 2.5 0 0 0-2.4 1.6Z"/>',
+  agente: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  estudio: '<rect x="2" y="5.5" width="14" height="13" rx="2.8"/><path d="M17.5 10.3l3.6-2.3a.6.6 0 0 1 .9.5v7a.6.6 0 0 1-.9.5l-3.6-2.3Z"/>',
+  calendario: '<path d="M21.6 2.4a.6.6 0 0 0-.7-.1L2.9 9.4c-.7.3-.7 1.3 0 1.6l7 2.9 2.9 7c.3.7 1.3.7 1.6 0l7.1-18a.6.6 0 0 0 .1-.5Z"/>',
+  quadro: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="9.5" y="3" width="5" height="12" rx="1.5"/><rect x="16" y="3" width="5" height="15" rx="1.5"/>',
+  contas: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/><circle cx="17" cy="9" r="3"/><path d="M16.4 13.6c3.2 0 5.6 2.3 5.6 5.4a1 1 0 0 1-1 1h-3.3c.2-.4.3-.8.3-1.2 0-2-.6-3.8-1.6-5.2Z"/>',
+  acervo: '<rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path fill-rule="evenodd" d="M4 10h16v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5Zm5.5 2.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2Z"/>',
+  automacao: '<path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
+  conversas: '<path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5h-9l-4.6 3.7c-.4.3-.9 0-.9-.4v-3.3A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5Z"/>',
+  metricas: '<rect x="3" y="12" width="4.5" height="9" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="17" rx="1.2"/><rect x="16.5" y="8" width="4.5" height="13" rx="1.2"/>',
+};
+const icf = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="currentColor">${F[n]}</svg>`;
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const BARRAS = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.5"/><rect x="10" y="9" width="4" height="11" rx="1.5"/><rect x="16" y="4" width="4" height="16" rx="1.5"/></svg>';
 
 // Gráfico vazio: só a grade e as datas reais (sem conta conectada não há números).
 function graficoVazio(rotulos) {
@@ -92,13 +104,10 @@ function render({ nome, foto, email, dados }) {
   const g7 = graficoVazio([-6, -5, -4, -3, -2, -1, 0].map(dia));
   const g30 = graficoVazio([-28, -24, -20, -16, -12, -8, -4, 0].map(dia));
 
-  const logo = marca && marca.logo
-    ? `<img src="${esc(marca.logo)}" alt="">`
-    : `<span class="barras">${BARRAS}</span>`;
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
 
   const item = (id, t, extra = '', ativo = false) =>
-    `<a class="nav${ativo ? ' ativo' : ''}" href="${ativo ? '/painel' : '#'}"${ativo ? ' aria-current="page"' : ''}>${ic(id)}<span>${t}</span>${extra}</a>`;
+    `<a class="nav${ativo ? ' ativo' : ''}" href="${ativo ? '/painel' : '#'}"${ativo ? ' aria-current="page"' : ''}>${icf(id)}<span>${t}</span>${extra}</a>`;
   const selo = (s) => `<span class="selo ${s === 'FEITO' ? 'ok' : s === 'PRÓXIMO' ? 'prox' : s === 'AGUARDANDO' ? 'esp' : ''}">${s}</span>`;
 
   return `<!DOCTYPE html>
@@ -125,39 +134,36 @@ body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-
   font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
 .ic{width:18px;height:18px;flex:none}
-.app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100vh;padding:18px 18px 0;gap:0}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100vh;padding:18px 18px 0;gap:14px}
 .casca{display:contents}
 .lado,.principal{background:var(--app);border:1px solid var(--linha)}
-.lado{border-radius:18px 0 0 0;border-bottom:0;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.principal{border-left:0;border-radius:0 18px 0 0;border-bottom:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+.lado{border-radius:22px;margin-bottom:18px;padding:18px 14px 10px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.principal{border-radius:18px 18px 0 0;border-bottom:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 
-/* Lateral */
-.marca{display:flex;align-items:center;gap:13px;padding:18px 16px;border-bottom:1px solid var(--linha)}
-.marca .q{width:42px;height:42px;border-radius:11px;background:var(--sup);border:1px solid var(--linha);display:grid;place-items:center;overflow:hidden;flex:none}
-.marca .q img{width:100%;height:100%;object-fit:cover}
-.barras{color:var(--acento);display:grid}.barras svg{width:22px;height:22px}
-.marca b{display:block;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.marca small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
-.grupo{padding:16px 12px 12px;border-bottom:1px solid var(--linha)}
-.grupo h6{margin:0 4px 8px;font-size:11.5px;font-weight:500;letter-spacing:.09em;color:var(--sub2);text-transform:uppercase}
-.nav{position:relative;display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;color:var(--txt2);font-size:14px;border:1px solid transparent;transition:background .15s,color .15s}
+/* Lateral: Perseu no topo, cartão da conta, módulos separados por linhas, selecionado em azul cheio */
+.perseu{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
+.perseu img{width:36px;height:36px;object-fit:contain}
+.perseu b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.conta{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:var(--sup)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.conta div{min-width:0;flex:1}.conta b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta a{color:var(--sub);padding:6px;border-radius:8px;display:grid}.conta a:hover{color:var(--txt);background:var(--sup2)}
+.grupo{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-top:1px solid var(--linha)}
+.conta+.grupo{margin-top:16px}
+.nav{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;color:var(--txt2);font-size:15px;transition:background .15s,color .15s}
 .nav:hover{background:var(--sup);color:var(--txt)}
-.nav .ic{color:var(--txt3)}
-.nav.ativo{background:linear-gradient(90deg,var(--acento-bg),rgba(124,200,255,.03));border-color:var(--acento-borda);color:var(--txt)}
-.nav.ativo .ic{color:var(--acento)}
-.nav.ativo::before{content:"";position:absolute;left:-13px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--acento);box-shadow:0 0 12px rgba(124,200,255,.6)}
-.nav .num{margin-left:auto;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.nav .ic{width:21px;height:21px;color:#8e8e96}
+.nav.ativo{background:#2f6bf5;color:#fff;font-weight:500}
+.nav.ativo .ic,.nav.ativo .num{color:#fff}
+.nav .num{margin-left:auto;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
+.trilha .ws{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ajuda-wrap{position:relative}
 .ajuda{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:var(--txt3);font-size:13px;transition:background .15s,color .15s}
 .ajuda:hover{background:var(--sup);color:var(--txt)}
 .ajuda .ic{width:15px;height:15px}
-.eu{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--linha)}
-.av{width:32px;height:32px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
-.av img{width:100%;height:100%;object-fit:cover}
-.eu div{min-width:0;flex:1}.eu b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eu small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eu a{color:var(--sub);padding:6px;border-radius:7px}.eu a:hover{color:var(--txt);background:var(--sup)}
 
 /* Principal */
 .trilha{display:flex;align-items:center;gap:10px;height:64px;padding:0 22px;border-bottom:1px solid var(--linha);color:var(--sub);flex:none}
@@ -231,35 +237,34 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .atalhos button:hover{color:var(--txt);border-color:var(--linha2)}
 .vazio{padding:22px;color:var(--sub);font-size:14px}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
-@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0;border-left:1px solid var(--linha)}}
+@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0}}
 </style></head>
 <body>
 <div class="app">
   <aside class="lado">
-    <div class="marca"><span class="q">${logo}</span><div><b>${ws}</b><small>Painel</small></div></div>
-    <div class="grupo"><h6>Painel</h6>
+    <a class="perseu" href="/painel"><img src="/assets/mascote/icone.webp" alt=""><b>Perseu</b></a>
+    <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
+    <div class="grupo">
       ${item('inicio', 'Início', '', true)}
-      ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
-    </div>
-    <div class="grupo"><h6>Módulos</h6>
-      ${dmsPrimeiro ? item('conversas', 'Conversas') : ''}
       ${item('estudio', 'Estúdio')}
+    </div>
+    <div class="grupo">
+      ${dmsPrimeiro ? item('conversas', 'Conversas') : ''}
       ${item('calendario', 'Calendário e publicação')}
       ${item('quadro', 'Quadro')}
       ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
       ${item('acervo', 'Acervo')}
     </div>
-    <div class="grupo"><h6>Mais módulos</h6>
-      ${item('automacao', 'Automação')}
+    <div class="grupo">
+      ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
     <div class="rodape-lado"><div class="ajuda-wrap"><a class="ajuda" href="/ajuda">${ic('ajuda')}Ajuda</a></div><button class="tema" id="bt-tema" title="Mudar para modo claro" aria-label="Mudar para modo claro"><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div>
-    <div class="eu"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
   </aside>
 
   <main class="principal">
-    <div class="trilha">${ic('inicio')}<span>Painel</span>${ic('seta')}<b>Início</b></div>
+    <div class="trilha">${ic('inicio')}<span class="ws">${ws}</span>${ic('seta')}<b>Início</b></div>
     <div class="cab"><div><h1>Início</h1><p>${saudacao(hora)}, ${primeiro} · ${esc(dataTxt)}</p></div>
       <div class="mascote"><span class="balao">${esc(fala)}</span>${pose === 'dormindo' ? '<img class="solto" src="/assets/mascote/dormindo.svg" alt="Mascote do Perseu dormindo" width="132" height="101">' : `<img src="/assets/mascote/${pose}.webp" alt="Mascote do Perseu" width="88" height="88">`}</div></div>
     <div class="abas-wrap"><div class="abas" role="tablist">
