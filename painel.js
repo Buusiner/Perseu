@@ -20,7 +20,6 @@ const I = {
   quadro: '<rect x="4" y="4" width="5" height="16" rx="1.5"/><rect x="11" y="4" width="4" height="10" rx="1.5"/><rect x="17" y="4" width="3" height="13" rx="1.5"/>',
   contas: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',
   acervo: '<path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="m4 12 8 3.5 8-3.5M4 16.5 12 20l8-3.5"/>',
-  automacao: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
   conversas: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 3.5V17H6a2 2 0 0 1-2-2z"/>',
   metricas: '<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
   seta: '<path d="m9 6 6 6-6 6"/>',
@@ -247,18 +246,17 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
     <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
     <div class="grupo">
       ${item('inicio', 'Início', '', true)}
-      ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
+      ${item('estudio', 'Estúdio')}
     </div>
     <div class="grupo">
       ${dmsPrimeiro ? item('conversas', 'Conversas') : ''}
-      ${item('estudio', 'Estúdio')}
       ${item('calendario', 'Calendário e publicação')}
       ${item('quadro', 'Quadro')}
       ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
       ${item('acervo', 'Acervo')}
     </div>
     <div class="grupo">
-      ${item('automacao', 'Automação')}
+      ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
