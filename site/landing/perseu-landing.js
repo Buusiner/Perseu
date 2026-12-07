@@ -4,7 +4,7 @@
 
   // Textos e moeda num lugar só, para trocar depois por pt-PT e €.
   var COPY = {
-    destino: '/onboarding/novo',
+    destino: '/comecar',
     erroVazio: 'Cole o link do seu app ou descreva o que ele faz.',
     erroCurto: 'Descreva em pelo menos uma frase o que o app faz.',
     erroLink: 'Isso não parece um link. Exemplo: meuapp.com — ou descreva o app numa frase.',
