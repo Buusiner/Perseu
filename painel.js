@@ -57,232 +57,8 @@ function graficoVazio(rotulos) {
   return `<svg viewBox="0 0 ${W} ${H}" class="graf">${grade}${xs}</svg>`;
 }
 
-// Agentes que a pessoa pode escolher. A cor vem de --cor e --olho no elemento de fora, então o mesmo desenho serve para qualquer cor.
-// [nome, desenho do corpo, olhos: centro x1, centro x2, centro y, largura, altura]
-const FORMAS = {
-  gato: ['Gato', '<path class="corpo" d="M27 52C27 35 30 23 36 22C41 21 45 29 47 35H53C55 29 59 21 64 22C70 23 73 35 73 52C73 71 63 79 50 79C37 79 27 71 27 52Z"/>', [43.25, 56.75, 57.5, 6.5, 17]],
-  fantasma: ['Fantasma', '<path class="corpo" d="M28 50C28 33 37.5 23 50 23S72 33 72 50V79L65.5 73.5 58 79 50 73.5 42 79 34.5 73.5 28 79Z"/>', [43, 57, 49, 6, 15]],
-  caneca: ['Caneca', '<rect class="corpo" x="24" y="30" width="42" height="46" rx="9"/><path class="traco" d="M66 40h5a8 8 0 0 1 8 8v6a8 8 0 0 1-8 8h-5"/>', [38, 52, 52, 6, 15]],
-  balao: ['Balão', '<path class="corpo" d="M22 32a11 11 0 0 1 11-11h34a11 11 0 0 1 11 11v24a11 11 0 0 1-11 11H46L31 79l3.5-12H33a11 11 0 0 1-11-11Z"/>', [43, 57, 44, 6, 15]],
-  estrela: ['Estrela', '<path class="corpo arred" d="M50 20 59 40.5 81 42.5 64.5 57.5 69.5 79.5 50 68 30.5 79.5 35.5 57.5 19 42.5 41 40.5Z"/>', [45, 55, 53, 4.5, 11]],
-  escudo: ['Escudo', '<path class="corpo" d="M50 20 76 29V52C76 68 65 78 50 82 35 78 24 68 24 52V29Z"/>', [43, 57, 49, 6, 15]],
-  chapeu: ['Chapéu', '<path class="corpo arred" d="M52 16 69 62H31Z"/><ellipse class="corpo" cx="50" cy="66" rx="32" ry="8"/>', [45, 55, 50, 4.5, 11]],
-  coelho: ['Coelho', '<ellipse class="corpo" cx="40" cy="32" rx="6.5" ry="15"/><ellipse class="corpo" cx="60" cy="32" rx="6.5" ry="15"/><circle class="corpo" cx="50" cy="60" r="23"/>', [43, 57, 59, 5.5, 13]],
-  nuvem: ['Nuvem', '<path class="corpo" d="M31 74a13 13 0 0 1-1.5-25.9A19 19 0 0 1 66.5 42 15 15 0 0 1 69 74Z"/>', [44, 56, 58, 5.5, 13]],
-  planta: ['Planta', '<path class="corpo" d="M30 48h40l-5 30a4 4 0 0 1-4 3.5H39a4 4 0 0 1-4-3.5Z"/><path class="corpo" d="M49 46C41 46 33 40 31 28c10-1 18 6 19 16ZM51 46c1-12 9-20 20-20-1 12-9 20-20 20Z"/>', [43, 57, 62, 5.5, 12]],
-  cogumelo: ['Cogumelo', '<path class="corpo" d="M18 52C18 34 32 22 50 22S82 34 82 52Z"/><rect class="corpo" x="37" y="48" width="26" height="30" rx="9"/>', [44, 56, 40, 5.5, 12]],
-  diabo: ['Diabinho', '<path class="corpo" d="M30 40 24 20 40 32ZM70 40 76 20 60 32Z"/><circle class="corpo" cx="50" cy="56" r="26"/>', [43, 57, 55, 6, 15]],
-};
-// [cor, nome, cor dos olhos (escuros nas cores claras)]
-const CORES = [['#0533d6', 'Azul'], ['#f4f4f5', 'Branco', '#1d1b2e'], ['#8b5a3c', 'Marrom'], ['#e5343d', 'Vermelho'], ['#f97316', 'Laranja'],
-  ['#f5a524', 'Amarelo', '#1d1b2e'], ['#22a559', 'Verde'], ['#14b8a6', 'Verde-água', '#1d1b2e'], ['#3b82f6', 'Azul-claro'], ['#8b5cf6', 'Roxo'], ['#ec4899', 'Rosa'], ['#6b7280', 'Cinza', '#1d1b2e']];
-// O agente branco ganha um contorno cinza fino (sem desfoque), senão some no fundo claro.
-const contornoDe = (cor) => (cor === '#f4f4f5' ? 'drop-shadow(1px 0 0 rgba(100,106,120,.4)) drop-shadow(-1px 0 0 rgba(100,106,120,.4)) drop-shadow(0 1px 0 rgba(100,106,120,.4)) drop-shadow(0 -1px 0 rgba(100,106,120,.4))' : 'none');
-// Na grade de formas o branco ganha sombra suave no lugar do contorno.
-const sombraDe = (cor) => (cor === '#f4f4f5' ? 'drop-shadow(0 3px 5px rgba(16,24,40,.22))' : 'none');
-const olhoDe = (cor) => (CORES.find((c) => c[0] === cor) || [])[2] || '#fff';
-// Um agente salvo, limpo; o que faltar vira o padrão: o gato azul chamado Perseu.
-function agenteDe(a = {}, id = 'principal') {
-  return {
-    id: typeof a.id === 'string' && /^[\w-]{1,40}$/.test(a.id) ? a.id : id,
-    nome: typeof a.nome === 'string' && a.nome.trim() ? a.nome.trim().slice(0, 24) : 'Perseu',
-    forma: FORMAS[a.forma] ? a.forma : 'gato',
-    cor: CORES.some((c) => c[0] === a.cor) ? a.cor : '#0533d6',
-  };
-}
-// Agentes da conta (dados.agentes); contas antigas têm só dados.agente, que vira o primeiro.
-function agentesDe(dados = {}) {
-  const lista = Array.isArray(dados && dados.agentes) ? dados.agentes.filter((a) => a && typeof a === 'object') : [];
-  return lista.length ? lista.slice(0, 20).map((a, i) => agenteDe(a, 'a' + i)) : [agenteDe((dados && dados.agente) || {})];
-}
-function bicho(forma, cls = '') {
-  const [, corpo, [x1, x2, y, w, h]] = FORMAS[forma];
-  const olho = (cx) => `<rect class="olho" x="${cx - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${w / 2}"/>`;
-  return `<svg class="bicho ${cls}" viewBox="14 12 72 72" aria-hidden="true">${corpo}<g class="olhos">${olho(x1)}${olho(x2)}</g></svg>`;
-}
-
-// Ícones do menu interno dos Agentes (traço, 24x24).
-const IA = {
-  'seta-d': '<path d="m9.5 6 6 6-6 6"/>',
-  busca: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  editar: '<path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12.6 14.2 9 15l.8-3.6Z"/>',
-  agente: '<path d="M6 10c0-3 1-6 2.5-6S11 7 11.5 8h1C13 7 14 4 15.5 4S18 7 18 10v4a6 6 0 0 1-12 0z"/><path d="M10 12.5v2M14 12.5v2"/>',
-  agenda: '<rect x="3.5" y="5" width="14" height="14.5" rx="2.5"/><path d="M3.5 9.5h14M8 3v4M13 3v4M19 14v6M16 17h6"/>',
-  rascunhos: '<path d="M7 3.5h10M5.5 6.5h13"/><rect x="4" y="9.5" width="16" height="11" rx="2.5"/><path d="M8 14h8M8 17h5"/>',
-  memoria: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5l2 2.5H18a2.5 2.5 0 0 1 2.5 2.5v1.5"/><path d="M3.5 7.5V17A2.5 2.5 0 0 0 6 19.5h5"/><path d="M17.5 21s-3.5-2-3.5-4.5a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1c0 2.5-3.5 4.5-3.5 4.5z"/>',
-  inspiracoes: '<path d="M9 21v-3.5a7 7 0 1 1 7.5-1.7V21"/><path d="M12 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
-  integracoes: '<path d="M14 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-7"/><path d="M19 2.5v6M16 5.5h6"/>',
-};
-const ia = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IA[n]}</svg>`;
-
-// Página /painel/agentes: menu do agente à esquerda, conteúdo à direita.
-// shortcut: só "Agente" tem conteúdo; os outros itens mostram o que vão fazer até existir o backend.
-function paginaAgentes({ ws, redesConectadas, marca, dados, previa, inicio }) {
-  const agentes = agentesDe(dados), ag = agentes[0];
-  const nome = esc(ag.nome);
-  const N = `<span data-nome>${nome}</span>`;
-  const MENU = [
-    ['agente', 'Agente', ''],
-    ['agenda', 'Tarefas agendadas', `O que ${N} vai fazer e quando: posts, respostas e relatórios. Nada agendado ainda.`],
-    ['rascunhos', 'Rascunhos', `Posts que ${N} preparou e esperam a sua aprovação antes de ir ao ar. Nenhum rascunho ainda.`],
-    ['memoria', 'Memória da marca', marca ? `O que ${N} sabe da ${esc(marca.nome)}: tom de voz, produtos, público e o que evitar.` : `Conte a ${N} sobre a sua marca: tom de voz, produtos, público e o que evitar.`],
-    ['inspiracoes', 'Inspirações', `Vídeos e perfis que você salva como referência para ${N} se inspirar. Nada salvo ainda.`],
-    ['integracoes', 'Integrações', `Conecte o TikTok, o Instagram e outras ferramentas para ${N} trabalhar.`],
-  ];
-  const ponto = { memoria: !marca, integracoes: !redesConectadas };
-  const item = ([id, t]) => `<button class="am-item${id === 'agente' ? ' on' : ''}" data-sub="${id}" type="button">${ia(id)}<span>${t}</span>${ponto[id] ? '<i class="am-ponto" title="Precisa de você"></i>' : ''}${ia('seta-d')}</button>`;
-  const tela = ([id, t, d]) => id === 'agente' ? `
-      <section class="am-tela on palco" data-tela="agente">
-        <h1 class="so-leitor">Agentes</h1>
-        <div class="palco-av" data-av="grande">${bicho(ag.forma, 'gato')}</div>
-        <div class="palco-rotulo"><div class="palco-nome" data-nome>${nome}</div>
-          <button class="editar" type="button" id="bt-editar" title="Personalizar o agente" aria-label="Personalizar o agente">${ia('editar')}</button></div>
-      </section>` : `
-      <section class="am-tela am-vazio" data-tela="${id}"><span class="am-vazio-ic">${ia(id)}</span><h2>${t}</h2><p>${d}</p></section>`;
-  const opcoes = (sel) => Object.entries(FORMAS).map(([id, [rotulo]]) =>
-    `<button type="button" class="op${id === sel ? ' on' : ''}" data-forma="${id}" aria-label="${rotulo}" aria-pressed="${id === sel}">${bicho(id)}</button>`).join('');
-  const cores = (sel) => CORES.map(([c, rotulo, o]) =>
-    `<button type="button" class="cor${c === sel ? ' on' : ''}" data-cor="${c}" data-olho="${o || '#fff'}" data-contorno="${contornoDe(c)}" data-sombra="${sombraDe(c)}" style="background:${c}" aria-label="${rotulo}" aria-pressed="${c === sel}"></button>`).join('');
-  return `
-    <div class="trilha"><a class="voltar" href="${inicio}" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7-5 5 5 5"/></svg></a><span class="ws">${ws}</span>${ic('seta')}<b>Agentes</b><button class="bt-novo" id="bt-novo" type="button"><span aria-hidden="true">+</span> Novo</button></div>
-    <div class="am" style="--cor:${ag.cor};--olho:${olhoDe(ag.cor)};--contorno:${contornoDe(ag.cor)}">
-      <nav class="am-menu" aria-label="Menu do agente">
-        <button class="am-falar" type="button" data-sub="conversar"><span class="am-av" data-av="mini">${bicho(ag.forma)}</span><span>Falar com ${N}</span>${ia('busca')}</button>
-        ${MENU.map(item).join('').replace('</button>', '</button><div class="am-lista" id="am-lista" aria-label="Seus agentes"></div>')}
-      </nav>
-      <div class="am-conteudo">
-        ${MENU.map(tela).join('')}
-        <section class="am-tela am-vazio" data-tela="conversar"><span class="am-vazio-ic am-av" data-av="mini">${bicho(ag.forma)}</span><h2>Falar com ${N}</h2><p>Em breve você pede posts, ideias e respostas direto para ${N} aqui.</p></section>
-      </div>
-      <dialog class="dlg" id="dlg-agente" aria-labelledby="dlg-tit" data-forma="${ag.forma}" data-cor="${ag.cor}">
-        <form method="dialog" class="dlg-caixa" id="form-agente">
-          <div class="dlg-palco">
-            <div class="dlg-av" data-av="previa">${bicho(ag.forma, 'gato')}</div>
-            <label class="dlg-rot" for="nome-agente">Nome do agente</label>
-            <input id="nome-agente" class="dlg-nome" maxlength="24" value="${nome}" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="dlg-painel">
-            <div class="dlg-topo"><h2 id="dlg-tit">Escolha o seu agente</h2><button type="button" class="dlg-x" id="dlg-fechar" aria-label="Fechar">×</button></div>
-            <div class="ops" role="group" aria-label="Agentes">${opcoes(ag.forma)}</div>
-            <div class="cores" role="group" aria-label="Cores">${cores(ag.cor)}</div>
-            <p class="dlg-erro" id="dlg-erro" role="alert"></p>
-            <div class="dlg-acoes"><button type="button" class="bt-sec" id="dlg-cancelar">Cancelar</button><button type="submit" class="bt-pri" id="dlg-salvar">Salvar</button></div>
-          </div>
-        </form>
-      </dialog>
-      <dialog class="dlg dlg-novo" id="dlg-novo" aria-labelledby="novo-tit">
-        <form method="dialog" id="form-novo">
-          <div class="novo-topo"><h2 id="novo-tit">Criar novo agente</h2><button type="button" class="dlg-x" id="novo-fechar" aria-label="Fechar">×</button></div>
-          <div class="novo-corpo">
-            <div class="novo-av" data-av="novo"></div>
-            <input id="novo-nome" class="novo-nome" maxlength="24" placeholder="Dê um nome ao seu agente" aria-label="Nome do agente" autocomplete="off" spellcheck="false">
-            <div class="novo-ops" role="group" aria-label="Formas">${opcoes('gato')}</div>
-            <div class="novo-cores" role="group" aria-label="Cores">${cores('#6b7280')}</div>
-            <p class="dlg-erro" id="novo-erro" role="alert"></p>
-          </div>
-          <div class="novo-acoes"><button type="button" class="novo-bt" id="novo-cancelar">Cancelar</button><button type="submit" class="novo-bt novo-criar" id="novo-criar" disabled>Criar</button></div>
-        </form>
-      </dialog>
-      <script type="application/json" id="agentes-dados">${JSON.stringify(agentes).replace(/</g, '\\u003c')}</script>
-    </div>
-    <script>
-    (function(){
-      var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-      var bts=$$('.am [data-sub]'),telas=$$('.am-tela');
-      bts.forEach(function(b){b.addEventListener('click',function(){
-        bts.forEach(function(x){x.classList.toggle('on',x===b)});
-        telas.forEach(function(t){t.classList.toggle('on',t.dataset.tela===b.dataset.sub)});});});
-      // Olhos seguem o mouse, com suavização feita aqui (transição CSS reiniciava a cada evento e travava).
-      // Com a janela aberta só o agente dela se mexe: mexer no de trás obriga o blur do fundo a redesenhar.
-      var pedido=0,mx=innerWidth/2,my=innerHeight/2;
-      setInterval(function(){if(document.hidden)return;var dlgAberta=document.querySelector('dialog[open]');
-        (dlgAberta||document).querySelectorAll('.gato .olhos').forEach(function(o){o.classList.add('pisca');setTimeout(function(){o.classList.remove('pisca')},240);});},4500);
-      function olha(){pedido=0;var dlgAberta=document.querySelector('dialog[open]'),mexe=false;
-        (dlgAberta||document).querySelectorAll('.gato .olhos').forEach(function(o){var r=o.ownerSVGElement.getBoundingClientRect();if(!r.width)return;
-          var dx=mx-(r.left+r.width/2),dy=my-(r.top+r.height*.55),d=Math.hypot(dx,dy)||1,f=Math.min(1,d/260),
-            ax=dx/d*4*f,ay=dy/d*3*f,x=o._x||0,y=o._y||0;
-          x+=(ax-x)*.25;y+=(ay-y)*.25;if(Math.abs(ax-x)>.01||Math.abs(ay-y)>.01)mexe=true;
-          o._x=x;o._y=y;o.style.transform='translate('+x.toFixed(3)+'px,'+y.toFixed(3)+'px)';});
-        if(mexe)pedido=requestAnimationFrame(olha);}
-      addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;if(!pedido)pedido=requestAnimationFrame(olha);},{passive:true});
-
-      if(window.top!==window){var vt=$('.voltar');if(vt)vt.addEventListener('click',function(e){e.preventDefault();parent.postMessage('perseu:voltar',location.origin);});}
-      // Agentes da conta: a lista no menu (3 à vista, o resto em "Mostrar mais") e o escolhido no palco.
-      var dados=JSON.parse($('#agentes-dados').textContent),sel=0,aberta=false;
-      var dlg=$('#dlg-agente'),am=$('.am'),nomeIn=$('#nome-agente'),erro=$('#dlg-erro'),salvar=$('#dlg-salvar'),esc={};
-      function em(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))}
-      function desenho(forma,gato){var s=dlg.querySelector('.op[data-forma="'+forma+'"] svg').cloneNode(true);s.classList.toggle('gato',!!gato);return s;}
-      function marca(r,s,attr,val){em(r,s).forEach(function(b){var on=b.dataset[attr]===val;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});}
-      function pinta(el,cor){var b=dlg.querySelector('.cor[data-cor="'+cor+'"]');el.style.setProperty('--cor',cor);el.style.setProperty('--olho',b?b.dataset.olho:'#fff');el.style.setProperty('--contorno',b?b.dataset.contorno:'none');el.style.setProperty('--sombra',b?b.dataset.sombra:'none');}
-      function lista(){
-        var box=$('#am-lista');box.replaceChildren();
-        dados.forEach(function(a,i){if(i>=3&&!aberta)return;
-          var b=document.createElement('button'),av=document.createElement('span'),t=document.createElement('span');
-          b.type='button';b.className='am-ag'+(i===sel?' on':'');b.setAttribute('aria-pressed',i===sel);
-          av.className='am-av';av.appendChild(desenho(a.forma));pinta(av,a.cor);t.textContent=a.nome;b.append(av,t);
-          b.onclick=function(){sel=i;aplica();$('.am [data-sub=agente]').click();};box.appendChild(b);});
-        if(dados.length>3){var m=document.createElement('button');m.type='button';m.className='am-mais';
-          m.textContent=aberta?'Mostrar menos':'Mostrar mais ('+(dados.length-3)+')';m.onclick=function(){aberta=!aberta;lista();};box.appendChild(m);}
-      }
-      function aplica(){
-        var a=dados[sel];
-        $$('[data-nome]').forEach(function(n){n.textContent=a.nome});
-        pinta(am,a.cor);
-        $$('[data-av=grande]').forEach(function(x){x.replaceChildren(desenho(a.forma,true))});
-        $$('[data-av=mini]').forEach(function(x){x.replaceChildren(desenho(a.forma,false))});
-        lista();
-      }
-      lista();
-
-      // Personalizar o agente do palco: nome, forma e cor.
-      function previa(){var p=dlg.querySelector('[data-av=previa]');p.replaceChildren(desenho(esc.forma,true));pinta(dlg,esc.cor);marca(dlg,'.op','forma',esc.forma);marca(dlg,'.cor','cor',esc.cor);}
-      $('#bt-editar').addEventListener('click',function(){var a=dados[sel];esc={forma:a.forma,cor:a.cor};nomeIn.value=a.nome;erro.textContent='';previa();dlg.showModal();nomeIn.select();});
-      em(dlg,'.op').forEach(function(b){b.addEventListener('click',function(){esc.forma=b.dataset.forma;previa();})});
-      em(dlg,'.cor').forEach(function(b){b.addEventListener('click',function(){esc.cor=b.dataset.cor;previa();})});
-      $('#dlg-fechar').onclick=$('#dlg-cancelar').onclick=function(){dlg.close()};
-      dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-      $('#form-agente').addEventListener('submit',function(e){
-        e.preventDefault();
-        var nome=nomeIn.value.trim(),a=dados[sel];
-        if(!nome){erro.textContent='Dê um nome ao seu agente.';nomeIn.focus();return;}
-        var novo={id:a.id,nome:nome,forma:esc.forma,cor:esc.cor};
-        function pronto(){dados[sel]=novo;aplica();dlg.close();}
-        if(${previa ? 'true' : 'false'})return pronto(); // prévia local: não salva
-        salvar.disabled=true;erro.textContent='';
-        fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({agente:novo})})
-          .then(function(r){if(!r.ok)throw 0;pronto();})
-          .catch(function(){erro.textContent='Não deu para salvar agora. Tente de novo.';})
-          .then(function(){salvar.disabled=false;});
-      });
-
-      // Criar agente: começa cinza, no formato do Perseu e sem nome.
-      var nv=$('#dlg-novo'),nvNome=$('#novo-nome'),nvCriar=$('#novo-criar'),nvErro=$('#novo-erro'),nesc={};
-      function nprev(){var p=nv.querySelector('[data-av=novo]');p.replaceChildren(desenho(nesc.forma,true));pinta(nv,nesc.cor);marca(nv,'.op','forma',nesc.forma);marca(nv,'.cor','cor',nesc.cor);}
-      $('#bt-novo').addEventListener('click',function(){nesc={forma:'gato',cor:'#6b7280'};nvNome.value='';nvErro.textContent='';nvCriar.disabled=true;nprev();nv.showModal();nvNome.focus();});
-      nvNome.addEventListener('input',function(){nvCriar.disabled=!nvNome.value.trim();});
-      em(nv,'.op').forEach(function(b){b.addEventListener('click',function(){nesc.forma=b.dataset.forma;nprev();})});
-      em(nv,'.cor').forEach(function(b){b.addEventListener('click',function(){nesc.cor=b.dataset.cor;nprev();})});
-      $('#novo-fechar').onclick=$('#novo-cancelar').onclick=function(){nv.close()};
-      nv.addEventListener('click',function(e){if(e.target===nv)nv.close()});
-      $('#form-novo').addEventListener('submit',function(e){
-        e.preventDefault();
-        var nome=nvNome.value.trim();if(!nome)return;
-        var novo={nome:nome,forma:nesc.forma,cor:nesc.cor};
-        function pronto(id){novo.id=id;dados.push(novo);lista();nv.close();}
-        if(${previa ? 'true' : 'false'})return pronto('p'+Date.now());
-        nvCriar.disabled=true;nvErro.textContent='';
-        fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({novoAgente:novo})})
-          .then(function(r){if(!r.ok)throw 0;return r.json();})
-          .then(function(j){pronto(j.id);})
-          .catch(function(){nvErro.textContent='Não deu para criar agora. Tente de novo.';nvCriar.disabled=false;});
-      });
-    })();
-    </script>`;
-}
-
-function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' }) {
+function render({ nome, foto, email, dados }) {
   dados = dados || {};
-  const agentes = pagina === 'agentes';
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
   const ws = esc(marca ? marca.nome : 'Seu projeto');
   const auto = dados.automacao || {};
@@ -307,6 +83,12 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
   ];
   const feitos = passos.filter((p) => p[1]).length;
   const proximo = passos.find((p) => !p[1]);
+  // Mascote: a pose segue o estado real da conta.
+  const [pose, fala] = redesConectadas && postsMes ? ['confiante', 'Tudo rodando. Seus posts estão no ar.']
+    : redesConectadas ? ['trabalhando', 'Preparando seus próximos posts.']
+    : !marca ? ['feliz', 'Oi! Vamos criar a sua marca?']
+    : !plano.escolhido ? ['pensando', 'Falta escolher um plano.']
+    : ['dormindo', 'Esperando você conectar o TikTok ou o Instagram.'];
 
   const pendencias = [];
   if (!redesConectadas) pendencias.push(['Conectar uma rede', 'Sem isso a Lia não consegue publicar', 'PENDENTE']);
@@ -324,23 +106,17 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
 
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
 
-  const LINKS = { inicio: base, agente: base + '/agentes' };
-  const item = (id, t, extra = '') => {
-    const ativo = id === (agentes ? 'agente' : 'inicio');
-    return `<a class="nav${ativo ? ' ativo' : ''}" href="${LINKS[id] || '#'}"${ativo ? ' aria-current="page"' : ''}>${icf(id)}<span>${t}</span>${extra}</a>`;
-  };
+  const item = (id, t, extra = '', ativo = false) =>
+    `<a class="nav${ativo ? ' ativo' : ''}" href="${ativo ? '/painel' : '#'}"${ativo ? ' aria-current="page"' : ''}>${icf(id)}<span>${t}</span>${extra}</a>`;
   const selo = (s) => `<span class="selo ${s === 'FEITO' ? 'ok' : s === 'PRÓXIMO' ? 'prox' : s === 'AGUARDANDO' ? 'esp' : ''}">${s}</span>`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR"><head>${agentes ? `
-<link rel="preload" href="/assets/fonts/yameno.otf" as="font" type="font/otf" crossorigin>` : ''}
+<html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('perseu:tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
-<title>${agentes ? 'Agentes' : 'Início'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
+<title>Início — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
 <style>
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2")}
-/* shortcut: Yameno Demo é só para uso pessoal; comprar a licença comercial (ahweproject.com) antes de lançar. */
-@font-face{font-family:Yameno;font-display:swap;src:url(/assets/fonts/yameno.otf) format("opentype")}
 :root{--fundo:#0c0c0e;--app:#141416;--app2:#18181b;--linha:#25252a;--txt:#ececef;--sub:#8c8c95;--sub2:#62626b;
   --acento:#7cc8ff;--acento-bg:rgba(124,200,255,.09);--acento-borda:rgba(124,200,255,.22);--verde:#4ade80;
   --campo:#111113;--sup:#1b1b1f;--sup2:#232327;--linha2:#2e2e34;--txt2:#c9c9cf;--txt3:#9a9aa3;--acento-txt:#061523;color-scheme:dark}
@@ -380,7 +156,6 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .nav:hover{background:var(--sup);color:var(--txt)}
 .nav .ic{width:21px;height:21px;color:#8e8e96}
 .nav.ativo{background:#2f6bf5;color:#fff;font-weight:500}
-/* Brilho rosa-roxo-azul ao entrar em Agentes; some e volta ao azul */
 .nav.ativo .ic,.nav.ativo .num{color:#fff}
 .nav .num{margin-left:auto;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
@@ -398,6 +173,12 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .cab p{margin:6px 0 0;color:var(--sub);font-size:15px}
 .cab p::first-letter{text-transform:uppercase}
 .cab{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.mascote{display:flex;align-items:center;gap:12px;min-width:0}
+.mascote img{width:88px;height:88px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--linha)}
+.mascote img.solto{width:132px;height:101px;border-radius:0;box-shadow:none;object-fit:contain}
+.balao{position:relative;max-width:260px;padding:9px 13px;border-radius:12px;background:var(--sup);border:1px solid var(--linha);color:var(--txt2);font-size:13.5px;line-height:1.4}
+.balao::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--sup);border-right:1px solid var(--linha);border-top:1px solid var(--linha);transform:rotate(45deg)}
+@media (max-width:640px){.balao{display:none}.mascote img{width:64px;height:64px}.mascote img.solto{width:84px}}
 .abas-wrap{padding:14px 22px;border-bottom:1px solid var(--linha)}
 .abas{display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--campo);border:1px solid var(--linha)}
 .abas button{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:9px;color:var(--sub);font-size:14px;transition:.15s}
@@ -455,115 +236,16 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .atalhos button{padding:6px 11px;border-radius:8px;border:1px solid var(--linha);color:var(--sub);font-size:13px;background:var(--sup)}
 .atalhos button:hover{color:var(--txt);border-color:var(--linha2)}
 .vazio{padding:22px;color:var(--sub);font-size:14px}
-/* Agentes */
-.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.am{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:22px;min-height:0}
-.am-menu{align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:20px;background:var(--app2);border:1px solid var(--linha)}
-.am-menu button{display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:12px;color:var(--txt3);font-size:15px;text-align:left;border:1px solid transparent;transition:background .15s,color .15s}
-.am-menu button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.am-menu button:hover{background:var(--sup);color:var(--txt)}
-.am-menu .ic{width:21px;height:21px}
-.am-item>.ic:last-child{width:16px;height:16px;opacity:0;transition:opacity .15s}
-.am-menu button.on{background:var(--sup);border-color:var(--linha2);color:var(--txt);font-weight:500}
-.am-item.on>.ic:last-child{opacity:.8}
-.am-falar{margin-bottom:6px}.am-falar>.ic{color:var(--sub)}
-.am-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none!important}
-.am-av svg{width:88%;height:88%}
-.am-ponto{width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none}
-.am-conteudo{min-width:0;display:flex;flex-direction:column}
-.am-tela{display:none}.am-tela.on{display:flex}
-.am-vazio{flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 22px;color:var(--sub)}
-.am-vazio h2{margin:6px 0 0;color:var(--txt);font-size:20px;font-weight:500}
-.am-vazio p{margin:0;max-width:420px;font-size:15px;line-height:1.55}
-.am-vazio-ic{width:64px;height:64px;border-radius:18px;background:var(--sup);border:1px solid var(--linha);display:grid;place-items:center;color:var(--txt2)}
-.am-vazio-ic .ic{width:28px;height:28px}.am-vazio-ic.am-av{border-radius:50%;border:0}
-@media (max-width:1000px){.am{grid-template-columns:1fr}.am-menu{align-self:stretch}}
-.palco.on{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 22px 60px;min-height:0}
-.gato{width:min(340px,58vw);height:auto;display:block}
-.palco-av,.dlg-av{position:relative;isolation:isolate}
-.palco-av::after,.dlg-av::after{content:"";position:absolute;z-index:-1;left:14%;right:14%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent);pointer-events:none}
-[data-tema=claro] .palco-av::after,[data-tema=claro] .dlg-av::after{background:radial-gradient(closest-side,rgba(16,24,40,.2),transparent)}
-.bicho{filter:var(--contorno,none)}.op .bicho{filter:var(--sombra,none)}.bicho .corpo{fill:var(--cor,#0533d6)}.bicho .arred{stroke:var(--cor,#0533d6);stroke-width:6;stroke-linejoin:round}
-.bicho .traco{fill:none;stroke:var(--cor,#0533d6);stroke-width:7;stroke-linecap:round}.bicho .olho{fill:var(--olho,#fff)}
-.palco-av{display:grid;place-items:center}
-.palco-rotulo{position:relative;display:inline-block}.palco-rotulo .editar{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px}.palco-rotulo .editar:hover{transform:translateY(calc(-50% - 1px))}
-.editar{justify-self:end;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--sub);border:1px solid var(--linha);background:var(--sup);transition:color .15s,background .15s,border-color .15s,transform .15s}
-.editar:hover{color:var(--txt);border-color:var(--linha2);transform:translateY(-1px)}.editar .ic{width:15px;height:15px}
-.dlg{padding:0;border:1px solid var(--linha);border-radius:24px;background:var(--app);color:var(--txt);width:min(860px,94vw);max-height:92vh;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
-.dlg::backdrop{background:rgba(5,6,10,.72)}
-.dlg[open]{animation:dlg-entra .22s cubic-bezier(.2,.8,.2,1)}@keyframes dlg-entra{from{opacity:0;transform:translateY(10px) scale(.98)}}
-.dlg-caixa{display:grid;grid-template-columns:minmax(0,1fr) 400px}
-.dlg-palco{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:36px 28px}
-.dlg-av svg{width:min(220px,40vw);height:auto;display:block}
-.dlg-rot{margin-top:8px;color:var(--sub);font-size:12.5px;letter-spacing:.02em}
-.dlg-nome{width:100%;max-width:320px;text-align:center;font-family:Yameno,Inter,sans-serif;font-size:40px;line-height:1.2;background:none;border:0;border-bottom:1.5px dashed var(--linha2);padding:4px 6px;outline:none;color:var(--txt)}
-.dlg-nome:focus{border-bottom-color:var(--cor)}
-.dlg-painel{display:flex;flex-direction:column;gap:16px;padding:18px;margin:12px;border-radius:20px;background:var(--app2);border:1px solid var(--linha)}
-.dlg-topo{display:flex;align-items:center;justify-content:space-between}.dlg-topo h2{margin:0;font-size:16px;font-weight:600}
-.dlg-x{width:30px;height:30px;border-radius:8px;color:var(--sub);font-size:20px;line-height:1}.dlg-x:hover{background:var(--sup);color:var(--txt)}
-.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.op{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;border:1.5px solid transparent;transition:background .15s,border-color .15s,transform .15s}
-.op:hover{background:var(--sup);transform:translateY(-2px)}.op.on{background:var(--sup);border-color:var(--txt3)}
-.op svg{width:74%;height:74%}
-.cores{display:flex;justify-content:space-between;gap:4px;padding-top:14px;border-top:1px solid var(--linha)}
-.cor{flex:0 0 20px;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .15s}
-.cor:hover{transform:scale(1.12)}.cor.on{box-shadow:0 0 0 2px var(--app2),0 0 0 4px var(--txt2)}
-.dlg-erro{margin:0;color:#f87171;font-size:13px}.dlg-erro:empty{display:none}
-/* Lista de agentes no menu e botão Novo */
-.bt-novo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:11px;color:#fff;font-size:14px;font-weight:600;
-  background:linear-gradient(120deg,#f05bd8 0%,#c26cf5 45%,#8b7cf8 75%,#9fb4ff 100%);box-shadow:0 6px 18px -6px rgba(194,108,245,.65),inset 0 1px 0 rgba(255,255,255,.25);transition:filter .15s,transform .15s}
-.bt-novo:hover{filter:brightness(1.08);transform:translateY(-1px)}.bt-novo span{font-size:18px;font-weight:400;line-height:1}
-.am-lista{display:flex;flex-direction:column;gap:2px;padding:2px 0 6px 18px}.am-lista:empty{display:none}
-.am-item[data-sub=agente]:not(.on)+.am-lista{display:none}
-.am-item[data-sub=agente].on>.ic:last-child{transform:rotate(90deg)}.am-item>.ic:last-child{transition:opacity .15s,transform .2s}
-.am-menu .am-ag{gap:10px;padding:6px 10px;font-size:14px}.am-ag .am-av{width:26px;height:26px}
-.am-menu .am-ag.on{background:none;border-color:transparent;color:var(--txt)}.am-menu .am-ag.on span:last-child{font-weight:600}
-.am-menu .am-mais{padding:6px 10px;font-size:13px;color:var(--sub)}
-/* Criar novo agente */
-.dlg-novo{width:min(440px,94vw);border-radius:20px;background:var(--app2)}
-.novo-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 14px 18px;border-bottom:1px solid var(--linha)}
-.novo-topo h2{margin:0;font-size:17px;font-weight:600}
-.novo-corpo{display:flex;flex-direction:column;align-items:center;padding:30px 18px 26px}
-.novo-av{height:112px;display:grid;place-items:center}.novo-av svg.gato{width:112px}
-.novo-nome{margin-top:26px;width:100%;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--linha2);background:transparent;color:var(--txt);text-align:center;font:inherit;font-size:14px;outline:none}
-.novo-nome::placeholder{color:var(--sub)}.novo-nome:focus{border-color:var(--txt3)}
-.novo-ops{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;max-width:290px;margin-top:28px}
-.novo-ops .op{width:46px;height:46px;border-radius:50%}.novo-ops .op:hover{background:none}.novo-ops .op.on{background:none;border-color:var(--txt3)}
-.novo-ops .op svg{width:88%;height:88%}
-.novo-cores{display:grid;grid-template-columns:repeat(6,24px);gap:16px;margin-top:26px}.novo-cores .cor{width:24px;height:24px}
-.novo-cores .cor.on{box-shadow:0 0 0 2px var(--app2),0 0 0 4px var(--txt2)}
-.novo-corpo .dlg-erro{margin-top:14px}
-.novo-acoes{display:flex;justify-content:flex-end;gap:8px;padding:12px;border-top:1px solid var(--linha)}
-.novo-bt{height:34px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:500;color:var(--txt);border:1px solid var(--linha2)}
-.novo-bt:hover{background:var(--sup)}
-.novo-criar{border-color:transparent;background:var(--txt);color:var(--app2)}.novo-criar:hover{background:var(--txt);filter:brightness(.92)}
-.novo-criar:disabled{background:var(--sup);color:var(--sub);filter:none;cursor:default}
-.dlg-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:auto}
-.bt-sec,.bt-pri{height:38px;padding:0 16px;border-radius:10px;font-weight:500}
-.bt-sec{color:var(--txt2);border:1px solid var(--linha)}.bt-sec:hover{background:var(--sup)}
-.bt-pri{background:#2f6bf5;color:#fff}.bt-pri:hover{filter:brightness(1.1)}.bt-pri:disabled{opacity:.6}
-@media (max-width:760px){.dlg-caixa{grid-template-columns:1fr}.dlg-palco{padding:24px 18px 0}}
-.palco-nome{font-family:Yameno,Inter,sans-serif;font-weight:400;font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:-.02em;color:var(--txt)}
-.gato .olhos{will-change:transform}
-.gato .olho{transform-box:fill-box;transform-origin:center}.gato .olhos.pisca .olho{animation:pisca .22s ease-in-out}
-@keyframes pisca{50%{transform:scaleY(.1)}}
-@media (prefers-reduced-motion:reduce){.gato .olhos.pisca .olho{animation:none}}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
 @media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0}}
-/* Agentes: a página fica pronta num iframe escondido fora da tela e só desliza no clique (animação só de transform, na GPU). */
-.camada-ag{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--fundo);transform:translate3d(100%,0,0);will-change:transform;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.camada-ag.aberta{transform:translate3d(0,0,0)}
-.app.cheia{grid-template-columns:minmax(0,1fr)}.app.cheia .lado{display:none}
-.voltar{width:34px;height:34px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--txt2);border:1.5px solid var(--linha2);background:var(--sup);transition:color .15s,border-color .15s,transform .15s}
-.voltar:hover{color:var(--txt);border-color:var(--txt3);transform:translateX(-2px)}.voltar svg{width:18px;height:18px}
 </style></head>
 <body>
-<div class="app${agentes ? ' cheia' : ''}">
+<div class="app">
   <aside class="lado">
-    <a class="perseu" href="/painel"><img src="/assets/perseu-icon.png" alt=""><b>Perseu</b></a>
+    <a class="perseu" href="/painel"><img src="/assets/mascote/icone.webp" alt=""><b>Perseu</b></a>
     <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
     <div class="grupo">
-      ${item('inicio', 'Início')}
+      ${item('inicio', 'Início', '', true)}
       ${item('estudio', 'Estúdio')}
     </div>
     <div class="grupo">
@@ -574,7 +256,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
       ${item('acervo', 'Acervo')}
     </div>
     <div class="grupo">
-      ${item('agente', 'Agentes')}
+      ${item('agente', 'Agente', '<span class="breve">EM BREVE</span>')}
       ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
       ${item('metricas', 'Métricas')}
     </div>
@@ -582,10 +264,9 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   </aside>
 
   <main class="principal">
-    ${agentes ? paginaAgentes({ ws, redesConectadas, marca, dados, previa: base !== '/painel', inicio: base }) : `
     <div class="trilha">${ic('inicio')}<span class="ws">${ws}</span>${ic('seta')}<b>Início</b></div>
     <div class="cab"><div><h1>Início</h1><p>${saudacao(hora)}, ${primeiro} · ${esc(dataTxt)}</p></div>
-      </div>
+      <div class="mascote"><span class="balao">${esc(fala)}</span>${pose === 'dormindo' ? '<img class="solto" src="/assets/mascote/dormindo.svg" alt="Mascote do Perseu dormindo" width="132" height="101">' : `<img src="/assets/mascote/${pose}.webp" alt="Mascote do Perseu" width="88" height="88">`}</div></div>
     <div class="abas-wrap"><div class="abas" role="tablist">
       <button class="on" data-aba="visao" role="tab">${ic('visao')}Visão geral</button>
       <button data-aba="pedidos" role="tab">${ic('pedido')}Pedidos à Lia</button>
@@ -630,7 +311,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
       <table class="tabela"><thead><tr><th>Passo</th><th>Status</th></tr></thead><tbody>
         ${passos.map((p) => `<tr><td><span class="t">${esc(p[0])}</span><span class="d">${esc(p[2])}</span></td><td>${selo(p[1] ? 'FEITO' : p === proximo ? 'PRÓXIMO' : 'PENDENTE')}</td></tr>`).join('')}
       </tbody></table>
-    </section>`}
+    </section>
   </main>
 </div>
 <script>
@@ -642,25 +323,9 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
   $$('[data-ir]').forEach(function(a){a.onclick=function(e){e.preventDefault();abre(a.dataset.ir)}});
   $$('#views .seg button').forEach(function(b){b.onclick=function(){$$('#views .seg button').forEach(function(x){x.classList.toggle('on',x===b)});$('#views').classList.toggle('trinta',b.dataset.p==='30')}});
   // Pedidos à Lia — shortcut: guardados no navegador até existir o backend do agente; depois salvar no Supabase.
-  var linkAg=$('.nav[href$="/agentes"]');
-  if(linkAg&&!$('.app.cheia')){
-    var fr=null,pronta=false,quer=false,titulo=document.title;
-    function prepara(){if(fr)return;fr=document.createElement('iframe');fr.className='camada-ag';fr.title='Agentes';fr.inert=true;fr.src=linkAg.href;
-      fr.addEventListener('load',function(){pronta=true;if(quer)abreAg();});document.body.appendChild(fr);}
-    function abreAg(){quer=false;fr.inert=false;fr.getBoundingClientRect();fr.classList.add('aberta');try{document.title=fr.contentDocument.title;fr.contentWindow.focus();}catch(e){}}
-    function fechaAg(){if(!fr)return;fr.classList.remove('aberta');fr.inert=true;document.title=titulo;linkAg.focus();}
-    linkAg.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();
-      prepara();history.pushState({agentes:1},'',linkAg.href);if(pronta)abreAg();else quer=true;});
-    addEventListener('popstate',function(e){if(e.state&&e.state.agentes){prepara();if(pronta)abreAg();else quer=true;}else fechaAg();});
-    addEventListener('message',function(e){if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||e.data!=='perseu:voltar')return;
-      if(history.state&&history.state.agentes)history.back();else fechaAg();});
-    linkAg.addEventListener('pointerenter',prepara);
-    setTimeout(prepara,1200);
-  }
   var bt=$('#bt-tema'),H=document.documentElement;
   function rotula(){var c=H.dataset.tema==='claro',t=c?'Mudar para modo escuro':'Mudar para modo claro';bt.title=t;bt.setAttribute('aria-label',t)}
   rotula();bt.onclick=function(){if(H.dataset.tema==='claro'){delete H.dataset.tema;localStorage.setItem('perseu:tema','escuro')}else{H.dataset.tema='claro';localStorage.setItem('perseu:tema','claro')}rotula()};
-  if(!$('#form-pedido'))return;
   var CH='perseu:pedidos:${esc(email)}';
   var lista=function(){try{return JSON.parse(localStorage.getItem(CH)||'[]')}catch(e){return []}};
   var escH=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -677,4 +342,4 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 </body></html>`;
 }
 
-module.exports = { render, FORMAS, CORES, agentesDe };
+module.exports = { render };

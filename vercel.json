@@ -16,10 +16,6 @@
       "destination": "/api/comecar"
     },
     {
-      "source": "/painel/agentes",
-      "destination": "/api/painel?p=agentes"
-    },
-    {
       "source": "/painel",
       "destination": "/api/painel"
     },

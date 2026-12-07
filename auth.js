@@ -166,12 +166,9 @@ async function sair(req, res) {
 
 // GET /painel — área logada (por enquanto, só a saudação).
 async function painel(req, res) {
-  // Lê a conta e o cadastro ao mesmo tempo (eram duas idas ao Supabase em fila). A leitura antecipada só vale
-  // se o mesmo token foi confirmado pelo currentUser; senão (token renovado) lê de novo com o token novo.
-  const s = readCookie(req);
-  const [cu, cedo] = await Promise.all([currentUser(req), s && s.access_token ? lerOnboarding({ token: s.access_token }) : null]);
+  const cu = await currentUser(req);
   if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
-  const ob = cedo && cedo.ok && cu.token === s.access_token ? cedo : await lerOnboarding(cu);
+  const ob = await lerOnboarding(cu);
   const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
   if (ob.ok && !(ob.linha && ob.linha.concluido_em)) return redirect(res, '/comecar', extra);
@@ -181,11 +178,8 @@ async function painel(req, res) {
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
-    // /painel/agentes (na Vercel chega como /api/painel?p=agentes)
-    pagina: new URL(req.url, 'http://x').pathname.endsWith('/agentes') || new URL(req.url, 'http://x').searchParams.get('p') === 'agentes' ? 'agentes' : 'inicio',
   });
-  // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
-  send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie ? { 'set-cookie': cu.cookie } : {}) });
+  send(res, 200, html, cu.cookie ? { 'set-cookie': cu.cookie } : {});
 }
 
 // ---- Criação de conta (onboarding) ----
@@ -231,33 +225,6 @@ async function onboardingApi(req, res) {
   if (req.method === 'GET') { const ob = await lerOnboarding(cu); return json(ob.ok ? 200 : 503, ob); }
   if (req.method !== 'POST') return json(405, {});
   const b = await readBody(req);
-  // Só os agentes: edita um (b.agente, com id) ou cria um (b.novoAgente). Junta com o que já está salvo,
-  // sem mexer no resto do passo a passo.
-  const pedido = b.agente || b.novoAgente;
-  if (pedido) {
-    const { FORMAS, CORES, agentesDe } = require('./painel');
-    const nome = String(pedido.nome || '').trim();
-    if (!nome || nome.length > 24 || !FORMAS[pedido.forma] || !CORES.some((c) => c[0] === pedido.cor)) return json(400, { erro: 'agente inválido' });
-    const ob = await lerOnboarding(cu);
-    if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const agentes = agentesDe(ob.linha.dados);
-    const novo = { nome, forma: pedido.forma, cor: pedido.cor };
-    let id;
-    if (b.novoAgente) {
-      if (agentes.length >= 20) return json(400, { erro: 'limite de agentes' });
-      id = require('crypto').randomUUID().slice(0, 8);
-      agentes.push({ id, ...novo });
-    } else {
-      const i = agentes.findIndex((a) => a.id === (pedido.id || agentes[0].id));
-      if (i < 0) return json(404, { erro: 'agente não encontrado' });
-      id = agentes[i].id;
-      agentes[i] = { id, ...novo };
-    }
-    const dados = { ...(ob.linha.dados || {}), agentes };
-    delete dados.agente;
-    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
-    return json(r.ok ? 200 : 503, { ok: r.ok, id });
-  }
   if (JSON.stringify(b.dados || {}).length > 400000) return json(413, { erro: 'dados grandes demais' });
   const r = await salvarOnboarding(cu, b);
   json(r.ok ? 200 : 503, { ok: r.ok });
