@@ -7,7 +7,7 @@
 <meta name="description" content="Entre no Perseu com o seu e-mail e a sua senha.">
 <meta name="application-name" content="Perseu">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Entrar — Perseu">
 <meta property="og:description" content="Entre no Perseu com o seu e-mail e a sua senha.">
 <meta property="og:image" content="https://useperseu.app/opengraph-image?89314318ae744194">
@@ -17,58 +17,92 @@
 <link rel="icon" href="/icon.svg?v=perseu3" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-icon.png?v=perseu3" type="image/png" sizes="180x180">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&display=swap" media="(min-width: 1024px)">
 <style>
 @font-face { font-family: "Inter"; src: url("/assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --fundo: #0a0a0a; --texto: #f2f2f2; --apagado: #a3a3a3; --campo: #171717; --borda: #2a2a2a; --erro: #ff8a8a; }
+/* Mesmas cores da landing: tinta azul-marinho, cinza azulado, azul cobalto */
+:root {
+  --fundo: #fff; --tinta: #0F1530; --texto: #3D4A6B; --apagado: #646E84; --borda: rgba(15, 21, 48, 0.1);
+  --azul: #1560C9; --erro: #D0353F;
+}
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: var(--fundo); color: var(--texto); }
+html, body { margin: 0; background: var(--fundo); color: var(--tinta); }
 body { font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 .tela { min-height: 100dvh; display: grid; }
 @media (min-width: 1024px) { .tela { grid-template-columns: 1fr 1fr; } }
-main { width: 100%; max-width: 448px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
-.marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; letter-spacing: -0.03em; text-decoration: none; }
+main { width: 100%; max-width: 432px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 20px; letter-spacing: -0.03em; text-decoration: none; color: var(--tinta); }
 .marca img { width: 24px; height: 25px; }
-h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; }
-.sub { margin: 4px 0 0; color: var(--apagado); font-size: 14px; }
+h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.03em; }
+.sub { margin: 8px 0 0; color: var(--apagado); font-size: 15px; }
 form { display: flex; flex-direction: column; gap: 16px; }
-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+label { display: block; font-size: 14px; font-weight: 500; color: var(--texto); margin-bottom: 8px; }
 input {
-  width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borda);
-  background: var(--campo); color: var(--texto); font: inherit; font-size: 16px; outline: none;
+  width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--borda);
+  background: #fff; color: var(--tinta); font: inherit; font-size: 16px; outline: none;
+  box-shadow: 0 1px 2px rgba(15, 18, 30, 0.05), 0 6px 18px -10px rgba(21, 96, 201, 0.18);
   transition: border-color .2s, box-shadow .2s;
 }
-input::placeholder { color: #737373; }
-input:focus { border-color: #525252; box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); }
+input::placeholder { color: #8A93A8; }
+input:focus { border-color: rgba(45, 132, 232, 0.55); box-shadow: 0 0 0 4px rgba(45, 132, 232, 0.14), 0 6px 18px -10px rgba(21, 96, 201, 0.18); }
+/* Preenchimento automático sem o fundo azul do navegador */
+input:-webkit-autofill { -webkit-text-fill-color: var(--tinta); box-shadow: 0 0 0 100px #F3F6FC inset; }
+input:-webkit-autofill:focus { box-shadow: 0 0 0 100px #F3F6FC inset, 0 0 0 4px rgba(45, 132, 232, 0.14); }
 input[aria-invalid="true"] { border-color: var(--erro); }
 .senha-caixa { position: relative; }
-.senha-caixa input { padding-right: 72px; }
-.ver { position: absolute; right: 6px; top: 6px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--apagado); font: inherit; font-size: 13px; cursor: pointer; }
-.ver:hover { color: var(--texto); }
+.senha-caixa input { padding-right: 84px; }
+.ver { position: absolute; right: 8px; top: 8px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--apagado); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ver:hover { color: var(--azul); background: #F3F6FC; }
 .erro { margin: 0; color: var(--erro); font-size: 13px; }
 .erro:empty { display: none; }
+/* Botão azul igual ao da landing */
 .entrar {
-  height: 48px; border: 0; border-radius: 12px; background: #f2f2f2; color: #0a0a0a; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
-  transition: transform .16s ease-out, opacity .2s;
+  margin-top: 4px; height: 52px; border: 0; border-radius: 14px; color: #fff; font: inherit; font-weight: 500; font-size: 16px; cursor: pointer;
+  background:
+    radial-gradient(101.79% 101.79% at 65.61% 81.79%, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(114.65% 114.65% at 9.73% 17.27%, #4694ED 0, #0F4DBC 100%);
+  box-shadow: 0 10px 26px -8px rgba(21, 96, 201, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset -3px -3px 4px rgba(184, 214, 248, 0.3);
+  transition: transform .16s ease-out, opacity .2s, filter .2s;
 }
-.entrar:hover { background: #fff; }
+.entrar:hover { filter: brightness(1.06); }
 .entrar:active { transform: scale(.98); }
 .entrar:disabled { opacity: .6; cursor: progress; }
-.troca { align-self: center; background: none; border: 0; color: var(--apagado); font: inherit; font-size: 13px; cursor: pointer; padding: 8px; text-decoration: underline; text-underline-offset: 3px; }
-.troca:hover { color: var(--texto); }
-.ou { display: flex; align-items: center; gap: 12px; color: #737373; font-size: 12px; }
+.troca { align-self: center; background: none; border: 0; color: var(--apagado); font: inherit; font-size: 14px; cursor: pointer; padding: 8px; }
+.troca:hover { color: var(--azul); }
+.ou { display: flex; align-items: center; gap: 12px; color: #8A93A8; font-size: 13px; }
 .ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
-.google { display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; border-radius: 12px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font-weight: 500; font-size: 15px; text-decoration: none; transition: background .2s, border-color .2s; }
-.google:hover { background: #1f1f1f; border-color: #3a3a3a; }
+.google { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 14px; border: 1px solid var(--borda); background: #fff; color: var(--tinta); font-weight: 500; font-size: 15px; text-decoration: none; box-shadow: 0 1px 2px rgba(15, 18, 30, 0.05); transition: background .2s, border-color .2s; }
+.google:hover { background: #F3F6FC; border-color: rgba(15, 21, 48, 0.16); }
 .google svg { width: 18px; height: 18px; }
-.pe { font-size: 12px; color: #737373; text-align: center; }
-.pe a { color: var(--apagado); }
+.pe { margin: 0; font-size: 12px; color: #8A93A8; text-align: center; }
+.pe a { color: var(--apagado); text-underline-offset: 2px; }
+.pe a:hover { color: var(--azul); }
 :focus-visible { outline: 2px solid #4694ED; outline-offset: 2px; }
+/* Painel da direita: o mesmo céu com colinas da hero da landing */
 aside { display: none; }
 @media (min-width: 1024px) {
   aside { display: block; padding: 16px; }
-  aside div { height: 100%; border-radius: 24px; overflow: hidden; background: #171717; }
-  aside img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ceu {
+    --h: calc(100% - 30cqw); /* onde o céu chega ao pêssego do horizonte da imagem */
+    position: relative; height: 100%; border-radius: 24px; overflow: hidden; container-type: inline-size;
+    background: linear-gradient(180deg,
+      #508efb 0, #5399fe calc(var(--h) * .11), #57a0fe calc(var(--h) * .22), #5dabfe calc(var(--h) * .33), #67b4fe calc(var(--h) * .44),
+      #77c2fd calc(var(--h) * .56), #8dcefd calc(var(--h) * .67), #aad5fd calc(var(--h) * .78), #d4ddf5 calc(var(--h) * .89), #f9e4d9 var(--h), #fbe5d5 100%);
+  }
+  .ceu img {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block;
+    -webkit-mask-image: linear-gradient(to top, #000 50%, transparent 58%);
+            mask-image: linear-gradient(to top, #000 50%, transparent 58%);
+  }
+  .ceu-txt { position: absolute; left: 0; right: 0; top: 0; padding: 64px 56px; color: #fff; text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25); }
+  .ceu-txt p:first-child {
+    margin: 0; max-width: 12ch; font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-size: clamp(44px, 4.4vw, 64px); line-height: 1.02; letter-spacing: -0.025em;
+  }
+  .ceu-txt p + p { margin: 16px 0 0; max-width: 30ch; font-size: 17px; line-height: 26px; color: rgba(255, 255, 255, 0.92); }
 }
 </style>
 <script src="/assets/login.js?v=3" defer></script>
@@ -102,7 +136,12 @@ aside { display: none; }
     <a class="google" id="google" href="/api/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com o Google</a>
     <p class="pe">Ao entrar você concorda com os <a href="/termos">Termos de uso</a> e a <a href="/privacidade">Privacidade</a>.</p>
   </main>
-  <aside aria-hidden="true"><div><img src="/onboarding/telas/login-noite.jpg" alt="" width="735" height="976" decoding="async"></div></aside>
+  <aside aria-hidden="true">
+    <div class="ceu">
+      <img src="/assets/hero-colinas.webp?v=6" alt="" width="1672" height="941" decoding="async">
+      <div class="ceu-txt"><p>Seu app no feed todo dia.</p><p>Uma semana de posts para o seu app, pronta para você aprovar.</p></div>
+    </div>
+  </aside>
 </div>
 </body>
 </html>
