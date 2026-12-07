@@ -33,6 +33,25 @@
   window.addEventListener('scroll', rolou, { passive: true });
   rolou();
 
+  /* Parallax no papel de parede da demonstração: ele desce mais devagar que a janela ao rolar */
+  var mk = $('.mk');
+  if (mk && !reduz) {
+    var parPend = false;
+    var parallax = function () {
+      parPend = false;
+      var r = mk.getBoundingClientRect(), vh = window.innerHeight;
+      // 0 quando a janela entra por baixo da tela, 1 quando sai por cima
+      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      mk.style.setProperty('--mk-par', ((p - 0.5) * 0.24 * r.height).toFixed(1) + 'px');
+    };
+    var pedeParallax = function () { if (!parPend) { parPend = true; requestAnimationFrame(parallax); } };
+    window.addEventListener('scroll', pedeParallax, { passive: true });
+    window.addEventListener('resize', pedeParallax);
+    // A janela entra com animação (deslocada para baixo); recalcula quando ela termina
+    mk.addEventListener('animationend', pedeParallax);
+    parallax();
+  }
+
   /* Gaveta (mobile) */
   var gaveta = $('#gaveta'), fundo = $('.gaveta-fundo'), abrir = $('.topo .menu-btn');
   function gav(aberta) {
