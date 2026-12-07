@@ -127,6 +127,7 @@ ul, ol { padding: 0; list-style: none; }
   transform: translateX(-80px) rotate(20deg);
   animation: brilho 5.5s ease-in-out infinite;
 }
+.js .btn:not(.na-tela)::before { animation-play-state: paused; }
 .btn::after {
   content: ""; position: absolute; inset: 1px; border-radius: inherit; z-index: 1; pointer-events: none;
   mix-blend-mode: overlay; opacity: 0;
@@ -219,9 +220,14 @@ main { display: flex; flex-direction: column; gap: 64px; }
   background-origin: content-box;
   /* Espaço abaixo da janela do app e saída suave: o fim da hero se dissolve no branco da página */
   padding-bottom: 88px;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
-          mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
 }
+/* Saída suave: véu branco nos últimos 140px (230px no desktop). Dá o mesmo resultado de uma
+   máscara, mas sem obrigar o navegador a recompor a hero inteira a cada quadro da rolagem. */
+.hero::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 140px; z-index: 20; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+}
+@media (min-width: 1024px) { .hero::after { height: 230px; } }
 @media (min-width: 1024px) {
   .hero {
     /* Céu do desktop com as mesmas cores do celular, do topo até a altura da janela do app:
@@ -230,8 +236,6 @@ main { display: flex; flex-direction: column; gap: 64px; }
       #508efb 0%, #5399fe 4.5%, #57a0fe 9%, #5dabfe 13.5%, #67b4fe 18%,
       #77c2fd 22.5%, #8dcefd 27%, #aad5fd 31.5%, #d4ddf5 36%, #f9e4d9 40.5%, #fbe5d5 100%);
     padding-bottom: 150px;
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 230px), transparent);
-            mask-image: linear-gradient(#000 calc(100% - 230px), transparent);
   }
 }
 /* Desktop: a imagem ocupa a largura da página quase no tamanho real do arquivo (esticada para cobrir
@@ -422,7 +426,7 @@ main { display: flex; flex-direction: column; gap: 64px; }
 /* Painel de vidro escuro */
 .vidro {
   background: rgba(8, 14, 32, 0.68); color: #fff; border-radius: 0.8em; overflow: hidden;
-  -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 70px rgba(0, 0, 0, 0.45);
 }
 @media (max-width: 767px) { .vidro { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
@@ -507,7 +511,7 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .chip {
   display: inline-flex; gap: 4px; align-items: center; border-radius: 110px; padding: 0 8px; vertical-align: middle;
   transform: translateY(-2px); margin-inline: -2px; background: rgba(255, 255, 255, 0.2);
-  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   box-shadow: inset 2.093px 1.951px 9.012px rgba(255, 255, 255, 0.5), inset 1.111px 1.035px 4.506px rgba(255, 255, 255, 0.5);
 }
 .card-gelo .chip { background: rgba(255, 255, 255, 0.7); box-shadow: 0 0 0 1px var(--borda-card), inset 1px 1px 4px rgba(255, 255, 255, 0.8); }
@@ -710,6 +714,7 @@ main { display: flex; flex-direction: column; gap: 64px; }
   .pecas { display: block; position: absolute; inset: 0; pointer-events: none; }
   .peca { position: absolute; animation: peca-flutua 7s ease-in-out infinite; }
   .peca-enter { animation-delay: -3.5s; }
+  .js .pecas:not(.na-tela) .peca { animation-play-state: paused; }
   @keyframes peca-flutua { 50% { translate: 0 -10px; } }
   /* Tecla: bloco fosco, claro em cima e sombra azulada embaixo */
   .tc {

@@ -27,6 +27,14 @@
   var fmt = new Intl.NumberFormat(MOEDA.locale, { style: 'currency', currency: MOEDA.currency, maximumFractionDigits: 0 });
   $$('[data-preco]').forEach(function (el) { el.textContent = fmt.format(+el.dataset.preco).replace(/ /g, ' '); });
 
+  /* Brilho dos botões: só anima os que estão na tela */
+  if ('IntersectionObserver' in window) {
+    var ioBtn = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('na-tela', e.isIntersecting); });
+    });
+    $$('.btn').forEach(function (b) { ioBtn.observe(b); });
+  } else $$('.btn').forEach(function (b) { b.classList.add('na-tela'); });
+
   /* Cabeçalho */
   var topo = $('#topo');
   var rolou = function () { topo.classList.toggle('rolou', window.scrollY > 4); };
@@ -249,7 +257,7 @@
       if (on && !pt) pt = setInterval(aperta, 4000);
       else if (!on && pt) { clearInterval(pt); pt = 0; }
     };
-    aoVer(pecas, function (v) { pv = v; pc(); });
+    aoVer(pecas, function (v) { pv = v; pecas.classList.toggle('na-tela', v); pc(); });
     document.addEventListener('visibilitychange', pc);
   }
 })();
