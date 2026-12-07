@@ -27,6 +27,7 @@
   --chip-texto: #3D4A6B;
   --superficie: #F3F6FC;
   --gelo-bg: #DCE8FB;
+  --nevoa: #DDE2EE;
   --borda-card: rgba(30, 43, 77, 0.06);
   --raio-card: 20px;
   --pad-card: 15px;
@@ -692,11 +693,9 @@ main { display: flex; flex-direction: column; gap: 64px; }
 @media (min-width: 768px) { .final { padding: 96px 0 160px; } }
 @media (min-width: 1024px) { .final { padding-bottom: 210px; } }
 .final-fundo {
-  position: absolute; inset-inline: 0; bottom: 0; z-index: 0; height: 376px; pointer-events: none;
-  background: linear-gradient(180deg, #FFFFFF 0%, #DCE8FB 37.04%);
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EAEEF6 90px, var(--nevoa) 260px);
 }
-@media (min-width: 768px) { .final-fundo { height: 520px; } }
-@media (min-width: 1024px) { .final-fundo { height: 600px; } }
 .final .wrap { position: relative; z-index: 1; }
 .final-txt { max-width: 575px; }
 @media (min-width: 768px) { .final-txt { max-width: 492px; } }
@@ -709,31 +708,59 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .pecas { display: none; }
 @media (min-width: 768px) {
   .pecas { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .peca { position: absolute; transition: transform 0.25s ease-out; }
-  .peca-icone { width: 160px; top: 40px; right: 40px; transform: rotate(-8deg); }
-  .peca-icone img { width: 100%; height: auto; filter: drop-shadow(0 24px 48px rgba(21, 96, 201, 0.35)); }
-  .peca-glifo {
-    width: 96px; height: 96px; top: -70px; right: 210px; border-radius: 26px; background: #1654D2;
-    display: grid; place-items: center; transform: rotate(10deg);
-    box-shadow: 0 24px 48px -12px rgba(21, 96, 201, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 0 rgba(3, 20, 60, 0.25);
-    transition: transform 0.25s ease-out, background-color 0.25s;
+  .peca { position: absolute; animation: peca-flutua 7s ease-in-out infinite; }
+  .peca-enter { animation-delay: -3.5s; }
+  @keyframes peca-flutua { 50% { translate: 0 -10px; } }
+  /* Tecla: bloco fosco, claro em cima e sombra azulada embaixo */
+  .tc {
+    --r: 0deg; width: 100%; aspect-ratio: 1; border-radius: 24%;
+    display: grid; place-items: center; transform: rotate(var(--r));
+    background: linear-gradient(150deg, #FBFCFE 0%, #EEF2F8 55%, #E1E6F0 100%);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.95),
+      inset -6px -8px 14px rgba(150, 165, 200, 0.28),
+      inset 6px 6px 12px rgba(255, 255, 255, 0.7),
+      0 26px 50px -14px rgba(60, 80, 140, 0.32),
+      0 8px 18px -8px rgba(60, 80, 140, 0.2);
+    transition: transform 0.25s ease-out;
   }
-  .peca-glifo img { width: 56%; height: auto; }
-  .peca-glifo.claro { background: #4694ED; }
-  .pecas.aperta .peca-icone { transform: rotate(-8deg) translateY(2px) scale(0.96); transition-duration: 0.15s; }
-  .pecas.aperta .peca-glifo { transform: rotate(10deg) translateY(2px) scale(0.96); transition-duration: 0.15s; }
+  .tc svg { width: 40%; height: 40%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* ⌘: face de vidro com borda branca acesa e halo azul */
+  .peca-cmd { width: 112px; top: 150px; left: 52%; }
+  .peca-cmd .tc {
+    --r: 14deg;
+    background: linear-gradient(150deg, rgba(250, 252, 255, 0.95), rgba(226, 236, 252, 0.9));
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.95),
+      inset -6px -8px 14px rgba(120, 150, 220, 0.22),
+      0 0 46px 6px rgba(120, 165, 255, 0.45),
+      0 26px 50px -14px rgba(50, 80, 160, 0.3);
+  }
+  .tc-face {
+    width: 74%; height: 74%; border-radius: 20%; display: grid; place-items: center;
+    border: 2.5px solid #fff;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55), rgba(205, 222, 255, 0.35) 70%);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 22px rgba(130, 175, 255, 0.55), inset 0 0 14px rgba(130, 175, 255, 0.5);
+  }
+  .tc-face svg { width: 74%; height: 74%; stroke: #fff; stroke-width: 3.6; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 8px rgba(110, 160, 255, 0.8)); }
+  /* ↵: tecla fosca, um pouco desfocada (mais longe) */
+  .peca-enter { width: 120px; top: -40px; right: 36px; filter: blur(0.6px); }
+  .peca-enter .tc { --r: -14deg; }
+  .peca-enter svg { width: 46%; height: 46%; stroke: #8E97AA; stroke-width: 2.6; }
+  .pecas.aperta .tc { transform: rotate(var(--r)) translateY(2px) scale(0.95); transition-duration: 0.15s; }
 }
 @media (min-width: 1024px) {
-  .peca-icone { width: 220px; top: 70px; right: 220px; }
-  .peca-glifo { width: 120px; height: 120px; top: -60px; right: 52px; border-radius: 32px; }
+  .peca-cmd { width: 128px; top: 170px; left: 54%; }
+  .peca-enter { width: 136px; top: -30px; right: 70px; }
 }
-@media (min-width: 1280px) { .peca-icone { width: 264px; top: 60px; right: 252px; } }
+@media (min-width: 1280px) {
+  .peca-cmd { width: 136px; }
+  .peca-enter { width: 144px; right: 40px; }
+}
 
 /* Rodapé */
-.rodape { position: relative; background: var(--gelo-bg); padding: 40px 0 20px; }
-.rodape::before { content: ""; position: absolute; left: 0; right: 0; top: -80px; height: 80px; background: linear-gradient(rgba(220, 232, 251, 0), var(--gelo-bg)); pointer-events: none; }
-@media (min-width: 1280px) { .rodape::before { top: -140px; height: 140px; } }
-.rodape::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(180deg, #E5ECF9, #CFDBF2); }
+.rodape { position: relative; background: var(--nevoa); padding: 0 0 20px; }
+.rodape .wrap { border-top: 1px solid rgba(40, 60, 110, 0.12); padding-top: 40px; }
 .rodape-in { display: flex; flex-direction: column; gap: 32px; }
 @media (min-width: 768px) { .rodape-in { flex-direction: row; justify-content: space-between; } }
 .rodape nav { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px; }

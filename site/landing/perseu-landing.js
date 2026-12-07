@@ -239,10 +239,10 @@
   /* Peças do CTA final: "pressionam" a cada 4s */
   var pecas = $('[data-pecas]');
   if (pecas && !reduz) {
-    var glifo = $('.peca-glifo', pecas), pv = false, pt = 0;
+    var pv = false, pt = 0;
     var aperta = function () {
       pecas.classList.add('aperta');
-      setTimeout(function () { pecas.classList.remove('aperta'); glifo.classList.toggle('claro'); }, 150);
+      setTimeout(function () { pecas.classList.remove('aperta'); }, 150);
     };
     var pc = function () {
       var on = pv && !document.hidden;
