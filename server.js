@@ -18,6 +18,7 @@ const routes = {
   '/api/auth/senha': require('./api/auth/senha'),
   '/api/auth/sair': require('./api/auth/sair'),
   '/painel': require('./api/painel'),
+  '/painel/agentes': require('./api/painel'),
   '/comecar': require('./api/comecar'),
   '/api/onboarding': require('./api/onboarding'),
   '/api/ler-link': require('./api/ler-link'),
@@ -32,7 +33,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.otf': 'font/otf', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
 const SPECIAL_TYPES = { 'opengraph-image': 'image/png', 'twitter-image': 'image/png' };
@@ -78,9 +79,9 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
-  if (pathname === '/painel-previa') {
+  if (pathname === '/painel-previa' || pathname === '/painel-previa/agentes') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com' }));
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina: pathname.endsWith('/agentes') ? 'agentes' : 'inicio' }));
   }
   const file = staticFile(pathname);
   if (file) return serve(res, file);
