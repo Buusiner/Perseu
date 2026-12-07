@@ -7,7 +7,7 @@
   var titulo = document.getElementById('titulo'), sub = document.getElementById('sub'), ver = f.querySelector('.ver');
   var q = new URLSearchParams(location.search);
   var criar = /criar|cadastro/.test(location.search);
-  var AVISOS = { google: 'O login com o Google está desligado. Entre com e-mail e senha.', sessao: 'A sessão expirou. Entre de novo.' };
+  var AVISOS = { google: 'Não deu para entrar com o Google. Tente de novo.', sessao: 'A sessão expirou. Entre de novo.' };
 
   function mostrarErro(msg, campo) {
     erro.textContent = msg || '';
@@ -30,6 +30,8 @@
     ver.textContent = mostra ? 'Esconder' : 'Mostrar';
     ver.setAttribute('aria-pressed', String(mostra));
   });
+  // Leva o destino (?de=) também para o login do Google.
+  if (q.get('de')) document.getElementById('google').href = '/api/auth/google?de=' + encodeURIComponent(q.get('de'));
   modo();
   if (AVISOS[q.get('erro')]) mostrarErro(AVISOS[q.get('erro')]);
 
