@@ -27,11 +27,14 @@
 <meta name="twitter:image:type" content="image/png">
 <meta name="twitter:image:width" content="1200">
 <meta name="twitter:image:height" content="630">
-<link rel="icon" href="/favicon.ico?888abe0ff6f8ac19" type="image/x-icon" sizes="16x16">
-<link rel="icon" href="/icon.svg?81280a6611f54119" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="/apple-icon.png?7d230da604813176" type="image/png" sizes="180x180">
+<link rel="icon" href="/favicon.ico?v=perseu3" type="image/x-icon" sizes="16x16">
+<link rel="icon" href="/icon.svg?v=perseu3" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-icon.png?v=perseu3" type="image/png" sizes="180x180">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/landing/perseu-landing.css?v=6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap">
+<link rel="stylesheet" href="/landing/perseu-landing.css?v=38">
 <script>document.documentElement.classList.add('js')</script>
 <script src="/landing/perseu-landing.js?v=2" defer></script>
 <script src="/assets/visita.js" defer></script>
@@ -61,12 +64,11 @@
   <div class="topo-barra">
     <div class="topo-in">
       <div class="topo-esq">
-        <a class="marca" href="#conteudo" aria-label="Perseu, início da página"><img src="/assets/perseu-icon.png" alt="" width="24" height="25">Perseu</a>
+        <a class="marca" href="#conteudo" aria-label="Perseu, início da página"><span class="marca-simbolo" aria-hidden="true"></span>Perseu</a>
         <nav class="nav" aria-label="Seções da página">
           <a href="#como-funciona">Como funciona</a>
           <a href="#agentes">Agentes</a>
           <a href="#integracoes">Integrações</a>
-          <a href="#planos">Planos</a>
           <a href="#perguntas">Perguntas</a>
         </nav>
       </div>
@@ -92,7 +94,6 @@
     <a href="#como-funciona">Como funciona</a>
     <a href="#agentes">Agentes</a>
     <a href="#integracoes">Integrações</a>
-    <a href="#planos">Planos</a>
     <a href="#perguntas">Perguntas</a>
     <a href="/ajuda">Central de ajuda</a>
     <a href="/login">Entrar</a>
@@ -129,6 +130,7 @@
     </div>
 
     <div class="mk-pista">
+      <div class="mk-janela">
       <div class="mk" role="img" aria-label="Exemplo do Perseu: a Lia monta uma semana de posts para o app Zemly, com 21 posts em 5 contas prontos para aprovar.">
         <div class="mk-palco" aria-hidden="true">
           <div class="mk-fundo"></div>
@@ -165,6 +167,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -323,53 +326,6 @@
     </div>
   </section>
 
-  <!-- Planos -->
-  <section id="planos" class="wrap" aria-labelledby="planos-titulo">
-    <div class="cab-secao">
-      <h2 id="planos-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Escolha como o Perseu trabalha com você</h2>
-      <p class="lede reveal" data-delay=".1">Ver a sua semana é grátis. Você só paga quando quiser que os agentes criem e publiquem.</p>
-    </div>
-    <div class="grade-planos">
-      <article class="card plano reveal" data-delay=".1">
-        <div class="plano-cab"><h3 class="card-titulo">Basic</h3></div>
-        <p class="preco"><span class="numero" data-preco="27">R$ 27</span><small>por conta, por mês</small></p>
-        <ul><li>Você mesmo publica</li><li>Todas as redes, calendário, métricas, MCP e acervo</li></ul>
-        <a class="btn-claro" href="/comecar">Começar</a>
-      </article>
-      <article class="card card-azul plano reveal" data-delay=".2">
-        <div class="plano-cab"><h3 class="card-titulo">Pro</h3><span>Recomendado</span></div>
-        <p class="preco"><span class="numero" data-preco="249">R$ 249</span><small>por mês</small></p>
-        <ul><li>2 contas</li><li>Modo automático: planeja a semana e publica sozinho</li><li>Cerca de 130 carrosséis por mês</li></ul>
-        <a class="btn" href="/comecar"><span class="btn-borda"></span><span>Começar</span></a>
-      </article>
-      <article class="card plano reveal" data-delay=".3">
-        <div class="plano-cab"><h3 class="card-titulo">Plus</h3></div>
-        <p class="preco"><span class="numero" data-preco="449">R$ 449</span><small>por mês</small></p>
-        <ul><li>4 contas</li><li>Modo automático</li><li>Cerca de 200 carrosséis por mês</li></ul>
-        <a class="btn-claro" href="/comecar">Começar</a>
-      </article>
-      <article class="card plano reveal" data-delay=".1">
-        <div class="plano-cab"><h3 class="card-titulo">Ultra</h3></div>
-        <p class="preco"><span class="numero" data-preco="899">R$ 899</span><small>por mês</small></p>
-        <ul><li>8 contas</li><li>Modo automático</li><li>Cerca de 420 carrosséis por mês</li></ul>
-        <a class="btn-claro" href="/comecar">Começar</a>
-      </article>
-      <article class="card plano reveal" data-delay=".2">
-        <div class="plano-cab"><h3 class="card-titulo">Agency</h3></div>
-        <p class="preco"><span class="numero" data-preco="1799">R$ 1.799</span><small>por mês</small></p>
-        <ul><li>20 contas</li><li>Modo automático</li><li>Cerca de 600 carrosséis por mês</li></ul>
-        <a class="btn-claro" href="/comecar">Começar</a>
-      </article>
-      <article class="card plano reveal" data-delay=".3">
-        <div class="plano-cab"><h3 class="card-titulo">Perseu Hosted</h3></div>
-        <p class="preco"><span class="numero" data-preco="59">R$ 59</span><small>por conta, por mês, à parte do plano</small></p>
-        <ul><li>Contas novas no TikTok e no Instagram que a nossa equipe cria e opera</li><li>Num celular de verdade no Brasil</li></ul>
-        <a class="btn-claro" href="/comecar">Começar</a>
-      </article>
-    </div>
-    <p class="nota">No anual você ganha 2 meses grátis: o Pro sai por <span data-preco="2490">R$ 2.490</span> por ano. O pagamento online (cartão e Pix) ainda não está ativo: o plano escolhido fica reservado até ele ser liberado.</p>
-  </section>
-
   <!-- Perguntas -->
   <section id="perguntas" class="faq" aria-labelledby="faq-titulo">
     <h2 id="faq-titulo" class="reveal" data-delay=".1">Perguntas frequentes</h2>
@@ -407,7 +363,7 @@
     <div class="rodape-in">
       <a class="marca" href="#conteudo" aria-label="Perseu, voltar ao início"><img src="/assets/perseu-icon.png" alt="" width="24" height="25" loading="lazy">Perseu</a>
       <nav aria-label="Rodapé">
-        <div><h2>Produto</h2><ul><li><a href="#como-funciona">Como funciona</a></li><li><a href="#agentes">Agentes</a></li><li><a href="#integracoes">Integrações</a></li><li><a href="#planos">Planos</a></li></ul></div>
+        <div><h2>Produto</h2><ul><li><a href="#como-funciona">Como funciona</a></li><li><a href="#agentes">Agentes</a></li><li><a href="#integracoes">Integrações</a></li></ul></div>
         <div><h2>Ajuda</h2><ul><li><a href="/ajuda">Central de ajuda</a></li><li><a href="#perguntas">Perguntas</a></li></ul></div>
         <div><h2>Legal</h2><ul><li><a href="/privacidade">Privacidade</a></li><li><a href="/termos">Termos</a></li></ul></div>
         <div><h2>Conta</h2><ul><li><a href="/login">Entrar</a></li><li><a href="/comecar">Começar</a></li></ul></div>

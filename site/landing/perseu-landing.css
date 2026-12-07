@@ -206,7 +206,85 @@ main { display: flex; flex-direction: column; gap: 64px; }
 @media (min-width: 1024px) { .lede { font-size: 18px; } }
 
 /* ---------- Hero ---------- */
-.hero { background-image: linear-gradient(#DCE8FB, #ECF2FD 38%, #FFFFFF 82%); }
+/* Fundo: céu com colinas brancas. Alinhado a 85% da altura para as dobras das colinas
+   aparecerem nas laterais e abaixo da janela do app. */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  /* Véu claro só no topo para suavizar o azul forte do céu; some antes das colinas */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.14) 30%, rgba(255, 255, 255, 0) 58%), #c5c8f0 url("/assets/hero-colinas.webp?v=6") center 85% / cover no-repeat;
+  /* A imagem cobre só o conteúdo da hero, sem contar o espaço de baixo. Assim ela fica no mesmo
+     tamanho de antes e não é ampliada (ampliada, ficava borrada). O espaço de baixo leva a cor
+     da borda inferior da imagem (#c5c8f0) e some no degradê. */
+  background-origin: content-box;
+  /* Espaço abaixo da janela do app e saída suave: o fim da hero se dissolve no branco da página */
+  padding-bottom: 88px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
+          mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
+}
+@media (min-width: 1024px) {
+  .hero {
+    /* Céu do desktop no mesmo tom do celular: azul médio no topo clareando até a cor
+       que a imagem tem logo acima das colinas (a imagem fica no ::before, presa embaixo). */
+    background: linear-gradient(to top, #66b7fc calc(56.28vw * 0.70), #5aa2fb calc(56.28vw * 0.70 + 260px), #508ff9 100%);
+    padding-bottom: 150px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 230px), transparent);
+            mask-image: linear-gradient(#000 calc(100% - 230px), transparent);
+  }
+}
+/* Desktop: a imagem ocupa a largura da página quase no tamanho real do arquivo (esticada para cobrir
+   a hero inteira ela ficava borrada). O topo dela, de azul escuro, some aos poucos no céu de cima.
+   56.28vw é a altura da imagem nessa largura (941/1672). */
+@media (min-width: 1024px) {
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url("/assets/hero-colinas.webp?v=6") center bottom / 100% auto no-repeat;
+    -webkit-mask-image: linear-gradient(to top, #000 calc(56.28vw * 0.64), transparent calc(56.28vw * 0.76));
+            mask-image: linear-gradient(to top, #000 calc(56.28vw * 0.64), transparent calc(56.28vw * 0.76));
+  }
+}
+/* Texto e formulário ficam por cima do céu */
+.hero-texto { position: relative; z-index: 3; }
+/* Texto branco sobre o céu, título com serifa */
+.hero h1.grad-text {
+  background: none; -webkit-text-fill-color: #fff; color: #fff;
+  font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 400; letter-spacing: -0.025em; line-height: 1.02; max-width: 15ch; font-size: 46px;
+  text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25);
+}
+@media (min-width: 640px) { .hero h1.grad-text { font-size: 60px; max-width: 16ch; } }
+@media (min-width: 1024px) { .hero h1.grad-text { font-size: 78px; max-width: 900px; } }
+.hero-sub { color: rgba(255, 255, 255, 0.92) !important; font-size: 17px; line-height: 26px; max-width: 520px; text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25); }
+.hero .apoio { color: rgba(22, 64, 132, 0.78); }
+/* No desktop o "Grátis..." fica sobre o céu azul: texto claro para continuar legível */
+@media (min-width: 1024px) { .hero .apoio { color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 12px rgba(20, 60, 140, 0.35); } }
+.hero .selo { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.hero .campo-caixa { border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 10px 40px -12px rgba(15, 60, 140, 0.45); }
+.hero .campo .btn { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 8px 28px -4px rgba(24, 92, 225, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+/* Janela do app por cima do céu */
+.mk-janela { position: relative; max-width: 1020px; margin-inline: auto; }
+.mk-janela > .mk { position: relative; z-index: 2; }
+/* Barra do topo branca enquanto está sobre o céu; volta ao normal ao rolar */
+.topo:not(.rolou) .marca,
+.topo:not(.rolou) .nav a,
+.topo:not(.rolou) .topo-dir .entrar,
+.topo:not(.rolou) .menu-btn { color: #fff; text-shadow: 0 1px 8px rgba(12, 52, 110, 0.4); }
+.topo:not(.rolou) .nav a:hover { color: rgba(255, 255, 255, 0.8); }
+/* Logo do topo: só o símbolo, sem o card azul; pega a cor do texto (branco no céu, escuro ao rolar) */
+.marca-simbolo {
+  width: 28px; height: 28px; flex: none; background-color: currentColor;
+  -webkit-mask: url("/landing/perseu-simbolo.png") center / contain no-repeat;
+  mask: url("/landing/perseu-simbolo.png") center / contain no-repeat;
+}
+.topo:not(.rolou) .marca-simbolo { filter: drop-shadow(0 1px 6px rgba(12, 52, 110, 0.35)); }
+/* Botão do topo: azul forte com brilho embaixo, como na referência */
+.topo .btn--p {
+  padding: 8px 20px; font-size: 15px; min-height: 40px; border-radius: 10px;
+  background: linear-gradient(#3D8BFF, #1E62F0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 8px 22px -4px rgba(30, 98, 240, 0.75), 0 0 34px rgba(61, 139, 255, 0.45);
+}
+.topo .btn--p .btn-borda { display: none; }
 .hero-texto { padding: 80px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .hero-bloco { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 @media (min-width: 1024px) { .hero-texto { padding-top: clamp(64px, 14.6svh, 132px); } }
@@ -285,10 +363,16 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .mk-palco { position: absolute; inset: 0; font-size: clamp(9px, 2.6cqw, 13px); }
 @media (min-width: 640px) { .mk-palco { font-size: clamp(8px, 1.42cqw, 17px); } }
 .mk-fundo {
-  position: absolute; inset: 0; background: var(--mesh);
+  position: absolute; inset: 0;
+  /* Papel de parede quente: pêssego em cima, laranja no meio, lilás embaixo, com faixas de luz na diagonal */
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255, 236, 200, 0.55) 26%, transparent 38%, rgba(255, 220, 170, 0.35) 52%, transparent 64%),
+    radial-gradient(70% 60% at 0% 100%, rgba(150, 110, 220, 0.85), transparent 70%),
+    radial-gradient(60% 55% at 100% 95%, rgba(196, 120, 200, 0.6), transparent 70%),
+    linear-gradient(170deg, #F9D9A8 0%, #F6B56E 32%, #F0904F 58%, #D9766E 80%, #A982CF 100%);
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
 }
-.mk-fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8, 20, 40, 0.35), transparent 16%); }
+.mk-fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(120, 60, 20, 0.28), transparent 14%); }
 .mk-menu {
   position: relative; display: flex; justify-content: space-between; padding: 1em 1.6em 0;
   font-size: 0.85em; color: rgba(255, 255, 255, 0.85); font-weight: 500;
