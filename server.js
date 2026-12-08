@@ -13,10 +13,10 @@ const ROOT = path.join(__dirname, 'site');
 const auth = require('./auth');
 
 const routes = {
-  '/api/auth/google': require('./api/auth/google'),
-  '/api/auth/session': require('./api/auth/session'),
-  '/api/auth/senha': require('./api/auth/senha'),
-  '/api/auth/sair': require('./api/auth/sair'),
+  '/api/auth/google': require('./api/auth/[acao]'),
+  '/api/auth/session': require('./api/auth/[acao]'),
+  '/api/auth/senha': require('./api/auth/[acao]'),
+  '/api/auth/sair': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
   '/comecar': require('./api/comecar'),

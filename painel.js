@@ -141,7 +141,8 @@ function paginaAgentes({ ws, redesConectadas, marca, dados, previa, inicio }) {
   const ponto = { memoria: !marca, integracoes: !redesConectadas };
   const item = ([id, t]) => `<button class="am-item${id === 'agente' ? ' on' : ''}" data-sub="${id}" type="button">${ia(id)}<span>${t}</span>${ponto[id] ? '<i class="am-ponto" title="Precisa de você"></i>' : ''}${ia('seta-d')}</button>`;
   const tela = ([id, t, d]) => id === 'agente' ? `
-      <section class="am-tela on palco" data-tela="agente">
+      <section class="am-tela am-vazio on" data-tela="nada"><h2>Não há nada acontecendo agora.</h2><p>Clique em um agente ao lado para abri-lo.</p></section>
+      <section class="am-tela palco" data-tela="agente">
         <h1 class="so-leitor">Agentes</h1>
         <div class="palco-av" data-av="grande">${bicho(ag.forma, 'gato')}</div>
         <div class="palco-rotulo"><div class="palco-nome" data-nome>${nome}</div>
@@ -209,7 +210,8 @@ function paginaAgentes({ ws, redesConectadas, marca, dados, previa, inicio }) {
       var bts=$$('.am [data-sub]'),telas=$$('.am-tela');
       bts.forEach(function(b){b.addEventListener('click',function(){
         bts.forEach(function(x){x.classList.toggle('on',x===b)});
-        telas.forEach(function(t){t.classList.toggle('on',t.dataset.tela===b.dataset.sub)});});});
+        mostra(b.dataset.sub==='agente'?'nada':b.dataset.sub);});});
+      function mostra(id){telas.forEach(function(t){t.classList.toggle('on',t.dataset.tela===id)});}
       // Olhos seguem o mouse, com suavização feita aqui (transição CSS reiniciava a cada evento e travava).
       // Com a janela aberta só o agente dela se mexe: mexer no de trás obriga o blur do fundo a redesenhar.
       var pedido=0,mx=innerWidth/2,my=innerHeight/2;
@@ -266,7 +268,7 @@ function paginaAgentes({ ws, redesConectadas, marca, dados, previa, inicio }) {
       // Agentes da conta: a lista no menu (3 à vista, o resto em "Mostrar mais") e o escolhido no palco.
       var dados=JSON.parse($('#agentes-dados').textContent),sel=${ativo},aberta=${ativo >= 3 ? 'true' : 'false'};
       // Escolher um agente: troca o palco e o "Falar com" e grava a escolha na conta (sem esperar a resposta).
-      function escolhe(i){sel=i;aplica();$('.am [data-sub=agente]').click();
+      function escolhe(i){sel=i;aplica();$('.am [data-sub=agente]').click();mostra('agente');
         if(!${previa ? 'true' : 'false'})fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({agenteAtivo:{id:dados[i].id}})}).catch(function(){});}
       // Nome: até 10 letras ou números (com acento), sem espaço nem símbolo.
       var NOME_OK=/^[\\p{L}\\p{N}]{1,10}$/u;
