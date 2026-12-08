@@ -88,6 +88,7 @@ aside { display: none; }
   .ceu {
     --h: calc(100% - 30cqw); /* onde o céu chega ao pêssego do horizonte da imagem */
     position: relative; height: 100%; border-radius: 24px; overflow: hidden; container-type: inline-size;
+    display: flex; flex-direction: column;
     background: linear-gradient(180deg,
       #508efb 0, #5399fe calc(var(--h) * .11), #57a0fe calc(var(--h) * .22), #5dabfe calc(var(--h) * .33), #67b4fe calc(var(--h) * .44),
       #77c2fd calc(var(--h) * .56), #8dcefd calc(var(--h) * .67), #aad5fd calc(var(--h) * .78), #d4ddf5 calc(var(--h) * .89), #f9e4d9 var(--h), #fbe5d5 100%);
@@ -97,21 +98,154 @@ aside { display: none; }
     -webkit-mask-image: linear-gradient(to top, #000 50%, transparent 58%);
             mask-image: linear-gradient(to top, #000 50%, transparent 58%);
   }
-  .ceu-txt { position: absolute; left: 0; right: 0; top: 0; padding: 64px 56px; color: #fff; text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25); }
+  .ceu-txt { position: relative; padding: 64px 56px 0; color: #fff; text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25); }
   .ceu-txt p:first-child {
     margin: 0; max-width: 12ch; font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
     font-size: clamp(44px, 4.4vw, 64px); line-height: 1.02; letter-spacing: -0.025em;
   }
   .ceu-txt p + p { margin: 16px 0 0; max-width: 30ch; font-size: 17px; line-height: 26px; color: rgba(255, 255, 255, 0.92); }
+  /* Cena: a Lia abre a pasta e arrasta o vídeo para o TikTok, o Téo escreve a legenda, a Lia publica */
+  .cena { position: relative; width: min(500px, 84%); margin: clamp(28px, 5vh, 56px) auto 0; font-size: clamp(12px, 1.05vw, 15px); }
+  .palco { position: relative; padding-bottom: 6.2em; transform-origin: 0 0; }
+  .pub {
+    position: relative; border-radius: 1.4em; background: rgba(250, 251, 253, 0.95); color: #0F1530; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 30px 70px -20px rgba(25, 60, 140, 0.45), 0 8px 24px -12px rgba(25, 60, 140, 0.25);
+  }
+  .pub-topo { display: flex; align-items: center; justify-content: space-between; padding: 0.9em 1.15em; border-bottom: 1px solid rgba(15, 21, 48, 0.08); }
+  .pub-app { display: inline-flex; align-items: center; gap: 0.6em; font-weight: 500; font-size: 1.05em; color: #3D4A6B; }
+  .pub-app i { width: 1.7em; height: 1.7em; border-radius: 0.45em; background: #111; display: grid; place-items: center; }
+  .pub-app svg { width: 1.05em; height: 1.05em; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-x { width: 1.2em; height: 1.2em; fill: none; stroke: #8A93A8; stroke-width: 2; stroke-linecap: round; }
+  .pub-aviso {
+    position: absolute; left: 50%; top: -1.3em; z-index: 7; margin: 0; display: flex; align-items: center; gap: 0.5em; white-space: nowrap;
+    padding: 0.45em 0.9em 0.45em 0.5em; border-radius: 99px; background: #0F1530; color: #fff; font-size: 0.9em; font-weight: 500;
+    box-shadow: 0 10px 24px -8px rgba(15, 21, 48, 0.5); opacity: 0; translate: -50% 40%; scale: 0.9; transition: opacity 0.35s, translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2), scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .pub-aviso i { width: 1.4em; height: 1.4em; border-radius: 50%; background: #16A34A; display: grid; place-items: center; }
+  .pub-aviso svg { width: 0.95em; height: 0.95em; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-aviso.on { opacity: 1; translate: -50% 0; scale: 1; }
+  .pub-corpo { display: grid; grid-template-columns: 34% 1fr; gap: 1.15em; padding: 1.15em; }
+  /* Área do vídeo: vazia (tracejada), recebendo (azul) e com o vídeo */
+  .pub-video { position: relative; aspect-ratio: 9 / 16; border-radius: 0.8em; overflow: hidden; }
+  .pub-vazio {
+    position: absolute; inset: 0; border-radius: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6em;
+    padding: 1em; text-align: center; font-size: 0.85em; line-height: 1.3; color: #646E84;
+    border: 1.5px dashed rgba(15, 21, 48, 0.18); background: #F3F6FC; transition: border-color 0.25s, background-color 0.25s, color 0.25s, scale 0.25s;
+  }
+  .pub-vazio svg { width: 1.8em; height: 1.8em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-video.alvo .pub-vazio { border-color: #2D84E8; background: #E6F0FD; color: #1560C9; scale: 1.03; }
+  .pub-midia { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s; }
+  .pub-video.tem .pub-midia { opacity: 1; }
+  .pub-midia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pub-play { position: absolute; left: 50%; top: 50%; width: 2.6em; height: 2.6em; translate: -50% -50%; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+  .pub-play::after { content: ""; position: absolute; left: 54%; top: 50%; translate: -50% -50%; border-left: 0.75em solid #fff; border-block: 0.48em solid transparent; }
+  .pub-dur { position: absolute; right: 0.5em; bottom: 0.5em; padding: 0.1em 0.45em; border-radius: 0.4em; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 0.8em; font-weight: 500; }
+  .pub-envio {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2em 0.6em 0.6em; display: grid; gap: 0.4em; color: #fff; font-size: 0.78em; font-weight: 500;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.55)); opacity: 0; transition: opacity 0.3s;
+  }
+  .pub-envio.on { opacity: 1; }
+  .pub-envio i { height: 0.35em; border-radius: 99px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+  .pub-envio b { display: block; height: 100%; width: 100%; border-radius: inherit; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+  .pub-campos { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .pub-rot { font-size: 0.85em; font-weight: 500; color: #646E84; margin-bottom: 0.4em; }
+  .pub-legenda {
+    position: relative; margin: 0 0 0.9em; min-height: 4.6em; padding: 0.6em 0.75em; border-radius: 0.7em; border: 1px solid rgba(15, 21, 48, 0.12);
+    background: #fff; font-size: 0.95em; line-height: 1.45; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pub-legenda.foco { border-color: rgba(45, 132, 232, 0.55); box-shadow: 0 0 0 3px rgba(45, 132, 232, 0.12); }
+  .pub-legenda em { font-style: normal; color: #1560C9; font-weight: 500; }
+  .pub-ph { color: #8A93A8; }
+  .pub-legenda.foco .pub-ph, .pub-legenda.escrito .pub-ph { display: none; }
+  .pub-caret { display: none; width: 1.5px; height: 1.05em; margin-left: 1px; vertical-align: -0.15em; background: #1560C9; animation: caret 1s steps(1) infinite; }
+  .pub-legenda.foco .pub-caret { display: inline-block; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .sugest {
+    position: absolute; left: 0.4em; right: 0.4em; top: calc(100% + 0.3em); z-index: 4; padding: 0.35em; border-radius: 0.7em; background: #fff;
+    box-shadow: 0 0 0 1px rgba(15, 21, 48, 0.08), 0 14px 30px -10px rgba(25, 60, 140, 0.35);
+    opacity: 0; translate: 0 -0.4em; transition: opacity 0.2s, translate 0.25s; pointer-events: none;
+  }
+  .sugest.on { opacity: 1; translate: 0 0; }
+  .sugest p { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 0.6em; padding: 0.4em 0.55em; border-radius: 0.45em; transition: background-color 0.15s; }
+  .sugest p.on { background: #E6F0FD; }
+  .sugest b { font-weight: 500; color: #0F1530; }
+  .sugest small { color: #8A93A8; font-size: 0.85em; white-space: nowrap; }
+  .pub-conta { display: flex; align-items: center; gap: 0.5em; margin: 0 0 0.9em; padding: 0.5em 0.75em; border-radius: 0.7em; border: 1px solid rgba(15, 21, 48, 0.1); background: #fff; font-size: 0.95em; }
+  .pub-conta i { width: 1.4em; height: 1.4em; border-radius: 50%; background: linear-gradient(135deg, #B8D6F8, #8B99EE); }
+  .pub-check { display: flex; align-items: center; gap: 0.5em; margin: 0; font-size: 0.95em; color: #3D4A6B; }
+  .pub-check i { width: 1.25em; height: 1.25em; border-radius: 0.35em; background: #2D84E8; display: grid; place-items: center; }
+  .pub-check svg { width: 0.95em; height: 0.95em; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pub-acoes { position: relative; display: flex; gap: 0.6em; margin-top: auto; padding-top: 1em; }
+  .pub-acoes > span { display: inline-grid; place-items: center; height: 2.6em; padding: 0 1.1em; border-radius: 0.7em; font-weight: 500; font-size: 0.95em; }
+  .pub-publicar { position: relative; background: #FE2C55; color: #fff; opacity: 0.45; box-shadow: 0 6px 16px -6px rgba(254, 44, 85, 0.6); transition: transform 0.15s ease-out, background-color 0.3s, opacity 0.3s, box-shadow 0.3s; }
+  .pub-publicar.pronto { opacity: 1; }
+  .pub-publicar b { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 0.4em; font-weight: 500; opacity: 0; transition: opacity 0.2s; }
+  .pub-publicar b:first-child { opacity: 1; }
+  .pub-publicar.enviando b:first-child, .pub-publicar.feito b:first-child { opacity: 0; }
+  .pub-publicar.enviando b:nth-child(2), .pub-publicar.feito b:nth-child(3) { opacity: 1; }
+  .pub-publicar.feito { background: #16A34A; box-shadow: 0 6px 16px -6px rgba(22, 163, 74, 0.55); }
+  .pub-publicar.aperta { transform: scale(0.94); }
+  .pub-publicar svg { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .giro { width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; animation: giro 0.7s linear infinite; }
+  @keyframes giro { to { rotate: 360deg; } }
+  .pub-rascunho { border: 1px solid rgba(15, 21, 48, 0.12); color: #3D4A6B; background: #fff; }
+  .pub-pe { margin: 0; padding: 0.75em 1.15em; border-top: 1px solid rgba(15, 21, 48, 0.08); font-size: 0.85em; color: #8A93A8; }
+  /* Pasta e janela de arquivos */
+  .pasta { position: absolute; right: 7%; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2em; transition: scale 0.2s; }
+  .pasta svg { width: 4.4em; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(25, 60, 140, 0.35)); }
+  .pasta-frente { transform-origin: 50% 100%; transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  .pasta.aberta .pasta-frente { transform: skewX(-10deg) scaleY(0.86); }
+  .pasta.aperta { scale: 0.92; }
+  .pasta small { padding: 0.1em 0.6em; border-radius: 0.4em; background: rgba(255, 255, 255, 0.8); color: #0F1530; font-size: 0.8em; font-weight: 500; }
+  .janela {
+    position: absolute; right: 2%; bottom: 5.4em; z-index: 5; width: 64%; border-radius: 1em; overflow: hidden;
+    background: rgba(250, 251, 253, 0.97); box-shadow: 0 0 0 1px rgba(15, 21, 48, 0.06), 0 30px 60px -18px rgba(25, 60, 140, 0.5);
+    transform-origin: 82% 115%; opacity: 0; scale: 0.15; visibility: hidden;
+  }
+  .janela-topo { display: flex; align-items: center; gap: 0.35em; padding: 0.6em 0.8em; border-bottom: 1px solid rgba(15, 21, 48, 0.07); font-size: 0.85em; color: #3D4A6B; }
+  .janela-topo i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #E4E7EE; }
+  .janela-topo span { margin-left: 0.5em; font-weight: 500; }
+  .janela-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7em; padding: 0.8em; }
+  .janela-grade figure { position: relative; margin: 0; display: grid; gap: 0.35em; padding: 0.3em; border-radius: 0.6em; transition: background-color 0.2s, scale 0.2s; }
+  .janela-grade img { width: 100%; aspect-ratio: 9 / 16; height: auto; object-fit: cover; border-radius: 0.45em; display: block; transition: opacity 0.2s; }
+  .janela-grade figcaption { font-size: 0.78em; text-align: center; color: #3D4A6B; }
+  .janela-grade figure.sel { background: #E6F0FD; }
+  .janela-grade figure.sel figcaption { color: #1560C9; font-weight: 500; }
+  .janela-grade figure.sai img { opacity: 0.35; }
+  .janela-grade figure.aperta { scale: 0.95; }
+  .fantasma {
+    position: absolute; left: 0; top: 0; z-index: 6; border-radius: 0.55em; object-fit: cover; pointer-events: none; opacity: 0;
+    box-shadow: 0 24px 40px -12px rgba(15, 30, 80, 0.55), 0 0 0 2px #fff; transform-origin: 0 0;
+  }
+  /* Cursores dos agentes: seta + etiqueta em pílula com aro de vidro */
+  .cursor { position: absolute; left: 0; top: 0; z-index: 8; display: flex; align-items: flex-start; pointer-events: none; will-change: transform; }
+  .cursor svg { position: relative; width: 1.9em; height: 1.9em; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 3px 6px rgba(40, 40, 120, 0.3)); transition: scale 0.15s; transform-origin: 15% 12%; }
+  .cursor.segura svg { scale: 0.86; }
+  .cursor b {
+    margin: 1.4em 0 0 -0.2em; padding: 0.3em 0.95em; border-radius: 99px; color: #fff; font-weight: 700; font-size: 1.05em; letter-spacing: 0.04em;
+    rotate: -8deg; box-shadow: 0 0 0 0.4em rgba(255, 255, 255, 0.55), 0 10px 24px -8px rgba(40, 40, 120, 0.45);
+  }
+  .cursor .anel { position: absolute; left: -0.6em; top: -0.65em; width: 1.6em; height: 1.6em; border-radius: 50%; opacity: 0; scale: 0.3; }
+  .cursor-lia svg { fill: #8E6CF0; }
+  .cursor-lia b { background: linear-gradient(135deg, #A68BF7, #7357E6); }
+  .cursor-lia .anel { background: rgba(142, 108, 240, 0.35); }
+  .cursor-teo svg { fill: #2D84E8; }
+  .cursor-teo b { background: linear-gradient(135deg, #4FA6F5, #1560C9); rotate: 6deg; }
+  .cursor-teo .anel { background: rgba(45, 132, 232, 0.35); }
+  .cena:not(.pronta) .cursor { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .pub-caret, .giro { animation: none; } }
+  .janela { transition: opacity 0.25s, scale 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.4s; }
+  .janela.on { opacity: 1; scale: 1; visibility: visible; transition: opacity 0.25s, scale 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.12), visibility 0s; }
 }
 </style>
 <script src="/assets/login.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
+<script src="/assets/login-cena.js?v=6" defer></script>
 </head>
 <body>
 <div class="tela">
   <main>
-    <a class="marca" href="/"><img src="/assets/perseu-icon.png" alt="" width="24" height="25">Perseu</a>
+    <a class="marca" href="/"><img src="/assets/perseu-simbolo-azul.png" alt="" width="24" height="24">Perseu</a>
     <header>
       <h1 id="titulo">Entrar no Perseu</h1>
       <p class="sub" id="sub">Entre com o seu e-mail e a sua senha.</p>
@@ -140,6 +274,45 @@ aside { display: none; }
     <div class="ceu">
       <img src="/assets/hero-colinas.webp?v=6" alt="" width="1672" height="941" decoding="async">
       <div class="ceu-txt"><p>Seu app no feed todo dia.</p><p>Uma semana de posts para o seu app, pronta para você aprovar.</p></div>
+      <div class="cena" data-cena>
+        <div class="palco" data-palco>
+          <p class="pub-aviso" data-aviso><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>No ar no TikTok · @juliaorganiza</p>
+          <div class="pub">
+            <div class="pub-topo"><span class="pub-app"><i><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3-3.46"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.6"/></svg></i>Publicar no TikTok</span><svg class="pub-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="pub-corpo">
+              <div class="pub-video" data-solta>
+                <div class="pub-vazio"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>Arraste o vídeo para cá</span></div>
+                <div class="pub-midia" data-midia><img src="/landing/mini/meta-de-agua.webp" alt="" width="270" height="480" decoding="async"><span class="pub-play"></span><span class="pub-dur">0:24</span></div>
+                <div class="pub-envio" data-envio><span data-envio-txt>Enviando 0%</span><i><b data-barra></b></i></div>
+              </div>
+              <div class="pub-campos">
+                <span class="pub-rot">Legenda</span>
+                <div class="pub-legenda" data-caixa>
+                  <span data-legenda></span><i class="pub-caret"></i><span class="pub-ph">Escreva uma legenda…</span>
+                  <div class="sugest" data-sugest><p data-sugest-1><b>#hidratação</b><small>1,2 mi de vídeos</small></p><p><b>#hidratacaodiaria</b><small>84 mil</small></p><p><b>#hidrata</b><small>12 mil</small></p></div>
+                </div>
+                <span class="pub-rot">Conta</span>
+                <p class="pub-conta"><i></i>@juliaorganiza</p>
+                <p class="pub-check"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Permitir comentários</p>
+                <div class="pub-acoes"><span class="pub-publicar" data-publicar><b>Publicar</b><b><i class="giro"></i>Publicando</b><b><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Publicado</b></span><span class="pub-rascunho">Rascunho</span></div>
+              </div>
+            </div>
+            <p class="pub-pe">Feito pela Lia e pelo Téo, agentes do Perseu</p>
+          </div>
+          <div class="pasta" data-pasta><svg viewBox="0 0 64 52"><defs><linearGradient id="pasta-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DA9F6"/><stop offset="1" stop-color="#2D7FE0"/></linearGradient><linearGradient id="pasta-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD0FF"/><stop offset="1" stop-color="#5FA8F5"/></linearGradient></defs><path fill="url(#pasta-a)" d="M4 8a4 4 0 0 1 4-4h15.5l6 6H56a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path class="pasta-frente" fill="url(#pasta-b)" d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg><small>Semana 50</small></div>
+          <div class="janela" data-janela>
+            <div class="janela-topo"><i></i><i></i><i></i><span>Semana 50 · Zemly</span></div>
+            <div class="janela-grade">
+              <figure data-arquivo><img src="/landing/mini/meta-de-agua.webp" alt="" width="270" height="480" decoding="async"><figcaption>agua.mp4</figcaption></figure>
+              <figure><img src="/landing/mini/proteina.webp" alt="" width="270" height="480" decoding="async"><figcaption>proteina.mp4</figcaption></figure>
+              <figure><img src="/landing/mini/rotina-no-automatico.webp" alt="" width="270" height="480" decoding="async"><figcaption>rotina.mp4</figcaption></figure>
+            </div>
+          </div>
+          <img class="fantasma" data-fantasma src="/landing/mini/meta-de-agua.webp" alt="" width="270" height="480" decoding="async">
+          <span class="cursor cursor-lia" data-cursor-lia><i class="anel"></i><svg viewBox="0 0 24 24"><path d="M3 2.5l17 7.2-7.4 2.3-3.3 7.5z"/></svg><b>Lia</b></span>
+          <span class="cursor cursor-teo" data-cursor-teo><i class="anel"></i><svg viewBox="0 0 24 24"><path d="M3 2.5l17 7.2-7.4 2.3-3.3 7.5z"/></svg><b>Téo</b></span>
+        </div>
+      </div>
     </div>
   </aside>
 </div>

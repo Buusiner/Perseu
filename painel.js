@@ -463,7 +463,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 
 /* Lateral: Perseu no topo, cartão da conta, módulos separados por linhas, selecionado em azul cheio */
 .perseu{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
-.perseu img{width:36px;height:36px;object-fit:contain}
+.perseu img{width:36px;height:36px;object-fit:contain;filter:brightness(0) invert(1)}[data-tema=claro] .perseu img{filter:none}
 .perseu b{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .conta{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:var(--sup)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
@@ -673,7 +673,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 <body>
 <div class="app${agentes ? ' cheia' : ''}">
   <aside class="lado">
-    <a class="perseu" href="/painel"><img src="/assets/perseu-icon.png" alt=""><b>Perseu</b></a>
+    <a class="perseu" href="/painel"><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu</b></a>
     <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
     <div class="grupo">
       ${item('inicio', 'Início')}

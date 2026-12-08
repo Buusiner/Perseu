@@ -53,11 +53,11 @@ function render(dados, email) {
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem('perseu:tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=2">
 </head><body>
 <div class="app">
   <aside class="lado">
-    <div class="marca"><span class="q"><img class="pm" src="/assets/mascote/icone.webp" alt=""></span><b>Perseu</b><small>ADMIN</small></div>
+    <div class="marca"><span class="q"><img class="pm" src="/assets/perseu-simbolo-azul.png" alt=""></span><b>Perseu</b><small>ADMIN</small></div>
     <nav id="menu"></nav>
     <div class="sep"></div>
     <div class="titulo-lista">Cadastros recentes</div>

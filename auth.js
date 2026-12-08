@@ -77,14 +77,14 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0c0
 .card{width:min(440px,92vw);padding:40px 36px;border-radius:24px;background:linear-gradient(180deg,#171717,#121212);border:1px solid #262626;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);text-align:center}
 .logo{display:inline-flex;gap:10px;align-items:center;font-weight:650;font-size:18px;letter-spacing:.14em;margin-bottom:28px}
 .logo svg{width:20px;height:20px;color:#b8893f}
-.pm{display:block;object-fit:contain}.logo .pm{width:26px;height:26px}
+.pm{display:block;object-fit:contain}.logo .pm{width:26px;height:26px;filter:brightness(0) invert(1)}
 img.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:14px}
 h1{font-size:22px;margin:0 0 6px}p{margin:0 0 24px;color:#a3a3a3;font-size:14px}
 a.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:#262626;color:#f2f2f2;text-decoration:none;font-size:14px}
 a.btn:hover{background:#303030}
 ${extraCss}
 </style></head><body><div class="card">
-<div class="logo"><img class="pm" src="/assets/mascote/icone.webp" alt="">PERSEU</div>
+<div class="logo"><img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">PERSEU</div>
 ${inner}</div></body></html>`;
 }
 
@@ -174,7 +174,15 @@ async function painel(req, res) {
   const ob = cedo && cedo.ok && cu.token === s.access_token ? cedo : await lerOnboarding(cu);
   const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
-  if (ob.ok && !(ob.linha && ob.linha.concluido_em)) return redirect(res, '/comecar', extra);
+  if (ob.ok && !(ob.linha && ob.linha.concluido_em)) {
+    // Acesso livre: quem já respondeu o quiz e chegou nos planos entra direto, com o plano marcado liberado de graça.
+    if (!(require('./onboarding').ACESSO_LIVRE && ob.linha && ob.linha.passo >= 11)) return redirect(res, '/comecar', extra);
+    const dados = ob.linha.dados || {}, pl = dados.plano || {};
+    dados.plano = Object.assign({}, pl, { escolhido: pl.escolhido || pl.id || 'pro', status: 'ativo', gratis: true, liberado_em: pl.liberado_em || new Date().toISOString() });
+    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados, concluir: true });
+    if (!r.ok) { console.error('[painel] não consegui concluir a criação de conta:', r.status, JSON.stringify(r.body).slice(0, 300)); return redirect(res, '/comecar', extra); }
+    ob.linha.dados = dados;
+  }
   const m = cu.user.user_metadata || {};
   const html = require('./painel').render({
     nome: m.full_name || m.name || cu.user.email,
@@ -285,6 +293,7 @@ async function onboardingApi(req, res) {
   }
   if (JSON.stringify(b.dados || {}).length > 400000) return json(413, { erro: 'dados grandes demais' });
   const r = await salvarOnboarding(cu, b);
+  if (!r.ok) console.error('[onboarding] falha ao salvar:', r.status, JSON.stringify(r.body).slice(0, 300));
   json(r.ok ? 200 : 503, { ok: r.ok });
 }
 
@@ -301,7 +310,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50
     inset 1.5px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.2),inset 0 0 22px rgba(255,255,255,.12)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(90% 50% at 100% 100%,rgba(255,255,255,.14),transparent 50%)}
-.logo{color:#0f1d3a}.logo svg{color:#8a5a14}
+.logo{color:#0f1d3a}.logo svg{color:#8a5a14}.logo .pm{filter:none}
 h1,p,.logo{text-shadow:0 0 14px rgba(255,255,255,.75),0 1px 2px rgba(255,255,255,.6)}
 h1{color:#0b1733;font-weight:700}
 p{color:#1c2c52}

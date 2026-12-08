@@ -360,7 +360,7 @@
     var x = document.querySelector('.lp-rodape__x');
     f.innerHTML =
       '<div class="pn-wrap pn-rodape__grade">' +
-      '<div class="pn-rodape__marca"><a href="#visao-geral" class="pn-rodape__logo"><img src="/assets/mascote/icone.webp" alt="" width="36" height="36">Perseu</a>' +
+      '<div class="pn-rodape__marca"><a href="#visao-geral" class="pn-rodape__logo"><img src="/assets/perseu-simbolo-azul.png" alt="" width="36" height="36">Perseu</a>' +
       '<p>Conteúdo UGC para o seu app, escrito e publicado todo dia.</p></div>' +
       '<nav class="pn-rodape__cols" aria-label="Rodapé">' +
       '<div><h3>Perseu</h3><a href="#visao-geral">Visão geral</a><a href="#como-funciona">Conteúdo UGC</a><a href="#agentes">Agentes</a><a href="#manifesto">Manifesto</a></div>' +

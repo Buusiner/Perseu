@@ -7,9 +7,12 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- Ícones ---------- */
-  var SIMB = '<img class="pm" src="/assets/mascote/icone.webp" alt="">';
+  var SIMB = '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">';
   var SIMB_COR = SIMB;
   var I = {
+    apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.9-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.3c-.3.3-.5.7-.5 1.3v14.8c0 .6.2 1 .5 1.3l8.3-8.7zM14.1 13.4l2.6 2.7-10.3 5.9c-.5.3-1 .3-1.3.1zM14.1 10.6 5.1 1.9c.3-.2.8-.2 1.3.1l10.3 5.9zM17.9 8.6l3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-2.8-2.9z"/></svg>',
+    globo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     voltar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -57,7 +60,14 @@
   D.marca = Object.assign({ link: '', nome: '', logo: '', cores: [], tom: [], frase: '' }, D.marca || {});
   D.hosted = Object.assign({ qtd: 5, generos: ['mulher', 'homem'], idades: ['18-28'], redes: ['tiktok', 'instagram'], linhas: {}, travas: {}, frases: [], contas: [], pulou: false }, D.hosted || {});
   D.plano = Object.assign({ id: 'pro', ciclo: 'mensal', basicContas: 1 }, D.plano || {});
+  if (D.plano.id === 'agency') D.plano.id = 'ultra'; // o Agency saiu dos planos
   var passo = Math.max(1, Math.min(11, (INI.estado && INI.estado.passo) || (salvo && salvo._passo) || 1));
+  // Passos que saíram do quiz: 7 (gráfico do mês) e 10 (contas novas do Perseu Hosted).
+  // A numeração interna fica, porque o estado salvo usa esses números; a navegação pula os dois.
+  var VISIVEIS = [1, 2, 3, 4, 5, 6, 8, 9];
+  if (passo === 7) passo = 8;
+  if (passo === 10) passo = 11;
+  D.hosted.pulou = true; // sem o passo 10, ninguém pede contas Hosted na criação da conta
   var direcao = 'entra';
 
   var nomeMarca = function () { return (D.marca.nome || '').trim(); };
@@ -68,13 +78,17 @@
 
   /* ---------- Salvar ---------- */
   var tSalvar;
-  function salvar(concluir) {
+  // saindo=true só no pagehide: aí o pedido precisa de keepalive para sobreviver à troca de página.
+  // Fora disso, sem keepalive: o navegador limita a 64 KB a soma dos pedidos keepalive em andamento,
+  // e uma marca com logo (≈30 KB) fazia o segundo salvamento falhar em silêncio.
+  function salvar(concluir, saindo) {
     clearTimeout(tSalvar);
-    var corpo = { passo: passo, dados: D, concluir: !!concluir };
+    var corpo = JSON.stringify({ passo: passo, dados: D, concluir: !!concluir });
     try { localStorage.setItem('perseu:onboarding', JSON.stringify(Object.assign({}, D, { _passo: passo }))); } catch (e) {}
-    if (!INI.salvaNoServidor && !concluir) return Promise.resolve();
-    return fetch('/api/onboarding', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo), keepalive: true })
-      .catch(function () {});
+    // Sem servidor (prévia local ou tabela ausente): nunca grava, nem ao concluir. A prévia não pode mexer na conta logada.
+    if (!INI.salvaNoServidor) return Promise.resolve(true);
+    return fetch('/api/onboarding', { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: !!saindo && corpo.length < 60000 })
+      .then(function (r) { return r.ok; }, function () { return false; });
   }
   function salvarDepois() { clearTimeout(tSalvar); tSalvar = setTimeout(salvar, 600); }
   function aviso(txt) {
@@ -93,22 +107,33 @@
   function proximo() {
     if (passo === 10 && D.sub < 5) return ir(10, D.sub + 1);
     if (passo === 9 && false) return;
-    ir(Math.min(11, passo + 1), passo + 1 === 10 ? 1 : undefined);
+    var prox = passo + 1;
+    if (prox === 7) prox = 8;
+    if (prox === 10) prox = 11;
+    ir(Math.min(11, prox));
   }
   function anterior() {
     if (passo === 10 && D.sub > 1) return ir(10, D.sub - 1);
-    if (passo === 11 && D.hosted.pulou) return ir(10, 1);
-    if (passo === 11) return ir(10, 5);
-    ir(Math.max(1, passo - 1));
+    if (passo === 11) return ir(9);
+    ir(Math.max(1, passo - 1 === 7 ? 6 : passo - 1));
   }
   function concluir() {
-    salvar(true).then(function () { location.href = '/painel'; });
+    salvar(true).then(function (ok) {
+      if (ok || !INI.salvaNoServidor) { location.href = '/painel'; return; }
+      // Tenta de novo uma vez antes de avisar; sem isso, o painel mandaria a pessoa de volta para cá.
+      setTimeout(function () {
+        salvar(true).then(function (ok2) {
+          if (ok2) location.href = '/painel';
+          else aviso('Não consegui salvar agora. Confira a internet e tente de novo.');
+        });
+      }, 800);
+    });
   }
 
   /* ---------- Componentes ---------- */
   function acoes(o) {
     o = o || {};
-    return '<div class="acoes">' + (o.semVoltar ? '' : '<button class="voltar" data-a="voltar">Voltar</button>') +
+    return '<div class="acoes">' + (o.semVoltar ? '' : '<button class="voltar" data-a="voltar">Voltar</button>') + (o.extra || '') +
       '<button class="bt" id="bt-prox" data-a="' + (o.acao || 'prox') + '"' + (o.desabilitado ? ' disabled' : '') + '>' + esc(o.rotulo || 'Continuar') + I.seta + '</button></div>';
   }
   function titulo(forte, fraco) { return '<h1>' + forte + (fraco ? ' <em>' + fraco + '</em>' : '') + '</h1>'; }
@@ -145,37 +170,67 @@
       if (ICONES[a[0]]) return '<div class="app"><i style="background:#fff url(/assets/apps/' + ICONES[a[0]] + '.png) center/cover"></i><span>' + esc(a[0]) + '</span></div>';
       return '<div class="app"><i style="background:' + a[1] + ';color:' + (claro ? '#18181b' : '#fff') + (a[1] === '#fff' ? ';box-shadow:0 0 0 1px #ececf0' : '') + '">' + esc(a[2]) + '</i><span>' + esc(a[0]) + '</span></div>';
     }).join('');
-    return titulo('As pessoas pulam o que parece anúncio.', 'Por isso os apps que mais crescem aparecem em conteúdo que parece de gente.') +
-      '<div class="estudos"><div class="estudo"><b>Gente convence mais que marca.</b><p><span class="num">83%</span> confiam em recomendações de pessoas, à frente de todo tipo de anúncio.</p><small>Nielsen, Global Trust in Advertising, 2015. 30 mil pessoas em 60 países.</small></div>' +
-      '<div class="estudo"><b>Anúncio liga a defesa.</b><p>Quando percebe que estão tentando vender, a pessoa desconfia e a mensagem perde força.</p><small>Friestad e Wright, The Persuasion Knowledge Model. Journal of Consumer Research, 1994.</small></div></div>' +
-      '<div class="apps-tit">Apps que cresceram com conteúdo e criadores</div><div class="apps" id="apps">' + apps + '</div>' + acoes();
+    return titulo('Quem rola o feed pula anúncio, mas ouve recomendação.', 'Por isso o Perseu cria posts que soam como uma dica, não como propaganda.') +
+      '<div class="estudos"><div class="estudo"><b>Recomendação convence mais.</b><p><span class="num">83%</span> confiam no que amigos e conhecidos recomendam, mais do que em qualquer anúncio.</p><small>Pesquisa Nielsen com 30 mil pessoas em 60 países, 2015.</small></div>' +
+      '<div class="estudo"><b>Anúncio gera desconfiança.</b><p>Quando percebe que alguém está tentando vender, ela desconfia e presta menos atenção.</p><small>Friestad e Wright, Journal of Consumer Research, 1994.</small></div></div>' +
+      '<div class="apps-tit">Apps que cresceram com posts assim</div><div class="apps"><div class="apps-trilho"><div class="apps-grupo">' + apps + '</div><div class="apps-grupo" aria-hidden="true">' + apps + '</div></div></div>' + acoes();
   };
 
+  // Passo 4: por padrão só o link (o Perseu lê a marca sozinho); "Preencher à mão" abre o formulário
   P[4] = function () {
-    var m = D.marca;
-    var cores = m.cores.map(function (c, i) { return '<label class="cor" style="background:' + esc(c) + '"><input type="color" data-cor="' + i + '" value="' + esc(c) + '"><span class="x" data-a="tira-cor" data-v="' + i + '">×</span></label>'; }).join('');
-    var tom = ['próximo', 'direto', 'leve'].map(function (t) { return '<button class="tom' + (m.tom.indexOf(t) >= 0 ? ' sel' : '') + '" data-a="tom" data-v="' + t + '">' + t + '</button>'; }).join('');
-    return titulo('Conte da sua marca.', 'Cole o link do app e o Perseu preenche o resto. Ou só o nome, e o resto você ajusta depois.') +
-      '<label class="rotulo">Link do app (App Store, Play ou site)</label><div class="campo-bt"><input class="input" data-campo="marca.link" placeholder="https://play.google.com/store/apps/details?id=…" value="' + esc(m.link) + '"><button data-a="ler-link" id="bt-ler">Ler o link</button></div>' +
-      '<p class="dica" id="dica-link">O Perseu lê o nome, a logo, as cores e o tom de voz dele.</p>' +
-      '<div class="linha-nome"><label class="logo-up"><span class="q" id="logo-q">' + (m.logo ? '<img src="' + esc(m.logo) + '" alt="">' : esc((m.nome || 'P').charAt(0).toUpperCase())) + '</span>Subir logo<input type="file" accept="image/*" id="logo-arq" hidden></label>' +
-      '<div class="col"><label class="rotulo">Nome</label><input class="input" data-campo="marca.nome" placeholder="Ex.: Zemly" value="' + esc(m.nome) + '" maxlength="40"><p class="dica">É assim que o Perseu chama a sua marca nos posts.</p></div></div>' +
-      '<div class="bloco"><label class="rotulo">Cores</label><div class="cores">' + cores + (m.cores.length < 5 ? '<button class="chip-bt" data-a="mais-cor">' + I.mais + 'Adicionar cor</button>' : '') + '</div></div>' +
-      '<div class="bloco"><label class="rotulo">Tom de voz</label><div class="tons">' + tom + '</div></div>' +
-      '<div class="bloco"><label class="rotulo">O app em uma frase</label><textarea class="area" data-campo="marca.frase" placeholder="Ex.: Organiza seu dinheiro em 2 minutos por dia." maxlength="160">' + esc(m.frase) + '</textarea></div>' +
-      acoes({ desabilitado: !nomeMarca() });
+    var m = D.marca, manual = !!D._manual;
+    var ini = m.nome ? esc(m.nome.charAt(0).toUpperCase()) : '';
+    // Se a imagem não carregar, fica a inicial do nome
+    var q = function () { return m.logo ? '<img src="' + esc(m.logo) + '" alt="" data-i="' + ini + '" onerror="this.parentNode.textContent=this.dataset.i">' : (ini || I.mais); };
+    var opcao = function (rot) { return '<button class="bt-sec" data-a="modo4" data-v="' + (manual ? 'link' : 'manual') + '">' + rot + '</button>'; };
+    if (!manual) {
+      var caixa = D._linkOk && m.nome
+        ? '<div class="m-link m-pronto"><span class="q">' + q() + '</span>' +
+            '<div><b>' + esc(m.nome) + '</b>' + (m.frase ? '<p>' + esc(m.frase) + '</p>' : '') +
+            '<small>' + I.check + 'Lido do link' + (m.cores.length ? '<span class="pontos">' + m.cores.slice(0, 5).map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</span>' : '') + '</small></div>' +
+            '<button class="chip-bt" data-a="trocar-link">Trocar link</button></div>'
+        : '<div class="m-link"><div class="m-link-campo"><span class="ic">' + I.globo + '</span><input class="input" id="m-link" data-campo="marca.link" placeholder="Link do seu app" value="' + esc(m.link) + '" autocomplete="off" spellcheck="false">' +
+            '<button data-a="ler-link" id="bt-ler"' + (m.link.trim() ? '' : ' disabled') + '>Preencher</button></div>' +
+            '<div class="m-fontes" id="dica-link"><span>Funciona com</span><i>' + I.apple + 'App Store</i><i>' + I.play + 'Google Play</i><i>' + I.globo + 'Site</i></div></div>';
+      return titulo('Cole o link do seu app.', 'O Perseu pega o nome, a logo e as cores para a Lia usar nos posts.') + caixa +
+        acoes({ desabilitado: !nomeMarca(), extra: opcao(D._linkOk && m.nome ? 'Ajustar à mão' : 'Preencher à mão') });
+    }
+    var cores = m.cores.map(function (c, i) { return '<label class="cor" style="background:' + esc(c) + '" title="Trocar a cor"><input type="color" data-cor="' + i + '" value="' + esc(c) + '"><span class="x" data-a="tira-cor" data-v="' + i + '">×</span></label>'; }).join('');
+    var tom = [['próximo', 'Próximo'], ['direto', 'Direto'], ['leve', 'Leve']].map(function (t) { var on = m.tom.indexOf(t[0]) >= 0; return '<button class="tom' + (on ? ' sel' : '') + '" data-a="tom" data-v="' + t[0] + '" aria-pressed="' + on + '">' + (on ? I.check : '') + t[1] + '</button>'; }).join('');
+    return titulo('Conte da sua marca.', 'Preencha do seu jeito. Dá para mudar depois.') +
+      '<label class="rotulo" for="m-nome">Nome do app</label>' +
+      '<div class="m-nome"><label class="logo-up" title="Subir a logo"><span class="q" id="logo-q">' + q() + '</span><input type="file" accept="image/*" id="logo-arq" hidden></label>' +
+        '<input class="input" id="m-nome" data-campo="marca.nome" placeholder="Ex.: Zemly" value="' + esc(m.nome) + '" maxlength="40"></div>' +
+      '<p class="dica">Clique no quadrado para subir a logo.</p>' +
+      '<label class="rotulo m-esp" for="m-frase">O que o app faz</label>' +
+      '<input class="input" id="m-frase" data-campo="marca.frase" placeholder="Ex.: Organiza seu dinheiro em 2 minutos por dia." value="' + esc(m.frase) + '" maxlength="160">' +
+      '<div class="m-duas"><div><span class="rotulo">Cores</span><div class="cores">' + cores + (m.cores.length < 5 ? '<button class="cor-mais" data-a="mais-cor" title="Adicionar cor" aria-label="Adicionar cor">' + I.mais + '</button>' : '') + '</div></div>' +
+        '<div><span class="rotulo">Tom de voz</span><div class="tons">' + tom + '</div></div></div>' +
+      acoes({ desabilitado: !nomeMarca(), extra: opcao('Usar o link') });
   };
 
+  // Passo 5: a Lia monta a semana de posts da marca, um por um, ao vivo
   P[5] = function () {
-    var n = esc(nomeMarca() || 'sua marca'), c = corMarca(), f = esc(D.marca.frase || ('O principal de ' + (nomeMarca() || 'sua marca')));
-    var s = '<div class="carrossel">' +
-      '<div class="slide cheio" style="background:' + c + '"><span class="nome">' + n + '</span><div class="grande">3 motivos para conhecer ' + n + '</div><span class="pg">1/5</span></div>' +
-      '<div class="slide"><span class="n" style="color:' + c + '">1</span><b>Feito para resolver</b><p>Sem complicação, do começo ao fim.</p><span class="pg">2/5</span></div>' +
-      '<div class="slide"><span class="n" style="color:' + c + '">2</span><b>Para quem é</b><p>Para quem já procura o que você oferece.</p><span class="pg">3/5</span></div>' +
-      '<div class="slide"><span class="n" style="color:' + c + '">3</span><b>A oferta</b><p>' + f + '</p><span class="pg">4/5</span></div>' +
-      '<div class="slide cheio" style="background:' + c + '"><div class="grande" style="bottom:28px">Saiba mais no link da bio<br><span style="font-weight:600;font-size:10px">' + n + '</span></div><span class="pg">5/5</span></div></div>';
-    return titulo('Lia já começou.', 'Este é o rascunho do primeiro carrossel, com a sua marca. A versão final termina sozinha; os próximos você pede no Início.') + s +
-      '<div class="lista-check"><div><span class="circ" id="ck-lia"></span>Agente Lia escolhido</div><div><span class="circ" id="ck-teo"></span>Atendente Téo escolhido</div><div>Conectar contas depois, no Início</div></div>' + acoes();
+    var nome = nomeMarca() || 'seu app', n = esc(nome), c = corMarca();
+    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : esc(nome.charAt(0).toUpperCase());
+    var posts = [
+      ['Seg', 'Vídeo UGC', 'tiktok', 'Eu não sabia que dava para fazer isso com ' + n],
+      ['Ter', 'Reels', 'instagram', 'Testei ' + n + ' por uma semana'],
+      ['Qua', 'Vídeo UGC', 'tiktok', n + ' em 15 segundos'],
+      ['Qui', 'Story', 'instagram', 'Respondendo: ' + n + ' vale a pena?'],
+      ['Sex', 'Vídeo UGC', 'tiktok', 'O que mudou na minha rotina com ' + n],
+    ];
+    var linhas = posts.map(function (p, i) {
+      return '<li class="sp" style="--d:' + (i * 0.09) + 's"><span class="sp-dia">' + p[0] + '</span>' +
+        '<span class="sp-capa" style="--c:' + esc(c) + '"><i></i></span>' +
+        '<span class="sp-txt"><b>' + p[3] + '</b><small>' + REDE[p[2]].replace('<svg', '<svg width="11" height="11"') + p[1] + '</small></span>' +
+        '<span class="sp-st"><i class="giro"></i><em>Criando</em></span></li>';
+    }).join('');
+    return titulo('A Lia já está criando os posts de ' + n + '.', 'Ela planeja e faz os posts da semana. Você só aprova.') +
+      '<div class="semana"><header><span class="sm-logo" style="background:' + esc(c) + '">' + logo + '</span><div><b>Semana 1 · ' + n + '</b><small>5 posts no TikTok e no Instagram</small></div>' +
+        '<span class="sm-lia"><i>L</i>Lia</span></header><ul>' + linhas + '</ul>' +
+        '<footer id="sm-pe"><span class="giro"></span>A Lia está criando os posts…</footer></div>' +
+      acoes();
   };
 
   P[6] = function () {
@@ -190,14 +245,6 @@
       '<div class="celular"><div class="cel-top"><span>9:41</span><span class="ilha"></span><span class="st">▂▄▆ ▭</span></div>' + tela + '</div>' +
       '<div class="abas-cel"><button class="' + (aba === 'comentarios' ? 'on' : '') + '" data-a="aba6" data-v="comentarios">Comentários</button><button class="' + (aba === 'dms' ? 'on' : '') + '" data-a="aba6" data-v="dms">DMs</button></div>' +
       acoes({ acao: 'ativar6', rotulo: aba === 'comentarios' ? (D.automacao.comentarios ? 'Continuar' : 'Ativar automação de comentários') : (D.automacao.dms ? 'Continuar' : 'Ativar DM') });
-  };
-
-  P[7] = function () {
-    return titulo('Isso foi o primeiro dia.', 'Com os agentes, o mês inteiro sai nesse ritmo.') +
-      '<div class="grafico-box"><p class="g-tit">Um mês de posts · posts no mês</p><div class="g-nums"><div><b>450</b><span>Com os agentes</span></div><div><b class="verde">+420</b><span>A mais que à mão</span></div></div>' +
-      '<div class="g-svg" id="g7"></div>' +
-      '<div class="g-legenda"><span style="--c:#2563eb">Com os agentes: 5 contas · 3 posts por dia</span><span style="--c:#a1a1aa">Você, à mão: 1 conta · 1 post por dia</span></div>' +
-      '<p class="g-nota">E nas DMs: 720 horas respondendo no mês com o agente, contra 176 à mão.</p></div>' + acoes();
   };
 
   P[8] = function () {
@@ -353,30 +400,29 @@
 
   /* ----- Passo 11: planos ----- */
   var PLANOS = [
-    { id: 'basic', nome: 'Basic', preco: 27, por: 'por conta, por mês', cor: '#ef4470', ic: '◎', contas: 'você escolhe' },
-    { id: 'pro', nome: 'Pro', preco: 249, por: 'por mês', cor: '#f59e0b', ic: '↻', contas: '2', reco: true },
-    { id: 'plus', nome: 'Plus', preco: 449, por: 'por mês', cor: '#f97316', ic: '↻', contas: '4' },
-    { id: 'ultra', nome: 'Ultra', preco: 899, por: 'por mês', cor: '#475569', ic: '◆', contas: '8' },
-    { id: 'agency', nome: 'Agency', preco: 1799, por: 'por mês', cor: '#14b8a6', ic: 'Y', contas: '20' },
+    { id: 'basic', nome: 'Basic', preco: 27, por: 'por conta, por mês', cor: '#ef4470', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5z"/><path d="M12 14.5C12 11 9.8 9 5.5 9c0 3.8 2.2 5.5 6.5 5.5z"/></svg>', fundo: 'linear-gradient(160deg,#9fb3c8,#5f7590)', contas: 'você escolhe' },
+    { id: 'pro', nome: 'Pro', preco: 249, por: 'por mês', cor: '#f59e0b', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 5 13.5h6.5L10.5 21 19 10.5h-6.5z"/></svg>', fundo: 'linear-gradient(160deg,#5aa2f2,#0F4DBC)', contas: '2', reco: true },
+    { id: 'plus', nome: 'Plus', preco: 449, por: 'por mês', cor: '#f97316', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></svg>', fundo: 'linear-gradient(160deg,#a7a4f7,#5b55d6)', contas: '4' },
+    { id: 'ultra', nome: 'Ultra', preco: 899, por: 'por mês', cor: '#475569', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5c2.5-1 4.5-1 5-.5s.5 2.5-.5 5l-5.5 5.5-4-4z"/><path d="m9.5 10.5-3-.5-2.5 2.5 3.5 1M13.5 14.5l.5 3-2.5 2.5-1-3.5"/><path d="M6.5 17.5c-1 1-1.5 2.5-1.5 2.5s1.5-.5 2.5-1.5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>', fundo: 'linear-gradient(160deg,#4b5872,#0f1530)', contas: '8' },
   ];
   var LIN = [
     ['CONTAS'],
-    ['Contas incluídas', ['você escolhe', '2', '4', '8', '20']],
+    ['Contas incluídas', ['você escolhe', '2', '4', '8']],
     ['O QUE O AGENTE FAZ POR VOCÊ'],
-    ['Modo automático: planeja a semana e publica sozinho', [0, 1, 1, 1, 1]],
-    ['Agentes e automações', [0, 'sem limite', 'sem limite', 'sem limite', 'sem limite']],
-    ['Créditos por mês incluídos (o que limita o uso)', ['só avulso', '600', '950', '1.950', '2.700']],
-    ['Imagens geradas por mês', [0, '75', '150', '300', '750']],
-    ['Análise do app', [0, 'toda semana', 'toda semana', 'toda semana', 'toda semana']],
-    ['Pesquisas de tendência por mês', [0, '2', '4', '8', '20']],
-    ['Conversas: resposta automática 24 h e fluxos de DM', [0, 1, 1, 1, 1]],
-    ['Conversas: sugestões de resposta da IA', ['1 crédito por pedido', '500 pedidos por mês', '500 pedidos por mês', '500 pedidos por mês', '500 pedidos por mês']],
+    ['Modo automático: planeja a semana e publica sozinho', [0, 1, 1, 1]],
+    ['Agentes e automações', [0, 'sem limite', 'sem limite', 'sem limite']],
+    ['Créditos por mês incluídos (o que limita o uso)', ['só avulso', '600', '950', '1.950']],
+    ['Imagens geradas por mês', [0, '75', '150', '300']],
+    ['Análise do app', [0, 'toda semana', 'toda semana', 'toda semana']],
+    ['Pesquisas de tendência por mês', [0, '2', '4', '8']],
+    ['Conversas: resposta automática 24 h e fluxos de DM', [0, 1, 1, 1]],
+    ['Conversas: sugestões de resposta da IA', ['1 crédito por pedido', '500 pedidos por mês', '500 pedidos por mês', '500 pedidos por mês']],
     ['CRIAÇÃO'],
-    ['Carrosséis por mês (estimativa)', ['—', 'cerca de 130', 'cerca de 200', 'cerca de 420', 'cerca de 600']],
-    ['Custo por carrossel (preço do mês ÷ carrosséis)', ['—', 'cerca de R$ 1,92', 'cerca de R$ 2,25', 'cerca de R$ 2,14', 'cerca de R$ 3']],
+    ['Carrosséis por mês (estimativa)', ['—', 'cerca de 130', 'cerca de 200', 'cerca de 420']],
+    ['Custo por carrossel (preço do mês ÷ carrosséis)', ['—', 'cerca de R$ 1,92', 'cerca de R$ 2,25', 'cerca de R$ 2,14']],
     ['EM TODOS'],
-    ['Todas as redes, calendário, métricas, MCP e acervo', [1, 1, 1, 1, 1]],
-    ['Perseu Hosted, à parte (R$ 59 por conta)', ['à parte', 'à parte', 'à parte', 'à parte', 'à parte']],
+    ['Todas as redes, calendário, métricas, MCP e acervo', [1, 1, 1, 1]],
+    ['Perseu Hosted, à parte (R$ 59 por conta)', ['à parte', 'à parte', 'à parte', 'à parte']],
   ];
   function precoPlano(p) { var v = p.preco * (p.id === 'basic' ? D.plano.basicContas : 1); return D.plano.ciclo === 'anual' ? v * 10 : v; }
   P[11] = function () {
@@ -384,10 +430,10 @@
     var cab = '<tr><th></th>' + PLANOS.map(function (p) {
       var s = p.id === sel;
       var v = D.plano.ciclo === 'anual' ? Math.round(p.preco * 10 / 12) : p.preco;
-      return '<th class="' + (s ? 'sel' : '') + '">' + (p.reco ? '<span class="reco">Recomendado</span>' : '<span class="reco" style="visibility:hidden">.</span>') + '<span class="pl-ic" style="background:' + p.cor + '">' + p.ic + '</span><div class="pl-nome">' + p.nome + '</div><div class="pl-preco">' + brl(v) + '</div><div class="pl-por">' + p.por + '</div><button class="escolher' + (s ? ' on' : '') + '" data-a="plano" data-v="' + p.id + '">' + (s ? 'Escolhido' : 'Escolher') + '</button></th>';
+      return '<th class="' + (s ? 'sel' : '') + '">' + (p.reco ? '<span class="reco">Recomendado</span>' : '<span class="reco" style="visibility:hidden">.</span>') + '<span class="pl-ic" style="background:' + p.fundo + '">' + p.ic + '</span><div class="pl-nome">' + p.nome + '</div><div class="pl-preco">' + brl(v) + '</div><div class="pl-por">' + p.por + '</div><button class="escolher' + (s ? ' on' : '') + '" data-a="plano" data-v="' + p.id + '">' + (s ? 'Escolhido' : 'Escolher') + '</button></th>';
     }).join('') + '</tr>';
     var corpo = LIN.map(function (l) {
-      if (!l[1]) return '<tr class="secao"><td colspan="6">' + l[0] + '</td></tr>';
+      if (!l[1]) return '<tr class="secao"><td colspan="5">' + l[0] + '</td></tr>';
       return '<tr><td>' + l[0] + '</td>' + l[1].map(function (v, i) {
         var cel = v === 1 ? '<span class="sim">' + I.check + '</span>' : v === 0 ? '<span class="nao">' + I.x + '</span>' : esc(v);
         return '<td class="' + (PLANOS[i].id === sel ? 'sel' : '') + '">' + cel + '</td>';
@@ -396,22 +442,22 @@
     return '<div class="planos-pg"><button class="voltar-topo" data-a="voltar">' + I.voltar.replace('<svg', '<svg width="14" height="14"') + 'Voltar</button>' +
       '<h1><em>Escolha como o Perseu continua.</em> Ele cria, agenda e publica por você.</h1>' +
       '<div class="tab-planos"><div class="intro"><h2>Escolha o seu plano</h2><p>Preço por mês; no anual, 2 meses grátis. O Basic é por conta.<br>Carrosséis e custo por carrossel: estimativa.</p></div>' +
-      '<table class="tp"><colgroup><col class="c0"><col><col><col><col><col></colgroup><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></div></div>';
+      '<table class="tp"><colgroup><col class="c0"><col><col><col><col></colgroup><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></div></div>';
   };
 
   /* ---------- Prévia da direita ---------- */
   function previa() {
     var dir = $('#dir'); if (!dir) return;
-    dir.classList.toggle('rosado', passo >= 5);
     var nome = nomeMarca(), H = D.hosted;
     $('#dir-tit').textContent = passo === 11 ? '' : 'Seu Perseu até agora';
     var j = $('#janela'), ped = $('#pedido');
     if (passo === 11) { j.style.display = 'none'; pedido(); return; }
     j.style.display = ''; if (ped) ped.remove();
 
-    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="">' : (nome ? '<span style="font-size:7px;font-weight:700">' + esc(nome.charAt(0).toUpperCase()) + '</span>' : '');
+    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : (nome ? '<span style="font-size:7px;font-weight:700">' + esc(nome.charAt(0).toUpperCase()) + '</span>' : '');
     var mods = [['Estúdio', '#7c5cff'], ['Conversas', '#3b82f6'], ['Calendário e publicação', '#f0524f'], ['Quadro', '#ff5a36'], ['Contas', '#ef4470']];
     if (D.objetivo === 'dms') mods = [mods[1], mods[0]].concat(mods.slice(2));
+    var focoMods = { criar: ['Estúdio'], dms: ['Conversas'], ambos: ['Estúdio', 'Conversas'] }[D.objetivo] || [];
     var contas = '';
     if (H.contas.length && passo === 10 && D.sub >= 4 || (passo > 10 && H.contas.length && !H.pulou)) {
       contas = H.contas.slice(0, 4).map(function (c) { return '<div class="j-item">' + REDE[c.rede].replace('<svg', '<svg width="11" height="11"') + '@' + esc(c.handle) + '</div>'; }).join('') + (H.contas.length > 4 ? '<div class="j-mais">› Mais ' + (H.contas.length - 4) + ' contas novas</div>' : '');
@@ -421,43 +467,85 @@
     var agentes = passo >= 5 ? '<div class="j-item"><span class="m" style="background:#a3c25a"></span>Lia' + (passo >= 6 ? '<span class="dot"></span>' : '') + '</div><div class="j-item"><span class="m" style="background:#8b9cf7"></span>Téo' + (D.automacao.dms ? '<span class="dot"></span>' : '') + '</div>' : '<div class="j-item vazio"><span class="q"></span>Seu primeiro agente</div>';
     var pe = D.time.length ? 'Você + ' + D.time.length : 'Só você';
 
-    var lado = '<div class="j-item' + (nome ? '' : ' vazio') + '"><span class="q"' + (D.marca.logo ? '' : ' style="background:' + (nome ? corMarca() + ';color:#fff;border:0' : '') + '"') + '>' + logo + '</span>' + esc(nome || 'Seu projeto') + '</div>' +
+    var lado = '<div class="j-item proj' + (nome ? '' : ' vazio') + '"><span class="q"' + (D.marca.logo ? '' : ' style="background:' + (nome ? corMarca() + ';color:#fff;border:0' : '') + '"') + '>' + logo + '</span>' + esc(nome || 'Seu projeto') + '</div>' +
       '<div class="j-item">' + I.casa + 'Início</div><div class="j-sec">MÓDULOS</div>' +
-      mods.map(function (m) { return '<div class="j-item"><span class="m" style="background:' + m[1] + '"></span>' + m[0] + '</div>'; }).join('') +
+      mods.map(function (m) { return '<div class="j-item' + (focoMods.indexOf(m[0]) >= 0 ? ' on' : '') + '"><span class="m" style="background:' + m[1] + '"></span>' + m[0] + '</div>'; }).join('') +
       '<div class="j-mais">› Mais módulos · 4</div><div class="j-sec">CONTAS</div>' + contas + '<div class="j-sec">AGENTES</div>' + agentes +
       '<div class="j-pe"><span class="av">' + esc((INI.nome || INI.email || 'V').charAt(0).toUpperCase()) + '</span>' + pe + '</div>';
 
     var at = '';
-    if (nome && passo >= 4) at += '<div class="ativ"><span class="q">' + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '">' : '') + '</span>Você criou <b>' + esc(nome) + '</b></div>';
+    if (nome && passo >= 4) at += '<div class="ativ"><span class="q">' + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : '') + '</span>Você criou <b>' + esc(nome) + '</b></div>';
     if (nome && passo >= 5) at += '<div class="ativ"><span class="bola" style="background:' + corMarca() + '"></span><b>Brand Kit pronto</b>· ' + Math.max(1, D.marca.cores.length) + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') + ', tom ' + esc(tomTxt()) + '</div>';
     if ((passo === 10 || (passo > 10 && !H.pulou))) at += '<div class="ativ"><span class="bola" style="background:linear-gradient(135deg,#f472b6,#ef4470)"></span>O Perseu vai criar <b>' + H.qtd + ' contas</b>· TikTok e Instagram</div>';
     if (H.contas.length && ((passo === 10 && D.sub >= 4) || (passo > 10 && !H.pulou))) {
       var hs = H.contas.slice(0, 3).map(function (c) { return '@' + esc(c.handle); });
       at += '<div class="ativ"><span class="bola" style="background:linear-gradient(135deg,#f472b6,#ef4470)"></span>Contas novas <b>' + hs.slice(0, -1).join(', ') + (hs.length > 1 ? ' e ' : '') + hs[hs.length - 1] + '</b>' + (H.contas.length > 3 ? '· +' + (H.contas.length - 3) : '') + '</div>';
     }
-    if (passo >= 7) at += '<div class="trab" id="trab"><div class="cab"><span class="m"></span><b>Lia</b> Fazendo o primeiro carrossel</div><ul style="margin:0;padding:0" id="trab-l"></ul></div>';
-    var main = '<h4>Atividade</h4>' + (at || '<p>O que você fizer aqui aparece nesta linha do tempo, na hora.</p>');
+    // O Início do painel, montado com as respostas: os mesmos "Primeiros passos" que a conta vai ter
+    var focoTxt = { criar: 'Criar e postar conteúdo', dms: 'Responder DMs e comentários', ambos: 'Conteúdo e conversas' }[D.objetivo];
+    var focoCor = { criar: '#7c5cff', dms: '#3b82f6', ambos: 'linear-gradient(135deg,#7c5cff 50%,#3b82f6 50%)' }[D.objetivo];
+    var primeiro = (INI.nome || '').trim().split(/\s+/)[0];
+    var hora = new Date().getHours(), oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+    var auto = D.automacao.comentarios || D.automacao.dms;
+    var pps = [
+      ['Criar a marca', passo > 4 && !!nome, nome ? esc(nome) + (D.marca.cores.length ? ' · ' + D.marca.cores.length + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') : '') : 'Nome, cores e tom de voz', 4],
+      ['Escolher os agentes', passo > 5, passo > 5 ? 'Lia cria, Téo atende' : 'A Lia cria os posts e o Téo atende', 5],
+      ['Ligar respostas automáticas', !!auto, auto ? [D.automacao.comentarios ? 'Comentários' : '', D.automacao.dms ? 'DMs' : ''].filter(Boolean).join(' e ') + ' ligados' : 'O Téo responde por você', 6],
+      ['Chamar o time', D.time.length > 0, D.time.length ? D.time.length + ' convite' + (D.time.length > 1 ? 's' : '') : 'Quem aprova, edita ou atende', 8],
+      ['Conectar uma rede', false, passo >= 9 ? 'Logo depois de criar a conta' : 'TikTok ou Instagram', 9],
+      ['Publicar o primeiro post', false, passo >= 7 ? '<span id="pp-lia"></span>' : 'Peça o primeiro post à Lia', 7],
+    ];
+    var feitos = pps.filter(function (x) { return x[1]; }).length;
+    var lista = pps.map(function (x) {
+      return '<div class="pp' + (x[1] ? ' ok' : x[3] === passo ? ' agora' : '') + '"><i>' + I.check + '</i><b>' + x[0] + '</b><small>' + x[2] + '</small></div>';
+    }).join('');
+    var main = '<div class="ini-cab"><b>Início</b><small>' + oi + (primeiro ? ', ' + esc(primeiro) : '') +
+      (focoTxt ? '<span class="foco"><i style="background:' + focoCor + '"></i>' + focoTxt + '</span>' : '') + '</small></div>' +
+      '<div class="passos-c"><header>Primeiros passos<span>' + feitos + ' de ' + pps.length + '</span></header><div class="barra"><i style="width:' + Math.round(feitos / pps.length * 100) + '%"></i></div>' + lista + '</div>' +
+      '<h4>Atividade</h4>' + (at || '<p>O que você responder ao lado aparece aqui, na hora.</p>');
 
-    var antigoLado = $('.j-lado', j).innerHTML;
+    // Só o que é novo entra animado; o que já estava na janela fica parado
+    var SEL = '.j-item,.ativ,.foco', ja = {}, tinhaProj = !!$('.proj', j);
+    $$(SEL, j).forEach(function (e) { ja[e.outerHTML.replace(/ style="animation: none;"/, '')] = 1; });
     $('.j-lado', j).innerHTML = lado;
     $('.j-main', j).innerHTML = main;
-    if (antigoLado === lado) $$('.j-item', j).forEach(function (e) { e.style.animation = 'none'; });
+    $$(SEL, j).forEach(function (e) { if (ja[e.outerHTML] || (tinhaProj && e.classList.contains('proj'))) e.style.animation = 'none'; });
     trabalho();
   }
   var trabPasso = 0, tTrab;
+  // A Lia fazendo o primeiro carrossel, dentro do item "Publicar o primeiro post"
   function trabalho() {
-    var ul = $('#trab-l'); if (!ul) return;
-    var itens = ['Começando', 'Escolhendo o tema', 'Montando 5 slides', 'Aplicando as suas cores', 'Revisando o texto'];
-    var desenha = function () {
-      ul.innerHTML = itens.map(function (t, i) { return '<li class="' + (i < trabPasso ? 'ok' : i === trabPasso ? 'ag' : '') + '"><i></i>' + t + '</li>'; }).join('');
-      if (trabPasso >= itens.length) $('.cab', $('#trab')).innerHTML = '<span class="m"></span><b>Lia</b> Primeiro carrossel pronto';
-    };
-    desenha();
+    var el = $('#pp-lia'); if (!el) return;
+    var itens = ['Planejando a semana', 'Escrevendo os roteiros', 'Montando os vídeos', 'Aplicando a sua marca', 'Revisando tudo'];
+    el.innerHTML = trabPasso < itens.length ? '<i class="giro-lia"></i>Lia · ' + itens[trabPasso] : 'Semana pronta · sai quando você conectar uma rede';
     clearTimeout(tTrab);
     if (trabPasso < itens.length) tTrab = setTimeout(function () { trabPasso++; trabalho(); }, 2600);
   }
   function pedido() {
     var dir = $('#dir'), p = PLANOS.filter(function (x) { return x.id === D.plano.id; })[0], H = D.hosted;
+    // Plano já liberado para a conta (ex.: cortesia dada pelo time): nada a pagar, só seguir para o painel.
+    var ativo = D.plano.status === 'ativo' && PLANOS.filter(function (x) { return x.id === D.plano.escolhido; })[0];
+    // Acesso livre (antes de começar a cobrar): o plano escolhido na tabela é liberado de graça.
+    if (INI.acessoLivre) {
+      var contasL = p.id === 'basic' ? D.plano.basicContas + ' conta' + (D.plano.basicContas > 1 ? 's' : '') : p.contas + ' contas incluídas';
+      var htmlLivre = '<div class="pedido" id="pedido"><header><small>SEU PLANO</small><span class="gratis">Grátis por enquanto</span></header>' +
+        '<div class="linha-ped"><span>Plano ' + p.nome + '<small>' + contasL + '</small></span><b><s style="color:#a1a1aa;font-weight:400;margin-right:6px">' + brl(p.preco * (p.id === 'basic' ? D.plano.basicContas : 1)) + '</s>R$ 0 por mês</b></div>' +
+        (p.id === 'basic' ? '<div class="mini-cont" style="justify-content:flex-start;margin-top:8px"><button data-a="basic" data-v="-1">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1">+</button></div>' : '') +
+        '<p class="letras" style="margin-top:14px">No lançamento, todos os planos estão liberados de graça. Avisamos antes de qualquer cobrança.</p>' +
+        '<button class="bt largo" data-a="liberar">Começar com o ' + p.nome + '</button></div>';
+      var velhoL = $('#pedido');
+      if (velhoL) velhoL.outerHTML = htmlLivre.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', htmlLivre);
+      return;
+    }
+    if (ativo) {
+      var htmlAtivo = '<div class="pedido" id="pedido"><header><small>SEU PLANO</small><span class="gratis">Ativo</span></header>' +
+        '<div class="linha-ped"><span>Plano ' + ativo.nome + '<small>' + (ativo.id === 'basic' ? D.plano.basicContas : ativo.contas) + ' contas incluídas</small></span><b>' + (D.plano.cortesia ? 'Cortesia' : 'Pago') + '</b></div>' +
+        '<p class="letras" style="margin-top:14px">Esse plano já está liberado na sua conta. Não há nada a pagar agora.</p>' +
+        '<button class="bt largo" data-a="ir-painel">Ir para o painel</button></div>';
+      var velhoA = $('#pedido');
+      if (velhoA) velhoA.outerHTML = htmlAtivo.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', htmlAtivo);
+      return;
+    }
     var anual = D.plano.ciclo === 'anual', hosted = H.pulou ? 0 : H.qtd;
     var vPlano = precoPlano(p), vHosted = 59 * hosted * (anual ? 12 : 1), total = vPlano + vHosted;
     var html = '<div class="pedido" id="pedido"><header><small>RESUMO DO PEDIDO</small><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">2 meses grátis</span></header>' +
@@ -470,51 +558,9 @@
     if (velho) velho.outerHTML = html.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', html);
   }
 
-  /* ---------- Pixel art (estátua pontilhada) ---------- */
-  function pixelArt() {
-    var cv = $('#arte'); if (!cv) return;
-    var img = new Image(); img.src = '/landing/hero-perseu.jpg';
-    img.onload = function () {
-      var desenhar = function () {
-        var W = cv.clientWidth, Hh = cv.clientHeight; if (!W) return;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
-        cv.width = W * dpr; cv.height = Hh * dpr;
-        var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
-        var cel = 5;
-        // recorte: a estátua da direita da foto do topo (mármore claro sobre céu azul)
-        var sx = 1100, sy = 340, sw = 150, sh = 290;
-        var rows = Math.floor(Hh * 0.8 / cel), cols = Math.floor(rows * (sw / sh));
-        var off = document.createElement("canvas"); off.width = cols; off.height = rows;
-        var o = off.getContext("2d"); o.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
-        var px = o.getImageData(0, 0, cols, rows).data;
-        var bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        var x0 = passo === 11 ? (W - cols * cel) / 2 : W * 0.24, y0 = Hh * 0.13;
-        ctx.fillStyle = "#2f6fd1";
-        for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
-          var i = (y * cols + x) * 4, r = px[i], g = px[i + 1], bb = px[i + 2];
-          var l = (r * 0.3 + g * 0.59 + bb * 0.11) / 255;
-          var azul = bb - (r + g) / 2;                 // céu: muito azul
-          var v = Math.max(0, Math.min(1, (l - 0.5) / 0.32)) * (azul > 35 ? 0.15 : 1);
-          var t = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-          var borda = Math.min(1, y / 3, (rows - y) / 14);
-          if (v > t && Math.random() < 0.45 + 0.55 * borda) ctx.fillRect(x0 + x * cel, y0 + y * cel, cel - 0.7, cel - 0.7);
-        }
-        // chão pontilhado, mais denso à esquerda e embaixo
-        for (var k = 0; k < 520; k++) {
-          var gx = Math.pow(Math.random(), 1.4) * W, gy = Hh * 0.82 + Math.pow(Math.random(), 1.3) * Hh * 0.18;
-          if (Math.random() < 0.8 - gx / W * 0.5) ctx.fillRect(Math.round(gx / cel) * cel, Math.round(gy / cel) * cel, cel - 0.7, cel - 0.7);
-        }
-      };
-      desenhar();
-      var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(desenhar, 150); });
-      pixelArt.redesenhar = desenhar;
-    };
-  }
-
   /* ---------- Desenho da página ---------- */
   function desenhar() {
     var ob = $('#ob');
-    ob.classList.toggle('largo', passo === 5);
     ob.classList.toggle('planos', passo === 11);
     var topo = $('#topo'), palco = $('#palco');
     if (passo === 11) {
@@ -522,8 +568,9 @@
       palco.className = ''; palco.innerHTML = '<div class="passo ' + direcao + '" style="max-width:none">' + P[11]() + '</div>';
     } else {
       topo.style.display = '';
-      var seg = ''; for (var i = 1; i <= 10; i++) seg += '<span class="' + (i < passo ? 'feito' : i === passo ? 'agora' : '') + '"></span>';
-      $('#prog').innerHTML = seg + '<small>Passo ' + passo + ' de 10</small>';
+      var seg = '', agora = VISIVEIS.indexOf(passo) + 1;
+      VISIVEIS.forEach(function (n) { seg += '<span class="' + (n < passo ? 'feito' : n === passo ? 'agora' : '') + '"></span>'; });
+      $('#prog').innerHTML = seg + '<small>Passo ' + agora + ' de ' + VISIVEIS.length + '</small>';
       $('#agora-nao').style.display = passo === 10 ? '' : 'none';
       palco.className = 'palco';
       palco.innerHTML = '<div class="passo ' + direcao + '">' + P[passo]() + '</div>';
@@ -531,21 +578,21 @@
     $('.esq').scrollTop = 0;
     depois();
     previa();
-    if (pixelArt.redesenhar) setTimeout(pixelArt.redesenhar, 620);
   }
 
   // Comportamentos que dependem do DOM do passo
   function depois() {
-    if (passo === 3) arrastar($('#apps'));
     if (passo === 5) {
-      setTimeout(function () { var a = $('#ck-lia'); if (a) { a.classList.add('ok'); a.innerHTML = I.check; } }, 700);
-      setTimeout(function () { var b = $('#ck-teo'); if (b) { b.classList.add('ok'); b.innerHTML = I.check; } }, 1400);
+      // Cada post fica pronto em sequência; no fim, a semana inteira espera a sua aprovação
+      $$('.sp').forEach(function (li, i) {
+        setTimeout(function () { if (!document.body.contains(li)) return; li.classList.add('ok'); $('.sp-st', li).innerHTML = I.check + '<em>Pronto</em>'; }, 900 + i * 650);
+      });
+      setTimeout(function () { var pe = $('#sm-pe'); if (pe) { pe.classList.add('ok'); pe.innerHTML = I.check + '5 posts prontos. Você aprova no Início, antes de qualquer publicação.'; } }, 900 + 5 * 650);
     }
     if (passo === 6) {
       if ((D._aba6 || 'comentarios') === 'comentarios') setTimeout(function () { var r = $('#resp6'); if (r) r.innerHTML = D._resp6; }, 1300);
       else setTimeout(function () { var d = $('#dm6'); if (d) d.insertAdjacentHTML('beforeend', D._dm6); }, 900);
     }
-    if (passo === 7) grafico();
     if (passo === 8) { var e = $('#email8'); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addEmail(); } }); }
     if (passo === 10 && D.sub === 1) {
       $('#qtd').addEventListener('input', function () { D.hosted.qtd = +this.value; D.hosted.contas = []; redesenharPasso(); });
@@ -564,57 +611,6 @@
     depois(); previa();
     if (foco && $('#' + foco)) $('#' + foco).focus();
   }
-  function arrastar(el) {
-    if (!el) return;
-    var ini = null, sl = 0, auto = true;
-    el.addEventListener('pointerdown', function (e) { ini = e.clientX; sl = el.scrollLeft; auto = false; el.setPointerCapture(e.pointerId); el.style.scrollBehavior = 'auto'; });
-    el.addEventListener('pointermove', function (e) { if (ini != null) el.scrollLeft = sl - (e.clientX - ini); });
-    el.addEventListener('pointerup', function () { ini = null; el.style.scrollBehavior = ''; });
-    el.addEventListener('mouseenter', function () { auto = false; });
-    el.addEventListener('mouseleave', function () { auto = true; });
-    (function rola() {
-      if (!document.body.contains(el)) return;
-      if (auto) { el.scrollLeft += 0.4; if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) el.scrollLeft = 0; }
-      requestAnimationFrame(rola);
-    })();
-  }
-  function grafico() {
-    var box = $('#g7'); if (!box) return;
-    var W = 520, Hh = 250, x0 = 10, x1 = 450, y0 = 10, y1 = 220;
-    var X = function (d) { return x0 + (d - 1) / 29 * (x1 - x0); }, Y = function (v) { return y1 - v / 450 * (y1 - y0); };
-    var grade = '';
-    for (var d = 1; d <= 30; d += 2) grade += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + y0 + '" y2="' + y1 + '" stroke="#f1f1f3"/>';
-    [0, 150, 300, 450].forEach(function (v) { grade += '<text x="' + (x1 + 24) + '" y="' + (Y(v) + 4) + '" font-size="13" fill="#71717a" font-family="Manrope">' + v + '</text>'; });
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (Hh + 26) + '"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>' + grade +
-      '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y1 + '" y2="' + y1 + '" stroke="#e4e4e7"/>' +
-      '<path d="M' + X(1) + ' ' + Y(15) + ' L' + X(30) + ' ' + Y(450) + ' L' + X(30) + ' ' + y1 + ' L' + X(1) + ' ' + y1 + 'Z" fill="url(#ga)"/>' +
-      '<path d="M' + X(1) + ' ' + Y(1) + ' L' + X(30) + ' ' + Y(30) + '" stroke="#d4d4d8" stroke-width="2" fill="none"/>' +
-      '<path d="M' + X(1) + ' ' + Y(15) + ' L' + X(30) + ' ' + Y(450) + '" stroke="#2563eb" stroke-width="2" fill="none"/>' +
-      '<line id="g-linha" y1="' + y0 + '" y2="' + y1 + '" stroke="#2563eb" stroke-dasharray="3 3"/><circle id="g-p1" r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/><circle id="g-p2" r="4.5" fill="#d4d4d8" stroke="#fff" stroke-width="2"/>' +
-      '<text x="' + x0 + '" y="' + (Hh + 18) + '" font-size="13" fill="#71717a" font-family="Manrope">Dia 1</text><text id="g-dia" y="' + (Hh + 18) + '" font-size="13" fill="#2563eb" font-family="Manrope" text-anchor="middle"></text><text x="' + x1 + '" y="' + (Hh + 18) + '" font-size="13" fill="#71717a" font-family="Manrope" text-anchor="end">Dia 30</text>' +
-      '<rect id="g-area" x="' + x0 + '" y="0" width="' + (x1 - x0) + '" height="' + Hh + '" fill="transparent" style="cursor:crosshair"/></svg><div class="g-dica" id="g-dica"></div>';
-    var svg = $('svg', box), dica = $('#g-dica');
-    var mostra = function (d) {
-      if (!document.body.contains(svg)) return;
-      d = Math.max(1, Math.min(30, Math.round(d)));
-      var a = d * 15, m = d;
-      $('#g-linha').setAttribute('x1', X(d)); $('#g-linha').setAttribute('x2', X(d));
-      $('#g-p1').setAttribute('cx', X(d)); $('#g-p1').setAttribute('cy', Y(a));
-      $('#g-p2').setAttribute('cx', X(d)); $('#g-p2').setAttribute('cy', Y(m));
-      var dt = $('#g-dia'); dt.setAttribute('x', X(d)); dt.textContent = (d > 3 && d < 27) ? 'Dia ' + d : '';
-      dica.innerHTML = '<div><span class="barra" style="background:#2563eb"></span><b>' + a + '</b> Dia ' + d + '</div><div><span class="barra" style="background:#d4d4d8"></span><b>' + m + '</b> Você, à mão</div><div class="dif">● ' + (a - m) + '</div>';
-      var r = svg.getBoundingClientRect(), esc2 = r.width / W;
-      var left = X(d) * esc2 + 14, top = Y(a) * esc2 - 20;
-      if (left + 150 > r.width) left = X(d) * esc2 - 164;
-      dica.style.left = left + 'px'; dica.style.top = Math.max(0, Math.min(top, r.height - 110)) + 'px';
-    };
-    $('#g-area').addEventListener('mousemove', function (e) { var r = svg.getBoundingClientRect(); mostra(1 + ((e.clientX - r.left) / r.width * W - x0) / (x1 - x0) * 29); });
-    $('#g-area').addEventListener('touchmove', function (e) { var r = svg.getBoundingClientRect(); mostra(1 + ((e.touches[0].clientX - r.left) / r.width * W - x0) / (x1 - x0) * 29); }, { passive: true });
-    mostra(5);
-    // animação inicial: o marcador anda de 1 a 5
-    var d0 = 1; (function anda() { if (d0 < 5 && document.body.contains(svg)) { mostra(d0 += 0.25); requestAnimationFrame(anda); } })();
-  }
-
   function addEmail() {
     var i = $('#email8'), v = i.value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#erro8').textContent = 'Esse e-mail não parece certo.'; $('#erro8').style.color = '#dc2626'; return; }
@@ -653,6 +649,8 @@
       case 'mais-cor': D.marca.cores.push(['#ff2d2d', '#111111', '#2f5bd3', '#16a34a', '#f59e0b'][D.marca.cores.length % 5]); redesenharPasso(); salvarDepois(); setTimeout(function () { var c = $$('.cor input'); c.length && c[c.length - 1].click(); }, 50); break;
       case 'tira-cor': e.preventDefault(); D.marca.cores.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
       case 'ler-link': lerLink(b); break;
+      case 'modo4': D._manual = v === 'manual'; redesenharPasso(); salvarDepois(); setTimeout(function () { var f = $(D._manual ? '#m-nome' : '#m-link'); f && f.focus(); }, 50); break;
+      case 'trocar-link': D._linkOk = false; D.marca.link = ''; redesenharPasso(); salvarDepois(); setTimeout(function () { var l = $('#m-link'); l && l.focus(); }, 50); break;
       case 'aba6': D._aba6 = v; redesenharPasso(); break;
       case 'ativar6':
         var ab = D._aba6 || 'comentarios';
@@ -693,6 +691,10 @@
         aviso('Plano ' + PLANOS.filter(function (x) { return x.id === D.plano.id; })[0].nome + ' reservado. O pagamento online entra em breve; vamos te avisar por e-mail.');
         setTimeout(concluir, 1600); break;
       case 'agora-nao-plano': D.plano.status = 'depois'; concluir(); break;
+      case 'ir-painel': concluir(); break;
+      case 'liberar':
+        D.plano.escolhido = D.plano.id; D.plano.status = 'ativo'; D.plano.gratis = true; D.plano.liberado_em = new Date().toISOString();
+        concluir(); break;
     }
   });
   function redesenharPlanos() { var pg = $('.planos-pg'); pg.outerHTML = P[11](); pedido(); }
@@ -703,9 +705,10 @@
       var parts = campo.split('.'), obj = D;
       for (var i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
       obj[parts[parts.length - 1]] = el.value;
+      if (campo === 'marca.link') { var bl = $('#bt-ler'); if (bl) bl.disabled = !el.value.trim(); }
       if (campo === 'marca.nome') {
         var bt = $('#bt-prox'); if (bt) bt.disabled = !el.value.trim();
-        var q = $('#logo-q'); if (q && !D.marca.logo) q.textContent = (el.value.trim() || 'P').charAt(0).toUpperCase();
+        var q = $('#logo-q'); if (q && !D.marca.logo) q.innerHTML = el.value.trim() ? esc(el.value.trim().charAt(0).toUpperCase()) : I.mais;
         D.hosted.contas = [];
         previa();
       }
@@ -739,20 +742,31 @@
     r.readAsDataURL(arq);
   });
 
+  document.addEventListener('paste', function (e) {
+    if (e.target.id !== 'm-link') return;
+    setTimeout(function () { D.marca.link = e.target.value; var b = $('#bt-ler'); if (b && e.target.value.trim()) { b.disabled = false; lerLink(b); } }, 0);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.id === 'm-link' && e.key === 'Enter') { e.preventDefault(); var b = $('#bt-ler'); if (b && !b.disabled) lerLink(b); }
+  });
   function lerLink(b) {
+    if (b.classList.contains('carregando')) return;
     var link = (D.marca.link || '').trim(), dica = $('#dica-link');
     if (!/^https?:\/\//i.test(link)) { if (link) { link = 'https://' + link; D.marca.link = link; $('[data-campo="marca.link"]').value = link; } else { dica.innerHTML = '<span class="erro">Cole o link do app primeiro.</span>'; return; } }
+    dica.innerHTML = '<span class="lendo">Lendo o link, leva alguns segundos…</span>';
     b.classList.add('carregando');
     fetch('/api/ler-link?url=' + encodeURIComponent(link)).then(function (r) { return r.json(); }).then(function (j) {
       b.classList.remove('carregando');
-      if (j.erro) { dica.innerHTML = '<span class="erro">' + esc(j.erro) + '. Preencha o nome abaixo.</span>'; return; }
-      if (j.nome) D.marca.nome = j.nome;
-      if (j.descricao && !D.marca.frase) D.marca.frase = j.descricao;
+      if (j.erro) { dica.innerHTML = '<span class="erro">' + esc(j.erro) + '. Confira o link ou preencha à mão.</span>'; return; }
+      if (!j.nome) { dica.innerHTML = '<span class="erro">Não consegui achar o app nesse link. Confira o link ou preencha à mão.</span>'; return; }
+      // As lojas mandam "App Nome – Subtítulo – App Store"; fica só o nome. A descrição padrão da loja não serve.
+      D.marca.nome = j.nome.replace(/^App\s+/, '').split(/\s[–—-]\s/)[0].trim().slice(0, 40) || j.nome.slice(0, 40);
+      if (j.descricao && !/^Baixe o app|^Download /i.test(j.descricao)) D.marca.frase = j.descricao.slice(0, 160);
       if (j.cor && D.marca.cores.indexOf(j.cor) < 0) D.marca.cores.unshift(j.cor);
-      if (j.icone) D.marca.logo = j.icone;
+      D.marca.logo = j.icone || '';
+      D._linkOk = true;
       redesenharPasso(); salvarDepois();
-      $('#dica-link').innerHTML = '<span class="lido">' + I.check.replace('<svg', '<svg width="12" height="12"') + 'Lido! Confira e ajuste o que precisar.</span>';
-    }).catch(function () { b.classList.remove('carregando'); dica.innerHTML = '<span class="erro">Não consegui ler esse link. Preencha o nome abaixo.</span>'; });
+    }).catch(function () { b.classList.remove('carregando'); dica.innerHTML = '<span class="erro">Não consegui ler esse link. Confira o link ou preencha à mão.</span>'; });
   }
 
   /* ---------- Início ---------- */
@@ -760,6 +774,5 @@
   document.getElementById('agora-nao').setAttribute('data-a', 'agora-nao');
   window.__perseuIr = ir; // atalho para testes
   desenhar();
-  pixelArt();
-  window.addEventListener('pagehide', function () { salvar(); });
+  window.addEventListener('pagehide', function () { salvar(false, true); });
 })();
