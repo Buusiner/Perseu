@@ -189,8 +189,14 @@ async function painel(req, res) {
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
-    // /painel/agentes (na Vercel chega como /api/painel?p=agentes)
-    pagina: new URL(req.url, 'http://x').pathname.endsWith('/agentes') || new URL(req.url, 'http://x').searchParams.get('p') === 'agentes' ? 'agentes' : 'inicio',
+    // /painel/agentes e /painel/videos (na Vercel chegam como /api/painel?p=agentes|videos)
+    pagina: (() => {
+      const u = new URL(req.url, 'http://x');
+      const p = u.searchParams.get('p');
+      if (u.pathname.endsWith('/agentes') || p === 'agentes') return 'agentes';
+      if (u.pathname.endsWith('/videos') || p === 'videos') return 'videos';
+      return 'inicio';
+    })(),
   });
   // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
   send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie ? { 'set-cookie': cu.cookie } : {}) });

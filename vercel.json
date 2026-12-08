@@ -20,6 +20,10 @@
       "destination": "/api/painel?p=agentes"
     },
     {
+      "source": "/painel/videos",
+      "destination": "/api/painel?p=videos"
+    },
+    {
       "source": "/painel",
       "destination": "/api/painel"
     },

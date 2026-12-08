@@ -19,6 +19,7 @@ const routes = {
   '/api/auth/sair': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
+  '/painel/videos': require('./api/painel'),
   '/comecar': require('./api/comecar'),
   '/api/onboarding': require('./api/onboarding'),
   '/api/ler-link': require('./api/ler-link'),
@@ -79,9 +80,9 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
-  if (pathname === '/painel-previa' || pathname === '/painel-previa/agentes') {
+  if (pathname === '/painel-previa' || pathname === '/painel-previa/agentes' || pathname === '/painel-previa/videos') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina: pathname.endsWith('/agentes') ? 'agentes' : 'inicio' }));
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina: pathname.endsWith('/agentes') ? 'agentes' : pathname.endsWith('/videos') ? 'videos' : 'inicio' }));
   }
   const file = staticFile(pathname);
   if (file) return serve(res, file);
