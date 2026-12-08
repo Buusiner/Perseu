@@ -555,7 +555,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 /* Agentes */
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .am{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:22px;min-height:0}
-.am-menu{align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:20px;background:var(--app2);border:1px solid var(--linha)}
+.am-menu{align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:4px 0}
 .am-menu button{display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:12px;color:var(--txt3);font-size:15px;text-align:left;border:1px solid transparent;transition:background .15s,color .15s}
 .am-menu button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am-menu button:hover{background:var(--sup);color:var(--txt)}
