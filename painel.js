@@ -46,11 +46,44 @@ const F = {
   metricas: '<rect x="3" y="12" width="4.5" height="9" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="17" rx="1.2"/><rect x="16.5" y="8" width="4.5" height="13" rx="1.2"/>',
 };
 const icf = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="currentColor">${F[n]}</svg>`;
+// Ícones da lateral: Hugeicons stroke-rounded (pacote @hugeicons/core-free-icons, licença MIT), copiados como SVG.
+const L = {
+  inicio: '<path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z"/>',
+  conversas: '<path d="M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6"/><path d="M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z"/>',
+  calendario: '<path d="M16 2V6M8 2V6"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z"/><path d="M3 10H21"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z"/>',
+  agente: '<path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z"/>',
+  contas: '<path d="M16 21C15.7668 18.0685 13.3422 15.7477 10.3085 15.5521L9.49999 15.5C9.21121 15.5076 8.94209 15.5178 8.68816 15.5298C5.68124 15.6723 3.23089 18.0974 3 21"/><path d="M12.75 9.75C12.75 11.5449 11.2949 13 9.5 13C7.70508 13 6.25 11.5449 6.25 9.75C6.25 7.95507 7.70508 6.5 9.5 6.5C11.2949 6.5 12.75 7.95507 12.75 9.75Z"/><path d="M21 17.501C20.7709 14.6314 18.4541 12.2748 15.5 11.9961"/><path d="M15.9877 9C16.8965 8.42434 17.5001 7.40788 17.5001 6.25C17.5001 4.45507 16.0496 3 14.2602 3C13.3811 3 12.5838 3.35121 12.0001 3.92139"/>',
+  ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.5 9.5C9.5 8.11929 10.6193 7 12 7C13.3807 7 14.5 8.11929 14.5 9.5C14.5 10.3569 14.0689 11.1131 13.4117 11.5636C12.7283 12.0319 12 12.6716 12 13.5"/><path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"/>',
+  sair: '<path d="M15.5 8.04045C15.4588 6.87972 15.3216 6.15451 14.8645 5.58671C14.2114 4.77536 13.0944 4.52064 10.8605 4.01121L9.85915 3.78286C6.4649 3.00882 4.76777 2.6218 3.63388 3.51317C2.5 4.40454 2.5 6.1257 2.5 9.56803V14.432C2.5 17.8743 2.5 19.5955 3.63388 20.4868C4.76777 21.3782 6.4649 20.9912 9.85915 20.2171L10.8605 19.9888C13.0944 19.4794 14.2114 19.2246 14.8645 18.4133C15.3216 17.8455 15.4588 17.1203 15.5 15.9595"/><path d="M18.5 9.01172C18.5 9.01172 21.5 11.2212 21.5 12.0117C21.5 12.8023 18.5 15.0117 18.5 15.0117M21 12.0117H8.49998"/>',
+  troca: '<path d="M18 14C18 14 13.5811 19 12 19C10.4188 19 6 14 6 14"/><path d="M18 9.99996C18 9.99996 13.5811 5.00001 12 5C10.4188 4.99999 6 10 6 10"/>',
+  pontos: '<path d="M6.00449 12.5V12M18.0045 12.5V12M12.0045 12.5V12M7.00449 12.5C7.00449 11.9477 6.55677 11.5 6.00449 11.5C5.4522 11.5 5.00449 11.9477 5.00449 12.5C5.00449 13.0523 5.4522 13.5 6.00449 13.5C6.55677 13.5 7.00449 13.0523 7.00449 12.5ZM19.0045 12.5C19.0045 11.9477 18.5568 11.5 18.0045 11.5C17.4522 11.5 17.0045 11.9477 17.0045 12.5C17.0045 13.0523 17.4522 13.5 18.0045 13.5C18.5568 13.5 19.0045 13.0523 19.0045 12.5ZM13.0045 12.5C13.0045 11.9477 12.5568 11.5 12.0045 11.5C11.4522 11.5 11.0045 11.9477 11.0045 12.5C11.0045 13.0523 11.4522 13.5 12.0045 13.5C12.5568 13.5 13.0045 13.0523 13.0045 12.5Z"/>',
+  mais: '<path d="M12.001 4.00101V20.001"/><path d="M20.001 12.001L4.00098 12.001"/>',
+  estudio: '<path d="M2 11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4H10C13.2998 4 14.9497 4 15.9749 5.02513C17 6.05025 17 7.70017 17 11V13C17 16.2998 17 17.9497 15.9749 18.9749C14.9497 20 13.2998 20 10 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11Z"/><path d="M17 8.90585L17.1259 8.80196C19.2417 7.05623 20.2996 6.18336 21.1498 6.60482C22 7.02628 22 8.42355 22 11.2181V12.7819C22 15.5765 22 16.9737 21.1498 17.3952C20.2996 17.8166 19.2417 16.9438 17.1259 15.198L17 15.0941"/><circle cx="11.5" cy="9.5" r="1.5"/>',
+  quadro: '<path d="M13.6903 19.4567C13.5 18.9973 13.5 18.4149 13.5 17.25C13.5 16.0851 13.5 15.5027 13.6903 15.0433C13.944 14.4307 14.4307 13.944 15.0433 13.6903C15.5027 13.5 16.0851 13.5 17.25 13.5C18.4149 13.5 18.9973 13.5 19.4567 13.6903C20.0693 13.944 20.556 14.4307 20.8097 15.0433C21 15.5027 21 16.0851 21 17.25C21 18.4149 21 18.9973 20.8097 19.4567C20.556 20.0693 20.0693 20.556 19.4567 20.8097C18.9973 21 18.4149 21 17.25 21C16.0851 21 15.5027 21 15.0433 20.8097C14.4307 20.556 13.944 20.0693 13.6903 19.4567Z"/><path d="M13.6903 8.95671C13.5 8.49728 13.5 7.91485 13.5 6.75C13.5 5.58515 13.5 5.00272 13.6903 4.54329C13.944 3.93072 14.4307 3.44404 15.0433 3.1903C15.5027 3 16.0851 3 17.25 3C18.4149 3 18.9973 3 19.4567 3.1903C20.0693 3.44404 20.556 3.93072 20.8097 4.54329C21 5.00272 21 5.58515 21 6.75C21 7.91485 21 8.49728 20.8097 8.95671C20.556 9.56928 20.0693 10.056 19.4567 10.3097C18.9973 10.5 18.4149 10.5 17.25 10.5C16.0851 10.5 15.5027 10.5 15.0433 10.3097C14.4307 10.056 13.944 9.56928 13.6903 8.95671Z"/><path d="M3.1903 19.4567C3 18.9973 3 18.4149 3 17.25C3 16.0851 3 15.5027 3.1903 15.0433C3.44404 14.4307 3.93072 13.944 4.54329 13.6903C5.00272 13.5 5.58515 13.5 6.75 13.5C7.91485 13.5 8.49728 13.5 8.95671 13.6903C9.56928 13.944 10.056 14.4307 10.3097 15.0433C10.5 15.5027 10.5 16.0851 10.5 17.25C10.5 18.4149 10.5 18.9973 10.3097 19.4567C10.056 20.0693 9.56928 20.556 8.95671 20.8097C8.49728 21 7.91485 21 6.75 21C5.58515 21 5.00272 21 4.54329 20.8097C3.93072 20.556 3.44404 20.0693 3.1903 19.4567Z"/><path d="M3.1903 8.95671C3 8.49728 3 7.91485 3 6.75C3 5.58515 3 5.00272 3.1903 4.54329C3.44404 3.93072 3.93072 3.44404 4.54329 3.1903C5.00272 3 5.58515 3 6.75 3C7.91485 3 8.49728 3 8.95671 3.1903C9.56928 3.44404 10.056 3.93072 10.3097 4.54329C10.5 5.00272 10.5 5.58515 10.5 6.75C10.5 7.91485 10.5 8.49728 10.3097 8.95671C10.056 9.56928 9.56928 10.056 8.95671 10.3097C8.49728 10.5 7.91485 10.5 6.75 10.5C5.58515 10.5 5.00272 10.5 4.54329 10.3097C3.93072 10.056 3.44404 9.56928 3.1903 8.95671Z"/>',
+  acervo: '<path d="M3.3902 21H14.7548C16.8059 21 17.8314 21 18.6101 20.449C19.3889 19.898 19.7302 18.931 20.4128 16.9969L21.8783 12.8448L21.8934 12.8015C21.9615 12.6013 21.9974 12.3916 21.9998 12.1802L21.9999 12.1344C21.9999 12.0096 21.9999 11.9472 21.9972 11.8945C21.9432 10.8729 21.127 10.0567 20.1054 10.0028C20.0527 10 19.9903 10 19.8655 10H11.7893C9.49251 10 8.3441 10 7.52307 10.6554C6.70204 11.3107 6.44753 12.4306 5.93851 14.6703L4.74588 19.9179C4.60203 20.5508 4.03931 21 3.3902 21ZM3.3902 21C2.62238 21 1.99994 20.3776 1.99994 19.6097V7C1.99994 5.11438 1.99994 4.17157 2.58573 3.58579C3.17151 3 4.11432 3 5.99994 3H6.51897C6.97961 3 7.20993 3 7.4115 3.09441C7.61307 3.18882 7.76052 3.36576 8.05541 3.71963L9.35603 5.28037C9.65092 5.63424 9.79837 5.81118 9.99994 5.90559C10.2015 6 10.4318 6 10.8925 6H11.1962"/><path d="M10.4999 10L11.7199 4.30666C11.8833 3.5445 12.5568 3 13.3363 3C13.4451 3 13.5537 3.01075 13.6604 3.0321L19.7211 4.24423C20.4647 4.39295 20.9999 5.04585 20.9999 5.80416C20.9999 5.93423 20.984 6.06381 20.9524 6.18999L19.9999 10"/>',
+  metricas: '<path d="M12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21Z"/><path d="M8 17V10M12 17L12 7M16 17V13"/>',
+  seta: '<path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"/>',
+  vert: '<path d="M11.9967 12.5V12M11.9967 6.5V6M11.9967 18.5V18M12.9967 12.5C12.9967 11.9477 12.549 11.5 11.9967 11.5C11.4444 11.5 10.9967 11.9477 10.9967 12.5C10.9967 13.0523 11.4444 13.5 11.9967 13.5C12.549 13.5 12.9967 13.0523 12.9967 12.5ZM12.9967 6.5C12.9967 5.94772 12.549 5.5 11.9967 5.5C11.4444 5.5 10.9967 5.94772 10.9967 6.5C10.9967 7.05228 11.4444 7.5 11.9967 7.5C12.549 7.5 12.9967 7.05228 12.9967 6.5ZM12.9967 18.5C12.9967 17.9477 12.549 17.5 11.9967 17.5C11.4444 17.5 10.9967 17.9477 10.9967 18.5C10.9967 19.0523 11.4444 19.5 11.9967 19.5C12.549 19.5 12.9967 19.0523 12.9967 18.5Z"/>',
+  check: '<path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"/><path d="M8 12.5L10.5 15L16 9"/>',
+  circulo: '<circle cx="12" cy="12" r="10"/>',
+  posts: '<path d="M3 16L7.46967 11.5303C7.80923 11.1908 8.26978 11 8.75 11C9.23022 11 9.69077 11.1908 10.0303 11.5303L14 15.5M15.5 17L14 15.5M21 16L18.5303 13.5303C18.1908 13.1908 17.7302 13 17.25 13C16.7698 13 16.3092 13.1908 15.9697 13.5303L14 15.5"/><path d="M15.5 8C15.7761 8 16 7.77614 16 7.5C16 7.22386 15.7761 7 15.5 7M15.5 8C15.2239 8 15 7.77614 15 7.5C15 7.22386 15.2239 7 15.5 7M15.5 8V7"/><path d="M3.69797 19.7472C2.5 18.3446 2.5 16.2297 2.5 12C2.5 7.77027 2.5 5.6554 3.69797 4.25276C3.86808 4.05358 4.05358 3.86808 4.25276 3.69797C5.6554 2.5 7.77027 2.5 12 2.5C16.2297 2.5 18.3446 2.5 19.7472 3.69797C19.9464 3.86808 20.1319 4.05358 20.302 4.25276C21.5 5.6554 21.5 7.77027 21.5 12C21.5 16.2297 21.5 18.3446 20.302 19.7472C20.1319 19.9464 19.9464 20.1319 19.7472 20.302C18.3446 21.5 16.2297 21.5 12 21.5C7.77027 21.5 5.6554 21.5 4.25276 20.302C4.05358 20.1319 3.86808 19.9464 3.69797 19.7472Z"/>',
+  link: '<path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708"/>',
+  pedido: '<path d="M12 21.5C17.2467 21.5 21.5 17.2467 21.5 12C21.5 6.75329 17.2467 2.5 12 2.5C6.75329 2.5 2.5 6.75329 2.5 12C2.5 13.3377 2.66372 14.5604 3.1189 15.6954C3.81756 17.4374 3.68195 18.9241 2.5 20.5C3.86146 21.1644 5.86811 21.1419 7 20.0725C8.45323 20.9748 10.1636 21.5 12 21.5Z"/><path d="M12.2 12.0002H12M7.69961 11.9999H7.49961M16.6996 11.9999H16.4996M12.4 12.0002C12.4 12.2212 12.2209 12.4002 12 12.4002C11.7791 12.4002 11.6 12.2212 11.6 12.0002C11.6 11.7793 11.7791 11.6002 12 11.6002C12.2209 11.6002 12.4 11.7793 12.4 12.0002ZM7.89961 11.9999C7.89961 12.2208 7.72052 12.3999 7.49961 12.3999C7.2787 12.3999 7.09961 12.2208 7.09961 11.9999C7.09961 11.7789 7.2787 11.5999 7.49961 11.5999C7.72052 11.5999 7.89961 11.7789 7.89961 11.9999ZM16.8996 11.9999C16.8996 12.2208 16.7205 12.3999 16.4996 12.3999C16.2787 12.3999 16.0996 12.2208 16.0996 11.9999C16.0996 11.7789 16.2787 11.5999 16.4996 11.5999C16.7205 11.5999 16.8996 11.7789 16.8996 11.9999Z"/>',
+  alerta: '<path d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z"/><path d="M12 9V13"/><path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"/>',
+  tiktok: '<path d="M15.5 16C15.5 19.3137 12.8137 22 9.5 22C6.18629 22 3.5 19.3137 3.5 16C3.5 13.1988 5.41964 10.8459 8.01518 10.1851C8.32349 10.1067 8.47765 10.0674 8.70429 10.1147C8.96391 10.1689 9.28169 10.4159 9.39825 10.6541C9.5 10.8621 9.5 11.0747 9.5 11.5C9.5 11.9141 9.5 12.1212 9.46444 12.251C9.39434 12.5068 9.38565 12.5214 9.19494 12.7057C9.0982 12.7992 8.75264 12.9884 8.06154 13.3667C7.13101 13.8761 6.5 14.8644 6.5 16C6.5 17.6569 7.84315 19 9.5 19C11.1569 19 12.5 17.6569 12.5 16V3.5C12.5 3.03406 12.5 2.80109 12.5761 2.61732C12.6776 2.37229 12.8723 2.17761 13.1173 2.07612C13.3011 2 13.5341 2 14 2C14.4586 2 14.6879 2 14.8402 2.05007C15.0921 2.13294 15.1895 2.20479 15.3431 2.42104C15.4358 2.55169 15.5312 2.86045 15.722 3.47798C16.208 5.05079 17.4492 6.29199 19.022 6.77796C19.6395 6.96876 19.9483 7.06416 20.079 7.15694C20.2952 7.31049 20.3671 7.4079 20.4499 7.65983C20.5 7.81205 20.5 8.04137 20.5 8.5C20.5 8.93968 20.5 9.15952 20.4051 9.36157C20.2923 9.6016 20.007 9.83809 19.7502 9.90446C19.5341 9.96032 19.3589 9.92728 19.0085 9.86122C17.6981 9.61412 16.5006 9.04749 15.5 8.24537V16Z"/>',
+  instagram: '<path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z"/>',
+  convidar: '<path d="M3 20.5002C3.28417 16.8058 6.3 13.7193 10.0008 13.5379C10.3134 13.5226 10.6446 13.5097 11 13.5L11.995 13.5663C12.6939 13.6129 13.3665 13.7543 14 13.9777"/><path d="M18 15.5V21.5M21 18.5L15 18.5"/><circle cx="11" cy="6.5" r="4"/>',
+  views: '<path d="M21 21H10C6.70017 21 5.05025 21 4.02513 19.9749C3 18.9497 3 17.2998 3 14V3"/><path d="M5 20C5.43938 16.8438 7.67642 8.7643 10.4282 8.7643C12.3301 8.7643 12.8226 12.6353 14.6864 12.6353C17.8931 12.6353 17.4282 4 21 4"/>',
+  passos: '<path d="M14.4961 2.00027H9.49609C8.66767 2.00027 7.99609 2.67185 7.99609 3.50027C7.99609 4.3287 8.66767 5.00027 9.49609 5.00027H14.4961C15.3245 5.00027 15.9961 4.3287 15.9961 3.50027C15.9961 2.67185 15.3245 2.00027 14.4961 2.00027Z"/><path d="M7.99609 15.0003H11.4247M7.99609 11.0003H15.9961"/><path d="M15.9961 3.50027C17.5496 3.54709 18.4761 3.72035 19.1174 4.36164C19.9961 5.24032 19.9961 6.65451 19.9961 9.4829L19.9961 15.9997C19.9961 18.8282 19.9961 20.2424 19.1174 21.1211C18.2387 21.9997 16.8245 21.9997 13.9961 21.9997L9.99609 21.9997C7.16767 21.9997 5.75346 21.9997 4.87478 21.1211C3.9961 20.2424 3.9961 18.8282 3.99609 15.9998L3.99611 9.48296C3.9961 6.65453 3.9961 5.24031 4.87478 4.36163C5.51606 3.72034 6.44261 3.54708 7.99599 3.50027"/>',
+  enviar: '<path d="M21.0477 3.05293C18.8697 0.707363 2.48648 6.4532 2.50001 8.551C2.51535 10.9299 8.89809 11.6617 10.6672 12.1581C11.7311 12.4565 12.016 12.7625 12.2613 13.8781C13.3723 18.9305 13.9301 21.4435 15.2014 21.4996C17.2278 21.5892 23.1733 5.342 21.0477 3.05293Z"/><path d="M11.4999 12.5L14.9999 9"/>',
+  magia: '<path d="M9.85267 4.8654L8.7579 8.69741C8.47317 9.69406 7.69412 10.4731 6.69747 10.7579L2.86538 11.8528C2.35315 11.9991 2 12.4673 2 13C2 13.5327 2.35315 14.0009 2.86538 14.1472L6.69747 15.2421C7.69412 15.5269 8.47317 16.3059 8.7579 17.3026L9.85267 21.1346C9.99902 21.6468 10.4672 22 10.9999 22C11.5327 22 12.0008 21.6469 12.1472 21.1347L13.2422 17.3025C13.527 16.3059 14.306 15.5269 15.3026 15.2421L19.1346 14.1473C19.6468 14.0009 20 13.5327 20 13C20 12.4673 19.6468 11.9991 19.1346 11.8527L15.3026 10.7579C14.306 10.4731 13.527 9.69411 13.2422 8.69753L12.1472 4.86535C12.0008 4.35313 11.5327 4 10.9999 4C10.4672 4 9.99902 4.35316 9.85267 4.8654Z"/><path d="M19.5 2.9375V4.5M19.5 4.5V6.0625M19.5 4.5H18.25M19.5 4.5H20.75M22 4.5L20.9156 4.13852C20.4179 3.97263 20.0274 3.58211 19.8615 3.08443L19.5 2L19.1385 3.08443C18.9726 3.58211 18.5821 3.97263 18.0844 4.13852L17 4.5L18.0844 4.86148C18.5821 5.02737 18.9726 5.41789 19.1385 5.91557L19.5 7L19.8615 5.91557C20.0274 5.41789 20.4179 5.02737 20.9156 4.86148L22 4.5Z"/>',
+};
+const icl = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${L[n]}</svg>`;
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 
 // Gráfico vazio: só a grade e as datas reais (sem conta conectada não há números).
-function graficoVazio(rotulos) {
-  const W = 900, H = 200, x0 = 40, x1 = W - 12, y0 = 14, y1 = 190, n = rotulos.length;
+function graficoVazio(rotulos, W = 900) {
+  const H = 200, x0 = 40, x1 = W - 12, y0 = 14, y1 = 190, n = rotulos.length;
   const ys = [0, 1, 2, 3].map((k) => y1 - k * (y1 - y0) / 3);
   const grade = ys.map((y, k) => `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="${k ? 'g-trac' : 'g-base'}"/><text x="${x0 - 12}" y="${y + 4}" text-anchor="end" class="g-txt">${k ? '—' : '0'}</text>`).join('');
   const xs = rotulos.map((t, i) => `<text x="${x0 + (i + 0.5) * (x1 - x0) / n}" y="${H - 6}" text-anchor="middle" class="g-txt">${t}</text>`).join('');
@@ -418,23 +451,30 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
   const dataTxt = fmt(data, { weekday: 'long', day: 'numeric', month: 'long' });
   const mes = fmt(data, { month: 'long' });
   const dia = (n) => fmt(addDias(data, n), { day: 'numeric', month: 'short' }).replace(' de ', ' ').replace('.', '');
-  const g7 = graficoVazio([-6, -5, -4, -3, -2, -1, 0].map(dia));
-  const g30 = graficoVazio([-28, -24, -20, -16, -12, -8, -4, 0].map(dia));
+  const g7 = graficoVazio([-6, -5, -4, -3, -2, -1, 0].map(dia), 420);
+  const g30 = graficoVazio([-28, -21, -14, -7, 0].map(dia), 420);
 
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
 
   const LINKS = { inicio: base, agente: base + '/agentes' };
   const item = (id, t, extra = '') => {
     const ativo = id === (agentes ? 'agente' : 'inicio');
-    return `<a class="nav${ativo ? ' ativo' : ''}" href="${LINKS[id] || '#'}"${ativo ? ' aria-current="page"' : ''}>${icf(id)}<span>${t}</span>${extra}</a>`;
+    return `<a class="nav${ativo ? ' ativo' : ''}" href="${LINKS[id] || '#'}"${ativo ? ' aria-current="page"' : ''}>${icl(id)}<span>${t}</span>${extra}</a>`;
   };
+  const proj = (id, t, cor) => `<a class="nav proj" href="${LINKS[id] || '#'}"><span class="alca" aria-hidden="true"></span><span class="ic-cor" style="color:${cor}">${icl(id)}</span><span>${t}</span></a>`;
+  // Início: card do mosaico (ícone + rótulo, ⋮, meio, título + seta)
+  const cartao = ({ cls = '', estilo = '', ic: i, rotulo, topoDir, meio, titulo, href = '#', id = '' }) =>
+    `<div class="card mc ${cls}"${id ? ` id="${id}"` : ''}${estilo ? ` style="${estilo}"` : ''}><div class="mc-topo"><span class="mc-rot">${icl(i)}${rotulo}</span>${topoDir || `<span class="mc-vert" aria-hidden="true">${icl('vert')}</span>`}</div>` +
+    `<div class="mc-meio">${meio}</div><a class="mc-pe" href="${href}"><b>${titulo}</b><span class="mc-seta">${icl('seta')}</span></a></div>`;
+  const pilula = (i, t, cls, href = '#') => `<a class="pilula ${cls}" href="${href}">${icl(i)}<span>${t}</span>${icl('seta')}</a>`;
+  const ilus = (i) => `<span class="ilus" aria-hidden="true">${icl(i)}</span>`;
   const selo = (s) => `<span class="selo ${s === 'FEITO' ? 'ok' : s === 'PRÓXIMO' ? 'prox' : s === 'AGUARDANDO' ? 'esp' : ''}">${s}</span>`;
 
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>${agentes ? `
 <link rel="preload" href="/assets/fonts/yameno.otf" as="font" type="font/otf" crossorigin>` : ''}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{if(localStorage.getItem('perseu:tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
+<script>document.documentElement.dataset.tema='claro'</script>
 <title>${agentes ? 'Agentes' : 'Início'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
 <style>
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2")}
@@ -443,51 +483,127 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
 :root{--fundo:#0c0c0e;--app:#141416;--app2:#18181b;--linha:#25252a;--txt:#ececef;--sub:#8c8c95;--sub2:#62626b;
   --acento:#7cc8ff;--acento-bg:rgba(124,200,255,.09);--acento-borda:rgba(124,200,255,.22);--verde:#4ade80;
   --campo:#111113;--sup:#1b1b1f;--sup2:#232327;--linha2:#2e2e34;--txt2:#c9c9cf;--txt3:#9a9aa3;--acento-txt:#061523;color-scheme:dark}
-[data-tema=claro]{--fundo:#eef0f3;--app:#ffffff;--app2:#f7f8fa;--linha:#e6e8ec;--txt:#14161a;--sub:#667085;--sub2:#98a2b3;
+[data-tema=claro]{--fundo:#ffffff;--app:#ffffff;--app2:#f7f8fa;--linha:#e6e8ec;--txt:#14161a;--sub:#667085;--sub2:#98a2b3;
   --acento:#1d7fc8;--acento-bg:rgba(29,127,200,.08);--acento-borda:rgba(29,127,200,.28);--verde:#16a34a;
   --campo:#f4f5f7;--sup:#f2f4f7;--sup2:#e9ecf1;--linha2:#d5d9e0;--txt2:#344054;--txt3:#667085;--acento-txt:#ffffff;color-scheme:light}
 [data-tema=claro] .nav.ativo::before{box-shadow:none}[data-tema=claro] .kpi .bt-ic,[data-tema=claro] .abas button.on{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 [data-tema=claro] .graf-aviso span{background:rgba(255,255,255,.92)}[data-tema=claro] .selo.esp{color:#b45309}
-.rodape-lado{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
-.tema{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--txt3);transition:background .15s,color .15s}
+.rodape-lado{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid #ECEDEF}
+.grupo:has(+.rodape-lado){margin-bottom:20px}.rodape-lado .rot{margin-top:0}
+.tema{display:none!important;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--txt3);transition:background .15s,color .15s}
 .tema:hover{background:var(--sup);color:var(--txt)}.tema svg{width:16px;height:16px}
 .tema .sol{display:none}[data-tema=claro] .tema .sol{display:block}[data-tema=claro] .tema .lua{display:none}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;
-  font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
+  letter-spacing:-.005em}
 a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
 .ic{width:18px;height:18px;flex:none}
-.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100vh;padding:18px 18px 0;gap:14px}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100vh;background:#F4F5F7}
 .casca{display:contents}
-.lado,.principal{background:var(--app);border:1px solid var(--linha)}
-.lado{border-radius:22px;margin-bottom:18px;padding:18px 14px 10px;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.principal{border-radius:18px 18px 0 0;border-bottom:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+.principal{background:var(--app)}
+.lado{background:#FAFAFA;padding:18px 14px 14px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.principal{margin:8px 8px 8px 0;border:1px solid #E8E9EC;border-radius:16px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 
-/* Lateral: Perseu no topo, cartão da conta, módulos separados por linhas, selecionado em azul cheio */
-.perseu{display:flex;align-items:center;gap:12px;padding:0 6px 16px}
-.perseu img{width:36px;height:36px;object-fit:contain;filter:brightness(0) invert(1)}[data-tema=claro] .perseu img{filter:none}
-.perseu b{font-size:20px;font-weight:600;letter-spacing:-.02em}
-.conta{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:var(--sup)}
-.av{width:36px;height:36px;border-radius:50%;background:var(--sup2);display:grid;place-items:center;font-weight:600;font-size:13px;overflow:hidden;flex:none}
-.av img{width:100%;height:100%;object-fit:cover}
-.conta div{min-width:0;flex:1}.conta b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conta small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conta a{color:var(--sub);padding:6px;border-radius:8px;display:grid}.conta a:hover{color:var(--txt);background:var(--sup2)}
-.grupo{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-top:1px solid var(--linha)}
-.conta+.grupo{margin-top:16px}
-.nav{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;color:var(--txt2);font-size:15px;transition:background .15s,color .15s}
-.nav:hover{background:var(--sup);color:var(--txt)}
-.nav .ic{width:21px;height:21px;color:#8e8e96}
-.nav.ativo{background:#2f6bf5;color:#fff;font-weight:500}
-/* Brilho rosa-roxo-azul ao entrar em Agentes; some e volta ao azul */
-.nav.ativo .ic,.nav.ativo .num{color:#fff}
-.nav .num{margin-left:auto;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+/* Lateral compacta, medida na referência: itens de 32px (passo de 33px), Inter 13.5px, Hugeicons 16px */
+.ws-topo{display:flex;align-items:center;gap:10px;margin-bottom:32px;color:#111827}
+.ws-logo{width:34px;height:34px;border-radius:9px;background:#141518;display:grid;place-items:center;overflow:hidden;flex:none}
+.ws-logo img{width:100%;height:100%;object-fit:cover}.ws-logo .pm{width:20px;height:20px;object-fit:contain;filter:brightness(0) invert(1)}
+.ws-txt{flex:1;min-width:0;line-height:1.3}.ws-txt b{display:block;font-size:14px;font-weight:600;color:#111827;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-txt small{display:block;color:#6B7280;font-size:11.5px}
+.ws-topo>.ic{width:16px;height:16px;color:#9CA3AF}
+.grupo{display:flex;flex-direction:column;gap:1px}
+/* 7px + 1px do gap da coluna = 8px até o primeiro item */
+.rot{display:flex;align-items:center;justify-content:space-between;margin:20px 0 7px;padding:0 10px;color:#8B8F97;font-size:12.5px;font-weight:400;line-height:16px}
+.ws-topo+.grupo .rot{margin-top:0}
+.rot-ac{display:grid;place-items:center;color:#9CA3AF}.rot-ac .ic{width:16px;height:16px}
+.nav{position:relative;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:#3F3F46;font-size:13.5px;font-weight:400;transition:background .15s}
+.nav:hover{background:#F1F2F4}
+.nav .ic{width:16px;height:16px;color:#6B7280}
+.nav.ativo{background:#E6EEFA;color:#111827}
+.nav.ativo::before{content:"";position:absolute;left:-14px;top:50%;width:3px;height:18px;margin-top:-9px;border-radius:2px;background:#2563EB}
+.nav .num{margin-left:auto;font-size:12.5px;color:#9CA3AF;font-variant-numeric:tabular-nums}
 .nav .breve{margin-left:auto;font-size:10.5px;color:var(--sub2);letter-spacing:.04em}
+.proj{gap:10px}
+.alca{width:12px;height:12px;flex:none;margin-right:-2px;background:radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 2px 0/4.4px 4px no-repeat,radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 2px 4px/4.4px 4px no-repeat,radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 2px 8px/4.4px 4px no-repeat,radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 6.4px 0/4.4px 4px no-repeat,radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 6.4px 4px/4.4px 4px no-repeat,radial-gradient(circle,#D1D5DB 1px,transparent 1.25px) 6.4px 8px/4.4px 4px no-repeat}
+.ic-cor{display:grid;place-items:center;flex:none}.proj .ic-cor .ic{width:16px;height:16px;color:inherit}
+.pessoa{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;color:#3F3F46;font-size:13.5px;min-width:0}
+.pessoa>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:20px;height:20px;border-radius:50%;background:#5b55d6;color:#fff;display:grid;place-items:center;font-weight:500;font-size:10px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.nav-fraco{color:#9CA3AF}.nav-fraco .ic{width:14px;height:14px;color:#9CA3AF;margin:0 1px}
 .trilha .ws{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ajuda-wrap{position:relative}
-.ajuda{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:var(--txt3);font-size:13px;transition:background .15s,color .15s}
-.ajuda:hover{background:var(--sup);color:var(--txt)}
-.ajuda .ic{width:15px;height:15px}
+
+/* Início no estilo central de ajuda: hero com campo + mosaico de cards + lista final (tema claro) */
+.principal:has(.inicio){background:#F5F6F8}
+.principal:has(.inicio) .trilha{background:#fff}
+.inicio{padding:20px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid #E9EAED;border-radius:16px;padding:20px;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(17,24,39,.06)}
+.inicio .ic{width:16px;height:16px}
+.hero{padding:48px 32px;text-align:center}
+.hero h1{margin:0 0 22px;font-size:26px;font-weight:600;color:#111827;letter-spacing:-.02em}
+.hero-campo{display:flex;align-items:center;gap:8px;max-width:560px;height:48px;margin:0 auto;padding:0 6px 0 16px;border-radius:12px;background:#F5F6F8;border:1px solid #E9EAED;transition:border-color .15s,box-shadow .15s}
+.hero-campo:focus-within{border-color:#c7cbd3;box-shadow:0 0 0 3px rgba(17,24,39,.05)}
+.hero-campo input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:14px;color:#111827}
+.hero-campo input::placeholder{color:#9CA3AF}
+.hero-campo button{height:36px;padding:0 16px;border-radius:9px;background:#111827;color:#fff;font-size:13.5px;font-weight:500;transition:filter .15s}
+.hero-campo button:hover{filter:brightness(1.25)}
+.hero-ok{min-height:0;margin:8px 0 0;font-size:12.5px;color:#16A34A}.hero-ok:empty{display:none}
+.hero-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:16px}
+.hero-chips a,.hero-chips button{font-size:12.5px;color:#6B7280;transition:color .15s}.hero-chips a:hover,.hero-chips button:hover{color:#111827}
+.mosaico{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mc{display:flex;flex-direction:column;min-width:0}
+.alt-160{min-height:160px}.alt-180{min-height:180px}.alt-200{min-height:200px}.alt-260{min-height:260px}.alt-300{min-height:300px}.alt-340{min-height:340px}
+.mc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.mc-rot{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#6B7280}
+.mc-vert{display:grid;color:#9CA3AF}
+.mc-meio{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;min-width:0}
+.mc-pe{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#111827}
+.mc-pe b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-seta{width:32px;height:32px;border-radius:50%;background:#F5F6F8;display:grid;place-items:center;flex:none;transition:transform .15s}
+.mc-pe:hover .mc-seta{transform:translateX(2px)}
+.mc-valor{display:flex;flex-direction:column;gap:6px;min-width:0}
+.valor{font-size:40px;font-weight:600;line-height:1;color:#111827;letter-spacing:-.02em}.valor-m{font-size:28px}
+.valor-sub{font-size:12.5px;color:#6B7280}
+.ilus{display:grid;place-items:center;color:#c9d6f5;flex:none}.inicio .ilus .ic{width:64px;height:64px;stroke-width:1.2}
+.pilula{display:flex;align-items:center;gap:10px;height:56px;padding:0 18px;border-radius:14px;font-size:14px;font-weight:500;transition:filter .15s}
+.pilula span{flex:1}.pilula:hover{filter:brightness(.97)}
+.p-verde{background:#D1FAE5;color:#065F46}.p-azul{background:#E0E7FF;color:#3730A3}.p-rosa{background:#FCE7F3;color:#9D174D}
+.grad{border:0;color:#fff}
+.grad .mc-rot,.grad .mc-vert,.grad .mc-pe{color:#fff}.grad .mc-seta{background:rgba(255,255,255,.24)}
+.grad .ilus{color:rgba(255,255,255,.75);margin-left:auto}
+.g-laranja{background:linear-gradient(135deg,#FDBA74 0%,#F472B6 55%,#FB7185 100%)}
+.g-azul{background:linear-gradient(135deg,#93C5FD 0%,#6366F1 60%,#312E81 100%)}
+.g-roxo{background:linear-gradient(135deg,#C4B5FD 0%,#A855F7 50%,#EC4899 100%)}
+.grad-txt{margin:0;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.9)}
+.ped-lista{list-style:none;margin:0;padding:0;align-self:stretch;display:flex;flex-direction:column;gap:6px;max-width:55%;min-width:0}
+.ped-lista:empty{display:none}
+.ped-lista li{font-size:12.5px;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped-lista small{display:block;color:#9CA3AF;font-size:11.5px}
+#views .mc-meio{display:block}
+#views .seg{background:#F5F6F8;border-color:#E9EAED}#views .seg button.on{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+#views .legenda{margin:0 0 6px}
+#views .g-txt{font-size:14px}
+#views .graf-aviso{left:36px;right:6px;top:4px;bottom:26px;font-size:12.5px}
+#views .graf-aviso span{background:#fff;border-color:#E9EAED;color:#6B7280}
+.passos-c{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.barra{height:6px;border-radius:3px;background:#EEF0F2;overflow:hidden}.barra i{display:block;height:100%;border-radius:3px;background:#111827}
+.passos-l{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.passos-l li{display:flex;align-items:center;gap:8px;font-size:13px;color:#3F3F46}
+.passos-l .ic{color:#D1D5DB}
+.passos-l li.ok{color:#9CA3AF;text-decoration:line-through}.passos-l li.ok .ic{color:#16A34A}
+.passos-l li.prox{color:#111827;font-weight:500}.passos-l li.prox .ic{color:#2563EB}
+.passos-l em{margin-left:auto;font-style:normal;font-size:11px;font-weight:500;color:#2563EB;background:#EFF6FF;border-radius:6px;padding:2px 7px}
+.precisa h2{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:15px;font-weight:600;color:#111827}
+.precisa h2 .ic{color:#6B7280}
+.precisa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px}
+.pend{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.pend::before{content:"•";color:#9CA3AF;line-height:20px}
+.pend div{flex:1;min-width:0}.pend b{display:block;font-size:13.5px;font-weight:500;color:#111827}.pend small{display:block;margin-top:2px;font-size:12.5px;color:#6B7280}
+.status{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#6B7280;background:#F3F4F6;border-radius:6px;padding:3px 7px}
+.vazio-p{margin:0;color:#6B7280;font-size:13.5px}
+@media (max-width:1023px){.mosaico{grid-template-columns:repeat(2,minmax(0,1fr))}.col3{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.col3 .alt-300{grid-row:span 2}.precisa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.inicio{padding:12px;gap:12px}.hero{padding:32px 18px}.hero h1{font-size:21px}.mosaico{grid-template-columns:1fr}.col3{display:flex}.precisa-grid{grid-template-columns:1fr}.hero-chips{gap:12px}}
 
 /* Principal */
 .trilha{display:flex;align-items:center;gap:10px;height:64px;padding:0 22px;border-bottom:1px solid var(--linha);color:var(--sub);flex:none}
@@ -664,7 +780,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .cara{opacity:0;transition:opacity .18s;pointer-events:none}.olhos.expr .cara{opacity:1}.olhos.expr.so-cara .olho{opacity:0}
 .cara path,.cara circle{fill:none;stroke:var(--olho,#fff);stroke-linecap:round;stroke-linejoin:round}.cara .cheio{fill:var(--olho,#fff);stroke:none}.cara .corte{fill:var(--cor,#0533d6);stroke:none}.cara .lente{fill:#15132a;stroke:var(--olho,#fff)}.cara .brilho{stroke:rgba(255,255,255,.7)}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
-@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0}}
+@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{border-radius:0;margin:0;border:0}}
 /* Agentes: a página fica pronta num iframe escondido fora da tela e só desliza no clique (animação só de transform, na GPU). */
 .camada-ag{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--fundo);transform:translate3d(100%,0,0);will-change:transform;transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .camada-ag.aberta{transform:translate3d(0,0,0)}
@@ -675,77 +791,81 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 <body>
 <div class="app${agentes ? ' cheia' : ''}">
   <aside class="lado">
-    <a class="perseu" href="/painel"><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu</b></a>
-    <div class="conta"><span class="av">${avatar}</span><div><b>${esc(nome || primeiro)}</b><small>${esc(email)}</small></div><a href="/api/auth/sair" title="Sair" aria-label="Sair">${ic('sair')}</a></div>
-    <div class="grupo">
+    <a class="ws-topo" href="${base}" title="${ws}"><span class="ws-logo">${marca && marca.logo ? `<img src="${esc(marca.logo)}" alt="">` : '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">'}</span><span class="ws-txt"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Perseu'}</small></span>${icl('troca')}</a>
+    <div class="grupo"><p class="rot">Geral<span class="rot-ac" aria-hidden="true">${icl('pontos')}</span></p>
       ${item('inicio', 'Início')}
-      ${item('estudio', 'Estúdio')}
-    </div>
-    <div class="grupo">
-      ${dmsPrimeiro ? item('conversas', 'Conversas') : ''}
+      ${item('conversas', 'Conversas')}
       ${item('calendario', 'Calendário e publicação')}
-      ${item('quadro', 'Quadro')}
-      ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
-      ${item('acervo', 'Acervo')}
-    </div>
-    <div class="grupo">
       ${item('agente', 'Agentes')}
-      ${dmsPrimeiro ? '' : item('conversas', 'Conversas')}
-      ${item('metricas', 'Métricas')}
+      ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
     </div>
-    <div class="rodape-lado"><div class="ajuda-wrap"><a class="ajuda" href="/ajuda">${ic('ajuda')}Ajuda</a></div><button class="tema" id="bt-tema" title="Mudar para modo claro" aria-label="Mudar para modo claro"><svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div>
+    <div class="grupo"><p class="rot">Conteúdo<span class="rot-ac" aria-hidden="true">${icl('mais')}</span></p>
+      ${proj('estudio', 'Estúdio', '#16A34A')}
+      ${proj('quadro', 'Quadro', '#2563EB')}
+      ${proj('acervo', 'Acervo', '#EA580C')}
+      ${proj('metricas', 'Métricas', '#7C3AED')}
+    </div>
+    <div class="grupo"><p class="rot">Time</p>
+      ${(time.length ? time : [email]).slice(0, 5).map((e) => `<span class="pessoa"><span class="av">${e === email ? avatar : `<span>${esc(String(e).charAt(0).toUpperCase())}</span>`}</span><span>${esc(e)}</span></span>`).join('')}
+      <a class="nav nav-fraco" href="#">${icl('mais')}<span>Convidar pessoa</span></a>
+    </div>
+    <div class="rodape-lado"><p class="rot">Sistema</p>
+      <a class="nav" href="/ajuda">${icl('ajuda')}<span>Ajuda</span></a>
+      <a class="nav" href="/api/auth/sair">${icl('sair')}<span>Sair</span></a>
+    </div>
   </aside>
 
   <main class="principal">
     ${agentes ? paginaAgentes({ ws, redesConectadas, marca, dados, previa: base !== '/painel', inicio: base }) : `
     <div class="trilha">${ic('inicio')}<span class="ws">${ws}</span>${ic('seta')}<b>Início</b></div>
-    <div class="cab"><div><h1>Início</h1><p>${saudacao(hora)}, ${primeiro} · ${esc(dataTxt)}</p></div>
-      </div>
-    <div class="abas-wrap"><div class="abas" role="tablist">
-      <button class="on" data-aba="visao" role="tab">${ic('visao')}Visão geral</button>
-      <button data-aba="pedidos" role="tab">${ic('pedido')}Pedidos à Lia</button>
-      <button data-aba="passos" role="tab">${ic('passos')}Primeiros passos</button>
-    </div></div>
+    <div class="inicio">
+      <section class="card hero">
+        <h1>${saudacao(hora)}, ${primeiro}. O que vamos fazer hoje?</h1>
+        <form class="hero-campo" id="form-pedido"><input id="pedido" maxlength="500" placeholder="Peça algo à Lia…" autocomplete="off" aria-label="Peça algo à Lia"><button>Enviar</button></form>
+        <p class="hero-ok" id="pedido-ok" role="status"></p>
+        <div class="hero-chips">
+          <button type="button" data-modelo="Crie um post sobre ">Criar post</button>
+          <a href="${LINKS.contas || '#'}">Conectar conta</a>
+          <a href="${LINKS.metricas || '#'}">Ver métricas</a>
+          <a href="${LINKS.time || '#'}">Chamar o time</a>
+        </div>
+      </section>
 
-    <section class="painel-aba on" id="aba-visao">
-      <div class="kpis">
-        <div class="kpi"><span>Posts publicados</span><a class="bt-ic" href="#">${ic('posts')}</a><b>${postsMes}</b><small>em ${esc(mes)}</small></div>
-        <div class="kpi"><span>Contas conectadas</span><a class="bt-ic" href="#">${ic('link')}</a><b>${redesConectadas}</b><small>Conecte o TikTok ou o Instagram</small></div>
-        <div class="kpi"><span>Pedidos à Lia</span><a class="bt-ic" href="#" data-ir="pedidos">${ic('pedido')}</a><b id="kpi-pedidos">0</b><small>salvos neste navegador</small></div>
-        <div class="kpi"><span>Primeiros passos</span><a class="bt-ic" href="#" data-ir="passos">${ic('passos')}</a><b>${feitos}/${passos.length}</b><small>${proximo ? '<i>Próximo</i>' + esc(proximo[0]) : 'Tudo pronto'}</small></div>
+      <div class="mosaico">
+        <div class="col">
+          ${cartao({ cls: 'alt-260', ic: 'posts', rotulo: 'Posts publicados', titulo: 'Ver posts', href: LINKS.estudio || '#',
+            meio: `<div class="mc-valor"><b class="valor">${postsMes}</b><span class="valor-sub">em ${esc(mes)}</span></div>${ilus('posts')}` })}
+          ${pilula('tiktok', 'Conectar TikTok', 'p-verde', LINKS.contas || '#')}
+          ${pilula('instagram', 'Conectar Instagram', 'p-azul', LINKS.contas || '#')}
+          ${pilula('convidar', 'Chamar o time', 'p-rosa', LINKS.time || '#')}
+          ${cartao({ cls: 'alt-200', ic: 'pedido', rotulo: 'Pedidos à Lia', titulo: 'Fazer um pedido', href: '#pedido',
+            meio: `<div class="mc-valor"><b class="valor" id="kpi-pedidos">0</b><span class="valor-sub">salvos neste navegador</span></div><ul class="ped-lista" id="lista-pedidos"></ul>` })}
+        </div>
+        <div class="col">
+          ${cartao({ cls: 'grad g-laranja alt-160', ic: 'estudio', rotulo: 'Criar conteúdo', titulo: 'Estúdio', href: LINKS.estudio || '#', meio: ilus('magia') })}
+          ${cartao({ cls: 'alt-340', id: 'views', ic: 'views', rotulo: 'Views das contas', titulo: 'Ver métricas', href: LINKS.metricas || '#',
+            topoDir: '<div class="seg"><button class="on" data-p="7" type="button">7 dias</button><button data-p="30" type="button">30 dias</button></div>',
+            meio: `<div class="mc-graf"><div class="legenda"><span style="--c:#7cc8ff">TikTok</span><span style="--c:#c084fc">Instagram</span></div><div class="graf-box"><div class="g7">${g7}</div><div class="g30">${g30}</div><div class="graf-aviso"><span>Conecte uma conta para ver as views aqui.</span></div></div></div>` })}
+          ${cartao({ cls: 'grad g-azul alt-160', ic: 'agente', rotulo: 'Lia e Téo', titulo: 'Agentes', href: LINKS.agente || '#',
+            meio: `<p class="grad-txt">Lia ${redesConectadas ? 'publicando' : 'aguardando uma rede'} · Téo com comentários ${auto.comentarios ? 'ligados' : 'desligados'} e DMs ${auto.dms ? 'ligadas' : 'desligadas'}</p>` })}
+        </div>
+        <div class="col col3">
+          ${cartao({ cls: 'alt-200', ic: 'link', rotulo: 'Contas conectadas', titulo: 'Conectar conta', href: LINKS.contas || '#',
+            meio: `<div class="mc-valor"><b class="valor">${redesConectadas}</b><span class="valor-sub">Conecte o TikTok ou o Instagram</span></div>${ilus('link')}` })}
+          ${cartao({ cls: 'grad g-roxo alt-180', ic: 'acervo', rotulo: 'Guardar e reutilizar', titulo: 'Acervo', href: LINKS.acervo || '#', meio: ilus('acervo') })}
+          ${cartao({ cls: 'alt-300', ic: 'passos', rotulo: 'Primeiros passos', titulo: proximo ? 'Próximo: ' + esc(proximo[0]) : 'Tudo pronto', href: '#',
+            meio: `<div class="passos-c"><b class="valor valor-m">${feitos}/${passos.length}</b><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="${passos.length}" aria-valuenow="${feitos}"><i style="width:${Math.round(feitos / passos.length * 100)}%"></i></div>
+              <ul class="passos-l">${passos.map((p) => `<li class="${p[1] ? 'ok' : p === proximo ? 'prox' : ''}">${icl(p[1] ? 'check' : 'circulo')}<span>${esc(p[0])}</span>${p === proximo ? '<em>Próximo</em>' : ''}</li>`).join('')}</ul></div>` })}
+        </div>
       </div>
-      <div class="secao" id="views">
-        <div class="sub-h"><h2>Views das contas</h2><div class="seg"><button class="on" data-p="7">7 dias</button><button data-p="30">30 dias</button></div></div>
-        <div class="legenda"><span style="--c:#7cc8ff">TikTok</span><span style="--c:#c084fc">Instagram</span></div>
-        <div class="graf-box"><div class="g7">${g7}</div><div class="g30">${g30}</div><div class="graf-aviso"><span>Conecte uma conta para ver as views aqui.</span></div></div>
-      </div>
-      <div class="cabeca-tab"><h2 style="margin:0;font-size:19px;font-weight:500">Precisa de você</h2></div>
-      <table class="tabela"><thead><tr><th>Item</th><th>Status</th></tr></thead><tbody>
-        ${pendencias.map((p) => `<tr><td><span class="t">${esc(p[0])}</span><span class="d">${esc(p[1])}</span></td><td>${selo(p[2])}</td></tr>`).join('') || '<tr><td class="vazio" colspan="2">Nada pendente.</td></tr>'}
-      </tbody></table>
-      <div class="cabeca-tab" style="border-top:1px solid var(--linha)"><h2 style="margin:0;font-size:19px;font-weight:500">Agentes</h2></div>
-      <table class="tabela"><thead><tr><th>Agente</th><th>Estado</th></tr></thead><tbody>
-        <tr><td><span class="t">Lia</span><span class="d">Cria e publica os posts${contasPedidas.length ? ` · ${contasPedidas.length} contas Hosted aguardando criação` : ''}</span></td><td>${selo(redesConectadas ? 'FEITO' : 'AGUARDANDO')}</td></tr>
-        <tr><td><span class="t">Téo</span><span class="d">Atende · comentários ${auto.comentarios ? 'ligados' : 'desligados'} · DMs ${auto.dms ? 'ligadas' : 'desligadas'}</span></td><td>${selo(auto.comentarios || auto.dms ? 'FEITO' : 'PENDENTE')}</td></tr>
-      </tbody></table>
-    </section>
 
-    <section class="painel-aba" id="aba-pedidos">
-      <form class="pedir" id="form-pedido"><textarea id="pedido" maxlength="500" rows="1" placeholder="Peça à Lia para criar, planejar ou postar…"></textarea><button>${ic('enviar')}Enviar</button></form>
-      <div class="atalhos" style="padding-top:14px;margin-top:0">
-        <button data-modelo="Crie um carrossel sobre ">Criar carrossel</button>
-        <button data-modelo="Planeje os posts desta semana sobre ">Planejar semana</button>
-        <button data-modelo="Pesquise o que está em alta sobre ">Pesquisar tendências</button>
-        <button data-modelo="Sugira 5 pautas sobre ">Sugerir pautas</button>
-      </div>
-      <table class="tabela"><thead><tr><th>Pedido</th><th>Status</th></tr></thead><tbody id="lista-pedidos"></tbody></table>
-    </section>
-
-    <section class="painel-aba" id="aba-passos">
-      <table class="tabela"><thead><tr><th>Passo</th><th>Status</th></tr></thead><tbody>
-        ${passos.map((p) => `<tr><td><span class="t">${esc(p[0])}</span><span class="d">${esc(p[2])}</span></td><td>${selo(p[1] ? 'FEITO' : p === proximo ? 'PRÓXIMO' : 'PENDENTE')}</td></tr>`).join('')}
-      </tbody></table>
-    </section>`}
+      <section class="card precisa">
+        <h2>${icl('alerta')}Precisa de você</h2>
+        <div class="precisa-grid">
+          ${pendencias.map((p) => `<div class="pend"><div><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div><span class="status">${esc(p[2])}</span></div>`).join('') || '<p class="vazio-p">Nada pendente.</p>'}
+        </div>
+      </section>
+    </div>`}
   </main>
 </div>
 <script>
@@ -772,20 +892,17 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
     linkAg.addEventListener('pointerenter',prepara);
     setTimeout(prepara,1200);
   }
-  var bt=$('#bt-tema'),H=document.documentElement;
-  function rotula(){var c=H.dataset.tema==='claro',t=c?'Mudar para modo escuro':'Mudar para modo claro';bt.title=t;bt.setAttribute('aria-label',t)}
-  rotula();bt.onclick=function(){if(H.dataset.tema==='claro'){delete H.dataset.tema;localStorage.setItem('perseu:tema','escuro')}else{H.dataset.tema='claro';localStorage.setItem('perseu:tema','claro')}rotula()};
   if(!$('#form-pedido'))return;
   var CH='perseu:pedidos:${esc(email)}';
   var lista=function(){try{return JSON.parse(localStorage.getItem(CH)||'[]')}catch(e){return []}};
   var escH=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function mostra(){var l=lista();$('#kpi-pedidos').textContent=l.length;
-    $('#lista-pedidos').innerHTML=l.length?l.slice().reverse().map(function(p){return '<tr><td><span class="t">'+escH(p.t)+'</span><span class="d">'+new Date(p.em).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></td><td><span class="selo esp">AGUARDANDO</span></td></tr>'}).join(''):'<tr><td class="vazio" colspan="2">Nenhum pedido ainda.</td></tr>';}
+    $('#lista-pedidos').innerHTML=l.slice(-2).reverse().map(function(p){return '<li>'+escH(p.t)+'<small>'+new Date(p.em).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></li>'}).join('');}
   mostra();
   var ta=$('#pedido');
-  $('#form-pedido').onsubmit=function(e){e.preventDefault();var t=ta.value.trim();if(!t)return;var l=lista();l.push({t:t,em:Date.now()});localStorage.setItem(CH,JSON.stringify(l.slice(-50)));ta.value='';mostra();};
+  $('#form-pedido').onsubmit=function(e){e.preventDefault();var t=ta.value.trim();if(!t)return;var l=lista();l.push({t:t,em:Date.now()});localStorage.setItem(CH,JSON.stringify(l.slice(-50)));ta.value='';mostra();var ok=$('#pedido-ok');ok.textContent='Pedido salvo para a Lia. Ele aparece em Pedidos à Lia.';clearTimeout(ok._t);ok._t=setTimeout(function(){ok.textContent=''},4000);};
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#form-pedido').requestSubmit();}});
-  $$('.atalhos button').forEach(function(b){b.onclick=function(){ta.value=b.dataset.modelo;ta.focus();}});
+  $$('[data-modelo]').forEach(function(b){b.onclick=function(){ta.value=b.dataset.modelo;ta.focus();}});
 })();
 </script>
 <script src="/assets/visita.js" defer></script>
