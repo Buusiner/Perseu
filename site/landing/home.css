@@ -1,295 +1,208 @@
-/* Landing do Perseu: só azul, branco e azul-marinho. Faixa de aviso, hero azul com foto em cartões empilhados, números e grade de nichos. */
+/* Landing do Perseu: preta, só preto, branco e cinzas. Títulos grandes e centralizados, botões em pílula, cards escuros. */
 @font-face{font-family:"Inter";src:url(/assets/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --blue:#2563EB;
-  --blue-dark:#1D4ED8;
-  --blue-light:#EFF4FF;
-  --navy:#0B1B3F;
-  --white:#FFFFFF;
-  --gray-text:#4B5563;
-  --gray-border:#D9DEE7;
-  --footer-text:#A9B4CC;
-  --titulo:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --larg:1280px;
+  --bg:#000000;
+  --surface:#0d0d0d;
+  --surface-2:#1a1a1a;
+  --surface-hover:#262626;
+  --border:#222222;
+  --text:#ffffff;
+  --text-2:#a3a3a3;
+  --text-3:#6b6b6b;
+  --larg:1200px;
   --lado:24px;
+  color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--white)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--bg)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html.menu-aberto{overflow:hidden}
-body{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy);background:var(--white);font-size:16px;font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-size:16px;font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1,h2,h3{font-family:var(--titulo);font-weight:700}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pular{position:absolute;left:-9999px;top:8px;background:var(--navy);color:#fff;padding:8px 12px;border-radius:8px;z-index:100}
+h1,h2,h3{font-weight:500}
+.pular{position:absolute;left:-9999px;top:8px;background:#fff;color:#000;padding:8px 12px;border-radius:999px;z-index:100}
 .pular:focus{left:16px}
-:focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px}
-.aviso :focus-visible,.topo :focus-visible,.hero :focus-visible,.menu :focus-visible,.rodape :focus-visible{outline-color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
 
 .wrap{max-width:calc(var(--larg) + var(--lado)*2);margin:0 auto;padding:0 var(--lado)}
 
-/* 1. Faixa de aviso */
-.aviso{position:relative;height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;padding:0 64px}
-.sem-aviso .aviso{display:none}
-.aviso p{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
-.aviso p svg{width:18px;height:18px;flex:none}
-.aviso a{text-decoration:underline;text-underline-offset:3px}
-.aviso a:hover{text-decoration-thickness:2px}
-.aviso-fecha{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;color:#fff;border-radius:6px}
-.aviso-fecha svg{width:20px;height:20px}
-
-/* 2. Nav */
-.topo{background:var(--blue);color:#fff}
-.topo .wrap{height:72px;display:flex;align-items:center}
-.marca{display:inline-flex;align-items:center;gap:10px;font-family:var(--titulo);font-size:24px;font-weight:700;letter-spacing:-.03em;color:#fff}
-.marca img{width:26px;height:26px;object-fit:contain}
-.nav{display:flex;align-items:center;gap:16px;margin-left:24px}
-.nav a{font-size:15px;font-weight:600;text-underline-offset:4px}
-.nav a:hover{text-decoration:underline}
-.topo-acoes{margin-left:auto;display:flex;align-items:center;gap:24px}
-.topo-ajuda{display:inline-flex}
-.topo-ajuda svg{width:22px;height:22px}
-.entrar{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid #fff;border-radius:8px;font-size:14px;font-weight:600;line-height:1.2;transition:background-color .15s ease,color .15s ease}
-.entrar svg{width:14px;height:14px}
-.entrar:hover{background:#fff;color:var(--blue)}
-.menu-btn{display:none;width:36px;height:36px;align-items:center;justify-content:center;color:#fff;margin-right:-6px}
-.menu-btn svg{width:24px;height:24px}
-.menu{position:fixed;inset:0;z-index:60;background:var(--blue);color:#fff;padding:0 var(--lado) 40px;overflow-y:auto}
-.menu[hidden]{display:none}
-.menu-topo{height:72px;display:flex;align-items:center;justify-content:space-between}
-.menu-fecha{width:36px;height:36px;display:grid;place-items:center;margin-right:-6px;color:#fff}
-.menu-fecha svg{width:24px;height:24px}
-.menu nav{display:flex;flex-direction:column;margin-top:8px}
-.menu nav a{font-family:var(--titulo);font-size:24px;font-weight:700;letter-spacing:-.02em;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.25)}
-
-/* 3. Hero */
-.hero{background:var(--blue);color:#fff;padding:72px 0 80px}
-.hero-grade{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:center;gap:64px}
-.hero h1{font-size:68px;line-height:1;letter-spacing:-.05em;max-width:560px;text-wrap:balance}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;min-width:320px;padding:0 44px;margin-top:48px;background:var(--navy);color:#fff;border-radius:8px;font-size:18px;font-weight:500;transition:background-color .15s ease}
-.cta:hover{background:#000814}
-.cta svg{width:20px;height:20px;transition:transform .15s ease}
-.cta:hover svg{transform:translateX(3px)}
-
-/* Foto em cartões empilhados: a principal na frente, duas cópias atrás mostrando só a borda direita */
-.cena{position:relative;width:565px;max-width:100%;height:325px}
-/* A foto é recortada em zoom para mostrar só o rosto e o celular, sem a legenda gravada no vídeo. */
-.cena-foto,.cena-tras{border-radius:4px;background:var(--blue-dark) url(/landing/zemly/tres-meses.webp) no-repeat;background-size:166% auto;background-position:50% 13.5%}
-.cena-foto{position:relative;z-index:3;width:445px;height:325px}
-.cena-tras{position:absolute;width:445px}
-.cena-tras--1{left:66px;top:32px;height:260px;z-index:2}
-.cena-tras--2{left:120px;top:58px;height:205px;z-index:1}
-.pip{position:absolute;z-index:4;left:14px;top:14px;width:124px;height:134px;border:2px solid #fff;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.15);overflow:hidden;background:var(--blue-light)}
-.pip img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.pip i{position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:#60A5FA;border:2px solid #fff}
-
-/* 4. Números */
-.numeros{padding:72px 0 56px}
-.numeros ul{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;text-align:center}
-.numeros li{display:flex;flex-direction:column;align-items:center}
-.numeros b{font-family:var(--titulo);font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.2;color:var(--navy)}
-.numeros span{font-size:16px;color:var(--gray-text);line-height:1.5;max-width:220px;margin-top:4px}
-
-/* 5. Grade de nichos */
-.nichos{padding-bottom:96px}
-.nichos ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.nicho{display:flex;align-items:center;height:120px;padding:0 32px;background:#fff;border:1px solid var(--gray-border);border-radius:4px;color:var(--navy);transition:background-color .15s ease,border-color .15s ease}
-.nicho:hover{background:var(--blue-light);border-color:var(--blue)}
-.nicho-ic{width:40px;height:40px;flex:none;margin-right:24px}
-.nicho span{min-width:0}
-.nicho b{display:block;font-family:var(--titulo);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-.nicho small{display:block;font-size:14px;color:var(--gray-text);margin-top:4px}
-.nicho-seta{width:24px;height:24px;flex:none;margin-left:auto;padding-left:0;transition:transform .15s ease}
-.nicho:hover .nicho-seta{transform:translateX(3px)}
-
-/* Botões das seções de baixo */
-.pilula{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap;transition:background-color .15s ease}
+/* Botões em pílula */
+.pilula{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:500;line-height:1.2;white-space:nowrap;transition:background-color .15s ease}
 .pilula svg{width:14px;height:14px;flex:none}
-.pilula--primaria{background:var(--navy);color:#fff}
-.pilula--primaria:hover{background:#000814}
-.pilula--secundaria{background:var(--blue);color:#fff}
-.pilula--secundaria:hover{background:var(--blue-dark)}
-.pilula--g{font-size:16px;padding:14px 26px}
+.pilula--branca{background:#fff;color:#000}
+.pilula--branca:hover{background:#e5e5e5}
+.pilula--escura{background:var(--surface-2);color:#fff}
+.pilula--escura:hover{background:var(--surface-hover)}
+.pilula--g{font-size:15px;padding:11px 22px}
+
+/* 1. Nav */
+.topo{position:sticky;top:0;z-index:50;background:var(--bg)}
+.topo .wrap{height:72px;display:flex;align-items:center}
+.marca{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.02em;color:#fff}
+.marca img{width:22px;height:22px;object-fit:contain}
+.nav{display:flex;align-items:center;gap:32px;margin-left:40px}
+.nav a{font-size:14px;color:var(--text-2);transition:color .15s ease}
+.nav a:hover,.nav a[aria-current]{color:#fff}
+.nav-busca{display:inline-flex}
+.nav-busca svg{width:16px;height:16px}
+.topo-acoes{margin-left:auto;display:flex;align-items:center;gap:8px}
+.menu-btn{display:none;width:36px;height:36px;align-items:center;justify-content:center;color:#fff;border-radius:999px}
+.menu-btn svg{width:20px;height:20px}
+.menu{position:fixed;top:72px;left:0;right:0;bottom:0;background:var(--bg);z-index:49;padding:16px var(--lado) 40px;overflow-y:auto}
+.menu[hidden]{display:none}
+.menu nav{display:flex;flex-direction:column}
+.menu a{font-size:24px;font-weight:500;letter-spacing:-.02em;padding:16px 0;border-bottom:1px solid var(--border)}
+
+/* 2. Hero */
+.hero{padding:120px 0 80px;text-align:center}
+/* 720px quebrava em 4 linhas com a Inter a 64px; 880px dá as 3 linhas pedidas. */
+.hero h1{font-size:64px;line-height:1.08;letter-spacing:-.03em;max-width:880px;margin:0 auto;text-wrap:balance}
 .botoes{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:36px}
 
-/* Faixa "Publica em" */
-.publica{padding:72px 0;text-align:center;border-top:1px solid var(--gray-border)}
-.rotulo{font-size:13px;color:var(--gray-text);text-transform:uppercase;letter-spacing:.08em;margin-bottom:28px}
+/* 3. Faixa "Publica em" */
+.publica{padding:96px 0;text-align:center}
+.rotulo{font-size:13px;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:32px}
 .redes{list-style:none;display:flex;justify-content:center;align-items:center;gap:96px}
-.redes li{display:inline-flex;align-items:center;gap:12px;height:32px;font-family:var(--titulo);font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--navy)}
+.redes li{display:inline-flex;align-items:center;gap:12px;height:32px;font-size:27px;font-weight:600;letter-spacing:-.03em;color:#fff}
 .redes svg{width:30px;height:30px}
 
 /* Seções e cabeçalhos */
-.secao{padding:96px 0;scroll-margin-top:16px}
+.secao{padding:96px 0;scroll-margin-top:72px}
 .cab{text-align:center}
-.cab h2,.final h2{font-size:48px;line-height:1.05;letter-spacing:-.04em;max-width:680px;margin:0 auto;text-wrap:balance;color:var(--navy)}
-.cab p{font-size:17px;color:var(--gray-text);max-width:620px;margin:16px auto 0}
-.nota{font-size:13px;color:var(--gray-text);font-style:italic;text-align:center;margin-top:32px}
+.cab h2,.final h2{font-size:48px;line-height:1.1;letter-spacing:-.025em;max-width:640px;margin:0 auto;text-wrap:balance}
+.cab p{font-size:17px;color:var(--text-2);max-width:620px;margin:16px auto 0}
+.nota{font-size:13px;color:var(--text-3);font-style:italic;text-align:center;margin-top:32px}
 
-/* Contas */
+/* 4. Contas */
 .perfis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:56px}
-.perfil{background:#fff;border:1px solid var(--gray-border);border-radius:8px;padding:28px;transition:border-color .15s ease,background-color .15s ease}
-.perfil:hover{border-color:var(--blue);background:var(--blue-light)}
+.perfil{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;transition:border-color .15s ease}
+.perfil:hover{border-color:#333}
 .perfil-topo{display:flex;align-items:center;gap:14px}
-.perfil-topo img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 22%;flex:none}
-.perfil h3{font-size:24px;letter-spacing:-.03em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.perfil dl{margin-top:20px;border-top:1px solid var(--gray-border)}
+.perfil-topo img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 22%;filter:grayscale(1);flex:none}
+.perfil h3{font-size:22px;letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perfil dl{margin-top:20px;border-top:1px solid var(--border)}
 .perfil dl div{padding:16px 0}
-.perfil dl div+div{border-top:1px solid var(--gray-border)}
-.perfil dt{font-size:13px;color:var(--gray-text)}
-.perfil dd{font-size:15px;font-weight:500;color:var(--navy);margin-top:4px}
-.perfil-link{display:inline-flex;align-items:center;gap:4px;margin-top:24px;font-size:14px;font-weight:600;color:var(--blue)}
+.perfil dl div+div{border-top:1px solid var(--border)}
+.perfil dt{font-size:13px;color:var(--text-3)}
+.perfil dd{font-size:15px;color:#fff;margin-top:4px}
+.perfil-link{display:inline-flex;align-items:center;gap:4px;margin-top:24px;font-size:14px;color:#fff}
 .perfil-link svg{width:14px;height:14px;transition:transform .15s ease}
 .perfil-link:hover svg{transform:translate(2px,-2px)}
 
-/* Destaques e passos */
-.destaques{background:var(--blue-light)}
+/* 5. Destaques em 3 colunas */
 .destaques-cab{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.destaques-cab h2{font-size:32px;letter-spacing:-.03em;line-height:1.15}
+.destaques-cab h2{font-size:28px;letter-spacing:-.02em;line-height:1.2}
 .colunas,.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px;list-style:none}
-.colunas>*,.passos>*{border-top:2px solid var(--navy);padding-top:24px}
-.colunas h3,.passos h3{font-size:20px;letter-spacing:-.02em}
-.colunas p,.passos p{font-size:15px;color:var(--gray-text);margin-top:8px;max-width:340px}
+.colunas>*,.passos>*{border-top:1px solid var(--border);padding-top:24px}
+.colunas h3,.passos h3{font-size:17px;letter-spacing:-.01em}
+.colunas p,.passos p{font-size:15px;color:var(--text-2);margin-top:8px;max-width:340px}
 .passos{margin-top:56px}
-.passos span{display:block;font-size:13px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;margin-bottom:12px}
+.passos span{display:block;font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums;margin-bottom:12px}
 
-/* Como funciona: o painel */
-.moldura{margin-top:56px;background:var(--blue);border-radius:8px;padding:40px 40px 0;height:520px;overflow:hidden}
-.app{background:#fff;border-radius:8px 8px 0 0;height:100%;overflow:hidden;box-shadow:0 20px 50px rgba(11,27,63,.25)}
+/* Como funciona: o painel, em tons de cinza */
+.moldura{margin-top:56px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 40px 0;height:520px;overflow:hidden}
+.app{background:#0a0a0a;border:1px solid var(--border);border-bottom:0;border-radius:12px 12px 0 0;height:100%;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .app-corpo{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%}
-.lado{border-right:1px solid var(--gray-border);padding:20px 16px;font-size:13px;color:var(--navy);background:#fafbfd}
+.lado{border-right:1px solid var(--border);padding:20px 16px;font-size:13px;color:#d4d4d4}
 .conta{display:flex;align-items:center;gap:10px}
-.conta-logo{width:28px;height:28px;border-radius:8px;background:var(--blue);display:grid;place-items:center;flex:none}
+.conta-logo{width:28px;height:28px;border-radius:8px;background:var(--surface-hover);display:grid;place-items:center;flex:none}
 .conta-logo img{width:16px;height:16px;object-fit:contain}
-.conta b{display:block;font-size:13px;font-weight:600;line-height:1.2}
-.conta small{display:block;font-size:11px;color:var(--gray-text)}
-.conta>svg{width:14px;height:14px;color:var(--gray-text);margin-left:auto}
-.lado .rot{margin:28px 0 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-text)}
+.conta b{display:block;font-size:13px;font-weight:500;color:#fff;line-height:1.2}
+.conta small{display:block;font-size:11px;color:var(--text-3)}
+.conta>svg{width:14px;height:14px;color:var(--text-3);margin-left:auto}
+.lado .rot{margin:28px 0 10px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
 .lado ul{list-style:none}
-.lado li{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;margin:0 -8px;border-radius:6px}
-.lado li:first-child{background:var(--blue-light);color:var(--blue-dark);font-weight:500}
-.lado li svg{width:14px;height:14px;color:var(--gray-text)}
-.lado em{margin-left:auto;font-style:normal;font-size:11px;color:var(--gray-text);background:#eef1f6;border-radius:999px;padding:1px 7px}
-.lado li:first-child em{background:#fff;color:var(--blue-dark)}
+.lado li{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;margin:0 -8px;border-radius:7px}
+.lado li:first-child{background:var(--surface-2);color:#fff}
+.lado li svg{width:14px;height:14px;color:var(--text-2)}
+.lado em{margin-left:auto;font-style:normal;font-size:11px;color:var(--text-2);background:var(--surface-2);border-radius:999px;padding:1px 7px}
+.lado li:first-child em{background:var(--surface-hover)}
 
 .st{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
-.st-sem{border:1.5px dashed #9aa6bd}
-.st-agen{border:1.5px solid var(--blue)}
-.st-pub{border:1.5px solid var(--blue);background:conic-gradient(var(--blue) 0 50%,transparent 50% 100%)}
-.st-feito{background:var(--blue)}
-.st-erro{background:var(--navy);border-radius:4px}
+.st-sem{border:1.5px dashed #525252}
+.st-agen{border:1.5px solid #a3a3a3}
+.st-pub{border:1.5px solid #fff;background:conic-gradient(#fff 0 50%,transparent 50% 100%)}
+.st-feito{background:#e5e5e5}
+.st-erro{background:#404040;border:1.5px solid #737373;border-radius:4px}
 
 .principal{min-width:0}
-.principal-cab{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--gray-border)}
-.principal-cab h3{font-family:"Inter",sans-serif;font-size:15px;font-weight:600}
+.principal-cab{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border)}
+.principal-cab h3{font-size:15px;color:#fff}
 .acoes{display:flex;gap:6px}
-.acoes span{width:30px;height:30px;border-radius:50%;border:1px solid var(--gray-border);display:grid;place-items:center;color:var(--gray-text)}
+.acoes span{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;color:var(--text-2)}
 .acoes svg{width:14px;height:14px}
-.acoes .mais{background:var(--navy);border-color:var(--navy);color:#fff}
+.acoes .mais{background:#fff;border-color:#fff;color:#000}
 .linhas{list-style:none}
-.linhas li{display:flex;align-items:center;gap:12px;height:40px;padding:0 24px;border-bottom:1px solid #eef1f6;font-size:13px}
-.linhas .tit{flex:1;min-width:0;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.linhas .meta{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border:1px solid var(--gray-border);border-radius:6px;font-size:11px;color:var(--gray-text);white-space:nowrap;flex:none}
-.linhas .meta svg{width:12px;height:12px;color:var(--navy)}
-.linhas .data{width:52px;font-size:11px;color:var(--gray-text);white-space:nowrap;flex:none}
-.linhas .av{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 22%;flex:none;display:grid;place-items:center;background:var(--blue-light);color:var(--blue-dark);font-size:9px;font-weight:600}
+.linhas li{display:flex;align-items:center;gap:12px;height:40px;padding:0 24px;border-bottom:1px solid #161616;font-size:13px}
+.linhas .tit{flex:1;min-width:0;color:#e5e5e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linhas .meta{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border:1px solid #2a2a2a;border-radius:6px;font-size:11px;color:var(--text-2);white-space:nowrap;flex:none}
+.linhas .meta svg{width:12px;height:12px;color:#d4d4d4}
+.linhas .data{width:52px;font-size:11px;color:var(--text-3);white-space:nowrap;flex:none}
+.linhas .av{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 22%;filter:grayscale(1);flex:none;display:grid;place-items:center;background:var(--surface-hover);color:var(--text-2);font-size:9px;font-weight:600}
 
 /* Perguntas */
-.faq{max-width:760px;margin:48px auto 0;border-top:1px solid var(--gray-border)}
-.faq details{border-bottom:1px solid var(--gray-border)}
-.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;font-size:17px;font-weight:600;cursor:pointer}
+.faq{max-width:760px;margin:48px auto 0;border-top:1px solid var(--border)}
+.faq details{border-bottom:1px solid var(--border)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;font-size:17px;font-weight:500;cursor:pointer}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary:hover{color:var(--blue)}
-.faq summary svg{width:18px;height:18px;color:var(--navy);flex:none;transition:transform .2s ease}
+.faq summary svg{width:18px;height:18px;color:var(--text-2);flex:none;transition:transform .2s ease}
 .faq details[open] summary svg{transform:rotate(45deg)}
-.faq details p{font-size:15px;color:var(--gray-text);max-width:640px;padding-bottom:22px}
+.faq details p{font-size:15px;color:var(--text-2);max-width:640px;padding-bottom:22px}
 
 /* CTA final */
-.final{padding:112px 0 128px;text-align:center;border-top:1px solid var(--gray-border)}
-.final h2{max-width:760px}
+.final{padding:120px 0 140px;text-align:center}
+.final h2{max-width:720px}
 .final .nota{font-style:normal;margin-top:20px}
 
 /* Rodapé */
-.rodape{background:var(--navy);color:#fff;padding:64px 0 40px}
+.rodape{border-top:1px solid var(--border);padding:64px 0 40px}
 .rodape-in{display:flex;justify-content:space-between;align-items:flex-start;gap:48px}
 .rodape nav{display:grid;grid-template-columns:repeat(4,auto);gap:64px}
-.rodape h2{font-family:"Inter",sans-serif;font-size:13px;font-weight:600;color:#fff;margin-bottom:14px}
+.rodape h2{font-size:13px;font-weight:500;color:var(--text-3);margin-bottom:14px}
 .rodape ul{list-style:none;display:grid;gap:10px}
-.rodape li a{font-size:14px;color:var(--footer-text);transition:color .15s ease}
+.rodape li a{font-size:14px;color:var(--text-2);transition:color .15s ease}
 .rodape li a:hover{color:#fff}
-.rodape-base{font-size:13px;color:var(--footer-text);margin-top:56px}
+.rodape-base{font-size:13px;color:var(--text-3);margin-top:56px}
 
 /* Entrada suave ao rolar */
 .js .sobe{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
 .js .sobe.vis{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .sobe{opacity:1;transform:none;transition:none}}
 
-@media (max-width:1199px){
-  .hero h1{font-size:58px}
-  .nicho{padding:0 24px}
-  .nicho b{font-size:24px}
-  .nicho-ic{margin-right:18px}
-}
-
 @media (max-width:1023px){
-  .hero-grade{grid-template-columns:1fr;gap:48px}
-  .cena{width:565px}
-  .numeros ul{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px}
-  .nichos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav{gap:24px;margin-left:32px}
   .rodape-in{flex-direction:column}
 }
 
 @media (max-width:767px){
   :root{--lado:16px}
-  .aviso{padding:0 48px;height:64px}
-  .aviso p{font-size:13px;flex-wrap:wrap;justify-content:center;column-gap:6px;row-gap:0;text-align:center}
-  .aviso p svg{display:none}
-  .aviso-fecha{right:8px}
-  .nav,.topo-ajuda{display:none}
+  .nav,.entrar{display:none}
   .menu-btn{display:inline-flex}
-  .topo-acoes{gap:12px}
-  .marca{font-size:22px}
-  .entrar{padding:8px 12px}
+  .topo .pilula--branca{padding:8px 14px;font-size:13px}
+  .marca{font-size:18px}
 
-  .hero{padding:48px 0 56px}
-  .hero h1{font-size:42px}
-  .cta{min-width:0;width:100%;padding:0 24px;margin-top:32px}
-  .hero-grade{gap:40px}
-  .cena{width:100%;height:auto}
-  .cena-tras{display:none}
-  .cena-foto{width:100%;height:auto;aspect-ratio:445/325}
-  .pip{width:96px;height:104px;left:10px;top:10px}
+  .hero{padding:72px 0 64px}
+  .hero h1{font-size:40px}
+  .botoes{gap:12px}
 
-  .numeros{padding:56px 0 40px}
-  .numeros ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
-  .numeros li:last-child{grid-column:1/-1}
-  .numeros b{font-size:28px}
-  .numeros span{font-size:15px}
-
-  .nichos{padding-bottom:72px}
-  .nichos ul{grid-template-columns:1fr;gap:12px}
-  .nicho{height:96px;padding:0 20px}
-  .nicho b{font-size:24px}
-  .nicho-ic{width:34px;height:34px;margin-right:16px}
-
-  .publica{padding:56px 0}
+  .publica{padding:64px 0}
   .redes{gap:40px}
   .redes li{font-size:22px;gap:10px}
   .redes svg{width:24px;height:24px}
 
   .secao{padding:72px 0}
-  .cab h2,.final h2{font-size:34px}
+  .cab h2,.final h2{font-size:32px}
   .cab p{font-size:16px}
   .perfis,.colunas,.passos{grid-template-columns:1fr}
   .perfis{margin-top:40px}
   .colunas,.passos{gap:32px}
   .destaques-cab{flex-direction:column;align-items:flex-start;gap:20px}
-  .destaques-cab h2{font-size:26px}
+  .destaques-cab h2{font-size:24px}
 
-  .moldura{padding:16px 16px 0;height:440px;margin-top:40px}
+  .moldura{padding:16px 16px 0;height:440px;margin-top:40px;border-radius:16px}
   .app-corpo{grid-template-columns:1fr}
   .lado,.linhas .av,.acoes span:not(.mais){display:none}
   .principal-cab,.linhas li{padding:0 14px}
