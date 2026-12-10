@@ -33,9 +33,10 @@
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Geist:wght@500;600&display=swap" as="style">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Geist:wght@500;600&display=swap">
 <link rel="preload" href="/landing/ceu-pontos-1920.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="/landing/perseu-landing.css?v=53">
+<link rel="stylesheet" href="/landing/perseu-landing.css?v=59">
 <script>document.documentElement.classList.add('js')</script>
 <script src="/landing/perseu-landing.js?v=7" defer></script>
 <script src="/landing/halftone.js?v=2" defer></script>
@@ -112,10 +113,11 @@
   <!-- Hero -->
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
+      <div class="hero-copy perseu-clearing">
       <div class="hero-bloco">
         <p class="selo entra"><b>Novo</b>Lia e Téo, seus agentes de conteúdo</p>
-        <h1 id="hero-titulo" class="grad-text entra entra-1">30 dias de conteúdo UGC para o seu app, em 5 minutos.</h1>
-        <p class="hero-sub entra entra-2">O Perseu cria e publica slideshows, carrosséis e vídeos no estilo UGC para o seu app no TikTok e no Instagram, e o seu agente de IA opera tudo pelo MCP.</p>
+        <h1 id="hero-titulo" class="grad-text entra entra-1">30 dias de conteúdo UGC para o seu app, <em>em 5 minutos.</em></h1>
+        <p class="hero-sub entra entra-2">O Perseu cria e publica slideshows, carrosséis e vídeos no estilo UGC para o seu app no <strong>TikTok</strong> e no <strong>Instagram</strong>, e o seu agente de IA opera tudo pelo <strong>MCP</strong>.</p>
       </div>
       <div class="hero-cta">
         <form class="campo" id="form-app" novalidate>
@@ -128,6 +130,7 @@
           <p class="campo-erro" id="campo-erro" role="alert" aria-live="polite"></p>
         </form>
         <p class="apoio">Grátis, sem cadastro e sem cartão. Ninguém precisa gravar nada.</p>
+      </div>
       </div>
     </div>
 
@@ -177,7 +180,7 @@
   <!-- Como funciona -->
   <section id="como-funciona" class="wrap" aria-labelledby="como-titulo">
     <div class="cab-secao">
-      <h2 id="como-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Como o Perseu cuida do seu feed</h2>
+      <h2 id="como-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Como o Perseu cuida do <em>seu feed</em></h2>
     </div>
     <div class="grade grade-2">
       <article class="card card-azul card-demo reveal" style="--ry:32px;--rt:.45s" data-delay=".1">
@@ -216,7 +219,7 @@
   <!-- Visão geral -->
   <section id="visao-geral" class="wrap" aria-labelledby="visao-titulo">
     <div class="cab-secao">
-      <h2 id="visao-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Conteúdo que não parece anúncio</h2>
+      <h2 id="visao-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Conteúdo que <em>não parece anúncio</em></h2>
       <p class="lede reveal" data-delay=".1">Cada peça do post tem um motivo. Os agentes pensam em todas antes de escrever.</p>
     </div>
     <div class="grade grade-4">
@@ -284,7 +287,7 @@
   <!-- Agentes -->
   <section id="agentes" class="wrap" aria-labelledby="agentes-titulo">
     <div class="cab-secao">
-      <h2 id="agentes-titulo" class="titulo-secao grad-text reveal" style="max-width:600px" data-delay=".1">Um app, dezenas de conversas</h2>
+      <h2 id="agentes-titulo" class="titulo-secao grad-text reveal" style="max-width:600px" data-delay=".1">Um app, <em>dezenas de conversas</em></h2>
       <p class="lede lede--larga reveal" data-delay=".1">O agente parte do seu app e encontra os ângulos em que um usuário real falaria dele: cada dor, cada dúvida, cada rotina.</p>
     </div>
     <div class="leque" data-leque>
@@ -310,7 +313,7 @@
   <!-- Fluxo -->
   <section id="fluxo" class="wrap" aria-labelledby="fluxo-titulo">
     <div class="cab-secao">
-      <h2 id="fluxo-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Da ideia ao post publicado, sem você gravar nada</h2>
+      <h2 id="fluxo-titulo" class="titulo-secao grad-text reveal" data-delay=".1">Da ideia ao post publicado, <em>sem você gravar nada</em></h2>
       <p class="lede reveal" data-delay=".1">Os posts chegam no calendário, no melhor horário de cada conta. Você aprova um por um ou deixa a conta no automático.</p>
     </div>
     <div class="grade-fluxo">
@@ -339,7 +342,7 @@
 
   <!-- Perguntas -->
   <section id="perguntas" class="faq" aria-labelledby="faq-titulo">
-    <h2 id="faq-titulo" class="reveal" data-delay=".1">Perguntas frequentes</h2>
+    <h2 id="faq-titulo" class="reveal" data-delay=".1">Perguntas <em>frequentes</em></h2>
     <div data-faq>
       <div class="faq-item"><h3><button type="button" aria-expanded="false" aria-controls="faq-1" id="faq-b1">Vai parecer IA?<svg width="16" height="16" aria-hidden="true"><use href="#i-seta"/></svg></button></h3><div class="faq-a" id="faq-1" role="region" aria-labelledby="faq-b1"><div><p>Os posts seguem formatos que já funcionam no seu nicho — rotina, listas, demonstração — com fotos e vídeos do nosso acervo e o seu app dentro da história. Você vê cada post antes e pode pedir outra versão.</p></div></div></div>
       <div class="faq-item"><h3><button type="button" aria-expanded="false" aria-controls="faq-2" id="faq-b2">Preciso ter conta no TikTok/Instagram?<svg width="16" height="16" aria-hidden="true"><use href="#i-seta"/></svg></button></h3><div class="faq-a" id="faq-2" role="region" aria-labelledby="faq-b2"><div><p>Para ver a sua semana, não. Para publicar, sim: você conecta as contas do app e o agente posta nelas, com a sua aprovação ou no automático.</p></div></div></div>
@@ -354,8 +357,8 @@
   <section class="final" aria-labelledby="final-titulo">
     <halftone-field class="final-fundo" mask="nuvem" seed="3" cloud-zone=".5 .3 1.05 1" density="16" dot-color="#fff" intensity=".92" base-color="rgba(190,215,255,.35)" base-size="2" background="linear-gradient(180deg, #5696E8 0%, #2F74D8 55%, #1054C4 100%)" aria-hidden="true"></halftone-field>
     <div class="wrap">
-      <div class="final-txt">
-        <h2 id="final-titulo" class="reveal">Seu app no feed todo dia, a partir desta semana.</h2>
+      <div class="final-txt perseu-clearing">
+        <h2 id="final-titulo" class="reveal">Seu app no feed <em>todo dia</em>, a partir desta semana.</h2>
         <div class="final-acao reveal" data-delay=".1">
           <a class="btn btn--g" href="#campo-app" data-foco><span class="btn-borda"></span><span>Ver minha semana</span></a>
           <p class="apoio">Grátis, sem cadastro e sem cartão.</p>
@@ -372,7 +375,7 @@
 <footer class="rodape">
   <halftone-field class="ht-rodape" mask="faixa" density="14" dot-color="#fff" intensity=".7" aria-hidden="true"></halftone-field>
   <div class="wrap">
-    <div class="rodape-in">
+    <div class="rodape-in perseu-clearing">
       <a class="marca" href="#conteudo" aria-label="Perseu, voltar ao início"><img src="/assets/perseu-glyph-white.png" alt="" width="24" height="24" loading="lazy">Perseu</a>
       <nav aria-label="Rodapé">
         <div><h2>Produto</h2><ul><li><a href="#como-funciona">Como funciona</a></li><li><a href="#agentes">Agentes</a></li><li><a href="#integracoes">Integrações</a></li></ul></div>
