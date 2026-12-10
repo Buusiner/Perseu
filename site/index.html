@@ -34,9 +34,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap">
-<link rel="stylesheet" href="/landing/perseu-landing.css?v=47">
+<link rel="preload" href="/landing/ceu-pontos-1920.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="/landing/perseu-landing.css?v=53">
 <script>document.documentElement.classList.add('js')</script>
-<script src="/landing/perseu-landing.js?v=6" defer></script>
+<script src="/landing/perseu-landing.js?v=7" defer></script>
+<script src="/landing/halftone.js?v=2" defer></script>
 <script src="/assets/visita.js" defer></script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"O Perseu cria e publica slideshows, carrosséis e vídeos no estilo UGC para o seu app no TikTok e no Instagram, e o seu agente de IA opera tudo pelo MCP."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"O Perseu cria e publica slideshows, carrosséis e vídeos no estilo UGC para o seu app no TikTok e no Instagram, e o seu agente de IA opera tudo pelo MCP.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -179,6 +181,7 @@
     </div>
     <div class="grade grade-2">
       <article class="card card-azul card-demo reveal" style="--ry:32px;--rt:.45s" data-delay=".1">
+        <halftone-field class="ht-canto" mask="circulo" origin="100% 0%" radius=".7" density="12" dot-color="#fff" aria-hidden="true"></halftone-field>
         <div class="txt">
           <h3 class="card-titulo">Lia <span class="chip"><svg aria-hidden="true"><use href="#i-brilho"/></svg>escreve</span> e publica cada post do seu app</h3>
           <p class="card-corpo">Ela lê a loja e o site do app e transforma cada ângulo em carrossel ou vídeo UGC, no horário certo.</p>
@@ -189,6 +192,7 @@
         </div>
       </article>
       <article class="card card-gelo card-demo reveal" style="--ry:32px;--rt:.45s" data-delay=".2">
+        <halftone-field class="ht-canto" mask="circulo" origin="100% 0%" radius=".7" density="12" dot-color="#2D84E8" aria-hidden="true"></halftone-field>
         <div class="txt">
           <h3 class="card-titulo">Téo <span class="chip"><svg aria-hidden="true"><use href="#i-balao"/></svg>responde</span> comentários e DMs</h3>
           <p class="card-corpo">Quando alguém pergunta qual é o app, ele responde por você, no tom da conta.</p>
@@ -206,6 +210,8 @@
       </article>
     </div>
   </section>
+
+  <halftone-field class="ht-sep" mask="onda" density="10" dot-color="#2D84E8" intensity=".95" seed="2" aria-hidden="true"></halftone-field>
 
   <!-- Visão geral -->
   <section id="visao-geral" class="wrap" aria-labelledby="visao-titulo">
@@ -259,6 +265,7 @@
     </div>
 
     <div class="logos reveal" id="integracoes">
+      <halftone-field class="ht-fundo" mask="nuvem" seed="4" cloud-zone="0 .1 1 .9" density="12" dot-color="#2D84E8" intensity=".8" aria-hidden="true"></halftone-field>
       <p class="eyebrow">Publique onde seu público está, peça pelo agente que você já usa</p>
       <ul>
         <li><img src="/landing/marcas/instagram.svg" alt="" width="24" height="24" loading="lazy">Instagram</li>
@@ -271,6 +278,8 @@
       </ul>
     </div>
   </section>
+
+  <halftone-field class="ht-sep" mask="onda" density="10" dot-color="#2D84E8" intensity=".95" seed="5" aria-hidden="true"></halftone-field>
 
   <!-- Agentes -->
   <section id="agentes" class="wrap" aria-labelledby="agentes-titulo">
@@ -326,6 +335,8 @@
     </div>
   </section>
 
+  <halftone-field class="ht-sep" mask="onda" density="10" dot-color="#2D84E8" intensity=".95" seed="9" aria-hidden="true"></halftone-field>
+
   <!-- Perguntas -->
   <section id="perguntas" class="faq" aria-labelledby="faq-titulo">
     <h2 id="faq-titulo" class="reveal" data-delay=".1">Perguntas frequentes</h2>
@@ -341,7 +352,7 @@
 
   <!-- CTA final -->
   <section class="final" aria-labelledby="final-titulo">
-    <div class="final-fundo"></div>
+    <halftone-field class="final-fundo" mask="nuvem" seed="3" cloud-zone=".5 .3 1.05 1" density="16" dot-color="#fff" intensity=".92" base-color="rgba(190,215,255,.35)" base-size="2" background="linear-gradient(180deg, #5696E8 0%, #2F74D8 55%, #1054C4 100%)" aria-hidden="true"></halftone-field>
     <div class="wrap">
       <div class="final-txt">
         <h2 id="final-titulo" class="reveal">Seu app no feed todo dia, a partir desta semana.</h2>
@@ -359,9 +370,10 @@
 </main>
 
 <footer class="rodape">
+  <halftone-field class="ht-rodape" mask="faixa" density="14" dot-color="#fff" intensity=".7" aria-hidden="true"></halftone-field>
   <div class="wrap">
     <div class="rodape-in">
-      <a class="marca" href="#conteudo" aria-label="Perseu, voltar ao início"><img src="/assets/perseu-simbolo-azul.png" alt="" width="24" height="24" loading="lazy">Perseu</a>
+      <a class="marca" href="#conteudo" aria-label="Perseu, voltar ao início"><img src="/assets/perseu-glyph-white.png" alt="" width="24" height="24" loading="lazy">Perseu</a>
       <nav aria-label="Rodapé">
         <div><h2>Produto</h2><ul><li><a href="#como-funciona">Como funciona</a></li><li><a href="#agentes">Agentes</a></li><li><a href="#integracoes">Integrações</a></li></ul></div>
         <div><h2>Ajuda</h2><ul><li><a href="/ajuda">Central de ajuda</a></li><li><a href="#perguntas">Perguntas</a></li></ul></div>

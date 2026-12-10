@@ -41,6 +41,19 @@
   window.addEventListener('scroll', rolou, { passive: true });
   rolou();
 
+  /* Parallax bem lento no céu em pontos da hero: desce no máximo 20px enquanto a hero sai da tela */
+  var hero = $('.hero');
+  if (hero && !reduz) {
+    var ceuPend = false;
+    var ceu = function () {
+      ceuPend = false;
+      var p = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight || 1)));
+      hero.style.setProperty('--ceu-par', (p * 20).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', function () { if (!ceuPend) { ceuPend = true; requestAnimationFrame(ceu); } }, { passive: true });
+    ceu();
+  }
+
   /* Parallax no papel de parede da demonstração: ele desce mais devagar que a janela ao rolar */
   var mk = $('.mk');
   if (mk && !reduz) {
