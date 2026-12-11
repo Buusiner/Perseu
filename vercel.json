@@ -6,6 +6,19 @@
   "outputDirectory": "site",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "perseu-vert.vercel.app"
+        }
+      ],
+      "destination": "https://www.perseu.dev/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/admin",
@@ -14,6 +27,14 @@
     {
       "source": "/comecar",
       "destination": "/api/comecar"
+    },
+    {
+      "source": "/painel/calendario",
+      "destination": "/api/painel?p=calendario"
+    },
+    {
+      "source": "/painel/configuracoes",
+      "destination": "/api/painel?p=configuracoes"
     },
     {
       "source": "/painel/agentes",

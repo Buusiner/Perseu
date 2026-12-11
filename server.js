@@ -25,6 +25,8 @@ const routes = {
   '/api/auth/sair': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
+  '/painel/configuracoes': require('./api/painel'),
+  '/painel/calendario': require('./api/painel'),
   '/painel/videos': require('./api/painel'),
   '/painel/contas': require('./api/painel'),
   '/painel/chat': require('./api/painel'),
@@ -95,8 +97,8 @@ async function handle(req, res) {
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true });
   // Leitura do perfil do TikTok na prévia (sem login)
   if (pathname === '/api/tiktok-previa') return require('./tiktok').perfil(req, res, { previa: true });
-  if (/^\/painel-(previa|noturno)(\/(agentes|videos|contas|chat))?$/.test(pathname)) {
-    const pagina = pathname.split('/')[2] || 'inicio';
+  if (/^\/painel-(previa|noturno)(\/(agentes|videos|contas|chat|configuracoes|calendario))?$/.test(pathname)) {
+    const pagina = ({ configuracoes: 'config' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'inicio';
     const noturno = pathname.startsWith('/painel-noturno');
     // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
     const dados = pagina === 'contas' ? { plano: { escolhido: 'pro', status: 'ativo' }, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } } : undefined;

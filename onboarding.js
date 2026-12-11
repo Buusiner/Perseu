@@ -6,13 +6,13 @@ const SIMB = '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">';
 const ACESSO_LIVRE = process.env.COBRAR_PLANOS !== '1';
 
 function render({ nome, email, estado, salvaNoServidor }) {
-  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: ACESSO_LIVRE })
+  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: ACESSO_LIVRE, termosVersao: require('./auth').TERMOS_VERSAO })
     .replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Criar conta — Perseu</title><link rel="icon" href="/icon.svg?v=perseu3" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=10">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=11">
 </head><body>
 <div class="ob" id="ob">
   <section class="esq">
@@ -34,7 +34,7 @@ function render({ nome, email, estado, salvaNoServidor }) {
   </aside>
 </div>
 <script>window.__PERSEU__=${ini};</script>
-<script src="/assets/comecar/app.js?v=16"></script>
+<script src="/assets/comecar/app.js?v=18"></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
 }
