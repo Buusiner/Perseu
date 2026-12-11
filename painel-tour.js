@@ -1,5 +1,5 @@
 // Primeiro vídeo: modal de boas-vindas em 4 telas e um tour curto pela página Vídeos.
-// Aparece uma vez por conta neste navegador, logo depois que a pessoa envia o primeiro vídeo.
+// Aparece logo depois que a pessoa envia um vídeo com a lista vazia (por enquanto, toda vez; ver SEMPRE).
 // Para ver de novo (testes): /painel/videos?boas-vindas
 
 const css = `
@@ -229,7 +229,10 @@ function js({ ic, dono }) {
   }
 
   // Chamado pela página Vídeos depois do envio. primeira: a pessoa ainda não tinha nenhum vídeo.
-  window.PerseuTour={primeiroVideo:function(id,capa,primeira){if(primeira&&!viu())setTimeout(function(){modal(id,capa)},650);},
+  // Por enquanto (fase de testes): aparece sempre que a lista estava vazia, mesmo para quem já viu.
+  // Para voltar a mostrar só uma vez por conta, troque SEMPRE para false.
+  var SEMPRE=true;
+  window.PerseuTour={primeiroVideo:function(id,capa,primeira){if(primeira&&(SEMPRE||!viu()))setTimeout(function(){modal(id,capa)},650);},
     forca:function(id,capa){modal(id,capa)}};
 })();
 </script>`;
