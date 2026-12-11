@@ -5,12 +5,12 @@
 const css = `
 .tr-fundo{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.36);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:tr-fade .25s ease both}
 .tr-modal{position:relative;width:min(420px,100%);padding:8px;border-radius:24px;background:#fff;color:#0F172A;box-shadow:0 36px 80px -28px rgba(15,23,42,.42),0 2px 6px rgba(15,23,42,.06);animation:tr-sobe .4s cubic-bezier(.22,.8,.24,1) both}
-.tr-x{position:absolute;top:16px;right:16px;z-index:4;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#64748B;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12);transition:background .15s,color .15s}
+.tr-x{position:absolute;top:16px;right:16px;z-index:4;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#475569;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12);transition:background .15s,color .15s}
 .tr-x:hover{background:#fff;color:#0F172A}.tr-x svg{width:13px;height:13px}
 /* Arte: mini telas do Perseu sobre fundo azul bem claro */
-.tr-arte{position:relative;height:190px;overflow:hidden;border-radius:17px;background:linear-gradient(180deg,#EAF2FF 0%,#F6F9FF 100%)}
-.tr-arte::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(47,128,255,.18) 1px,transparent 1.3px);background-size:9px 9px;
-  -webkit-mask-image:radial-gradient(75% 80% at 50% 50%,transparent 35%,#000 100%);mask-image:radial-gradient(75% 80% at 50% 50%,transparent 35%,#000 100%)}
+.tr-arte{position:relative;height:190px;overflow:hidden;border-radius:17px;background:#2F7BE0 url(/landing/ceu-pontos-1920.png) 50% 45%/cover no-repeat;background:#2F7BE0 image-set(url(/landing/ceu-pontos-1920.webp) type("image/webp"),url(/landing/ceu-pontos-1920.png) type("image/png")) 50% 45%/cover no-repeat}
+/* Véu azul leve no meio, para as mini telas brancas se destacarem das nuvens */
+.tr-arte::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 75% at 50% 50%,rgba(29,78,216,.28),rgba(29,78,216,0) 75%)}
 .tr-cena{position:absolute;left:calc(50% - 12px);top:50%;width:300px;height:160px;transform:translate(-50%,-50%)}
 /* 1 vídeo ligado a 5 contas */
 .tr-vid{position:absolute;left:0;top:14px;width:80px;height:132px;overflow:hidden;border-radius:13px;background:linear-gradient(160deg,#334155,#0F172A);border:3px solid #fff;box-shadow:0 12px 26px -10px rgba(15,35,90,.4);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
@@ -18,19 +18,19 @@ const css = `
 .tr-vid i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(255,255,255,.92);color:#0F172A}
 .tr-vid i svg{width:10px;height:10px;margin-left:2px}
 .tr-fios{position:absolute;left:0;top:0;width:300px;height:160px;overflow:visible}
-.tr-fios path{fill:none;stroke:#B6C8E6;stroke-width:1.5;stroke-dasharray:3 4}
-.tr-fios.ok path{stroke:#2F80FF;stroke-dasharray:140;stroke-dashoffset:140;animation:tr-fio .6s ease forwards}
+.tr-fios path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.5;stroke-dasharray:3 4}
+.tr-fios.ok path{stroke:#fff;stroke-width:1.8;stroke-dasharray:140;stroke-dashoffset:140;animation:tr-fio .6s ease forwards}
 .tr-fios.ok path:nth-child(2){animation-delay:.06s}.tr-fios.ok path:nth-child(3){animation-delay:.12s}.tr-fios.ok path:nth-child(4){animation-delay:.18s}.tr-fios.ok path:nth-child(5){animation-delay:.24s}
 .tr-slot{position:absolute;left:158px;display:flex;align-items:center;gap:7px;width:140px;height:24px;padding:0 8px 0 4px;box-sizing:border-box;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;animation:tr-pop .4s cubic-bezier(.22,.8,.24,1) both}
-.tr-slot.vazio{border:1.5px dashed #B6C8E6;background:rgba(255,255,255,.65);color:#94A3B8}
-.tr-slot.vazio em{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#E8EEF7;color:#94A3B8;font-style:normal;font-size:12px;line-height:1}
-.tr-slot.ok{background:#fff;color:#0F172A;box-shadow:0 4px 12px -5px rgba(15,35,90,.28)}
+.tr-slot.vazio{border:1.5px dashed rgba(255,255,255,.8);background:rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tr-slot.vazio em{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.3);color:#fff;font-style:normal;font-size:12px;line-height:1}
+.tr-slot.ok{background:#fff;color:#0F172A;box-shadow:0 6px 14px -6px rgba(10,30,80,.45)}
 .tr-slot .tr-av{display:grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;color:#fff;font-size:9px;font-weight:700}
 .tr-slot .tr-ok{display:grid;place-items:center;width:15px;height:15px;margin-left:auto;border-radius:50%;background:#16A34A;color:#fff;animation:tr-pop .35s cubic-bezier(.22,.8,.24,1) .45s both}
 .tr-slot .tr-ok svg{width:10px;height:10px}
 .s0{top:6px}.s1{top:37px;animation-delay:.05s}.s2{top:68px;animation-delay:.1s}.s3{top:99px;animation-delay:.15s}.s4{top:130px;animation-delay:.2s}
 /* Escolher as contas: o formulário de verdade, em miniatura */
-.tr-cartao{position:absolute;left:50%;top:50%;width:288px;padding:12px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 14px 32px -14px rgba(15,35,90,.32),0 0 0 1px rgba(15,35,90,.04);transform:translate(-50%,-50%);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
+.tr-cartao{position:absolute;left:50%;top:50%;width:288px;padding:12px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 18px 36px -14px rgba(10,30,80,.5);transform:translate(-50%,-50%);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
 .tr-cartao>b{display:block;margin-bottom:8px;font-size:12px;font-weight:700}
 .tr-campos{display:flex;align-items:center;gap:6px}
 .tr-sel,.tr-inp{display:flex;align-items:center;height:28px;padding:0 8px;box-sizing:border-box;border:1px solid #E2E8F0;border-radius:8px;font-size:11.5px;color:#0F172A}
