@@ -160,7 +160,7 @@ function js({ ic, dono }) {
       f.querySelectorAll('[data-ir]').forEach(function(b,j){b.setAttribute('aria-current',j===n?'true':'false')});
     }
     function fecha(depois){f.remove();removeEventListener('keydown',tecla,true);if(depois)depois();else if(antes&&antes.focus)antes.focus();}
-    function comeca(){fecha(function(){abrePainel(id);var s=document.querySelector('#vx-det-sec input');if(s)s.focus();});}
+    function comeca(){fecha(function(){abrePainel(id);var s=document.querySelector('#vx-ag-nome')||document.querySelector('#vx-det-sec input');if(s)s.focus();});}
     function tecla(e){
       if(e.key==='Escape'){e.stopPropagation();fecha();}
       else if(e.key==='ArrowRight'){n<T.length-1?mostra(n+1):0;}
@@ -184,7 +184,8 @@ function js({ ic, dono }) {
     var linha='.vx-linha[data-abre="'+id+'"]';
     return [
       {alvo:linha,t:'Seu vídeo',d:'Todo vídeo que você envia entra nesta lista, separado por dia. Clique nele para abrir.'},
-      {alvo:linha+' .vx-st',t:'O status',d:'"Falta conta" quer dizer que ainda falta escolher para onde ele vai. Quando estiver tudo certo, o status muda aqui.'},
+      {alvo:linha+' .vx-st',t:'O status',d:'Ele mostra o que ainda falta neste vídeo, o agente ou as contas. Quando estiver tudo certo, o status muda aqui.'},
+      {alvo:'#vx-passo-ag',abre:1,t:'Seu agente',d:'Primeiro crie o seu agente: dê um nome e clique em Criar agente. É ele quem cuida da postagem deste vídeo.'},
       {alvo:'#vx-det-sec',abre:1,t:'Para quais contas?',d:'Escreva o @ de cada conta do TikTok e clique em Adicionar. Marque até 5: o mesmo vídeo vai para todas.'},
       {alvo:'#vx-det-salva',abre:1,t:'Salvar contas',d:'Salve, e o Perseu cuida da postagem em todas as contas marcadas.'},
       {alvo:'.vx-enviar',t:'Próximos vídeos',d:'Para mandar mais, use este botão ou arraste o arquivo para qualquer lugar da tela.'}
@@ -217,7 +218,7 @@ function js({ ic, dono }) {
       requestAnimationFrame(posiciona);dica.querySelector('[data-segue]').focus();
     }
     function fim(){foco.remove();dica.remove();removeEventListener('resize',posiciona);removeEventListener('scroll',posiciona,true);removeEventListener('keydown',tecla,true);
-      abrePainel(id);var s=document.querySelector('#vx-det-sec input');if(s)s.focus();}
+      abrePainel(id);var s=document.querySelector('#vx-ag-nome')||document.querySelector('#vx-det-sec input');if(s)s.focus();}
     function tecla(e){if(e.key==='Escape'){e.stopPropagation();fim();}else if(e.key==='ArrowRight'){pula();}else if(e.key==='ArrowLeft'&&i){i--;pinta();}}
     dica.addEventListener('click',function(e){
       if(e.target.closest('[data-segue]'))return pula();

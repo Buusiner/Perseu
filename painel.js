@@ -743,11 +743,11 @@ ${centro === 'subir' ? `
   var AGS=${JSON.stringify(agsTodos).replace(/</g, '\\u003c')},AV_NOVO=${JSON.stringify(avNovo).replace(/</g, '\\u003c')},AG_NOVO=${JSON.stringify(AG_NOVO)};
   var NOME=${JSON.stringify(String(primeiro || '')).replace(/</g, '\\u003c')},PREVIA=${base !== '/painel' ? 'true' : 'false'},NOME_OK=/^[\\p{L}\\p{N}]{1,10}$/u;
   var EU=${JSON.stringify({ nome: 'Você', av: `<span class="pl-av pl-av-eu">${avatar}</span>` }).replace(/</g, '\\u003c')};
-  var IC=${JSON.stringify({ x: icl('fechar'), tiktok: icl('tiktok'), instagram: icl('instagram'), fixar: icl('fixar'), contas: icl('contas'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), enviar: icl('enviar'), etiqueta: icl('etiqueta'), mais: icl('mais') }).replace(/</g, '\\u003c')};
+  var IC=${JSON.stringify({ x: icl('fechar'), tiktok: icl('tiktok'), instagram: icl('instagram'), fixar: icl('fixar'), contas: icl('contas'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), enviar: icl('enviar'), etiqueta: icl('etiqueta'), mais: icl('mais'), check: icl('check') }).replace(/</g, '\\u003c')};
   var KC='perseu:contas-destino:'+DONO,REDES={tiktok:'TikTok',instagram:'Instagram'},MAX=500*1048576;
   var POSTA=AG[1]||AG[0];
   // lido: só mostra a tela vazia depois de ler os vídeos guardados, para não piscar em quem já tem vídeos.
-  var lido=false,vids=[],urls={},filtro='todos',rede='',busca='',sel=null,ladoSel=null,modo='agentes',ladoModo=null,marcD={},novos={};
+  var lido=false,vids=[],urls={},filtro='todos',rede='',busca='',sel=null,ladoSel=null,modo='contas',ladoModo=null,marcD={},novos={};
   var solta=$('#vid-solta'),lado=$('#vx-lado'),pe=$('#vx-lado-pe');
   function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function mb(n){n=n||0;return n>=1048576?(n/1048576).toFixed(n>=104857600?0:1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';}
@@ -780,13 +780,13 @@ ${centro === 'subir' ? `
     var c=v.contas;return '<span class="vx-tag t-'+c[0].rede+'" title="'+escH(users(v).join(', '))+'">'+IC[c[0].rede]+'<em>'+escH(c[0].user)+'</em></span>'+(c.length>1?'<span class="vx-tag t-mais" title="'+escH(users(v).slice(1).join(', '))+'">+'+(c.length-1)+'</span>':'');}
   // Estado do vídeo. "Publicado" só aparece quando o servidor marcar v.publicado (ainda não há conexão com as redes).
   function estado(v){if(v.publicado)return {k:'ok',t:'Publicado',d:'Já foi postado'};
+    if(!agsDe(v).length)return {k:'agente',t:'Falta agente',d:'Crie ou escolha um agente para cuidar deste vídeo'};
     if(!tem(v))return {k:'falta',t:'Falta conta',d:'Escolha para quais contas este vídeo vai'};
-    if(!agsDe(v).length)return {k:'agente',t:'Falta agente',d:'Escolha um agente para cuidar deste vídeo'};
     return {k:'fila',t:'Na fila',d:agsDe(v)[0].nome+' posta assim que a conta estiver conectada'};}
   function pede(v){var k=estado(v).k;return k==='falta'||k==='agente';}
   function previa(v){if(v.legenda)return v.legenda;var e=estado(v);
     if(e.k==='ok')return 'Postado em '+lista(users(v))+'.';if(e.k==='falta')return 'Escolha para quais contas este vídeo vai.';
-    if(e.k==='agente')return 'Vai para '+lista(users(v))+'. Falta escolher quem cuida dele.';
+    if(e.k==='agente')return tem(v)?'Vai para '+lista(users(v))+'. Falta escolher quem cuida dele.':'Crie ou escolha o agente que cuida deste vídeo.';
     return 'Vai para '+lista(users(v))+' assim que a conta estiver conectada.';}
   function status(v){var e=estado(v);return '<span class="vx-st st-'+e.k+'" title="'+escH(e.d)+'"><i></i>'+e.t+'</span>';}
   // Foto da conta para onde o vídeo vai. shortcut: sem conexão com as redes ainda não há foto, então usa a inicial do @ (c.foto entra quando conectar).
@@ -825,16 +825,28 @@ ${centro === 'subir' ? `
     return l.length?l.map(function(c){return '<label class="vp-conta"><input type="checkbox" value="'+c.id+'"'+(marcD[c.id]?' checked':'')+'><span class="vid-logo">'+IC[c.rede]+'</span><span class="vp-t"><b>'+escH(c.user)+'</b><small>'+REDES[c.rede]+' · ainda não conectada</small></span><button type="button" class="vp-tira" data-tira-conta="'+c.id+'" aria-label="Tirar '+escH(c.user)+' da lista">'+IC.x+'</button></label>';}).join('')
       :'<p class="vp-vazio">Nenhuma conta ainda. Adicione o @ da sua conta do TikTok ou do Instagram aqui embaixo.</p>';}
   function marcaDe(v){var m={};contas().forEach(function(c){m[c.id]=(v.contas||[]).some(function(x){return x.rede===c.rede&&x.user.toLowerCase()===c.user.toLowerCase()});});return m;}
-  function quemFaz(v){return tem(v)?'<div class="vx-ag trabalha">'+POSTA.av+'<span><b>'+escH(POSTA.nome)+'</b> vai postar em '+escH(lista(users(v)))+' assim que a conta estiver conectada</span><i></i></div>'
-      :'<div class="vx-ag espera">'+AG[0].av+'<span><b>'+escH(AG[0].nome)+'</b> espera você escolher para quais contas este vídeo vai</span><i></i></div>';}
-  function pintaDetalhe(){var v=porId(sel);if(!v){sel=null;return;}
-    marcD=marcaDe(v);
+  // Painel do vídeo em 2 passos: 1) o agente que cuida dele (criar ou escolher), 2) as contas para onde ele vai.
+  function passoAg(v){var ja=agsDe(v),ok=ja.length>0;
+    return '<section class="vx-passo'+(ok?' feito':' agora')+'" id="vx-passo-ag"><div class="vx-passo-cab"><span class="vx-n1">'+(ok?IC.check:'1')+'</span><div><h3>Seu agente</h3>'+
+      '<p>'+(ok?'<b>'+escH(lista(ja.map(function(a){return a.nome})))+'</b> cuida deste vídeo.':(AGS.length?'Escolha quem cuida deste vídeo ou crie um agente novo.':'Dê um nome ao agente que vai cuidar deste vídeo.'))+'</p></div></div>'+
+      (AGS.length?'<div class="vx-ag-l" role="group" aria-label="Seus agentes">'+AGS.map(function(a){var on=(v.agentes||[]).indexOf(a.id)>=0;
+        return '<label class="vx-ag-op"><input type="checkbox" data-ag="'+escH(a.id)+'"'+(on?' checked':'')+' aria-label="'+escH(a.nome)+' cuida deste vídeo">'+a.av+'<span>'+escH(a.nome)+'</span><i class="vx-ag-ok">'+IC.check+'</i></label>';}).join('')+'</div>'+
+        '<p class="vx-ag-ou">ou crie um novo</p>':'')+
+      '<form class="vx-ag-novo" id="vx-ag-form" autocomplete="off"><input id="vx-ag-nome" maxlength="10" placeholder="Nome do agente, ex.: Lia" aria-label="Nome do novo agente"><button type="submit" class="bv-bt bv-bt1" disabled>Criar agente</button></form>'+
+      '<p class="vx-ia-erro" id="vx-ag-erro" role="alert"></p></section>';}
+  function passoContas(v){var okAg=agsDe(v).length>0,ok=tem(v);
+    return '<section class="vx-passo'+(ok?' feito':okAg?' agora':' espera')+'" id="vx-det-sec"><div class="vx-passo-cab"><span class="vx-n1">'+(ok?IC.check:'2')+'</span><div><h3>Para quais contas?</h3>'+
+      '<p>'+(ok?'Vai para <b>'+escH(lista(users(v)))+'</b>.':'Marque uma ou mais. O mesmo vídeo vai para todas.')+'</p></div></div>'+
+      '<div class="vp-lista" id="vx-det-contas">'+contasHTML()+'</div>'+
+      '<div class="vp-add"><select aria-label="Rede"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option></select><input placeholder="@suaconta" maxlength="31" autocomplete="off" aria-label="Usuário da conta"><button type="button" class="vp-add-bt">Adicionar</button></div><p class="vp-erro" role="alert"></p>'+
+      '<button type="button" class="bv-bt bv-bt1 vx-salva" id="vx-det-salva">Salvar contas</button></section>';}
+  // manter: repinta sem perder as contas marcadas e ainda não salvas
+  function pintaDetalhe(manter){var v=porId(sel);if(!v){sel=null;return;}
+    if(!manter)marcD=marcaDe(v);
     $('#vx-lado-c').innerHTML='<div class="vx-det">'+
       '<div class="vx-det-cab"><b id="vx-det-nome">'+escH(titulo(v))+'</b><small>'+(titulo(v)!==semExt(v.nome)?escH(v.nome)+' · ':'')+mb(v.tamanho)+' · '+tempo(v.duracao)+' · enviado '+(dias(v.criado)===0?'hoje às ':'em ')+hora(v.criado)+'</small></div>'+
-      '<div class="vx-ags" id="vx-quem">'+quemFaz(v)+'</div>'+
-      '<section class="vx-det-sec" id="vx-det-sec"><h3>Para quais contas?</h3><p>Marque uma ou mais. O vídeo vai para todas as contas marcadas.</p><div class="vp-lista" id="vx-det-contas">'+contasHTML()+'</div>'+
-      '<div class="vp-add"><select aria-label="Rede"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option></select><input placeholder="@suaconta" maxlength="31" autocomplete="off" aria-label="Usuário da conta"><button type="button" class="vp-add-bt">Adicionar</button></div><p class="vp-erro" role="alert"></p></section>'+
-      '<div class="vx-det-pe"><button type="button" class="bv-bt bv-bt1" id="vx-det-salva">Salvar contas</button>'+
+      passoAg(v)+passoContas(v)+
+      '<div class="vx-det-pe">'+
       '<button type="button" class="vx-ib2" data-acao="nome" title="Renomear" aria-label="Renomear">'+IC.editar+'</button>'+
       '<button type="button" class="vx-ib2'+(v.fixado?' on':'')+'" data-acao="fixa" title="'+(v.fixado?'Desafixar':'Fixar')+'" aria-label="'+(v.fixado?'Desafixar':'Fixar')+'">'+IC.fixar+'</button>'+
       '<button type="button" class="vx-ib2" data-acao="baixar" title="Baixar" aria-label="Baixar">'+IC.baixar+'</button>'+
@@ -861,8 +873,8 @@ ${centro === 'subir' ? `
     pintaAgentes();$('#vx-lado-c').scrollTop=y;var n=$('#vx-ia-nome');n.value=txt;n.nextElementSibling.disabled=!txt.trim();if(f&&f.id==='vx-ia-nome')n.focus();
     else if(f&&f.dataset&&f.dataset.ag){var c=$('[data-ag="'+f.dataset.ag+'"]',lado);if(c)c.focus();}}
   function marcaAg(id,on){var v=porId(sel);if(!v)return;var l=(v.agentes||[]).filter(function(x){return x!==id});if(on)l.push(id);v.agentes=l;
-    guarda(v).then(function(){repintaAgentes();pintaLista();},function(){toast('Não deu para salvar. Tente de novo.');});}
-  function criaAg(){var inp=$('#vx-ia-nome'),erro=$('#vx-ia-erro'),bt=inp.nextElementSibling,nome=inp.value.trim();
+    guarda(v).then(function(){if(modo==='agentes')repintaAgentes();else{var y=$('#vx-lado-c').scrollTop;pintaDetalhe(true);$('#vx-lado-c').scrollTop=y;}pintaLista();},function(){toast('Não deu para salvar. Tente de novo.');});}
+  function criaAg(f){var inp=$('input',f),erro=f.nextElementSibling,bt=$('button',f),nome=inp.value.trim();
     if(!NOME_OK.test(nome)){erro.textContent=nome?'Use até 10 letras ou números, sem espaços.':'Dê um nome ao agente.';inp.focus();return;}
     if(AGS.some(function(a){return a.nome.toLowerCase()===nome.toLowerCase()})){erro.textContent='Você já tem um agente com esse nome.';inp.focus();return;}
     if(AGS.length>=20){erro.textContent='Você chegou ao limite de 20 agentes.';return;}
@@ -872,8 +884,8 @@ ${centro === 'subir' ? `
     fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({novoAgente:{nome:nome,forma:AG_NOVO.forma,cor:AG_NOVO.cor}})})
       .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(!j||!j.id)throw 0;inp.disabled=false;pronto(j.id);})
       .catch(function(){inp.disabled=false;bt.disabled=false;erro.textContent='Não deu para criar agora. Tente de novo.';inp.focus();});}
-  pe.addEventListener('input',function(e){if(e.target.id==='vx-ia-nome'){e.target.nextElementSibling.disabled=!e.target.value.trim();$('#vx-ia-erro').textContent='';}});
-  pe.addEventListener('submit',function(e){e.preventDefault();criaAg();});
+  lado.addEventListener('input',function(e){var t=e.target;if(t.id==='vx-ia-nome'||t.id==='vx-ag-nome'){t.nextElementSibling.disabled=!t.value.trim();t.form.nextElementSibling.textContent='';}});
+  lado.addEventListener('submit',function(e){e.preventDefault();criaAg(e.target);});
   // Abrir e fechar com animação: o painel entra deslizando e o conteúdo aparece em cascata; ao fechar, sai e só depois some.
   var tFecha,tAnima;
   function animaConteudo(){var c=$('#vx-lado-c');[c,pe].forEach(function(x){x.classList.remove('anima');void x.offsetWidth;x.classList.add('anima');});
@@ -897,7 +909,7 @@ ${centro === 'subir' ? `
   function pinta(forca){pintaLado(forca);pintaLista();}
   function carrega(){return loja('readonly',function(o){return o.getAll()}).then(function(l){lido=true;vids=(l||[]).filter(function(v){return v.dono===DONO&&v.arquivo});pinta(true);fazCapas();})
     .catch(function(){lido=true;vids=[];pinta(true);toast('Este navegador bloqueou o armazenamento local. Os vídeos não vão ficar salvos.');});}
-  function abre(id,contasJa,m){m=contasJa?'contas':(m||'agentes');if(sel===id&&modo===m&&!contasJa)return fecha();sel=id;modo=m;pinta();var s=$('#vx-det-sec');if(contasJa&&s){s.scrollIntoView({block:'nearest'});var i=$('input',s);if(i)i.focus();}}
+  function abre(id,contasJa,m){m=contasJa?'contas':(m||'contas');if(sel===id&&modo===m&&!contasJa)return fecha();sel=id;modo=m;pinta();var s=$('#vx-det-sec');if(contasJa&&s){s.scrollIntoView({block:'nearest'});var i=$('input',s);if(i)i.focus();}}
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
   function fixa(v){v.fixado=!v.fixado;guarda(v).then(function(){pinta(true);toast(v.fixado?'Vídeo fixado no topo.':'Vídeo desafixado.');});}
@@ -909,7 +921,7 @@ ${centro === 'subir' ? `
     function fim(ok){if(feito)return;feito=true;var n=i.value.trim().slice(0,120);if(ok&&n&&n!==titulo(v)){v.titulo=n;guarda(v).then(function(){pinta(true)},function(){pinta(true)});}else pinta(true);}
     i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fim(true);}else if(e.key==='Escape'){e.stopPropagation();fim(false);}};i.onblur=function(){fim(true);};}
   function salvaContasDoVideo(v){var esc=contas().filter(function(c){return marcD[c.id]}).map(function(c){return {rede:c.rede,user:c.user}});v.contas=esc;
-    guarda(v).then(function(){pintaLista();$('#vx-quem').innerHTML=quemFaz(v);
+    guarda(v).then(function(){pintaLista();pintaDetalhe();
       toast(esc.length?'“'+titulo(v)+'” vai para '+lista(esc.map(function(c){return c.user}))+' assim que a conta estiver conectada.':'“'+titulo(v)+'” ficou sem conta.');})
       .catch(function(){toast('Não deu para salvar. Tente de novo.');});}
   function addConta(caixa){var s=$('select',caixa),inp=$('input',caixa),erro=caixa.nextElementSibling,u=inp.value.trim().replace(/^@+/,''),r=s.value;
@@ -922,7 +934,7 @@ ${centro === 'subir' ? `
   lado.addEventListener('click',function(e){var t=e.target,b,v=porId(sel);if(!v)return;
     if((b=t.closest('[data-modo]'))){modo=b.dataset.modo;return pintaLado();}
     if(t.closest('.vx-cel-tela'))return alterna();
-    if(t.closest('#vx-novo-ag')){if(modo!=='agentes'){modo='agentes';pintaLado();}var n=$('#vx-ia-nome');if(n)n.focus();return;}
+    if(t.closest('#vx-novo-ag')){if(modo!=='contas'){modo='contas';pintaLado();}var n=$('#vx-ag-nome');if(n){n.scrollIntoView({block:'nearest'});n.focus();}return;}
     if((b=t.closest('[data-tira-conta]'))){e.preventDefault();var id=b.dataset.tiraConta;salvaContas(contas().filter(function(c){return c.id!==id}));delete marcD[id];$('#vx-det-contas').innerHTML=contasHTML();return;}
     if((b=t.closest('.vp-add-bt')))return addConta(b.parentNode);
     if(t.closest('#vx-det-salva'))return salvaContasDoVideo(v);
@@ -1111,8 +1123,8 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .inicio{padding:28px 32px 48px;display:flex;flex-direction:column;min-width:0}
 .inicio[hidden],.bv[hidden]{display:none}
 .vid{display:grid;grid-template-columns:minmax(0,1fr) 0px;align-items:start;min-height:100vh;overflow-x:clip;transition:grid-template-columns .42s cubic-bezier(.22,.8,.24,1)}
-.vid.com-lado{grid-template-columns:minmax(0,1fr) 380px}.vid.com-lado.cel{grid-template-columns:minmax(0,1fr) 472px}.vid.cel .vx-lado{width:460px}.vx-lado[hidden]{display:none}
-.vx-lado{width:368px;justify-self:start;opacity:0;transform:translateX(24px) scale(.985);transform-origin:right center;transition:opacity .28s ease,transform .42s cubic-bezier(.22,.8,.24,1),width .42s cubic-bezier(.22,.8,.24,1)}
+.vid.com-lado{grid-template-columns:minmax(0,1fr) 440px}.vid.com-lado.cel{grid-template-columns:minmax(0,1fr) 472px}.vid.cel .vx-lado{width:460px}.vx-lado[hidden]{display:none}
+.vx-lado{width:428px;justify-self:start;opacity:0;transform:translateX(24px) scale(.985);transform-origin:right center;transition:opacity .28s ease,transform .42s cubic-bezier(.22,.8,.24,1),width .42s cubic-bezier(.22,.8,.24,1)}
 .vid.com-lado .vx-lado{opacity:1;transform:none}
 @keyframes vx-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .vx-lado-c.anima .vx-ia>*,.vx-lado-c.anima .vx-ia-it,.vx-lado-c.anima .vx-det>*,.vx-lado-pe.anima{animation:vx-entra .46s cubic-bezier(.22,.8,.24,1) both}
@@ -1306,7 +1318,30 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-sugs{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 14px}
 .vx-sugs button{height:26px;padding:0 10px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;font-size:12.5px;color:#52525B;transition:border-color .15s,color .15s}
 .vx-sugs button:hover{border-color:#BFD3FE;color:#1D4ED8}
-.vx-det{display:flex;flex-direction:column;gap:14px}
+.vx-det{display:flex;flex-direction:column;gap:12px}
+.vx-passo{padding:16px;border:1px solid #EDEDEF;border-radius:14px;background:#fff;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.vx-passo.agora{border-color:#BFD3FE;box-shadow:0 0 0 3px rgba(37,99,235,.06)}
+.vx-passo.espera{opacity:.62}
+.vx-passo-cab{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.vx-n1{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#2563EB;color:#fff;font-size:13px;font-weight:700}
+.vx-n1 svg{width:14px;height:14px}.vx-passo.feito .vx-n1{background:#22C55E}.vx-passo.espera .vx-n1{background:#E4E4E7;color:#71717A}
+.vx-passo h3{margin:2px 0 3px;font-size:15px;font-weight:600;line-height:20px;color:#111827}
+.vx-passo-cab p{margin:0;font-size:13px;line-height:19px;color:#71717A}.vx-passo-cab p b{font-weight:600;color:#111827}
+.vx-ag-l{display:flex;flex-wrap:wrap;gap:8px}
+.vx-ag-op{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;font-size:13.5px;font-weight:500;color:#111827;cursor:pointer;transition:border-color .15s,background .15s}
+.vx-ag-op:hover{border-color:#D4D4D8;background:#FAFAFA}
+.vx-ag-op input{position:absolute;opacity:0;pointer-events:none}
+.vx-ag-op .pl-av{width:28px;height:28px;margin:0;box-shadow:none}.vx-ag-op .pl-av .bicho{width:19px;height:19px}
+.vx-ag-ok{display:none;place-items:center;width:18px;height:18px;margin-left:2px;border-radius:50%;background:#2563EB;color:#fff}.vx-ag-ok svg{width:11px;height:11px}
+.vx-ag-op:has(input:checked){border-color:#2563EB;background:#F5F8FF;color:#1D4ED8}.vx-ag-op:has(input:checked) .vx-ag-ok{display:grid}
+.vx-ag-op:has(input:focus-visible){outline:2px solid #93C5FD;outline-offset:2px}
+.vx-ag-ou{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;color:#A1A1AA}.vx-ag-ou::before,.vx-ag-ou::after{content:"";flex:1;height:1px;background:#F0F0F2}
+.vx-ag-novo{display:flex;gap:8px}
+.vx-ag-novo input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid #E4E4E7;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#111827;outline:none;transition:border-color .15s,box-shadow .15s}
+.vx-ag-novo input:focus{border-color:#93C5FD;box-shadow:0 0 0 3px rgba(37,99,235,.1)}.vx-ag-novo input::placeholder{color:#A1A1AA}
+.vx-ag-novo .bv-bt{height:38px;padding:0 14px;flex:none}.vx-ag-novo .bv-bt:disabled{opacity:.45;cursor:default}
+.vx-passo .vp-add select,.vx-passo .vp-add input,.vx-passo .vp-add-bt{height:38px}
+.vx-salva{width:100%;height:40px;margin-top:14px}
 .vx-player{display:block;width:100%;max-height:340px;aspect-ratio:9/16;border-radius:12px;background:#000;object-fit:contain}
 .vx-det-cab{display:flex;flex-direction:column;gap:2px;min-width:0}
 .vx-det-cab b{font-size:15px;font-weight:600;line-height:21px;color:#111827;word-break:break-word}
@@ -1314,7 +1349,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-det-sec{padding:12px;border:1px solid #EDEDEF;border-radius:12px;background:#fff}
 .vx-det-sec h3{margin:0;font-size:14px;font-weight:600;color:#111827}
 .vx-det-sec>p{margin:2px 0 10px;font-size:12.5px;line-height:17px;color:#8A8A93}
-.vx-det-pe{display:flex;align-items:center;gap:4px}
+.vx-det-pe{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .vx-det-pe .bv-bt{height:34px;margin-right:auto}
 .vid-renome{width:100%;min-width:0;height:30px;padding:0 8px;border:1px solid #93C5FD;border-radius:7px;font:inherit;font-size:14.5px;color:#111827;outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .vid-pop{position:fixed;z-index:80;width:340px;max-width:calc(100vw - 24px);padding:14px;background:#fff;border:1px solid #E7E7EA;border-radius:14px;box-shadow:0 16px 40px rgba(16,24,40,.14)}
@@ -1350,7 +1385,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 @container vx (max-width:980px){.vx-linha{grid-template-columns:8px 130px 56px minmax(120px,1fr) minmax(0,1fr) 44px 106px 56px 94px;gap:12px}.vx-n{display:none}}@container vx (max-width:780px){.vx-linha{grid-template-columns:8px 130px 56px minmax(120px,1fr) 44px 106px 56px 94px}.vx-prev{display:none}}
 @container vx (max-width:700px){.vx-linha{grid-template-columns:8px 24px 56px minmax(0,1fr) 44px 106px 56px 94px}.vx-n{display:none}.vx-quem b,.vx-quem small{display:none}.vx-avs{display:none}}
 @container vx (max-width:560px){.vx-linha{grid-template-columns:8px 24px 56px minmax(0,1fr) 44px 106px}.vx-hora{display:none}.vx-acoes{position:absolute;top:50%;right:8px;display:none;padding-left:20px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(246,246,247,0),#F6F6F7 18px)}.vx-linha:hover .vx-acoes,.vx-linha:focus-within .vx-acoes{display:flex}.vx-linha.sel .vx-acoes{background:linear-gradient(90deg,rgba(238,244,255,0),#EEF4FF 18px)}.vx-ics button:nth-child(n+4){display:none}.vx-sel{max-width:130px}}
-@media (max-width:1000px){.vid,.vid.com-lado{grid-template-columns:minmax(0,1fr)}.vx-lado{transform:translateX(32px)}.vx-lado{position:fixed;top:8px;right:8px;bottom:8px;z-index:70;width:min(400px,calc(100vw - 16px));height:auto;margin:0;box-shadow:0 20px 50px rgba(16,24,40,.18)}}@media (max-width:640px){.vx-lado{top:0;right:0;bottom:0;width:100vw;border-radius:0}}
+@media (max-width:1000px){.vid,.vid.com-lado{grid-template-columns:minmax(0,1fr)}.vx-lado{transform:translateX(32px)}.vx-lado{position:fixed;top:8px;right:8px;bottom:8px;z-index:70;width:min(440px,calc(100vw - 16px));height:auto;margin:0;box-shadow:0 20px 50px rgba(16,24,40,.18)}}@media (max-width:640px){.vx-lado{top:0;right:0;bottom:0;width:100vw;border-radius:0}}
 @media (max-width:640px){.vx{padding:0 12px 32px}.vx-barra{position:static;flex-wrap:wrap;height:auto;padding:12px 0 4px;gap:6px}.vx-busca{order:9;width:100%;margin-left:0}.vx-busca kbd{display:none}.vx-avs{display:none}.vx-enviar{margin-left:auto}.vx-enviar span{display:none}.vx-enviar{width:32px;padding:0}.vx-linha{grid-template-columns:8px 44px minmax(0,1fr) 34px auto;gap:10px;padding:0 8px}.vx-quem,.vx-n,.vx-hora{display:none}.vx-acoes{position:absolute;top:50%;right:8px;display:none;padding-left:20px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(246,246,247,0),#F6F6F7 18px)}.vx-linha:hover .vx-acoes,.vx-linha:focus-within .vx-acoes{display:flex}.vx-linha.sel .vx-acoes{background:linear-gradient(90deg,rgba(238,244,255,0),#EEF4FF 18px)}}
 .bv{flex:1;display:flex;flex-direction:column;min-height:100%}
 .bv-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;background:#EDEDEF;color:#3F3F46;font-size:14px;font-weight:600;letter-spacing:.02em}
