@@ -189,14 +189,8 @@ async function painel(req, res) {
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
-    // /painel/agentes e /painel/videos (na Vercel chegam como /api/painel?p=agentes|videos)
-    pagina: (() => {
-      const u = new URL(req.url, 'http://x');
-      const p = u.searchParams.get('p');
-      if (u.pathname.endsWith('/agentes') || p === 'agentes') return 'agentes';
-      if (u.pathname.endsWith('/videos') || p === 'videos') return 'videos';
-      return 'inicio';
-    })(),
+    // /painel/agentes, /painel/videos, /painel/configuracoes e /painel/calendario (na Vercel chegam como /api/painel?p=...)
+    pagina: ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { agentes: 'agentes', videos: 'videos', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio'; })(new URL(req.url, 'http://x')),
   });
   // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
   send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie ? { 'set-cookie': cu.cookie } : {}) });
@@ -238,6 +232,10 @@ async function comecar(req, res) {
 }
 
 // GET/POST /api/onboarding — lê e grava o progresso.
+// Versão dos textos em site/termos.html e site/privacidade.html; trocar quando eles mudarem (o app pede o aceite de novo).
+const TERMOS_VERSAO = '2026-12-11';
+const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
+
 async function onboardingApi(req, res) {
   const cu = await currentUser(req);
   const json = (st, obj) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -298,6 +296,10 @@ async function onboardingApi(req, res) {
     return json(r.ok ? 200 : 503, { ok: r.ok, id });
   }
   if (JSON.stringify(b.dados || {}).length > 400000) return json(413, { erro: 'dados grandes demais' });
+  // Aceite dos Termos de uso e da Privacidade (1ª tela do passo a passo): sem ele, a conta não é concluída.
+  const ac = b.dados && b.dados.aceite;
+  if (ac && !aceiteValido(ac)) delete b.dados.aceite;
+  if (b.concluir && !(b.dados && b.dados.aceite)) return json(400, { erro: 'Aceite os Termos de uso e a Política de Privacidade para continuar.' });
   const r = await salvarOnboarding(cu, b);
   if (!r.ok) console.error('[onboarding] falha ao salvar:', r.status, JSON.stringify(r.body).slice(0, 300));
   json(r.ok ? 200 : 503, { ok: r.ok });
@@ -336,4 +338,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };

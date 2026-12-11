@@ -69,6 +69,8 @@
   if (passo === 10) passo = 11;
   D.hosted.pulou = true; // sem o passo 10, ninguém pede contas Hosted na criação da conta
   var direcao = 'entra';
+  // Termos de uso: 1ª tela, antes das perguntas. Sem o aceite desta versão, nenhum passo abre (o servidor também confere).
+  var aceitou = function () { return !!(D.aceite && D.aceite.versao === INI.termosVersao); };
 
   var nomeMarca = function () { return (D.marca.nome || '').trim(); };
   var slug = function (s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'app'; };
@@ -140,6 +142,18 @@
 
   /* ---------- Passos ---------- */
   var P = {};
+
+  P.termos = function () {
+    var m = function (id, txt) { return '<label class="termo"><input type="checkbox" data-termo="' + id + '"><span class="caixa">' + I.check + '</span><span>' + txt + '</span></label>'; };
+    return titulo('Antes de começar,', 'leia e aceite os termos para criar a sua conta no Perseu.') +
+      '<div class="termos-resumo"><p>O Perseu cria e publica posts para o seu app com agentes de IA. Você continua dono do que é seu, revisa o que vai ao ar e pode apagar a conta quando quiser. Seus dados seguem a LGPD.</p>' +
+      '<p class="termos-links"><a href="/termos" target="_blank" rel="noopener">Ler os Termos de uso</a><a href="/privacidade" target="_blank" rel="noopener">Ler a Política de Privacidade</a></p></div>' +
+      '<div class="termos-lista">' +
+      m('termos', 'Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>.') +
+      m('privacidade', 'Li a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e concordo com o tratamento dos meus dados como ela descreve.') +
+      m('maior18', 'Tenho 18 anos ou mais.') +
+      '</div>' + acoes({ semVoltar: true, acao: 'aceitar', desabilitado: true });
+  };
 
   P[1] = function () {
     var c = function (id, arte, t, p, ex) {
@@ -561,8 +575,14 @@
   /* ---------- Desenho da página ---------- */
   function desenhar() {
     var ob = $('#ob');
-    ob.classList.toggle('planos', passo === 11);
     var topo = $('#topo'), palco = $('#palco');
+    if (!aceitou()) {
+      ob.classList.remove('planos'); topo.style.display = ''; $('#agora-nao').style.display = 'none';
+      $('#prog').innerHTML = VISIVEIS.map(function () { return '<span></span>'; }).join('') + '<small>Antes de começar</small>';
+      palco.className = 'palco'; palco.innerHTML = '<div class="passo ' + direcao + '">' + P.termos() + '</div>';
+      $('.esq').scrollTop = 0; previa(); return;
+    }
+    ob.classList.toggle('planos', passo === 11);
     if (passo === 11) {
       topo.style.display = 'none'; $('#agora-nao').style.display = 'none';
       palco.className = ''; palco.innerHTML = '<div class="passo ' + direcao + '" style="max-width:none">' + P[11]() + '</div>';
@@ -642,6 +662,10 @@
     if (b.disabled) return;
     switch (a) {
       case 'prox': proximo(); break;
+      case 'aceitar':
+        if ($$('[data-termo]').some(function (c) { return !c.checked; })) break;
+        D.aceite = { versao: INI.termosVersao, em: new Date().toISOString(), termos: true, privacidade: true, maior18: true };
+        direcao = 'entra'; desenhar(); salvar(); break;
       case 'voltar': anterior(); break;
       case 'objetivo': D.objetivo = v; redesenharPasso(); salvarDepois(); break;
       case 'origem': D.origem = v; redesenharPasso(); salvarDepois(); if (v === 'outro') { var oi = $('[data-campo="origemOutro"]'); oi && oi.focus(); } break;
@@ -727,6 +751,7 @@
     if (e.target.hasAttribute && e.target.hasAttribute('data-conta') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
   });
   document.addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-termo')) { var bt = $('#bt-prox'); if (bt) bt.disabled = $$('[data-termo]').some(function (c) { return !c.checked; }); return; }
     if (e.target.id !== 'logo-arq' || !e.target.files[0]) return;
     var arq = e.target.files[0], r = new FileReader();
     r.onload = function () {

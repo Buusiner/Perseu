@@ -1,0 +1,39 @@
+/* Termos de uso e Privacidade: mesmas cores e fonte do login e da landing */
+@font-face { font-family: "Inter"; src: url("/assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --tinta: #0F1530; --texto: #3D4A6B; --apagado: #646E84; --borda: rgba(15, 21, 48, 0.1); --azul: #1560C9; --fundo2: #F5F7FB; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: #fff; color: var(--texto); font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a { color: var(--azul); text-underline-offset: 3px; }
+.topo { display: flex; align-items: center; justify-content: space-between; max-width: 1120px; margin: 0 auto; padding: 20px 24px; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 20px; letter-spacing: -0.03em; text-decoration: none; color: var(--tinta); }
+.marca img { width: 24px; height: 24px; }
+.voltar { font-size: 14px; color: var(--apagado); text-decoration: none; }
+.voltar:hover { color: var(--tinta); }
+.doc { display: grid; gap: 48px; max-width: 1120px; margin: 0 auto; padding: 24px 24px 96px; }
+@media (min-width: 960px) { .doc { grid-template-columns: 240px minmax(0, 1fr); } }
+.indice { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+.indice p { margin: 0 0 10px; font-weight: 600; color: var(--tinta); }
+.indice ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: i; }
+.indice li { counter-increment: i; }
+.indice a { color: var(--apagado); text-decoration: none; display: flex; gap: 8px; }
+.indice a::before { content: counter(i, decimal-leading-zero); color: #A3AAB9; font-variant-numeric: tabular-nums; }
+.indice a:hover { color: var(--tinta); }
+@media (max-width: 959px) { .indice { position: static; padding: 16px 18px; border: 1px solid var(--borda); border-radius: 14px; background: var(--fundo2); } }
+article { max-width: 720px; }
+h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; color: var(--tinta); }
+.data { margin: 12px 0 0; font-size: 14px; color: var(--apagado); }
+.resumo { margin: 28px 0 8px; padding: 18px 20px; border-radius: 16px; background: var(--fundo2); border: 1px solid var(--borda); color: var(--tinta); }
+section { padding-top: 32px; }
+h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--tinta); display: flex; gap: 12px; align-items: baseline; }
+h2 span { font-size: 13px; font-weight: 500; color: #A3AAB9; font-variant-numeric: tabular-nums; }
+p, li { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 20px; }
+li::marker { color: #A3AAB9; }
+strong { color: var(--tinta); font-weight: 600; }
+.tabela { width: 100%; border-collapse: collapse; margin: 4px 0 16px; font-size: 14.5px; }
+.tabela th, .tabela td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borda); }
+.tabela th { color: var(--tinta); font-weight: 600; background: var(--fundo2); }
+.rodape { max-width: 1120px; margin: 0 auto; padding: 24px; border-top: 1px solid var(--borda); font-size: 14px; color: var(--apagado); display: flex; gap: 20px; flex-wrap: wrap; }
+.rodape a { color: var(--apagado); }
+@media (max-width: 640px) { h1 { font-size: 32px; } .tabela { font-size: 13.5px; } }
