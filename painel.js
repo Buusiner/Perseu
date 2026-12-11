@@ -978,16 +978,20 @@ ${centro === 'subir' ? `
       :'<p class="vp-vazio">Nenhuma conta ainda. Adicione o @ da sua conta do TikTok ou do Instagram aqui embaixo.</p>';}
   function marcaDe(v){var m={};contas().forEach(function(c){m[c.id]=(v.contas||[]).some(function(x){return x.rede===c.rede&&x.user.toLowerCase()===c.user.toLowerCase()});});return m;}
   // Painel do vídeo em 2 passos: 1) o agente que cuida dele (criar ou escolher), 2) as contas para onde ele vai.
-  function passoAg(v){var ja=agsDe(v),ok=ja.length>0;
-    return '<section class="vx-passo'+(ok?' feito':' agora')+'" id="vx-passo-ag"><div class="vx-passo-cab"><span class="vx-n1">'+(ok?IC.check:'1')+'</span><div><h3>Seu agente</h3>'+
-      '<p>'+(ok?'<b>'+escH(lista(ja.map(function(a){return a.nome})))+'</b> cuida deste vídeo.':(AGS.length?'Escolha quem cuida deste vídeo ou crie um agente novo.':'Dê um nome ao agente que vai cuidar deste vídeo.'))+'</p></div></div>'+
-      (AGS.length?'<div class="vx-ag-l" role="group" aria-label="Seus agentes">'+AGS.map(function(a){var on=(v.agentes||[]).indexOf(a.id)>=0;
-        return '<label class="vx-ag-op"><input type="checkbox" data-ag="'+escH(a.id)+'"'+(on?' checked':'')+' aria-label="'+escH(a.nome)+' cuida deste vídeo">'+a.av+'<span>'+escH(a.nome)+'</span><i class="vx-ag-ok">'+IC.check+'</i></label>';}).join('')+'</div>'+
-        '<p class="vx-ag-ou">ou crie um novo</p>':'')+
-      '<form class="vx-ag-novo" id="vx-ag-form" autocomplete="off"><input id="vx-ag-nome" maxlength="10" placeholder="Nome do agente, ex.: Lia" aria-label="Nome do novo agente"><button type="submit" class="bv-bt bv-bt1" disabled>Criar agente</button></form>'+
-      '<p class="vx-ia-erro" id="vx-ag-erro" role="alert"></p></section>';}
+  function chipsAg(v){return '<div class="vx-ag-l" role="group" aria-label="Seus agentes">'+AGS.map(function(a){var on=(v.agentes||[]).indexOf(a.id)>=0;
+      return '<label class="vx-ag-op"><input type="checkbox" data-ag="'+escH(a.id)+'"'+(on?' checked':'')+' aria-label="'+escH(a.nome)+' cuida deste vídeo">'+a.av+'<span>'+escH(a.nome)+'</span><i class="vx-ag-ok">'+IC.check+'</i></label>';}).join('')+'</div>';}
+  function formAg(){return '<form class="vx-ag-novo" id="vx-ag-form" autocomplete="off" hidden><input id="vx-ag-nome" maxlength="10" placeholder="Nome do agente, ex.: Lia" aria-label="Nome do novo agente"><button type="submit" class="bv-bt bv-bt1" disabled>Criar</button></form>'+
+      '<p class="vx-ia-erro" id="vx-ag-erro" role="alert"></p>';}
+  // Sem agente: só o Perseu, uma frase e o botão de criar. Com agente: uma linha com quem cuida e "Trocar".
+  function passoAg(v){var ja=agsDe(v);
+    if(!ja.length)return '<section class="vx-cria" id="vx-passo-ag"><img class="vx-cria-ic" src="/assets/perseu-simbolo-azul.png" alt="" width="64" height="64">'+
+      '<h3>Crie seu agente</h3><p>Ele cuida de publicar este vídeo nas suas contas do TikTok.</p>'+
+      '<button type="button" class="bv-bt bv-bt1 vx-cria-bt" id="vx-cria-bt">Criar agente</button>'+formAg()+
+      (AGS.length?'<button type="button" class="vx-cria-ja" id="vx-cria-ja">Usar um agente que já tenho</button><div class="vx-cria-l" hidden>'+chipsAg(v)+'</div>':'')+'</section>';
+    return '<section class="vx-passo feito" id="vx-passo-ag"><div class="vx-ag-feito">'+ja[0].av+'<span><b>'+escH(lista(ja.map(function(a){return a.nome})))+'</b> cuida deste vídeo</span>'+
+      '<button type="button" class="vx-trocar" id="vx-trocar">Trocar</button></div><div class="vx-cria-l" hidden>'+chipsAg(v)+'<p class="vx-ag-ou">ou crie um novo</p>'+formAg().replace(' hidden>','>')+'</div></section>';}
   function passoContas(v){var okAg=agsDe(v).length>0,ok=tem(v);
-    return '<section class="vx-passo'+(ok?' feito':okAg?' agora':' espera')+'" id="vx-det-sec"><div class="vx-passo-cab"><span class="vx-n1">'+(ok?IC.check:'2')+'</span><div><h3>Para quais contas?</h3>'+
+    return '<section class="vx-passo'+(ok?' feito':' agora')+'" id="vx-det-sec"><div class="vx-passo-cab">'+(ok?'<span class="vx-n1">'+IC.check+'</span>':'')+'<div><h3>Para quais contas?</h3>'+
       '<p>'+(ok?'Vai para <b>'+escH(lista(users(v)))+'</b>.':'Marque uma ou mais. O mesmo vídeo vai para todas.')+'</p></div></div>'+
       '<div class="vp-lista" id="vx-det-contas">'+contasHTML()+'</div>'+
       '<div class="vp-add"><select aria-label="Rede"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option></select><input placeholder="@suaconta" maxlength="31" autocomplete="off" aria-label="Usuário da conta"><button type="button" class="vp-add-bt">Adicionar</button></div><p class="vp-erro" role="alert"></p>'+
@@ -997,7 +1001,7 @@ ${centro === 'subir' ? `
     if(!manter)marcD=marcaDe(v);
     $('#vx-lado-c').innerHTML='<div class="vx-det">'+
       '<div class="vx-det-cab"><b id="vx-det-nome">'+escH(titulo(v))+'</b><small>'+(titulo(v)!==semExt(v.nome)?escH(v.nome)+' · ':'')+mb(v.tamanho)+' · '+tempo(v.duracao)+' · enviado '+(dias(v.criado)===0?'hoje às ':'em ')+hora(v.criado)+'</small></div>'+
-      passoAg(v)+passoContas(v)+
+      passoAg(v)+(agsDe(v).length?passoContas(v):'')+
       '<div class="vx-det-pe">'+
       '<button type="button" class="vx-ib2" data-acao="nome" title="Renomear" aria-label="Renomear">'+IC.editar+'</button>'+
       '<button type="button" class="vx-ib2'+(v.fixado?' on':'')+'" data-acao="fixa" title="'+(v.fixado?'Desafixar':'Fixar')+'" aria-label="'+(v.fixado?'Desafixar':'Fixar')+'">'+IC.fixar+'</button>'+
@@ -1086,8 +1090,10 @@ ${centro === 'subir' ? `
   lado.addEventListener('click',function(e){var t=e.target,b,v=porId(sel);if(!v)return;
     if((b=t.closest('[data-modo]'))){modo=b.dataset.modo;return pintaLado();}
     if(t.closest('.vx-cel-tela'))return alterna();
-    if(t.closest('#vx-novo-ag')){if(modo!=='contas'){modo='contas';pintaLado();}var n=$('#vx-ag-nome');if(n){n.scrollIntoView({block:'nearest'});n.focus();}return;}
+    if(t.closest('#vx-novo-ag')){if(modo!=='contas'){modo='contas';pintaLado();}var f=$('#vx-ag-form'),cb=$('#vx-cria-bt'),cl=$('.vx-cria-l',lado);if(cb)cb.hidden=true;if(f){if(f.parentNode.classList.contains('vx-cria-l'))cl.hidden=false;f.hidden=false;$('input',f).focus();}return;}
     if((b=t.closest('[data-tira-conta]'))){e.preventDefault();var id=b.dataset.tiraConta;salvaContas(contas().filter(function(c){return c.id!==id}));delete marcD[id];$('#vx-det-contas').innerHTML=contasHTML();return;}
+    if(t.closest('#vx-cria-bt')){var f=$('#vx-ag-form');t.closest('#vx-cria-bt').hidden=true;f.hidden=false;$('input',f).focus();return;}
+    if((b=t.closest('#vx-cria-ja,#vx-trocar'))){var l=$('.vx-cria-l',lado);l.hidden=!l.hidden;if(b.id==='vx-trocar')b.textContent=l.hidden?'Trocar':'Fechar';return;}
     if((b=t.closest('.vp-add-bt')))return addConta(b.parentNode);
     if(t.closest('#vx-det-salva'))return salvaContasDoVideo(v);
     if((b=t.closest('[data-acao]'))){var a=b.dataset.acao;if(a==='nome')renomeia(v);else if(a==='fixa')fixa(v);else if(a==='baixar')baixa(v);else if(a==='tira')tira(v);}});
@@ -1129,7 +1135,7 @@ ${centro === 'subir' ? `
     .then(function(){filtro='todos';busca='';$('#vid-busca').value='';poeRede('');
       if(feitos.length===1){sel=null;abre(feitos[0].id,true);}else pinta(true);
       if(window.PerseuTour)PerseuTour.primeiroVideo(feitos[0].id,capaUrl(feitos[0]),primeira);
-      toast((feitos.length>1?feitos.length+' vídeos enviados. Clique em cada um para escolher as contas.':'Vídeo enviado. Escolha para quais contas ele vai.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
+      toast((feitos.length>1?feitos.length+' vídeos enviados. Clique em cada um para escolher o agente e as contas.':'Vídeo enviado. Crie o agente que vai cuidar dele.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
   $('#vx-bv-enviar').onclick=function(){$('#vid-arquivo').click();};
@@ -1475,6 +1481,19 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-passo.agora{border-color:#BFD3FE;box-shadow:0 0 0 3px rgba(37,99,235,.06)}
 .vx-passo.espera{opacity:.62}
 .vx-passo-cab{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.vx-cria{display:flex;flex-direction:column;align-items:center;padding:28px 22px 22px;border:1px solid #EDEDEF;border-radius:16px;background:#fff;text-align:center}
+.vx-cria-ic{width:64px;height:64px;margin-bottom:14px;object-fit:contain}
+.vx-cria h3{margin:0 0 6px;font-size:17px;font-weight:600;line-height:22px;color:#111827}
+.vx-cria>p{max-width:290px;margin:0 0 18px;font-size:13.5px;line-height:20px;color:#71717A}
+.vx-cria-bt{width:100%;height:42px;font-size:14.5px}
+.vx-cria .vx-ag-novo{width:100%}.vx-cria .vx-ia-erro{align-self:stretch;text-align:left}
+.vx-cria-ja{margin-top:12px;padding:4px 6px;border-radius:6px;font-size:13px;color:#2563EB}.vx-cria-ja:hover{background:#EEF4FF}
+.vx-cria-l{width:100%;margin-top:12px}.vx-cria .vx-ag-l{justify-content:center}
+.vx-cria-l[hidden],.vx-ag-novo[hidden],.vx-cria-bt[hidden]{display:none}
+.vx-ag-feito{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#52525B}.vx-ag-feito>span:not(.pl-av){flex:1;min-width:0}.vx-ag-feito b{font-weight:600;color:#111827}
+.vx-ag-feito .pl-av{width:30px;height:30px;margin:0;flex:none;box-shadow:none}.vx-ag-feito .pl-av .bicho{width:21px;height:21px}
+.vx-trocar{height:28px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:500;color:#2563EB}.vx-trocar:hover{background:#EEF4FF}
+.vx-passo.feito .vx-cria-l{margin-top:14px}
 .vx-n1{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#2563EB;color:#fff;font-size:13px;font-weight:700}
 .vx-n1 svg{width:14px;height:14px}.vx-passo.feito .vx-n1{background:#22C55E}.vx-passo.espera .vx-n1{background:#E4E4E7;color:#71717A}
 .vx-passo h3{margin:2px 0 3px;font-size:15px;font-weight:600;line-height:20px;color:#111827}
