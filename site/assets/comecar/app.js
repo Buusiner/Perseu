@@ -146,7 +146,7 @@
   P.termos = function () {
     var m = function (id, txt) { return '<label class="termo"><input type="checkbox" data-termo="' + id + '"><span class="caixa">' + I.check + '</span><span>' + txt + '</span></label>'; };
     return titulo('Antes de começar,', 'leia e aceite os termos para criar a sua conta no Perseu.') +
-      '<div class="termos-resumo"><p>O Perseu cria e publica posts para o seu app com agentes de IA. Você continua dono do que é seu, revisa o que vai ao ar e pode apagar a conta quando quiser. Seus dados seguem a LGPD.</p>' +
+      '<div class="termos-resumo"><p>Você envia um vídeo seu e o Perseu publica esse mesmo vídeo em todas as contas de TikTok e Instagram que você conectar. Você continua dono do que é seu, escolhe o que vai ao ar e pode apagar a conta quando quiser. Seus dados seguem a LGPD.</p>' +
       '<p class="termos-links"><a href="/termos" target="_blank" rel="noopener">Ler os Termos de uso</a><a href="/privacidade" target="_blank" rel="noopener">Ler a Política de Privacidade</a></p></div>' +
       '<div class="termos-lista">' +
       m('termos', 'Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>.') +
