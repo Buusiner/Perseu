@@ -957,13 +957,14 @@ ${centro === 'subir' ? `
     v.onerror=function(){fim(null)};v.src=u;});}
   function fazCapas(){var falta=vids.filter(function(v){return !v.capa&&!v.semCapa});(function prox(){var v=falta.shift();if(!v)return;
     le(v.arquivo).then(function(r){if(r.capa)v.capa=r.capa;else v.semCapa=1;if(!v.duracao&&r.duracao)v.duracao=r.duracao;return guarda(v);}).then(function(){pintaLista();prox();},prox);})();}
-  function envia(arqs){var fs=Array.prototype.slice.call(arqs||[]),ok=fs.filter(function(f){return String(f.type).indexOf('video')===0&&f.size<=MAX}),fora=fs.length-ok.length;
+  function envia(arqs){var primeira=!vids.length,fs=Array.prototype.slice.call(arqs||[]),ok=fs.filter(function(f){return String(f.type).indexOf('video')===0&&f.size<=MAX}),fora=fs.length-ok.length;
     if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 500 MB.':'Esse arquivo não é um vídeo ou passa de 500 MB.');return;}
     toast('Enviando '+ok.length+(ok.length>1?' vídeos…':' vídeo…'));novos={};var base=Date.now(),feitos=[];
     Promise.all(ok.map(function(f,i){return le(f).then(function(r){var v={id:'v'+(base+i).toString(36),dono:DONO,arquivo:f,nome:f.name,tamanho:f.size,duracao:r.duracao,contas:[],criado:base+i};if(r.capa)v.capa=r.capa;
       return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);});});}))
     .then(function(){filtro='todos';busca='';$('#vid-busca').value='';poeRede('');
       if(feitos.length===1){sel=null;abre(feitos[0].id,true);}else pinta(true);
+      if(window.PerseuTour)PerseuTour.primeiroVideo(feitos[0].id,capaUrl(feitos[0]),primeira);
       toast((feitos.length>1?feitos.length+' vídeos enviados. Clique em cada um para escolher as contas.':'Vídeo enviado. Escolha para quais contas ele vai.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
@@ -974,7 +975,10 @@ ${centro === 'subir' ? `
   addEventListener('dragover',function(e){if(temArq(e))e.preventDefault();});
   addEventListener('dragleave',function(e){if(!temArq(e))return;arrastando=Math.max(0,arrastando-1);if(!arrastando)solta.hidden=true;});
   addEventListener('drop',function(e){if(!temArq(e))return;e.preventDefault();arrastando=0;solta.hidden=true;envia(e.dataTransfer.files);});
-  pinta(true);carrega();
+  pinta(true);carrega().then(function(){
+    // /painel/videos?boas-vindas mostra de novo o modal do primeiro vídeo (com o vídeo mais recente).
+    if(/[?&]boas-vindas/.test(location.search)&&vids.length&&window.PerseuTour){var v=vids.slice().sort(function(a,b){return b.criado-a.criado})[0];PerseuTour.forca(v.id,capaUrl(v));}
+  });
 })();
 </script>`;
 
@@ -1632,7 +1636,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .entra .principal>*{animation:vt-entra .4s cubic-bezier(.22,1,.36,1) backwards}
 .nav{transition:background .15s,transform .12s}.nav:active{transform:scale(.985)}.nav .ic{transition:color .15s}
 .topo-menu{animation:pop-entra .16s ease-out}
-${pagContas ? pagContas.css : ''}${pagInicio ? pagInicio.css : ''}${pagChat ? pagChat.css : ''}
+${pagContas ? pagContas.css : ''}${pagInicio ? pagInicio.css : ''}${pagChat ? pagChat.css : ''}${videos ? require('./painel-tour').css : ''}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.app.anima-lado,.app.anima-lado .lado{transition:none}.entra .principal>*{animation:none}.nav:active{transform:none}}
 </style></head>
 <body>
@@ -1800,7 +1804,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
+${videos ? require('./painel-tour').js({ iconeTiktok: icl('tiktok'), iconeFechar: icl('fechar'), dono: email }) + scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
   return TEMA_ESCURO ? escurecePagina(pagina_html) : pagina_html;
