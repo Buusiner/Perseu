@@ -1,6 +1,20 @@
 // Página /painel (área logada). Gerada no servidor com os dados reais do usuário.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
+// já apareceu logo salvo só com zeros, que o navegador mostra como imagem quebrada.
+function logoValido(l) {
+  const m = /^data:image\/[\w.+-]+;base64,([A-Za-z0-9+/]{16})/.exec(String(l || ''));
+  if (!m) return false;
+  const b = Buffer.from(m[1], 'base64');
+  return b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) // PNG
+    || (b[0] === 0xff && b[1] === 0xd8) // JPEG
+    || b.subarray(0, 3).toString('latin1') === 'GIF'
+    || (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP')
+    || b.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0])); // ICO
+}
+const SIMBOLO_PERSEU = '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">';
+
 const TZ = 'America/Sao_Paulo';
 function agora() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric' })
@@ -1520,7 +1534,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 <div class="app${agentes ? ' cheia' : ''}">
   <aside class="lado">
     <div class="lado-topo">
-      <a class="topo-ws" href="${base}" target="_top" title="${ws}"><span class="topo-logo">${marca && marca.logo ? `<img src="${esc(marca.logo)}" alt="">` : '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">'}</span><span class="topo-nome"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Sem plano'}</small></span>${icl('abrir')}</a>
+      <a class="topo-ws" href="${base}" target="_top" title="${ws}"><span class="topo-logo">${marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU}</span><span class="topo-nome"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Sem plano'}</small></span>${icl('abrir')}</a>
       ${agentes ? '' : `<button class="topo-bt" id="bt-lado" type="button" aria-label="Esconder a barra lateral" aria-pressed="false">${icl('lateral')}</button>`}
     </div>
     <div class="grupo"><p class="rot">Geral<span class="rot-ac" aria-hidden="true">${icl('pontos')}</span></p>

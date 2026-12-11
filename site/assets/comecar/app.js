@@ -735,7 +735,8 @@
         var c = document.createElement('canvas'), s = 160; c.width = c.height = s;
         var k = Math.max(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
         c.getContext('2d').drawImage(im, (s - w) / 2, (s - h) / 2, w, h);
-        D.marca.logo = c.toDataURL('image/png'); redesenharPasso(); salvarDepois();
+        var png = c.toDataURL('image/png'); if (png.indexOf('data:image/png;base64,iVBOR') !== 0) return; // só guarda PNG de verdade (já foi salvo logo só com zeros, que aparecia quebrado)
+        D.marca.logo = png; redesenharPasso(); salvarDepois();
       };
       im.src = r.result;
     };
