@@ -1,0 +1,125 @@
+// POST /api/chat — conversa com o Perseu (Google Gemini). A resposta volta aos pedaços (texto puro),
+// para a página do chat ir mostrando enquanto o modelo escreve.
+// Variáveis: GEMINI_API_KEY (obrigatória) e GEMINI_MODEL (opcional; padrão gemini-3.5-flash).
+const { currentUser, readBody, lerOnboarding } = require('./auth');
+
+// Se o modelo principal estiver lotado ou fora do ar, tenta o mais leve.
+const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])];
+const MAX_MSGS = 30, MAX_TXT = 8000, MAX_TOTAL = 60000;
+
+function instrucoes({ dados, nome, agente, formato }) {
+  const marca = (dados && dados.marca) || {};
+  const linhas = [
+    'Você é o Perseu, o assistente da plataforma Perseu. A plataforma cria e publica conteúdo para TikTok e Instagram com agentes de IA: posts, carrosséis, slideshows, legendas e a postagem automática dos vídeos do usuário, além de responder comentários e DMs.',
+    'Fale sempre em português do Brasil, num tom próximo e direto. Responda o que foi pedido sem enrolar; use listas e negrito só quando ajudarem a ler.',
+    'Quando pedirem um conteúdo (roteiro, legenda, ideias, carrossel), entregue o conteúdo pronto para usar, não só dicas.',
+    'Não diga que publicou, agendou ou alterou algo na conta do usuário: aqui você só conversa e escreve. Para publicar, o usuário envia os vídeos na página Vídeos e conecta as redes em Contas.',
+  ];
+  if (nome) linhas.push(`O nome do usuário é ${nome}.`);
+  if (marca.nome) linhas.push(`A marca dele se chama ${marca.nome}.`);
+  if (Array.isArray(marca.tom) && marca.tom.length) linhas.push(`Tom de voz da marca: ${marca.tom.join(', ')}.`);
+  if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
+  if (agente) linhas.push(`O pedido foi feito para o agente ${agente}; fale como esse agente quando fizer sentido.`);
+  if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
+  return linhas.join('\n');
+}
+
+// Mensagens vindas da página: [{ p: 'u' | 'm', t: 'texto' }]. Limpa, corta e garante que começa e termina no usuário.
+function conversa(lista) {
+  let msgs = (Array.isArray(lista) ? lista : [])
+    .filter((m) => m && (m.p === 'u' || m.p === 'm') && typeof m.t === 'string' && m.t.trim())
+    .slice(-MAX_MSGS)
+    .map((m) => ({ role: m.p === 'u' ? 'user' : 'model', parts: [{ text: m.t.slice(0, MAX_TXT) }] }));
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  let total = msgs.reduce((s, m) => s + m.parts[0].text.length, 0);
+  while (msgs.length > 1 && total > MAX_TOTAL) { total -= msgs.shift().parts[0].text.length; while (msgs.length && msgs[0].role !== 'user') total -= msgs.shift().parts[0].text.length; }
+  return msgs.length && msgs[msgs.length - 1].role === 'user' ? msgs : null;
+}
+
+async function api(req, res, { previa = false } = {}) {
+  const json = (st, o) => { if (res.headersSent) return res.end(); res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  if (req.method !== 'POST') return json(405, { erro: 'Use POST' });
+  const chave = (process.env.GEMINI_API_KEY || '').trim();
+  if (!chave) return json(503, { erro: 'A IA ainda não está configurada (falta a GEMINI_API_KEY).' });
+
+  // Só quem está logado conversa (a prévia local não tem login e usa uma marca de exemplo).
+  let dados = {}, nome = '', cookie;
+  if (previa) {
+    dados = { marca: { nome: 'Zemly', tom: ['próximo', 'divertido'] } };
+    nome = 'Felipe';
+  } else {
+    const cu = await currentUser(req);
+    if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
+    cookie = cu.cookie;
+    const ob = await lerOnboarding(cu);
+    dados = (ob.ok && ob.linha && ob.linha.dados) || {};
+    const m = cu.user.user_metadata || {};
+    nome = String(m.full_name || m.name || '').split(' ')[0];
+  }
+
+  const b = await readBody(req);
+  const contents = conversa(b.mensagens);
+  if (!contents) return json(400, { erro: 'Mensagem vazia.' });
+  const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
+  const corpo = JSON.stringify({
+    systemInstruction: { parts: [{ text: instrucoes({ dados, nome, agente: corta(b.agente), formato: corta(b.formato) }) }] },
+    contents,
+    generationConfig: { maxOutputTokens: 4096 },
+  });
+
+  // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
+  const ctl = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
+
+  let r, ultimoErro = '';
+  for (const modelo of modelos()) {
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:streamGenerateContent?alt=sse`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
+        body: corpo,
+      });
+    } catch (e) {
+      if (ctl.signal.aborted) return res.end();
+      ultimoErro = String(e && e.message || e); r = null; continue;
+    }
+    if (r.ok) break;
+    ultimoErro = `${modelo}: ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`;
+    if (![404, 429, 500, 503].includes(r.status)) break;
+    r = null;
+  }
+  if (!r || !r.ok) {
+    console.error('[chat] Gemini falhou:', ultimoErro);
+    const lotado = /\b(429|503)\b/.test(ultimoErro);
+    return json(502, { erro: lotado ? 'O Perseu está com muitos pedidos agora. Tente de novo em alguns segundos.' : 'Não consegui responder agora. Tente de novo.' });
+  }
+
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...(cookie ? { 'set-cookie': cookie } : {}) });
+  // Lê o SSE do Gemini ("data: {...}" por evento) e repassa só o texto (sem as partes de raciocínio).
+  const dec = new TextDecoder();
+  let resto = '', escreveu = false, bloqueado = '';
+  const evento = (linha) => {
+    if (!linha.startsWith('data:')) return;
+    let j; try { j = JSON.parse(linha.slice(5)); } catch { return; }
+    const c = j.candidates && j.candidates[0];
+    for (const p of (c && c.content && c.content.parts) || []) {
+      if (p.text && !p.thought) { res.write(p.text); escreveu = true; }
+    }
+    if (c && /SAFETY|PROHIBITED|BLOCKLIST/.test(c.finishReason || '')) bloqueado = c.finishReason;
+    if (j.promptFeedback && j.promptFeedback.blockReason) bloqueado = j.promptFeedback.blockReason;
+  };
+  try {
+    for await (const pedaco of r.body) {
+      resto += dec.decode(pedaco, { stream: true });
+      let i;
+      while ((i = resto.indexOf('\n')) >= 0) { evento(resto.slice(0, i).trim()); resto = resto.slice(i + 1); }
+    }
+    evento(resto.trim());
+  } catch (e) {
+    if (!ctl.signal.aborted) console.error('[chat] resposta cortada:', e && e.message);
+  }
+  if (!escreveu) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
+  res.end();
+}
+
+module.exports = { api };

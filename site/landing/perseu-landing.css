@@ -208,18 +208,48 @@ main { display: flex; flex-direction: column; gap: 64px; }
 @media (min-width: 1024px) { .lede { font-size: 18px; } }
 
 /* ---------- Hero ---------- */
-/* Fundo: céu com colinas brancas. Alinhado a 85% da altura para as dobras das colinas
-   aparecerem nas laterais e abaixo da janela do app. */
+/* Fundo: céu em pontos (meio-tom), a identidade do Perseu. A imagem fica no ::before para o
+   parallax mexer só nela (o JS escreve o deslocamento em --ceu-par, no máximo 20px). Em cima, um
+   véu azul leve só no topo para o texto branco ler bem; as nuvens não escurecem. */
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
-  /* Véu claro só no topo para suavizar o azul forte do céu; some antes das colinas */
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.14) 30%, rgba(255, 255, 255, 0) 58%), #c5c8f0 url("/assets/hero-colinas.webp?v=6") center 85% / cover no-repeat;
-  /* A imagem cobre só o conteúdo da hero, sem contar o espaço de baixo. Assim ela fica no mesmo
-     tamanho de antes e não é ampliada (ampliada, ficava borrada). O espaço de baixo leva a cor
-     da borda inferior da imagem (#c5c8f0) e some no degradê. */
-  background-origin: content-box;
+  /* A hero é um container: o ::before usa cqw para saber a largura exata dela */
+  container-type: inline-size;
+  /* Tamanho e posição da imagem do céu (1920x1080). No celular ela tem 560px de altura e fica
+     alinhada a 60% na horizontal, para as nuvens grandes continuarem visíveis. */
+  --ceu-topo: 300px;
+  --ceu-h: 560px; --ceu-w: calc(560px * 1920 / 1080);
+  --ceu-x: calc((100cqw - var(--ceu-w)) * 0.6);
+  /* Abaixo da imagem, a cor exata da borda de baixo dela (#5595E7); em cima, a da borda de cima */
+  background: linear-gradient(#1054C4 calc(var(--ceu-topo) + 40px), #5595E7 calc(var(--ceu-topo) + var(--ceu-h)));
   /* Espaço abaixo da janela do app e saída suave: o fim da hero se dissolve no branco da página */
   padding-bottom: 88px;
+}
+/* Céu em pontos. A imagem começa abaixo do topo, para o título ficar sobre o céu calmo e as nuvens
+   aparecerem em volta do campo e nas laterais da janela do app. Acima dela, a mesma grade de
+   pontinhos da imagem (16px no arquivo, #9DC3F7), em CSS e alinhada com ela, cobre o resto do céu.
+   O parallax mexe só nesta camada (o JS escreve --ceu-par, no máximo 20px). */
+.hero::before {
+  --passo: calc(var(--ceu-w) * 16 / 1920);
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--ceu-topo) + var(--ceu-h)); z-index: -1; pointer-events: none;
+  background:
+    url("/landing/ceu-pontos-1920.png") var(--ceu-x) 100% / var(--ceu-w) var(--ceu-h) no-repeat,
+    radial-gradient(circle, #9DC3F7 0 calc(var(--passo) * 0.08), rgba(157, 195, 247, 0) calc(var(--passo) * 0.13)) var(--ceu-x) var(--ceu-topo) / var(--passo) var(--passo);
+  background:
+    image-set(url("/landing/ceu-pontos-1920.webp") type("image/webp"), url("/landing/ceu-pontos-1920.png") type("image/png")) var(--ceu-x) 100% / var(--ceu-w) var(--ceu-h) no-repeat,
+    radial-gradient(circle, #9DC3F7 0 calc(var(--passo) * 0.08), rgba(157, 195, 247, 0) calc(var(--passo) * 0.13)) var(--ceu-x) var(--ceu-topo) / var(--passo) var(--passo);
+  transform: translate3d(0, var(--ceu-par, 0px), 0);
+}
+@media (min-width: 640px) { .hero { --ceu-topo: 340px; --ceu-h: 620px; --ceu-w: calc(620px * 1920 / 1080); } }
+/* Desktop: a imagem ocupa a largura exata da hero, sem corte e sem ampliar além do arquivo */
+@media (min-width: 1024px) {
+  .hero { min-height: 100vh; padding-bottom: 150px; --ceu-topo: clamp(290px, 38svh, 380px); --ceu-w: 100cqw; --ceu-h: calc(100cqw * 1080 / 1920); --ceu-x: 0px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero::before { transform: none; } }
+/* Véu azul leve só no topo, para o texto branco; as nuvens não escurecem */
+.hero-texto::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 40, 110, 0.35) 0%, rgba(10, 40, 110, 0) 55%);
 }
 /* Saída suave: véu branco nos últimos 140px (230px no desktop). Dá o mesmo resultado de uma
    máscara, mas sem obrigar o navegador a recompor a hero inteira a cada quadro da rolagem. */
@@ -228,41 +258,51 @@ main { display: flex; flex-direction: column; gap: 64px; }
   background: linear-gradient(rgba(255, 255, 255, 0), #fff);
 }
 @media (min-width: 1024px) { .hero::after { height: 230px; } }
-@media (min-width: 1024px) {
-  .hero {
-    /* Céu do desktop com as mesmas cores do celular, do topo até a altura da janela do app:
-       azul médio no topo, clareando até o pêssego do horizonte. A imagem fica no ::before. */
-    background: linear-gradient(180deg,
-      #508efb 0%, #5399fe 4.5%, #57a0fe 9%, #5dabfe 13.5%, #67b4fe 18%,
-      #77c2fd 22.5%, #8dcefd 27%, #aad5fd 31.5%, #d4ddf5 36%, #f9e4d9 40.5%, #fbe5d5 100%);
-    padding-bottom: 150px;
-  }
-}
-/* Desktop: a imagem ocupa a largura da página quase no tamanho real do arquivo (esticada para cobrir
-   a hero inteira ela ficava borrada). Só aparece a partir do horizonte dela, onde o céu da hero
-   já chegou ao pêssego. 56.28vw é a altura da imagem nessa largura (941/1672). */
-@media (min-width: 1024px) {
-  .hero::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: url("/assets/hero-colinas.webp?v=6") center bottom / 100% auto no-repeat;
-    -webkit-mask-image: linear-gradient(to top, #000 28.14vw, transparent 32.64vw);
-            mask-image: linear-gradient(to top, #000 28.14vw, transparent 32.64vw);
-  }
-}
 /* Texto e formulário ficam por cima do céu */
 .hero-texto { position: relative; z-index: 3; }
 /* Texto branco sobre o céu, título com serifa */
 .hero h1.grad-text {
   background: none; -webkit-text-fill-color: #fff; color: #fff;
   font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  font-weight: 400; letter-spacing: -0.025em; line-height: 1.02; max-width: 15ch; font-size: 46px;
-  text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25);
+  font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; max-width: 15ch; font-size: 46px;
+  text-shadow: 0 2px 24px rgba(8, 36, 110, 0.35);
 }
 @media (min-width: 640px) { .hero h1.grad-text { font-size: 60px; max-width: 16ch; } }
 @media (min-width: 1024px) { .hero h1.grad-text { font-size: 78px; max-width: 900px; } }
-.hero-sub { color: rgba(255, 255, 255, 0.92) !important; font-size: 17px; line-height: 26px; max-width: 520px; text-shadow: 0 2px 24px rgba(20, 60, 140, 0.25); }
-.hero .apoio { color: rgba(22, 64, 132, 0.78); }
-.hero .selo { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+/* Descrição: sem serifa (Geist 500), nunca branco abaixo de 0.9 */
+.hero .hero-sub {
+  font-family: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif; font-weight: 500;
+  font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; max-width: 560px;
+  color: rgba(255, 255, 255, 0.94); text-shadow: 0 1px 14px rgba(8, 36, 110, 0.55), 0 0 3px rgba(8, 36, 110, 0.55);
+}
+.hero .hero-sub strong { font-weight: 600; color: #fff; }
+/* A linha de apoio fica no topo das nuvens: uma clareira pequena só atrás dela,
+   para as nuvens continuarem em volta */
+.hero .apoio { position: relative; isolation: isolate; }
+.hero .apoio::before {
+  content: ""; position: absolute; inset: -18px -56px; z-index: -1; pointer-events: none;
+  background: #1F5EC6;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 0%, #000 70%, rgba(0, 0, 0, 0) 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 0%, #000 70%, rgba(0, 0, 0, 0) 100%);
+}
+@media (max-width: 639px) {
+  .hero .apoio::before {
+    /* aqui a linha quebra em duas e vai de ponta a ponta: a clareira é uma faixa com as bordas desmanchando */
+    inset: -22px -20px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 32%, #000 68%, transparent);
+            mask-composite: intersect;
+  }
+}
+.hero .apoio {
+  font-family: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 12px rgba(8, 36, 110, 0.45);
+}
+.hero .selo {
+  background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: none; color: #fff; font-weight: 500;
+}
 .hero .campo-caixa { border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 10px 40px -12px rgba(15, 60, 140, 0.45); }
 .hero .campo .btn { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 8px 28px -4px rgba(24, 92, 225, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
@@ -273,7 +313,8 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .topo:not(.rolou) .marca,
 .topo:not(.rolou) .nav a,
 .topo:not(.rolou) .topo-dir .entrar,
-.topo:not(.rolou) .menu-btn { color: #fff; text-shadow: 0 1px 8px rgba(12, 52, 110, 0.4); }
+.topo:not(.rolou) .menu-btn { color: #fff; font-weight: 500; text-shadow: 0 1px 12px rgba(8, 36, 110, 0.45); }
+.topo:not(.rolou) .marca { font-weight: 600; }
 .topo:not(.rolou) .nav a:hover { color: rgba(255, 255, 255, 0.8); }
 /* Logo do topo: só o símbolo, sem o card azul; pega a cor do texto (branco no céu, escuro ao rolar) */
 .marca-simbolo {
@@ -303,7 +344,8 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .selo b {
   display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px;
   font-size: 12px; font-weight: 600; color: #fff;
-  background: linear-gradient(to bottom, #4694ED, #1560C9);
+  /* Preenchimento em pontinhos, no estilo do céu da hero */
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32) 0 0.8px, transparent 1.1px) 1px 1px / 4px 4px, linear-gradient(to bottom, #4694ED, #1560C9);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(21, 96, 201, 0.35);
 }
 .hero h1 {
@@ -381,18 +423,19 @@ main { display: flex; flex-direction: column; gap: 64px; }
     radial-gradient(60% 55% at 100% 95%, rgba(196, 120, 200, 0.6), transparent 70%),
     linear-gradient(170deg, #F9D9A8 0%, #F6B56E 32%, #F0904F 58%, #D9766E 80%, #A982CF 100%);
 }
-/* Sombra quente no topo para o menu branco ler bem, e a base da tela clareando até o branco */
+/* Sombra quente no topo, por igual (cobre a faixa de luz diagonal), para o menu branco ler bem, e a base da tela clareando até o branco */
 .mk-fundo::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(rgba(120, 60, 20, 0.28), transparent 14%),
+    linear-gradient(rgba(110, 50, 15, 0.4), rgba(110, 50, 15, 0.24) 8%, transparent 18%),
     linear-gradient(transparent 72%, rgba(255, 255, 255, 0.75) 92%, rgba(255, 255, 255, 0.95));
 }
 @media (prefers-reduced-motion: reduce) { .mk-fundo::before { transform: none; } }
 .mk-menu {
   position: relative; display: flex; justify-content: space-between; padding: 1em 1.6em 0;
-  font-size: 0.85em; color: rgba(255, 255, 255, 0.92); font-weight: 500; text-shadow: 0 1px 6px rgba(120, 60, 20, 0.25);
+  font-size: 0.85em; color: rgba(255, 255, 255, 0.9); font-weight: 500; text-shadow: 0 1px 6px rgba(110, 50, 15, 0.45);
 }
+.mk-menu li, .mk-status, .mk-status span { color: rgba(255, 255, 255, 0.9); opacity: 1; }
 .mk-menu ul { display: flex; gap: 1.4em; }
 .mk-status { display: flex; align-items: center; gap: 1em; }
 .mk-status svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -777,6 +820,86 @@ main { display: flex; flex-direction: column; gap: 64px; }
 .rodape nav a { font-size: 15px; line-height: 24px; color: #5B6478; transition: color 0.2s; }
 .rodape nav a:hover { color: #1560C9; }
 .rodape-base { margin-top: 48px; padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 14px; line-height: 20px; color: var(--apagado); }
+
+/* ---------- Clareira: os pontos abrem espaço em volta do texto (assinatura do Perseu) ---------- */
+/* Uma mancha na cor do céu naquela altura, mais forte no centro e sumindo nas bordas, atrás do
+   bloco de texto. Parece que os pontos se afastam, e não que há uma caixa. A cor vem de
+   --clareira-cima e --clareira-baixo (um degradê, porque o céu clareia de cima para baixo). */
+.perseu-clearing { position: relative; isolation: isolate; }
+.perseu-clearing::before {
+  content: ""; position: absolute; inset: -6% -8%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--clareira-cima, rgb(16, 72, 186)), var(--clareira-baixo, var(--clareira-cima, rgb(16, 72, 186))));
+  -webkit-mask-image: radial-gradient(ellipse 45% 40% at 50% 52%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0) 75%);
+          mask-image: radial-gradient(ellipse 45% 40% at 50% 52%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0) 75%);
+}
+/* Hero: o bloco de texto inteiro (selo, título, descrição, formulário e linha de apoio).
+   A clareira é justa ao texto, para as nuvens em pontos continuarem nos cantos e perto do mockup. */
+.hero-copy { width: 100%; max-width: 920px; display: flex; flex-direction: column; align-items: center; gap: 24px; --clareira-cima: #1251BE; --clareira-baixo: #1F5EC6; }
+/* No celular o texto ocupa quase a largura toda: a elipse fica mais larga */
+@media (max-width: 639px) {
+  .hero-copy::before {
+    -webkit-mask-image: radial-gradient(ellipse 70% 45% at 50% 52%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0) 75%);
+            mask-image: radial-gradient(ellipse 70% 45% at 50% 52%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0) 75%);
+  }
+}
+.final-txt.perseu-clearing { --clareira-cima: #4A8BE3; --clareira-baixo: #2F74D8; }
+.final-txt.perseu-clearing::before { inset: -30% -18%; }
+.rodape-in.perseu-clearing { --clareira-cima: #0B3484; }
+
+/* ---------- Itálico-assinatura: em cada título, uma expressão na serifa itálica ---------- */
+.hero h1 em { font-style: italic; }
+.titulo-secao em, .faq h2 em, .final h2 em {
+  font-family: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-style: italic; font-weight: 400; font-size: 1.14em; letter-spacing: -0.01em; line-height: 1;
+}
+
+/* ---------- Céu em pontos pelo resto da página ---------- */
+/* <halftone-field> desenha a grade de pontos em canvas (ver /landing/halftone.js).
+   Fora da hero e do CTA final, sempre sutil: opacidade de 8% a 20%. */
+halftone-field { display: block; position: relative; pointer-events: none; }
+halftone-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Separador entre seções: faixa fina de pontos, como a borda de uma nuvem. As margens negativas
+   descontam a altura dela, e o espaço entre as seções continua o mesmo de antes. */
+main { --gap-main: 64px; }
+@media (min-width: 768px) { main { --gap-main: 96px; } }
+.ht-sep { height: 56px; width: min(1100px, 100% - 40px); margin: calc((var(--gap-main) + 56px) / -2) auto; opacity: 0.2; }
+
+/* Canto de pontos nos cards da Lia e do Téo */
+.card:has(> .ht-canto) { isolation: isolate; overflow: hidden; }
+.ht-canto { position: absolute; top: 0; right: 0; width: 62%; height: 75%; z-index: -1; }
+.card-azul > .ht-canto { opacity: 0.16; }
+.card-gelo > .ht-canto { opacity: 0.18; }
+
+/* Fundo de pontos atrás das integrações */
+.logos:has(> .ht-fundo) { position: relative; isolation: isolate; }
+.ht-fundo { position: absolute; inset: -32px 0; z-index: -1; opacity: 0.1; }
+
+/* CTA final: o mesmo céu em pontos da hero, mais baixo, fechando a página */
+.final { color: #fff; }
+@media (min-width: 768px) { .final { min-height: 480px; } }
+.final-fundo { position: absolute; inset: 0; z-index: 0; }
+/* Entrada suave: a página branca se dissolve no céu */
+.final::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 120px; z-index: 1; pointer-events: none;
+  background: linear-gradient(#fff, rgba(255, 255, 255, 0));
+}
+.final .wrap { z-index: 2; }
+@media (min-width: 768px) { .final .wrap { padding-top: 40px; } }
+.final h2 { color: #fff; text-shadow: 0 2px 24px rgba(10, 40, 110, 0.3); }
+.final .apoio { color: rgba(255, 255, 255, 0.88); }
+.final .btn { background: #fff; color: var(--cobalto-700); box-shadow: 0 10px 28px -10px rgba(3, 20, 60, 0.55); }
+.final .btn .btn-borda { display: none; }
+
+/* Rodapé: azul escuro com grade de pontos bem fraca */
+.rodape { background: #0B3484; color: #fff; overflow: hidden; isolation: isolate; padding-top: 8px; }
+.ht-rodape { position: absolute; inset: 0 0 auto; height: 220px; z-index: -1; opacity: 0.08; }
+.rodape .wrap { border-top-color: rgba(255, 255, 255, 0.12); }
+.rodape .marca { color: #fff; }
+.rodape h2 { color: #fff; }
+.rodape nav a { color: rgba(255, 255, 255, 0.72); }
+.rodape nav a:hover { color: #fff; }
+.rodape-base { color: rgba(255, 255, 255, 0.6); }
 
 /* ---------- Revelar ao rolar ---------- */
 .js .reveal { opacity: 0; transform: translateY(var(--ry, 20px)); }

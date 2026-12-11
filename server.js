@@ -6,7 +6,13 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-try { process.loadEnvFile(path.join(__dirname, '.env')); } catch {}
+// Chaves em .env (fora do Git). Numa worktree (.claude/worktrees/<nome>) o .env não vem junto:
+// sem um .env próprio, usa o da pasta principal do projeto.
+const ENV_FILE = [
+  path.join(__dirname, '.env'),
+  path.join(__dirname.replace(/[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/, ''), '.env'),
+].find((f) => fs.existsSync(f));
+if (ENV_FILE) { try { process.loadEnvFile(ENV_FILE); } catch (e) { console.error('Não consegui ler', ENV_FILE, e.message); } }
 
 const PORT = Number(process.env.PORT || 4321);
 const ROOT = path.join(__dirname, 'site');
@@ -22,6 +28,10 @@ const routes = {
   '/painel/configuracoes': require('./api/painel'),
   '/painel/calendario': require('./api/painel'),
   '/painel/videos': require('./api/painel'),
+  '/painel/contas': require('./api/painel'),
+  '/painel/chat': require('./api/painel'),
+  '/api/chat': require('./api/chat'),
+  '/api/tiktok': require('./api/tiktok'),
   '/comecar': require('./api/comecar'),
   '/api/onboarding': require('./api/onboarding'),
   '/api/ler-link': require('./api/ler-link'),
@@ -82,10 +92,18 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
-  if (['/painel-previa', '/painel-previa/agentes', '/painel-previa/videos', '/painel-previa/configuracoes', '/painel-previa/calendario'].includes(pathname)) {
+  // /painel-noturno: a mesma prévia na versão noturna (tema escuro salvo para testes)
+  // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
+  if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true });
+  // Leitura do perfil do TikTok na prévia (sem login)
+  if (pathname === '/api/tiktok-previa') return require('./tiktok').perfil(req, res, { previa: true });
+  if (/^\/painel-(previa|noturno)(\/(agentes|videos|contas|chat|configuracoes|calendario))?$/.test(pathname)) {
+    const pagina = ({ configuracoes: 'config' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'inicio';
+    const noturno = pathname.startsWith('/painel-noturno');
+    // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
+    const dados = pagina === 'contas' ? { plano: { escolhido: 'pro', status: 'ativo' }, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } } : undefined;
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    const p = pathname.split('/').pop();
-    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina: { agentes: 'agentes', videos: 'videos', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio' }));
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: noturno ? '/painel-noturno' : '/painel-previa', pagina, dados, tema: noturno ? 'noturno' : undefined }));
   }
   const file = staticFile(pathname);
   if (file) return serve(res, file);
@@ -97,5 +115,7 @@ http.createServer((req, res) => {
   handle(req, res).catch((e) => { console.error(req.url, e); res.writeHead(500); res.end(); });
 }).listen(PORT, () => {
   console.log(`Perseu em http://localhost:${PORT}`);
-  console.log(auth.configured() ? 'Login Supabase: configurado' : 'Login Supabase: falta preencher o .env');
+  console.log(ENV_FILE ? `Variáveis de ${ENV_FILE}` : 'Nenhum .env encontrado');
+  console.log(auth.configured() ? 'Login Supabase: configurado' : 'Login Supabase: falta SUPABASE_URL e SUPABASE_ANON_KEY no .env');
+  if (!(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) console.log('Criar conta: falta SUPABASE_SERVICE_ROLE_KEY no .env');
 });

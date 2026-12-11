@@ -45,6 +45,14 @@
       "destination": "/api/painel?p=videos"
     },
     {
+      "source": "/painel/contas",
+      "destination": "/api/painel?p=contas"
+    },
+    {
+      "source": "/painel/chat",
+      "destination": "/api/painel?p=chat"
+    },
+    {
       "source": "/painel",
       "destination": "/api/painel"
     },
