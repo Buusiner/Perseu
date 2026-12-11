@@ -74,7 +74,7 @@ function js({ ic, dono }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   return `<script>
 (function(){
-  var DONO=${J(String(dono || ''))},IC=${J(ic)},CHAVE='perseu:boas-vindas-video:'+DONO;
+  var DONO=${J(String(dono || ''))},IC=${J(ic)},CHAVE='perseu:boas-vindas-video:v2:'+DONO;
   var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6v6.8L9.6 6z" fill="currentColor"/></svg>';
   var SETA='<svg class="tr-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
