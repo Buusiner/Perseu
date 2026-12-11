@@ -8,7 +8,7 @@ const css = `
 .tr-x{position:absolute;top:16px;right:16px;z-index:4;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#475569;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12);transition:background .15s,color .15s}
 .tr-x:hover{background:#fff;color:#0F172A}.tr-x svg{width:13px;height:13px}
 /* Arte: mini telas do Perseu sobre fundo azul bem claro */
-.tr-arte{position:relative;height:190px;overflow:hidden;border-radius:17px;background:#2F7BE0 url(/landing/ceu-pontos-1920.png) 50% 45%/cover no-repeat;background:#2F7BE0 image-set(url(/landing/ceu-pontos-1920.webp) type("image/webp"),url(/landing/ceu-pontos-1920.png) type("image/png")) 50% 45%/cover no-repeat}
+.tr-arte{position:relative;height:270px;overflow:hidden;border-radius:17px;background:#2F7BE0 url(/landing/ceu-pontos-1920.png) 50% 45%/cover no-repeat;background:#2F7BE0 image-set(url(/landing/ceu-pontos-1920.webp) type("image/webp"),url(/landing/ceu-pontos-1920.png) type("image/png")) 50% 45%/cover no-repeat}
 /* Véu azul leve no meio, para as mini telas brancas se destacarem das nuvens */
 .tr-arte::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 75% at 50% 50%,rgba(29,78,216,.28),rgba(29,78,216,0) 75%)}
 .tr-cena{position:absolute;left:calc(50% - 12px);top:50%;width:300px;height:160px;transform:translate(-50%,-50%)}
