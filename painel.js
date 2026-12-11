@@ -1804,7 +1804,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? require('./painel-tour').js({ iconeTiktok: icl('tiktok'), iconeFechar: icl('fechar'), dono: email }) + scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
+${videos ? require('./painel-tour').js({ ic: { tiktok: icl('tiktok'), fechar: icl('fechar'), check: icl('check'), enviar: icl('enviar'), subir: icl('subir'), alvo: icl('link') }, dono: email }) + scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
   return TEMA_ESCURO ? escurecePagina(pagina_html) : pagina_html;
