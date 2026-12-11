@@ -84,7 +84,7 @@ const L = {
   inicio: '<path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z"/><path d="M10 17.5c1.2.75 2.8.75 4 0"/>',
   conversas: '<path d="M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6"/><path d="M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z"/>',
   calendario: '<path d="M16 2V6M8 2V6"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z"/><path d="M3 10H21"/>',
-  agente: '<path d="M9.85267 4.8654L8.7579 8.69741C8.47317 9.69406 7.69412 10.4731 6.69747 10.7579L2.86538 11.8528C2.35315 11.9991 2 12.4673 2 13C2 13.5327 2.35315 14.0009 2.86538 14.1472L6.69747 15.2421C7.69412 15.5269 8.47317 16.3059 8.7579 17.3026L9.85267 21.1346C9.99902 21.6468 10.4672 22 10.9999 22C11.5327 22 12.0008 21.6469 12.1472 21.1347L13.2422 17.3025C13.527 16.3059 14.306 15.5269 15.3026 15.2421L19.1346 14.1473C19.6468 14.0009 20 13.5327 20 13C20 12.4673 19.6468 11.9991 19.1346 11.8527L15.3026 10.7579C14.306 10.4731 13.527 9.69411 13.2422 8.69753L12.1472 4.86535C12.0008 4.35313 11.5327 4 10.9999 4C10.4672 4 9.99902 4.35316 9.85267 4.8654Z"/><path d="M19.5 2.9375V4.5M19.5 4.5V6.0625M19.5 4.5H18.25M19.5 4.5H20.75M22 4.5L20.9156 4.13852C20.4179 3.97263 20.0274 3.58211 19.8615 3.08443L19.5 2L19.1385 3.08443C18.9726 3.58211 18.5821 3.97263 18.0844 4.13852L17 4.5L18.0844 4.86148C18.5821 5.02737 18.9726 5.41789 19.1385 5.91557L19.5 7L19.8615 5.91557C20.0274 5.41789 20.4179 5.02737 20.9156 4.86148L22 4.5Z"/>',
+  agente: '<path d="M12 7.5V4.6"/><circle cx="12" cy="3.6" r="1.1"/><rect x="4" y="7.5" width="16" height="12.5" rx="4.5"/><path d="M2 12.5v3M22 12.5v3"/><path d="M9.2 12.6v1.6M14.8 12.6v1.6" stroke-width="2"/><path d="M10.2 17h3.6"/>',
   contas: '<path d="M16 21C15.7668 18.0685 13.3422 15.7477 10.3085 15.5521L9.49999 15.5C9.21121 15.5076 8.94209 15.5178 8.68816 15.5298C5.68124 15.6723 3.23089 18.0974 3 21"/><path d="M12.75 9.75C12.75 11.5449 11.2949 13 9.5 13C7.70508 13 6.25 11.5449 6.25 9.75C6.25 7.95507 7.70508 6.5 9.5 6.5C11.2949 6.5 12.75 7.95507 12.75 9.75Z"/><path d="M21 17.501C20.7709 14.6314 18.4541 12.2748 15.5 11.9961"/><path d="M15.9877 9C16.8965 8.42434 17.5001 7.40788 17.5001 6.25C17.5001 4.45507 16.0496 3 14.2602 3C13.3811 3 12.5838 3.35121 12.0001 3.92139"/>',
   ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.5 9.5C9.5 8.11929 10.6193 7 12 7C13.3807 7 14.5 8.11929 14.5 9.5C14.5 10.3569 14.0689 11.1131 13.4117 11.5636C12.7283 12.0319 12 12.6716 12 13.5"/><path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"/>',
   sair: '<path d="M15.5 8.04045C15.4588 6.87972 15.3216 6.15451 14.8645 5.58671C14.2114 4.77536 13.0944 4.52064 10.8605 4.01121L9.85915 3.78286C6.4649 3.00882 4.76777 2.6218 3.63388 3.51317C2.5 4.40454 2.5 6.1257 2.5 9.56803V14.432C2.5 17.8743 2.5 19.5955 3.63388 20.4868C4.76777 21.3782 6.4649 20.9912 9.85915 20.2171L10.8605 19.9888C13.0944 19.4794 14.2114 19.2246 14.8645 18.4133C15.3216 17.8455 15.4588 17.1203 15.5 15.9595"/><path d="M18.5 9.01172C18.5 9.01172 21.5 11.2212 21.5 12.0117C21.5 12.8023 18.5 15.0117 18.5 15.0117M21 12.0117H8.49998"/>',
@@ -451,10 +451,62 @@ function paginaAgentes({ ws, redesConectadas, marca, dados, previa, inicio }) {
     </script>`;
 }
 
-function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' }) {
+// Tema escuro (teste): em vez de reescrever o CSS de cada página, as cores do <style> são convertidas na saída.
+// Cinzas e tons claros têm a luminosidade invertida para a faixa escura da referência (fundo ~#141415, texto ~#EDEDED);
+// cores vivas (azul, vermelho, verde médio) ficam como estão; sombras e cores com transparência não mudam.
+// Versão noturna: o padrão é o tema claro; render({ tema: 'noturno' }) liga o escuro (prévia em /painel-noturno).
+function hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, sat, l];
+}
+function rgbDe(h, sat, l) {
+  if (!sat) { const v = Math.round(l * 255); return [v, v, v]; }
+  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+  const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => Math.round(v * 255));
+}
+function corEscura(r, g, b) {
+  const [h, sat, l] = hsl(r, g, b);
+  const neutra = sat < 0.3, clara = l > 0.88, escura = l < 0.4;
+  if (!neutra && !clara && !escura) return null; // cor viva: fica igual
+  const nl = 0.075 + (1 - l) * 0.865, ns = clara && !neutra ? sat * 0.5 : neutra ? Math.min(sat, 0.08) : sat * 0.85;
+  const [R, G, B] = rgbDe(h, ns, nl);
+  return '#' + [R, G, B].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+function escureceCss(css) {
+  const COR = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)|(?<![-\w])(white|black)(?![-\w])/g;
+  const troca = (m, hex, r, g, b, nome) => {
+    if (nome) return corEscura(...(nome === 'white' ? [255, 255, 255] : [0, 0, 0])) || m;
+    if (hex) {
+      if (hex.length === 4 || hex.length === 8) return m; // com transparência: fica igual
+      const x = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex;
+      return corEscura(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)) || m;
+    }
+    return corEscura(+r, +g, +b) || m;
+  };
+  // só dentro dos blocos de declaração, para não tocar em seletores como #cab
+  return css.replace(/\{([^{}]*)\}/g, (m, corpo) => '{' + corpo.replace(COR, troca) + '}');
+}
+const CSS_ESCURO_FIXO = `
+html{color-scheme:dark}
+.topo-logo{background:#1C1C1F!important;box-shadow:inset 0 0 0 1px #2A2A2D}.topo-logo .pm{filter:none!important}
+.nav-barra{background:#3B82F6}
+.card-int mark{background:rgba(250,204,21,.14)!important;color:#FCD34D!important}`;
+function escurecePagina(html) {
+  return html.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => '<style>' + escureceCss(css) + CSS_ESCURO_FIXO + '</style>');
+}
+
+function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel', tema }) {
+  const TEMA_ESCURO = tema === 'noturno';
   dados = dados || {};
   const agentes = pagina === 'agentes';
   const videos = pagina === 'videos';
+  const contasPag = pagina === 'contas';
+  const chatPag = pagina === 'chat';
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
   const ws = esc(marca ? marca.nome : 'Seu projeto');
   const auto = dados.automacao || {};
@@ -495,9 +547,9 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
 
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
 
-  const LINKS = { inicio: base, agente: base + '/agentes', videos: base + '/videos' };
+  const LINKS = { inicio: base, agente: base + '/agentes', videos: base + '/videos', contas: base + '/contas' };
   const item = (id, t, extra = '') => {
-    const ativo = id === (agentes ? 'agente' : videos ? 'videos' : 'inicio');
+    const ativo = id === (agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : 'inicio');
     return `<a class="nav${ativo ? ' ativo' : ''}" href="${LINKS[id] || '#'}"${ativo ? ' aria-current="page"' : ''}>${ativo ? '<i class="nav-barra" aria-hidden="true"></i>' : ''}${icl(id)}<span>${t}</span>${extra}</a>`;
   };
   const IC_PROJ = {
@@ -569,7 +621,8 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
   const novo = postsMes === 0;
   const iniciais = esc((String(nome || email || '').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('') || 'P').toUpperCase());
   const nomeExib = esc(String(nome || '').trim() || primeiro);
-  const arteBV = (() => {
+  // Arte das telas vazias: grade com a onda azul e, no centro, a pasta (Início) ou o botão de enviar (Vídeos).
+  const arteGrade = (centro) => {
     const W = 600, H = 230, C = 38, cx = W / 2, cy = 128;
     const xs = [], ys = [];
     for (let x = cx - C / 2 - C * 7; x <= W; x += C) xs.push(x);
@@ -594,6 +647,26 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
       <filter id="bv-sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#111827" flood-opacity=".08"/></filter><filter id="bv-sombra-f" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#111827" flood-opacity=".07"/><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#111827" flood-opacity=".07"/></filter></defs>
       <g class="bv-grade">${cel}<g class="bv-onda">${onda.join('')}</g><path d="${linhas}" fill="none" stroke="#E1E1E6" stroke-width="1"/></g>
       <ellipse cx="${cx}" cy="${cy}" rx="120" ry="92" fill="url(#bv-luz)"/>
+${centro === 'subir' ? `
+      <defs>
+        <linearGradient id="bv-c-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#F8F8FA"/></linearGradient>
+        <linearGradient id="bv-c-borda" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0B0B12" stop-opacity=".05"/><stop offset="1" stop-color="#0B0B12" stop-opacity=".11"/></linearGradient>
+        <linearGradient id="bv-c-brilho" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="bv-c-glow" cx=".5" cy=".5" r=".5"><stop stop-color="#3B82F6" stop-opacity=".16"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+        <filter id="bv-c-sombra" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="1" stdDeviation=".75" flood-color="#0B0B12" flood-opacity=".06"/>
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0B0B12" flood-opacity=".05"/>
+          <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0B0B12" flood-opacity=".07"/>
+        </filter>
+      </defs>
+      <ellipse cx="300" cy="130" rx="70" ry="54" fill="url(#bv-c-glow)"/>
+      <g filter="url(#bv-c-sombra)"><rect x="258" y="86" width="84" height="84" rx="22" fill="url(#bv-c-face)"/></g>
+      <rect x="258.5" y="86.5" width="83" height="83" rx="21.5" fill="none" stroke="url(#bv-c-borda)"/>
+      <rect x="259.5" y="87.5" width="81" height="81" rx="20.5" fill="none" stroke="url(#bv-c-brilho)"/>
+      <g class="bv-sobe" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M300 137v-24"/><path d="M290.5 122.5 300 113l9.5 9.5"/>
+        <path d="M284 134v4.5a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5V134"/>
+      </g>` : `
       <g filter="url(#bv-sombra)">
         <path d="M238 74a12 12 0 0 1 12-12h22a9 9 0 0 1 7.2 3.6l4.6 6.2a9 9 0 0 0 7.2 3.6H350a12 12 0 0 1 12 12V176a12 12 0 0 1-12 12H250a12 12 0 0 1-12-12Z" fill="url(#bv-fundo)" stroke="#DCDCE1"/>
         <path d="M250 75.5h22" stroke="#fff" stroke-opacity=".9" stroke-linecap="round"/>
@@ -604,8 +677,9 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
       <g filter="url(#bv-sombra-f)">
         <rect x="234" y="116" width="132" height="74" rx="13" fill="url(#bv-frente)" stroke="#DCDCE1"/>
         <path d="M247 117.5h106" stroke="#fff" stroke-linecap="round"/>
-      </g></svg>`;
-  })();
+      </g>`}</svg>`;
+  };
+  const arteBV = arteGrade('pasta');
   // Vídeos: caixa de entrada dos vídeos. A pessoa envia, eles entram agrupados por dia, e em cada um
   // ela escolhe para quais contas ele vai. Clicar num vídeo abre ele no painel da direita, onde se escolhem as contas.
   // shortcut: os arquivos e as contas ficam neste navegador (IndexedDB/localStorage) até existir o armazenamento
@@ -639,11 +713,18 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
         </div>
         <div id="vx-lista"></div>
         <p class="vx-nada" id="vx-nada" hidden>Nenhum vídeo com esse filtro.</p>
-        <label class="vx-vazio" id="vx-vazio" for="vid-arquivo" hidden>
-          <span class="vx-vazio-ic">${icl('subir')}</span>
-          <b>Arraste seus vídeos para cá</b>
-          <small>ou <u>escolha no computador</u> · MP4, MOV ou WEBM, até 500 MB</small>
-        </label>
+        <section class="bv vx-bv" id="vx-vazio" aria-labelledby="vx-bv-tit" hidden>
+          <div class="bv-meio">
+            ${arteGrade('subir')}
+            <h2 id="vx-bv-tit">Envie seu primeiro vídeo</h2>
+            <p>Arraste os vídeos para cá ou escolha no computador. Depois é só dizer para quais contas cada um vai, e o agente cuida do resto.</p>
+            <div class="bv-bts">
+              <a class="bv-bt bv-bt2" href="${LINKS.contas}" target="_top">${icl('link')}<span>Conectar uma rede</span></a>
+              <button class="bv-bt bv-bt1" type="button" id="vx-bv-enviar">${icl('subir')}<span>Enviar vídeo</span></button>
+            </div>
+            <span class="bv-link vx-bv-nota">MP4, MOV ou WEBM, até 500 MB</span>
+          </div>
+        </section>
       </section>
       <aside class="vx-lado" id="vx-lado" aria-label="Vídeo aberto" hidden>
         <div class="vx-lado-topo"><button type="button" class="vx-esc" id="vx-esc" title="Fechar">${icl('fechar')}<span>esc</span></button><span class="vx-lado-ac">
@@ -665,7 +746,8 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
   var IC=${JSON.stringify({ x: icl('fechar'), tiktok: icl('tiktok'), instagram: icl('instagram'), fixar: icl('fixar'), contas: icl('contas'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), enviar: icl('enviar'), etiqueta: icl('etiqueta'), mais: icl('mais') }).replace(/</g, '\\u003c')};
   var KC='perseu:contas-destino:'+DONO,REDES={tiktok:'TikTok',instagram:'Instagram'},MAX=500*1048576;
   var POSTA=AG[1]||AG[0];
-  var vids=[],urls={},filtro='todos',rede='',busca='',sel=null,ladoSel=null,modo='agentes',ladoModo=null,marcD={},novos={};
+  // lido: só mostra a tela vazia depois de ler os vídeos guardados, para não piscar em quem já tem vídeos.
+  var lido=false,vids=[],urls={},filtro='todos',rede='',busca='',sel=null,ladoSel=null,modo='agentes',ladoModo=null,marcD={},novos={};
   var solta=$('#vid-solta'),lado=$('#vx-lado'),pe=$('#vx-lado-pe');
   function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function mb(n){n=n||0;return n>=1048576?(n/1048576).toFixed(n>=104857600?0:1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';}
@@ -731,11 +813,11 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
     if(rede&&!(v.contas||[]).some(function(c){return c.rede===rede}))return false;
     if(busca&&(titulo(v)+' '+v.nome+' '+users(v).join(' ')).toLowerCase().indexOf(busca)<0)return false;return true;}
   function pintaLista(){
-    var l=vids.filter(passa).sort(function(a,b){return b.criado-a.criado}),vazio=!vids.length;
+    var l=vids.filter(passa).sort(function(a,b){return b.criado-a.criado}),vazio=lido&&!vids.length;
     var G=[['fixado','Fixados'],['hoje','Hoje'],['ontem','Ontem'],['semana','Últimos 7 dias'],['antes','Anteriores']];
     $('#vx-lista').innerHTML=G.map(function(g){var it=l.filter(function(v){return grupo(v)===g[0]});if(!it.length)return '';
       return '<section class="vx-grupo"><h2>'+g[1]+'<span aria-label="'+it.length+(it.length>1?' vídeos':' vídeo')+'">'+it.length+'</span></h2><div role="rowgroup">'+it.map(linha).join('')+'</div></section>';}).join('');
-    $('#vx-vazio').hidden=!vazio;$('#vx-nada').hidden=vazio||l.length>0;
+    $('#vx-vazio').hidden=!vazio;raiz.classList.toggle('vazia',vazio);$('#vx-nada').hidden=vazio||l.length>0;
     $$('[data-f]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===filtro)});
   }
   // Painel da direita: só aparece com um vídeo aberto
@@ -813,8 +895,8 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
     $$('[data-modo]',lado).forEach(function(b){b.classList.toggle('on',b.dataset.modo===modo);b.setAttribute('aria-pressed',b.dataset.modo===modo)});
     lado.classList.toggle('modo-ag',modo==='agentes');lado.classList.toggle('modo-cel',modo==='video');raiz.classList.toggle('cel',!!sel&&modo==='video');ladoSel=sel;ladoModo=modo;}
   function pinta(forca){pintaLado(forca);pintaLista();}
-  function carrega(){return loja('readonly',function(o){return o.getAll()}).then(function(l){vids=(l||[]).filter(function(v){return v.dono===DONO&&v.arquivo});pinta(true);fazCapas();})
-    .catch(function(){vids=[];pinta(true);toast('Este navegador bloqueou o armazenamento local. Os vídeos não vão ficar salvos.');});}
+  function carrega(){return loja('readonly',function(o){return o.getAll()}).then(function(l){lido=true;vids=(l||[]).filter(function(v){return v.dono===DONO&&v.arquivo});pinta(true);fazCapas();})
+    .catch(function(){lido=true;vids=[];pinta(true);toast('Este navegador bloqueou o armazenamento local. Os vídeos não vão ficar salvos.');});}
   function abre(id,contasJa,m){m=contasJa?'contas':(m||'agentes');if(sel===id&&modo===m&&!contasJa)return fecha();sel=id;modo=m;pinta();var s=$('#vx-det-sec');if(contasJa&&s){s.scrollIntoView({block:'nearest'});var i=$('input',s);if(i)i.focus();}}
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
@@ -885,6 +967,7 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
       toast((feitos.length>1?feitos.length+' vídeos enviados. Clique em cada um para escolher as contas.':'Vídeo enviado. Escolha para quais contas ele vai.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
+  $('#vx-bv-enviar').onclick=function(){$('#vid-arquivo').click();};
   $('#vid-arquivo').addEventListener('change',function(){envia(this.files);this.value='';});
   var arrastando=0;function temArq(e){return e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0;}
   addEventListener('dragenter',function(e){if(!temArq(e))return;e.preventDefault();arrastando++;solta.hidden=false;});
@@ -896,13 +979,19 @@ function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel' 
 </script>`;
 
   const FORMATOS = [['posts', 'Carrossel'], ['estudio', 'Slideshow'], ['magia', 'Vídeo UGC'], '-', ['pedido', 'Legenda'], ['conversas', 'Responder comentários']];
+  // Início: título, caixa de pedido e atalhos (painel-inicio.js)
+  const pagInicio = !agentes && !videos && !contasPag && !chatPag ? require('./painel-inicio').paginaInicio({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` })), ativo: (dados || {}).agenteAtivo, formatos: FORMATOS, email, base }) : null;
+  const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base }) : null;
+  // Chat com o Perseu (painel-chat.js): abre quando se envia algo na caixa do Início
+  const pagChat = chatPag ? require('./painel-chat').paginaChat({ icl, email, base }) : null;
 
-  return `<!DOCTYPE html>
+
+  const pagina_html = `<!DOCTYPE html>
 <html lang="pt-BR"><head>${agentes ? `
 <link rel="preload" href="/assets/fonts/yameno.otf" as="font" type="font/otf" crossorigin>` : ''}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>document.documentElement.dataset.tema='claro';document.documentElement.classList.add('entra');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.remove('entra')})</script>
-<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : 'Início'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
+<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Conversa' : 'Início'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
 <style>
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2")}
 /* shortcut: Yameno Demo é só para uso pessoal; comprar a licença comercial (ahweproject.com) antes de lançar. */
@@ -954,6 +1043,18 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .topo-bt:hover{background:#F0F1F3;color:#111827}.topo-bt .ic{width:18px;height:18px}
 .lado-topo .topo-bt{color:#959595;flex:none}
 .topo-conta{position:relative}.topo-conta summary{list-style:none;cursor:pointer}.topo-conta summary::-webkit-details-marker{display:none}
+/* Menu do projeto: o nome do projeto na lateral abre as opções */
+.ws-menu{flex:1;min-width:0;display:flex}
+.ws-menu>summary.topo-ws{margin:-5px -6px;padding:5px 6px;border-radius:9px;transition:background .15s}
+.ws-menu>summary.topo-ws:hover,.ws-menu[open]>summary.topo-ws{background:#EFEFEF}
+.ws-menu>summary.topo-ws:focus-visible{outline:2px solid #0A7AFF;outline-offset:1px}
+.ws-menu[open]>summary>.ic{color:#555}
+.topo-menu.ws-pop{left:-6px;right:auto;top:calc(100% + 10px);width:236px;min-width:0}
+.ws-pop hr{height:1px;margin:5px 4px;border:0;background:#F0F0F0}
+.ws-pop a.ws-atual{height:auto;padding:7px 10px;gap:10px}
+.ws-atual .topo-logo{width:28px;height:28px;border-radius:7px}.ws-atual .topo-logo .pm{width:16px;height:16px}
+.ws-atual .topo-nome{flex:1}
+.ws-ok{display:grid;color:#0A7AFF}.topo-menu .ws-ok .ic{width:16px;height:16px;color:#0A7AFF}
 .topo-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:6px;background:#fff;border:1px solid #E8E9EC;border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.12)}
 .topo-menu p{margin:0 0 4px;padding:8px 10px 10px;border-bottom:1px solid #F0F0F0;font-size:12.5px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topo-menu a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;font-size:14px;color:#3F3F46}
@@ -1117,11 +1218,14 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-linha.novo{animation:vx-novo 2.4s ease-out}
 @keyframes vx-novo{0%,45%{background:#EEF4FF}100%{background:transparent}}
 .vx-nada{margin:40px 0 0;text-align:center;font-size:14px;color:#6B7280}
-.vx-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:380px;margin-top:8px;padding:32px;border:1.5px dashed #D9D9DE;border-radius:16px;background:#FAFAFB;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
-.vx-vazio:hover{border-color:#2563EB;background:#F5F8FF}
-.vx-vazio-ic{width:52px;height:52px;margin-bottom:10px;border-radius:14px;display:grid;place-items:center;background:#fff;border:1px solid #E4E4E7;box-shadow:0 1px 2px rgba(16,24,40,.05);color:#2563EB}
-.vid .vx-vazio-ic .ic{width:22px;height:22px}
-.vx-vazio b{font-size:16px;font-weight:500;color:#111827}.vx-vazio small{font-size:14px;color:#6B7280}.vx-vazio u{color:#2563EB;text-decoration:none;font-weight:500}
+.vx-bv[hidden]{display:none}
+/* Sem vídeos: a tela vazia ocupa a página toda e da barra só fica o botão da lateral */
+.vid.vazia .vx{position:relative;display:flex;flex-direction:column;min-height:100vh}
+.vid.vazia .vx-barra{position:absolute;top:0;left:12px;background:none}.vid.vazia .vx-barra>:not(#bt-mostrar){display:none}
+.vx-bv{flex:1}.vx-bv-nota{cursor:default}.vx-bv-nota:hover{color:#8A8A93;text-decoration:none}
+.bv-sobe{animation:bv-sobe 2.8s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes bv-sobe{0%,55%,100%{transform:none}25%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.bv-sobe{animation:none}}
 .vx-lado{position:sticky;top:8px;height:calc(100vh - 16px);margin:8px 8px 8px 4px;display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:14px;background:#F4F4F5}
 .vx-lado-topo{display:flex;align-items:center;gap:8px;height:60px;padding:0 12px 0 14px;flex:none}
 .vx-esc{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:7px;background:#E7E7EA;font-size:12.5px;color:#52525B;transition:background .15s,color .15s}
@@ -1507,7 +1611,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .cara{opacity:0;transition:opacity .18s;pointer-events:none}.olhos.expr .cara{opacity:1}.olhos.expr.so-cara .olho{opacity:0}
 .cara path,.cara circle{fill:none;stroke:var(--olho,#fff);stroke-linecap:round;stroke-linejoin:round}.cara .cheio{fill:var(--olho,#fff);stroke:none}.cara .corte{fill:var(--cor,#0533d6);stroke:none}.cara .lente{fill:#15132a;stroke:var(--olho,#fff)}.cara .brilho{stroke:rgba(255,255,255,.7)}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
-@media (max-width:800px){.app{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{grid-column:1}.cab{padding:0 8px 0 16px}#bt-mostrar,.app.sem-lado #bt-mostrar{display:none}}
+@media (max-width:800px){.app,.app.sem-lado{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{grid-column:1}.cab{padding:0 8px 0 16px}#bt-mostrar,.app.sem-lado #bt-mostrar{display:none}}
 /* Agentes: a página fica pronta num iframe escondido fora da tela e só desliza no clique (animação só de transform, na GPU). */
 .camada-ag{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:var(--fundo);transform:translate3d(100%,0,0);will-change:transform;transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .camada-ag.aberta{transform:translate3d(0,0,0)}
@@ -1528,13 +1632,24 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .entra .principal>*{animation:vt-entra .4s cubic-bezier(.22,1,.36,1) backwards}
 .nav{transition:background .15s,transform .12s}.nav:active{transform:scale(.985)}.nav .ic{transition:color .15s}
 .topo-menu{animation:pop-entra .16s ease-out}
+${pagContas ? pagContas.css : ''}${pagInicio ? pagInicio.css : ''}${pagChat ? pagChat.css : ''}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.app.anima-lado,.app.anima-lado .lado{transition:none}.entra .principal>*{animation:none}.nav:active{transform:none}}
 </style></head>
 <body>
-<div class="app${agentes ? ' cheia' : ''}">
+<div class="app${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${TEMA_ESCURO ? ' tema-escuro' : ''}">
   <aside class="lado">
     <div class="lado-topo">
-      <a class="topo-ws" href="${base}" target="_top" title="${ws}"><span class="topo-logo">${marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU}</span><span class="topo-nome"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Sem plano'}</small></span>${icl('abrir')}</a>
+      <details class="topo-conta ws-menu" id="ws-menu">
+        <summary class="topo-ws" title="${ws}" aria-label="Opções do projeto ${ws}"><span class="topo-logo">${marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU}</span><span class="topo-nome"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Sem plano'}</small></span>${icl('abrir')}</summary>
+        <div class="topo-menu ws-pop">
+          <p>${esc(email)}</p>
+          <a class="ws-atual" href="${base}" target="_top" aria-current="true"><span class="topo-logo">${marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU}</span><span class="topo-nome"><b>${ws}</b><small>${plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Sem plano'}</small></span><i class="ws-ok">${icl('check')}</i></a>
+          <hr>
+          <a href="${base}/contas" target="_top">${icl('contas')}<span>Contas e redes</span></a>
+          <a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a>
+          <a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a>
+        </div>
+      </details>
       ${agentes ? '' : `<button class="topo-bt" id="bt-lado" type="button" aria-label="Esconder a barra lateral" aria-pressed="false">${icl('lateral')}</button>`}
     </div>
     <div class="grupo"><p class="rot">Geral<span class="rot-ac" aria-hidden="true">${icl('pontos')}</span></p>
@@ -1542,7 +1657,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
       ${item('videos', 'Vídeos')}
       ${item('calendario', 'Calendário e publicação')}
       ${item('agente', 'Agentes')}
-      ${item('contas', 'Contas', `<span class="num">${redesConectadas}</span>`)}
+      ${item('contas', 'Contas', `<span class="num" id="nav-contas-n">${contasPedidas.length}</span>`)}
     </div>
     <div class="grupo"><p class="rot">Projetos<span class="rot-ac rot-mais" aria-hidden="true">${icl('mais')}</span></p>
       ${proj(LINKS.agente, 'Agentes rodando', '#229C4B', 'rodando')}
@@ -1563,7 +1678,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
   </aside>
 
   <main class="principal">
-    ${agentes || videos ? '' : `<header class="cab${novo ? ' vazio' : ''}" id="cab">
+    ${agentes || videos || contasPag || chatPag ? '' : `<header class="cab vazio" id="cab">
       <button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>
       <b class="cab-tit">${videos ? 'Vídeos' : 'Início'}</b>
       <details class="topo-conta cab-mais" id="topo-conta">
@@ -1571,20 +1686,9 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? paginaAgentes({ ws, redesConectadas, marca, dados, previa: base !== '/painel', inicio: base }) : videos ? paginaVideos() : `${novo ? `
-    <section class="bv" id="boas-vindas" aria-labelledby="bv-tit">
-      <div class="bv-meio">
-        ${arteBV}
-        <h2 id="bv-tit">Seu primeiro vídeo está a um passo!</h2>
-        <p>Peça para a Lia criar um vídeo UGC sobre o seu app. Ela escreve, monta e deixa pronto para postar no TikTok e no Instagram, sem você gravar nada.</p>
-        <div class="bv-bts">
-          <a class="bv-bt bv-bt2" href="${LINKS.contas || '#'}" target="_top">${icl('link')}<span>Conectar uma rede</span></a>
-          <button class="bv-bt bv-bt1" type="button" data-criar-video>${icl('subir')}<span>Criar meu primeiro vídeo</span></button>
-        </div>
-        <a class="bv-link" href="#" id="bv-painel">Ver o painel completo</a>
-      </div>
-    </section>` : ''}
-    <div class="inicio"${novo ? ' hidden' : ''}>
+    ${agentes ? paginaAgentes({ ws, redesConectadas, marca, dados, previa: base !== '/painel', inicio: base }) : videos ? paginaVideos() : contasPag ? pagContas.html : chatPag ? pagChat.html : `${novo ? `
+    ${pagInicio.html}` : `${pagInicio.html}`}
+    <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
         <p>Acompanhe o que seus agentes criam e o andamento de cada etapa.</p>
@@ -1631,12 +1735,18 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   requestAnimationFrame(function(){requestAnimationFrame(function(){app.classList.add('anima-lado')})});
   if(btL)btL.onclick=function(){var f=!app.classList.contains('sem-lado');lado(f);try{localStorage.setItem('perseu:lado',f?'fechada':'aberta')}catch(e){}};
   if($('#bt-mostrar'))$('#bt-mostrar').onclick=function(){lado(false);try{localStorage.setItem('perseu:lado','aberta')}catch(e){}if(btL)btL.focus()};
+  // Contas na lateral: as pedidas à equipe (servidor) + as adicionadas neste navegador (Contas e Vídeos).
+  var nC=$('#nav-contas-n');
+  if(nC&&!$('#ct'))try{var vistas={};${JSON.stringify(contasPedidas.map((c) => String(c && c.rede) + ':' + String(c && c.handle || '').replace(/^@+/, '').toLowerCase())).replace(/</g, '\\u003c')}.forEach(function(k){vistas[k]=1});
+    JSON.parse(localStorage.getItem(${JSON.stringify('perseu:contas-destino:' + String(email || '')).replace(/</g, '\\u003c')})||'[]').forEach(function(c){if(c&&c.user)vistas[c.rede+':'+String(c.user).replace(/^@+/,'').toLowerCase()]=1});
+    nC.textContent=Object.keys(vistas).length;}catch(e){}
   var cardI=$('#card-int');
   try{if(cardI&&localStorage.getItem('perseu:card-int')==='fechado')cardI.remove()}catch(e){}
   if($('#ci-fechar'))$('#ci-fechar').onclick=function(){cardI.remove();try{localStorage.setItem('perseu:card-int','fechado')}catch(e){}};
-  var conta=$('#topo-conta');
-  if(conta){document.addEventListener('click',function(e){if(conta.open&&!conta.contains(e.target))conta.open=false});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&conta.open){conta.open=false;conta.querySelector('summary').focus()}});}
+  // Menus que abrem num clique (o do projeto na lateral e o de mais opções): fecham ao clicar fora ou no Esc
+  [$('#topo-conta'),$('#ws-menu')].forEach(function(conta){if(!conta)return;
+    document.addEventListener('click',function(e){if(conta.open&&!conta.contains(e.target))conta.open=false});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&conta.open){conta.open=false;conta.querySelector('summary').focus()}});});
   var linkAg=$('.nav[href$="/agentes"]');
   if(linkAg&&!$('.app.cheia')){
     var fr=null,pronta=false,quer=false,titulo=document.title;
@@ -1674,9 +1784,9 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   var bv=$('#boas-vindas'),ini=$('.inicio');
   function painel(){if(!bv)return;bv.hidden=true;ini.hidden=false;var cb=$('#cab');if(cb)cb.classList.remove('vazio');}
   if(bv){
-    if(lista().length||location.hash==='#precisa')painel();
+    if(location.hash==='#precisa')painel();
     addEventListener('hashchange',function(){if(location.hash==='#precisa'){painel();var pr=$('#precisa');if(pr)pr.scrollIntoView();}});
-    $('#bv-painel').onclick=function(e){e.preventDefault();painel();};
+    if($('#bv-painel'))$('#bv-painel').onclick=function(e){e.preventDefault();painel();};
   }
   $$('[data-criar-video]').forEach(function(b){b.onclick=function(){painel();var v=itens.filter(function(x){return x.dataset.f==='Vídeo UGC'})[0];if(v)v.click();else ta.focus();ta.scrollIntoView({block:'center'});};});
   $('#form-pedido').onsubmit=function(e){e.preventDefault();var t=ta.value.trim();if(!t)return;var l=lista();l.push({t:t,f:fb.textContent,em:Date.now()});localStorage.setItem(CH,JSON.stringify(l.slice(-50)));ta.value='';mostra();var ok=$('#pedido-ok');ok.textContent='Pedido salvo para a Lia. Ele aparece em Pedidos à Lia.';clearTimeout(ok._t);ok._t=setTimeout(function(){ok.textContent=''},4000);};
@@ -1690,9 +1800,10 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? scriptVideos : ''}
+${videos ? scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
+  return TEMA_ESCURO ? escurecePagina(pagina_html) : pagina_html;
 }
 
 module.exports = { render, FORMAS, CORES, agentesDe };

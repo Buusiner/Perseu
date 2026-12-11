@@ -189,12 +189,14 @@ async function painel(req, res) {
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
-    // /painel/agentes e /painel/videos (na Vercel chegam como /api/painel?p=agentes|videos)
+    // /painel/agentes, /painel/videos, /painel/contas e /painel/chat (na Vercel chegam como /api/painel?p=agentes|videos|contas|chat)
     pagina: (() => {
       const u = new URL(req.url, 'http://x');
       const p = u.searchParams.get('p');
       if (u.pathname.endsWith('/agentes') || p === 'agentes') return 'agentes';
       if (u.pathname.endsWith('/videos') || p === 'videos') return 'videos';
+      if (u.pathname.endsWith('/contas') || p === 'contas') return 'contas';
+      if (u.pathname.endsWith('/chat') || p === 'chat') return 'chat';
       return 'inicio';
     })(),
   });
@@ -270,6 +272,18 @@ async function onboardingApi(req, res) {
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
     return json(r.ok ? 200 : 503, { ok: r.ok });
   }
+  // Exclui uma conta pedida à equipe Perseu na criação da conta (b.excluirConta = { rede, handle }).
+  if (b.excluirConta) {
+    const ob = await lerOnboarding(cu);
+    if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
+    const dados = { ...(ob.linha.dados || {}) };
+    const lista = dados.hosted && Array.isArray(dados.hosted.contas) ? dados.hosted.contas : [];
+    const igual = (c) => c && c.rede === b.excluirConta.rede && String(c.handle || '').replace(/^@+/, '').toLowerCase() === String(b.excluirConta.handle || '').replace(/^@+/, '').toLowerCase();
+    if (!lista.some(igual)) return json(404, { erro: 'conta não encontrada' });
+    dados.hosted = { ...dados.hosted, contas: lista.filter((c) => !igual(c)) };
+    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
+    return json(r.ok ? 200 : 503, { ok: r.ok });
+  }
   // Só os agentes: edita um (b.agente, com id) ou cria um (b.novoAgente). Junta com o que já está salvo,
   // sem mexer no resto do passo a passo.
   const pedido = b.agente || b.novoAgente;
@@ -336,4 +350,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env };
+module.exports = { google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding };
