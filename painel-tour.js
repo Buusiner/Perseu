@@ -4,14 +4,14 @@
 
 const css = `
 .tr-fundo{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.36);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:tr-fade .25s ease both}
-.tr-modal{position:relative;width:min(600px,100%);padding:8px;border-radius:24px;background:#fff;color:#0F172A;box-shadow:0 36px 80px -28px rgba(15,23,42,.42),0 2px 6px rgba(15,23,42,.06);animation:tr-sobe .4s cubic-bezier(.22,.8,.24,1) both}
+.tr-modal{position:relative;width:min(560px,100%);padding:8px;border-radius:24px;background:#fff;color:#0F172A;box-shadow:0 36px 80px -28px rgba(15,23,42,.42),0 2px 6px rgba(15,23,42,.06);animation:tr-sobe .4s cubic-bezier(.22,.8,.24,1) both}
 .tr-x{position:absolute;top:16px;right:16px;z-index:4;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#475569;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12);transition:background .15s,color .15s}
 .tr-x:hover{background:#fff;color:#0F172A}.tr-x svg{width:13px;height:13px}
 /* Arte: mini telas do Perseu sobre fundo azul bem claro */
-.tr-arte{position:relative;height:270px;overflow:hidden;border-radius:17px;background:#2F7BE0 url(/landing/ceu-pontos-1920.png) 50% 45%/cover no-repeat;background:#2F7BE0 image-set(url(/landing/ceu-pontos-1920.webp) type("image/webp"),url(/landing/ceu-pontos-1920.png) type("image/png")) 50% 45%/cover no-repeat}
+.tr-arte{position:relative;height:236px;overflow:hidden;border-radius:17px;background:#2F7BE0 url(/landing/ceu-pontos-1920.png) 50% 45%/cover no-repeat;background:#2F7BE0 image-set(url(/landing/ceu-pontos-1920.webp) type("image/webp"),url(/landing/ceu-pontos-1920.png) type("image/png")) 50% 45%/cover no-repeat}
 /* Véu azul leve no meio, para as mini telas brancas se destacarem das nuvens */
 .tr-arte::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 75% at 50% 50%,rgba(29,78,216,.28),rgba(29,78,216,0) 75%)}
-.tr-cena{position:absolute;left:calc(50% - 12px);top:50%;width:300px;height:160px;transform:translate(-50%,-50%)}
+.tr-cena{position:absolute;left:calc(50% - 12px);top:50%;width:300px;height:160px;transform:translate(-50%,-50%) scale(1.15)}
 /* 1 vídeo ligado a 5 contas */
 .tr-vid{position:absolute;left:0;top:14px;width:80px;height:132px;overflow:hidden;border-radius:13px;background:linear-gradient(160deg,#334155,#0F172A);border:3px solid #fff;box-shadow:0 12px 26px -10px rgba(15,35,90,.4);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
 .tr-vid img{width:100%;height:100%;object-fit:cover;display:block}
@@ -30,7 +30,7 @@ const css = `
 .tr-slot .tr-ok svg{width:10px;height:10px}
 .s0{top:6px}.s1{top:37px;animation-delay:.05s}.s2{top:68px;animation-delay:.1s}.s3{top:99px;animation-delay:.15s}.s4{top:130px;animation-delay:.2s}
 /* Escolher as contas: o formulário de verdade, em miniatura */
-.tr-cartao{position:absolute;left:50%;top:50%;width:288px;padding:12px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 18px 36px -14px rgba(10,30,80,.5);transform:translate(-50%,-50%);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
+.tr-cartao{position:absolute;left:50%;top:50%;width:288px;padding:12px;box-sizing:border-box;border-radius:14px;background:#fff;box-shadow:0 18px 36px -14px rgba(10,30,80,.5);transform:translate(-50%,-50%) scale(1.12);animation:tr-pop .45s cubic-bezier(.22,.8,.24,1) both}
 .tr-cartao>b{display:block;margin-bottom:8px;font-size:12px;font-weight:700}
 .tr-campos{display:flex;align-items:center;gap:6px}
 .tr-sel,.tr-inp{display:flex;align-items:center;height:28px;padding:0 8px;box-sizing:border-box;border:1px solid #E2E8F0;border-radius:8px;font-size:11.5px;color:#0F172A}
@@ -58,11 +58,11 @@ const css = `
 .tr-solta{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;margin-top:8px;border:1.5px dashed #B6C8E6;border-radius:9px;background:#F6F9FF;color:#1D6FE8;font-size:11px;font-weight:600;animation:tr-pop .35s cubic-bezier(.22,.8,.24,1) .2s both}
 .tr-solta svg{width:13px;height:13px}
 /* Texto */
-.tr-corpo{padding:16px 12px 0}
-.tr-corpo h2{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:#0F172A}
-.tr-corpo p{min-height:44px;margin:0;font-size:14px;line-height:1.55;color:#64748B}
+.tr-corpo{padding:20px 14px 0}
+.tr-corpo h2{margin:0 0 8px;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#0F172A}
+.tr-corpo p{min-height:50px;margin:0;font-size:15.5px;line-height:1.6;color:#475569;text-wrap:pretty}
 .tr-txt{animation:tr-txt .3s ease both}
-.tr-link{display:flex;align-items:center;gap:9px;width:100%;height:42px;margin:14px 0 16px;padding:0 12px;border:0;border-radius:11px;background:#F3F6FA;color:#1D6FE8;font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s}
+.tr-link{display:flex;align-items:center;gap:9px;width:100%;height:42px;margin:18px 0 16px;padding:0 12px;border:0;border-radius:11px;background:#F3F6FA;color:#1D6FE8;font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s}
 .tr-link:hover{background:#EAF1FB}.tr-link svg{width:16px;height:16px;flex:none}.tr-link span{flex:1}.tr-link .tr-seta{width:15px;height:15px;color:#64748B}
 .tr-pe{display:flex;align-items:center;gap:10px;margin:0 -8px -8px;padding:14px 20px 16px;border-top:1px solid #EEF1F4}
 .tr-bt{height:44px;padding:0 18px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
@@ -89,7 +89,7 @@ const css = `
 @keyframes tr-pisca{50%{opacity:0}}
 @keyframes tr-anel{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
 @keyframes tr-txt{from{opacity:0;transform:translateY(4px)}}
-@media (max-width:560px){.tr-arte{height:176px}.tr-cena{left:calc(50% - 22px);transform:translate(-50%,-50%) scale(.86)}.tr-cartao{transform:translate(-50%,-50%) scale(.92)}
+@media (max-width:560px){.tr-corpo p{font-size:14.5px;min-height:0}.tr-arte{height:176px}.tr-cena{left:calc(50% - 22px);transform:translate(-50%,-50%) scale(.86)}.tr-cartao{transform:translate(-50%,-50%) scale(.92)}
   .tr-corpo{padding:14px 8px 0}.tr-corpo h2{font-size:18px}.tr-link span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr-pe{padding:14px 16px 16px}.tr-bt1{min-width:0;flex:1}.tr-pontos{margin:0 4px}.tr-dica{width:calc(100vw - 24px)}}
 @media (prefers-reduced-motion:reduce){.tr-fundo,.tr-modal,.tr-txt,.tr-vid,.tr-slot,.tr-slot .tr-ok,.tr-cartao,.tr-marcada,.tr-linha,.tr-solta,.tr-add::after{animation:none}.tr-inp span{animation:none;width:10ch}.tr-fios.ok path{animation:none;stroke-dashoffset:0}.tr-foco,.tr-dica{transition:none}}`;
 
@@ -130,10 +130,10 @@ function js({ ic, dono }) {
 
   function telas(capa){
     return [
-      {arte:videoEContas(capa,false),t:'Seu vídeo chegou',d:'Ele já está na sua lista. Agora falta escolher para quais contas do TikTok ele vai.'},
-      {arte:formulario(),t:'Escolha até 5 contas',d:'Escreva o @ de cada conta, clique em Adicionar e marque as que vão receber o vídeo.'},
-      {arte:videoEContas(capa,true),t:'O Perseu posta em todas',d:'Salve, e o mesmo vídeo é publicado em todas as contas marcadas. Sem postar um por um.'},
-      {arte:lista(),t:'Acompanhe e mande mais',d:'O status de cada vídeo mostra se falta conta ou se já foi publicado. Para enviar outro, arraste para a tela.'}
+      {arte:videoEContas(capa,false),t:'Seu vídeo chegou',d:'Ele já está na sua lista e pronto para ir ao ar. Agora é só escolher em quais contas do TikTok ele vai ser publicado.'},
+      {arte:formulario(),t:'Escolha até 5 contas',d:'Digite o @ de cada conta do TikTok e clique em Adicionar. Depois marque as que devem receber este vídeo, até 5 de uma vez.'},
+      {arte:videoEContas(capa,true),t:'O Perseu posta em todas',d:'Ao salvar, o Perseu publica o mesmo vídeo em todas as contas marcadas, sem você precisar entrar em cada perfil para postar.'},
+      {arte:lista(),t:'Acompanhe e mande mais',d:'O status mostra se falta escolher contas, se o vídeo está postando ou se já foi publicado. Para mandar outro, arraste para a tela.'}
     ];
   }
 
