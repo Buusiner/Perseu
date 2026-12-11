@@ -6,7 +6,13 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-try { process.loadEnvFile(path.join(__dirname, '.env')); } catch {}
+// Chaves em .env (fora do Git). Numa worktree (.claude/worktrees/<nome>) o .env não vem junto:
+// sem um .env próprio, usa o da pasta principal do projeto.
+const ENV_FILE = [
+  path.join(__dirname, '.env'),
+  path.join(__dirname.replace(/[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/, ''), '.env'),
+].find((f) => fs.existsSync(f));
+if (ENV_FILE) { try { process.loadEnvFile(ENV_FILE); } catch (e) { console.error('Não consegui ler', ENV_FILE, e.message); } }
 
 const PORT = Number(process.env.PORT || 4321);
 const ROOT = path.join(__dirname, 'site');
@@ -94,5 +100,7 @@ http.createServer((req, res) => {
   handle(req, res).catch((e) => { console.error(req.url, e); res.writeHead(500); res.end(); });
 }).listen(PORT, () => {
   console.log(`Perseu em http://localhost:${PORT}`);
-  console.log(auth.configured() ? 'Login Supabase: configurado' : 'Login Supabase: falta preencher o .env');
+  console.log(ENV_FILE ? `Variáveis de ${ENV_FILE}` : 'Nenhum .env encontrado');
+  console.log(auth.configured() ? 'Login Supabase: configurado' : 'Login Supabase: falta SUPABASE_URL e SUPABASE_ANON_KEY no .env');
+  if (!(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) console.log('Criar conta: falta SUPABASE_SERVICE_ROLE_KEY no .env');
 });

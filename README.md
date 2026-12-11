@@ -26,4 +26,10 @@ Locais em `.env` (não vai para o Git) e na Vercel em **Settings → Environment
 ```
 SUPABASE_URL=https://SEU-PROJETO.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 ```
+
+- `SUPABASE_URL` e `SUPABASE_ANON_KEY`: Supabase → Project Settings → API (Project URL e a chave publishable/anon). Sem elas, o login responde "Login ainda não configurado."
+- `SUPABASE_SERVICE_ROLE_KEY`: mesma tela, chave secret/service_role. Só fica no servidor; é ela que cria a conta com e-mail e senha. Sem ela, "Criação de conta ainda não configurada."
+
+Numa worktree (`.claude/worktrees/<nome>`) sem `.env` próprio, o `server.js` usa o `.env` da pasta principal do projeto.
