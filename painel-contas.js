@@ -78,7 +78,6 @@ function paginaContas({ icl, ags, plano, hosted, email, base }) {
 
   const html = `
     <div class="ct" id="ct">
-      <button class="topo-bt ct-lado" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>
 
       <section class="ct-tela" id="ct-integ" aria-labelledby="ct-integ-t">
         <header class="ct-cab">
