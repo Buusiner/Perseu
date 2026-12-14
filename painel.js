@@ -1569,6 +1569,8 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .lado-up:hover{opacity:.85}
 .tema-escuro .lado-up{background:#ffff;color:#111111ff}
 .lado.buscando .lado-pe{display:none}
+/* Lateral mais larga, mesmas medidas de antes */
+.app{--lado:264px}
 .lado.buscando .card-int,.lado.buscando .rodape-lado .rot{display:none}
 .lado [hidden]{display:none!important}
 .app.moldura .principal{margin:10px 10px 10px 0;border:1px solid #E8E8E8;border-radius:18px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
