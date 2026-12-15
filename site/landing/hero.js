@@ -43,15 +43,15 @@ const CENAS = [
   [FIM, 'is-final'],
 ];
 
-// Elipse da órbita em px, antes da escala --k: rx e ry no plano da tela, rz na profundidade, cy sobe o anel.
+// Elipse da órbita em px, antes da escala --k (que vai até maximo): rx e ry no plano da tela, rz na profundidade, cy sobe o anel.
 // As janelas inclinam conforme o lado em que estão (inclinaY, inclinaX, inclinaZ, em graus).
 const ORBITAS = {
   larga: {
-    largura: 600, altura: 338, rx: 223, ry: 122, cy: -35, rz: 116,
+    largura: 600, altura: 400, maximo: 1.3, rx: 223, ry: 122, cy: -35, rz: 116,
     inclinaY: 24, inclinaX: 16, inclinaZ: 6, escala: 0.62, foco: 0.26, avanca: 40,
   },
   estreita: {
-    largura: 440, altura: 400, rx: 155, ry: 118, cy: -20, rz: 90,
+    largura: 440, altura: 400, maximo: 1, rx: 155, ry: 118, cy: -20, rz: 90,
     inclinaY: 20, inclinaX: 14, inclinaZ: 5, escala: 0.62, foco: 0.18, avanca: 30,
   },
 };
@@ -188,7 +188,7 @@ function atualizarPausa() {
 
 function medir() {
   orbita = telaEstreita.matches ? ORBITAS.estreita : ORBITAS.larga;
-  const k = Math.min(palco.clientWidth / orbita.largura, palco.clientHeight / orbita.altura, 1);
+  const k = Math.min(palco.clientWidth / orbita.largura, palco.clientHeight / orbita.altura, orbita.maximo);
   const inicioLogo = pedido.offsetHeight / (logo.offsetWidth * k);
   hero.style.setProperty('--k', k.toFixed(3));
   hero.style.setProperty('--logo-inicio', inicioLogo.toFixed(3));

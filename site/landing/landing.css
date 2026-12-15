@@ -1,0 +1,503 @@
+/* Landing do Perseu: navegação, seções e rodapé. Usa só os tokens de perseu-system.css.
+   A hero animada fica em hero.css; a textura pontilhada, em pontilhado.js. */
+
+html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.lp { margin: 0; }
+
+.lp-recipiente {
+  width: min(1120px, 100% - var(--s-7));
+  margin-inline: auto;
+}
+
+.lp-pular {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+  z-index: 30;
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-elev-2);
+  color: var(--text-forte);
+  transform: translateY(-200%);
+}
+.lp-pular:focus-visible { transform: none; }
+
+.lp-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Texto com a palavra em destaque desenhada em pontos */
+.lp-pontos {
+  color: transparent;
+  font-weight: 500;
+  background: radial-gradient(circle, var(--text-forte) 0.9px, transparent 1.15px) 0 0 / 2.6px 2.6px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* --------------------------------------------------------------------------
+   Navegação e faixa
+   -------------------------------------------------------------------------- */
+.lp-topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg-barra);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.lp-marca { font-size: 18px; font-weight: 400; letter-spacing: -0.03em; }
+.lp-topo .ps-nav-links .ps-link { color: var(--text-2); }
+.lp-topo .ps-nav-links .ps-link:hover { color: var(--text-forte); }
+
+.lp-faixa {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border-block: 1px solid var(--line);
+  font: 700 var(--t-rotulo)/1.4 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* --------------------------------------------------------------------------
+   Molduras com a textura pontilhada (hero, passos e destaque)
+   -------------------------------------------------------------------------- */
+.lp-moldura {
+  padding: var(--s-2);
+  border-radius: var(--r-moldura);
+  background: var(--bg-barra);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.lp-quadro {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-modal);
+  background: var(--bg-elev-2);
+}
+.pontilhado {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Cursor com a etiqueta de quem está agindo */
+.lp-autor {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+}
+.lp-autor .cursor {
+  width: 16px;
+  height: 16px;
+  fill: var(--text-forte);
+  stroke: var(--bg);
+  stroke-width: 1;
+}
+.lp-autor > span {
+  margin-top: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--bg-elev-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 700 11px/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+  color: var(--text-forte);
+}
+
+/* Janelas de interface sobre a textura */
+.lp-janela {
+  width: min(380px, 86%);
+  padding: 14px var(--s-4);
+  border-radius: 12px;
+  background: var(--bg-modal);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--sombra-neutra);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-forte);
+}
+.lp-janela p { margin: 0; }
+.lp-janela-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--s-3) !important;
+}
+.lp-estado {
+  font: 700 11px/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+  color: var(--azul-ceu);
+}
+
+.lp-pedido p { margin-bottom: var(--s-3); }
+.lp-pedido-base { display: flex; justify-content: space-between; align-items: center; }
+.lp-mais { font-size: 18px; line-height: 1; color: var(--text-3); }
+.lp-pedido .ps-btn-icone { width: 28px; height: 28px; }
+.lp-pedido .ps-btn-icone svg { width: 15px; height: 15px; }
+
+.lp-post { display: grid; gap: var(--s-2); }
+.lp-post-img {
+  display: block;
+  height: 120px;
+  border-radius: 8px;
+  background: var(--grad-acento-soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.lp-post-linha {
+  display: block;
+  width: 82%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+.lp-post-linha--curta { width: 48%; }
+
+.lp-destinos { margin: 0; padding: 0; list-style: none; }
+.lp-destinos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lp-destino-icone {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-elev-2);
+  color: var(--text-forte);
+}
+.lp-destino-icone svg { width: 16px; height: 16px; }
+.lp-marcado {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--azul-fundo);
+}
+.lp-marcado::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3.5px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--text-forte);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.lp-janela-botao { width: 100%; margin-top: 14px; pointer-events: none; }
+
+.lp-conversa { display: grid; gap: var(--s-3); }
+.lp-fala { display: flex; align-items: flex-start; gap: 10px; }
+.lp-fala--resposta { margin-left: 34px !important; }
+.lp-avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.lp-avatar--perseu { background: url("perseu-logo.png") center / cover; }
+
+.lp-conversa--dm { gap: var(--s-2); }
+.lp-bolha {
+  justify-self: start;
+  max-width: 80%;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 14px;
+  background: var(--bg-elev-2);
+  color: var(--text-forte);
+}
+.lp-bolha--resposta {
+  justify-self: end;
+  background: var(--grad-acento-soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Seções
+   -------------------------------------------------------------------------- */
+.lp-secao { padding: var(--s-10) 0; }
+.lp-secao,
+.hero { scroll-margin-top: 80px; }
+.lp-secao--curta { padding: var(--s-7) 0; }
+
+.lp-cabeca { max-width: 520px; margin-bottom: var(--s-7); }
+.lp-cabeca .ps-corpo,
+.passos-texto .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); }
+
+/* Como funciona: o texto e a lista ficam presos enquanto a página rola */
+.passos {
+  height: calc(100svh + var(--n) * 45svh);
+  padding: 0;
+}
+.passos-fixo {
+  position: sticky;
+  top: 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: var(--s-8);
+  height: calc(100svh - 80px);
+}
+.passos-lista {
+  margin: var(--s-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.passos-lista li {
+  padding: 9px var(--s-4);
+  border-left: 1px solid transparent;
+  font-size: var(--t-corpo);
+  color: var(--text-3);
+  transition: color var(--dur-card) var(--ease-entrada), border-color var(--dur-card) var(--ease-entrada);
+}
+.passos-lista li.is-ativo { color: var(--text-forte); border-left-color: var(--text); }
+
+.passos-visual .lp-quadro { aspect-ratio: 760 / 500; }
+.passo-cena {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity var(--dur-card) var(--ease-entrada), transform var(--dur-card) var(--ease-entrada);
+}
+.passo-cena > * { grid-area: 1 / 1; }
+.passo-cena .lp-janela { width: min(380px, 80vw); }
+.passo-cena .lp-autor { justify-self: end; align-self: end; transform: translate(45%, 70%); }
+.passo-cena.is-ativo { opacity: 1; transform: none; }
+
+/* Lia, Téo e a marca */
+.lp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-card h3 {
+  margin: var(--s-5) 0 var(--s-2);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text);
+}
+.lp-card p { margin: 0; font-size: var(--t-apoio); line-height: var(--t-apoio-lh); color: var(--text-2); }
+.lp-card-arte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 260px;
+  border-radius: var(--r-card);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.lp-etiqueta {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 11px/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.lp-etiqueta::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--azul);
+}
+.lp-mini-post {
+  display: grid;
+  gap: 6px;
+  width: 160px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-modal);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--sombra-neutra);
+}
+.lp-mini-post .lp-post-img { height: 72px; }
+.lp-mini-post .lp-post-linha { height: 6px; }
+.lp-mini-conversa {
+  display: grid;
+  gap: var(--s-2);
+  width: 210px;
+  font-size: 13px;
+}
+.lp-mini-marca { display: flex; align-items: center; gap: var(--s-4); }
+.lp-aa { font-size: 52px; line-height: 1; letter-spacing: -0.03em; color: var(--text-forte); }
+.lp-cores { display: flex; gap: 6px; }
+.lp-cores i { width: 16px; height: 16px; border-radius: 50%; background: var(--azul-fundo); }
+.lp-cores i:nth-child(2) { background: var(--azul); }
+.lp-cores i:nth-child(3) { background: var(--azul-ceu); }
+
+/* Destaque: cartão grande pontilhado */
+.lp-destaque .lp-quadro { height: 520px; }
+.lp-destaque .lp-quadro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 22%),
+    linear-gradient(30deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 38%, transparent 70%);
+}
+.lp-destaque-marca {
+  position: absolute;
+  left: var(--s-6);
+  top: var(--s-5);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-forte);
+}
+.lp-destaque-texto {
+  position: absolute;
+  left: var(--s-6);
+  bottom: var(--s-6);
+  z-index: 1;
+  max-width: 560px;
+}
+.lp-destaque-texto .ps-selo { background: var(--bg-elev-2); color: var(--text); }
+.lp-destaque-texto .ps-display { margin: var(--s-4) 0 var(--s-2); color: var(--text-forte); }
+.lp-destaque-texto .ps-corpo { margin: 0 0 var(--s-5); color: var(--text-forte); }
+
+/* Perguntas frequentes */
+.lp-perguntas { max-width: 600px; }
+.lp-perguntas details { padding: var(--s-2) 0; }
+.lp-perguntas summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-2) 0;
+  font-size: 16px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.lp-perguntas summary::-webkit-details-marker { display: none; }
+.lp-perguntas summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-2);
+  transition: transform var(--dur-botao) var(--ease-botao);
+}
+.lp-perguntas details[open] summary::after { transform: rotate(45deg); }
+.lp-perguntas summary:focus { outline: none; }
+.lp-perguntas summary:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: 4px; }
+.lp-perguntas details p {
+  margin: var(--s-1) 0 var(--s-2);
+  padding-right: var(--s-7);
+  font-size: var(--t-corpo);
+  line-height: var(--t-corpo-lh);
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   Rodapé
+   -------------------------------------------------------------------------- */
+.lp-rodape {
+  padding: var(--s-8) 0 var(--s-7);
+  background: var(--bg-barra);
+  border-top: 1px solid var(--line);
+}
+.lp-rodape-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--s-7);
+}
+.lp-rodape-chamada p {
+  margin: 0 0 var(--s-5);
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.lp-rodape-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+.lp-rodape-links p { margin: 0 0 var(--s-4); font-size: var(--t-apoio); color: var(--text-3); }
+.lp-rodape-links ul { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; font-size: var(--t-apoio); }
+.lp-rodape-links .ps-link { color: var(--text); }
+.lp-rodape-links .ps-link:hover { color: var(--text-forte); }
+.lp-rodape-fim {
+  grid-column: 1 / -1;
+  margin: var(--s-7) 0 0;
+  font-size: var(--t-apoio);
+  color: var(--text-3);
+}
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .lp-recipiente { width: calc(100% - var(--s-6)); }
+  .lp-quebra { display: none; }
+  .lp-faixa { font-size: 11px; }
+  .lp-topo .ps-btn { --h: 32px; padding: 0 var(--s-3); font-size: 13px; }
+
+  .lp-secao { padding: var(--s-8) 0; }
+  .lp-secao,
+  .hero { scroll-margin-top: 64px; }
+
+  .passos { height: calc(100svh + var(--n) * 40svh); }
+  .passos-fixo {
+    top: 64px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: var(--s-5);
+    height: calc(100svh - 64px);
+  }
+  .passos-lista { margin-top: var(--s-4); }
+  .passos-lista li { padding: 6px var(--s-3); font-size: var(--t-apoio); }
+  .passos-texto .ps-corpo { margin-top: var(--s-3); }
+  .passos-visual .lp-quadro { aspect-ratio: 4 / 3; }
+  .passo-cena .lp-janela { width: min(300px, 74vw); }
+  .passo-cena .lp-post-img { height: 72px; }
+
+  .lp-cards { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .lp-card-arte { height: 220px; }
+
+  .lp-destaque .lp-quadro { height: 440px; }
+  .lp-destaque-texto { left: var(--s-5); right: var(--s-5); bottom: var(--s-5); }
+  .lp-destaque-marca { left: var(--s-5); }
+
+  .lp-rodape-grade { grid-template-columns: minmax(0, 1fr); }
+  .lp-rodape-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passo-cena,
+  .passos-lista li { transition: none; }
+}

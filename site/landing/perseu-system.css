@@ -1,7 +1,7 @@
 /* ==========================================================================
    Perseu · Design System
-   Tokens e componentes da nova landing escura.
-   Ainda não aplicado na home: só a página design-system.html usa este arquivo.
+   Tokens e componentes da landing: quase-preto quente, texto cinza-claro,
+   o azul da logo como única cor e a fonte pixelada Doto nos rótulos.
    Todos os componentes têm o prefixo .ps- para não colidir com o CSS atual.
    ========================================================================== */
 
@@ -17,47 +17,51 @@
    1. Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Fundo e superfícies */
-  --bg: #050506;
-  --bg-elev: #0E0E11;
-  --bg-elev-2: #16161A;
-  --bg-modal: #121216;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.14);
+  /* Fundo e superfícies: quase-preto quente */
+  --bg: #1C1C1B;
+  --bg-barra: #1B1B1A;
+  --bg-elev: #212120;
+  --bg-elev-2: #2B2B2B;
+  --bg-modal: #262626;
+  --line: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.1);
 
   /* Texto */
-  --text: #F5F6F8;
-  --text-2: #A7AAB4;
-  --text-3: #7C808C; /* só apoio: 5.2:1 sobre --bg, 4.6:1 sobre --bg-elev-2 */
+  --text: #D8D7D7;
+  --text-forte: #F4F4F4;
+  --text-2: #B9B6B6;
+  --text-3: #999595; /* só apoio: 5.8:1 sobre --bg, 4.8:1 sobre --bg-elev-2 */
 
-  /* Acento: degradê rosa-magenta / lilás amostrado do botão de referência */
-  --acento-magenta: #E65ACC;
-  --acento-magenta-2: #EA75CF;
-  --acento-lilas: #AD72F2;
-  --acento-violeta: #9D8AE5;
-  --grad-acento: linear-gradient(90deg, #E65ACC 0%, #AD72F2 48%, #EA75CF 100%);
-  --grad-acento-soft: linear-gradient(90deg,
-      rgba(230, 90, 204, 0.16) 0%,
-      rgba(173, 114, 242, 0.16) 48%,
-      rgba(234, 117, 207, 0.16) 100%);
-  --grad-acento-brilho: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%);
-  --sombra-acento: 0 10px 30px rgba(173, 114, 242, 0.28);
-  --brilho-interno: inset 0 1px 0 rgba(255, 255, 255, 0.38);
-
-  /* Azul da marca: texto, links, foco e brilhos frios */
+  /* Azul: a única cor da marca. Botões, destaques, textura e foco */
   --azul-gelo: #B0E2FD;
   --azul-ceu: #78C6FB;
   --azul: #4E9CF6;
   --azul-fundo: #3A7AEC;
+  --grad-acento: linear-gradient(165deg, #3A7AEC 0%, #4E9CF6 100%);
+  --grad-acento-soft: linear-gradient(165deg, rgba(58, 122, 236, 0.16) 0%, rgba(78, 156, 246, 0.16) 100%);
+  --grad-neutro: linear-gradient(180deg, rgba(39, 39, 39, 0.22) 0%, rgba(104, 104, 104, 0.22) 100%);
   --grad-logo: linear-gradient(180deg, #B0E2FD 0%, #78C6FB 35%, #4E9CF6 70%, #3A7AEC 100%);
+  --sombra-acento:
+    0 14px 3px rgba(24, 74, 184, 0.04),
+    0 8px 3px rgba(24, 74, 184, 0.14),
+    0 3px 3px rgba(24, 74, 184, 0.3),
+    0 1px 1px rgba(24, 74, 184, 0.4);
+  --sombra-neutra:
+    0 4px 5px rgba(22, 22, 22, 0.35),
+    0 4px 8px rgba(22, 22, 22, 0.05),
+    0 1px 2px rgba(22, 22, 22, 0.5);
+  --brilho-interno: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --selecao: rgba(78, 156, 246, 0.35);
 
   /* Raio */
-  --r-botao: 18px;
-  --r-campo: 16px;
+  --r-botao: 8px;
+  --r-selo: 10px;
+  --r-campo: 10px;
   --r-chip: 999px;
-  --r-card: 24px;
-  --r-modal: 28px;
-  --r-funcao: 28px;
+  --r-card: 14px;
+  --r-modal: 16px;
+  --r-moldura: 22px;
+  --r-funcao: 14px;
 
   /* Espaço */
   --s-1: 4px;
@@ -71,21 +75,22 @@
   --s-9: 96px;
   --s-10: 128px;
 
-  /* Tipografia */
+  /* Tipografia: Inter no texto, Doto (pixelada, Google Fonts, licença OFL) nos rótulos */
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: "Doto", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --t-display: 64px;
-  --t-display-lh: 1.05;
-  --t-display-ls: -0.04em;
-  --t-titulo: 40px;
+  --t-display: 48px;
+  --t-display-lh: 1.04;
+  --t-display-ls: -0.025em;
+  --t-titulo: 42px;
   --t-titulo-lh: 1.1;
-  --t-titulo-ls: -0.03em;
-  --t-corpo: 17px;
-  --t-corpo-lh: 1.5;
+  --t-titulo-ls: -0.025em;
+  --t-corpo: 15px;
+  --t-corpo-lh: 1.45;
   --t-apoio: 14px;
   --t-apoio-lh: 1.45;
   --t-rotulo: 12px;
-  --t-rotulo-ls: 0.12em;
+  --t-rotulo-ls: 0.04em;
 
   /* Movimento */
   --dur-botao: 160ms;
@@ -103,8 +108,8 @@
 
 @media (max-width: 720px) {
   :root {
-    --t-display: 40px;
-    --t-titulo: 32px;
+    --t-display: 34px;
+    --t-titulo: 30px;
   }
 }
 
@@ -122,14 +127,14 @@
   text-rendering: optimizeLegibility;
 }
 .ps *, .ps *::before, .ps *::after { box-sizing: border-box; }
-.ps ::selection { background: rgba(173, 114, 242, 0.35); color: #fff; }
+.ps ::selection { background: var(--selecao); color: var(--text-forte); }
 
 /* Tipografia */
 .ps-display {
   font-size: var(--t-display);
   line-height: var(--t-display-lh);
   letter-spacing: var(--t-display-ls);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text);
   margin: 0;
   text-wrap: balance;
@@ -138,7 +143,7 @@
   font-size: var(--t-titulo);
   line-height: var(--t-titulo-lh);
   letter-spacing: var(--t-titulo-ls);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text);
   margin: 0;
   text-wrap: balance;
@@ -158,9 +163,10 @@
   margin: 0;
 }
 .ps-rotulo {
+  font-family: var(--font-pixel);
   font-size: var(--t-rotulo);
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--t-rotulo-ls);
   text-transform: uppercase;
   color: var(--text-2);
@@ -193,7 +199,7 @@
    4. Botões
    -------------------------------------------------------------------------- */
 .ps-btn {
-  --h: 48px;
+  --h: 36px;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -203,7 +209,7 @@
   padding: 0 22px;
   border-radius: var(--r-botao);
   border: 0;
-  font: 500 15px/1 var(--font);
+  font: 400 14px/1 var(--font);
   letter-spacing: -0.005em;
   color: #fff;
   text-decoration: none;
@@ -220,29 +226,29 @@
     filter var(--dur-botao) var(--ease-botao);
 }
 .ps-btn svg { width: 18px; height: 18px; flex: none; }
-.ps-btn--lg { --h: 56px; padding: 0 26px; font-size: 16px; }
-.ps-btn--sm { --h: 36px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.ps-btn--lg { --h: 44px; padding: 0 20px; font-size: 15px; }
+.ps-btn--sm { --h: 30px; padding: 0 12px; font-size: 13px; }
 
-/* Primário: degradê de acento com brilho fino no topo */
+/* Primário: degradê azul com sombra em camadas */
 .ps-btn--primario {
-  background-image: var(--grad-acento-brilho), var(--grad-acento);
-  box-shadow: var(--brilho-interno), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 20px rgba(173, 114, 242, 0.22);
+  background-image: var(--grad-acento);
+  box-shadow: var(--brilho-interno), var(--sombra-acento);
 }
 .ps-btn--primario:hover, .ps-btn--primario.is-hover {
   transform: translateY(-1px);
-  box-shadow: var(--brilho-interno), 0 0 0 1px rgba(255, 255, 255, 0.08), var(--sombra-acento);
-  filter: saturate(1.06) brightness(1.04);
+  filter: brightness(1.08);
 }
 
-/* Secundário: transparente, borda forte, sem degradê */
+/* Secundário: cinza translúcido com sombra escura, sem azul */
 .ps-btn--secundario {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text);
+  background-image: var(--grad-neutro);
+  box-shadow: var(--sombra-neutra);
 }
 .ps-btn--secundario:hover, .ps-btn--secundario.is-hover {
   transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  color: var(--text-forte);
+  background-color: var(--line);
 }
 
 /* Estados comuns */
@@ -270,15 +276,15 @@
   height: 36px;
   flex: none;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-botao);
   color: #fff;
   cursor: pointer;
-  background-image: var(--grad-acento-brilho), var(--grad-acento);
-  box-shadow: var(--brilho-interno), 0 4px 14px rgba(173, 114, 242, 0.25);
+  background-image: var(--grad-acento);
+  box-shadow: var(--brilho-interno), var(--sombra-acento);
   transition: transform var(--dur-botao) var(--ease-botao), opacity var(--dur-botao) var(--ease-botao), box-shadow var(--dur-botao) var(--ease-botao);
 }
 .ps-btn-icone svg { width: 18px; height: 18px; }
-.ps-btn-icone:hover { transform: translateY(-1px); box-shadow: var(--brilho-interno), var(--sombra-acento); }
+.ps-btn-icone:hover { transform: translateY(-1px); filter: brightness(1.08); }
 .ps-btn-icone:active { transform: scale(0.96); }
 .ps-btn-icone:focus { outline: none; }
 .ps-btn-icone:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: 2px; }
@@ -318,7 +324,7 @@
 .ps-chip svg { width: 14px; height: 14px; }
 .ps-chip--acento {
   color: #fff;
-  background-image: var(--grad-acento-brilho), var(--grad-acento);
+  background-image: var(--grad-acento);
   box-shadow: var(--brilho-interno);
 }
 .ps-chip--suave {
@@ -335,15 +341,16 @@
 .ps-selo {
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 7px;
-  font: 600 11px/1 var(--font);
-  letter-spacing: 0.1em;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-selo);
+  font: 700 var(--t-rotulo)/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
   text-transform: uppercase;
-  color: #F4E6FB;
-  background-image: var(--grad-acento-soft);
-  box-shadow: inset 0 0 0 1px rgba(196, 128, 236, 0.22);
+  color: var(--text-2);
+  background-image: var(--grad-neutro);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* Abas: ativa com traço curto em degradê */
@@ -614,13 +621,9 @@
   display: flex;
   align-items: center;
   gap: var(--s-5);
-  height: 64px;
-  padding: 0 12px 0 16px;
-  border-radius: 20px;
-  background: rgba(14, 14, 17, 0.72);
-  box-shadow: inset 0 0 0 1px var(--line);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  backdrop-filter: blur(16px) saturate(1.2);
+  height: 80px;
+  padding: 0;
+  background: var(--bg-barra);
 }
 .ps-nav-marca {
   display: inline-flex;
@@ -638,18 +641,17 @@
 .ps-nav-links {
   display: flex;
   gap: var(--s-5);
-  margin: 0 auto;
+  margin: 0 var(--s-5) 0 auto;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--t-apoio);
 }
 .ps-nav-acoes { display: flex; gap: var(--s-2); margin-left: auto; }
 .ps-nav-links + .ps-nav-acoes { margin-left: 0; }
 @media (max-width: 720px) {
-  .ps-nav { gap: var(--s-3); height: 56px; padding: 0 8px 0 12px; }
+  .ps-nav { gap: var(--s-3); height: 64px; }
   .ps-nav-links { display: none; }
   .ps-nav-links + .ps-nav-acoes { margin-left: auto; }
-  .ps-nav .ps-btn { --h: 38px; padding: 0 14px; font-size: 14px; border-radius: 13px; }
 }
 
 /* --------------------------------------------------------------------------

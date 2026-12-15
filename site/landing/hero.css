@@ -1,68 +1,14 @@
 /* Hero animada da landing. Usa só os tokens de perseu-system.css.
    hero.js liga as classes de cena no .hero (is-texto, is-pedido, is-enviado,
-   is-condensa, is-logo, is-final) e move as janelas da órbita a cada quadro. */
-
-html { color-scheme: dark; background: var(--bg); }
-.hero-pagina { margin: 0; }
-
-.hero-pular {
-  position: absolute;
-  left: var(--s-4);
-  top: var(--s-4);
-  z-index: 10;
-  padding: var(--s-2) var(--s-3);
-  background: var(--bg-elev-2);
-  color: var(--text);
-  transform: translateY(-200%);
-}
-.hero-pular:focus-visible { transform: none; }
-
-/* Navegação plana, de ponta a ponta, sem caixa */
-.hero-topo {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 5;
-  padding: env(safe-area-inset-top, 0px) var(--s-6) 0;
-}
-.hero-topo .ps-nav {
-  height: 72px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.hero-topo .ps-nav-links {
-  gap: var(--s-6);
-  margin: 0 auto 0 var(--s-6);
-  font-size: var(--t-corpo);
-}
-.hero-topo .ps-nav-links .ps-link { color: var(--text); }
-.hero-topo .ps-nav-links .ps-link:hover { color: var(--text-2); }
-.hero-topo .ps-btn { border-radius: var(--r-chip); font-size: var(--t-corpo); }
-
-/* Botões da navegação: o principal branco com texto escuro, o outro cinza-escuro */
-.hero-btn-claro {
-  background: var(--text);
-  color: var(--bg);
-}
-.hero-btn-claro:hover { transform: translateY(-1px); background: var(--text-2); }
-.hero-btn-claro svg { width: 16px; height: 16px; }
-.hero-btn-escuro { background: var(--bg-elev-2); }
-.hero-btn-escuro:hover { transform: translateY(-1px); background: var(--line-strong); }
+   is-condensa, is-logo, is-final) e move as janelas da órbita a cada quadro.
+   O quadro pontilhado e a navegação ficam em landing.css. */
 
 .hero {
   --logo-s: 160px;
   --orbita-y: 50%;
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: max(100svh, 720px);
-  padding: 156px var(--s-6) var(--s-7);
-  overflow: hidden;
+  padding: 60px 0 var(--s-8);
 }
 
 .hero.sem-transicao,
@@ -73,25 +19,20 @@ html { color-scheme: dark; background: var(--bg); }
 .hero.is-pausado *::after { animation-play-state: paused !important; }
 
 /* --------------------------------------------------------------------------
-   Texto: rótulo pequeno, título e uma linha de apoio, parados no topo
+   Texto: selo, título, apoio e os dois botões, centralizados
    -------------------------------------------------------------------------- */
 .hero-texto {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 860px;
   text-align: center;
 }
-.hero-rotulo {
-  margin: 0 0 var(--s-5);
-  font-size: var(--t-apoio);
-  font-weight: 500;
-  color: var(--text-2);
-}
-.hero-titulo { margin: 0; text-wrap: balance; }
-.hero-texto .ps-corpo { margin: var(--s-5) 0 0; text-wrap: balance; }
+.hero-texto .ps-selo { margin: 0; }
+.hero-texto .ps-display { max-width: 820px; margin: 20px 0 0; }
+.hero-texto .ps-corpo { margin: 20px 0 0; color: var(--text-2); }
+.hero-acoes { display: flex; gap: var(--s-3); margin-top: 28px; }
+.lp-selo-marca { display: grid; width: 18px; height: 18px; border-radius: 4px; overflow: hidden; }
+.lp-selo-marca img { width: 100%; height: 100%; }
 
 .hero-entra {
   opacity: 0;
@@ -104,14 +45,11 @@ html { color-scheme: dark; background: var(--bg); }
 .hero.is-texto .hero-entra { opacity: 1; transform: none; }
 
 /* --------------------------------------------------------------------------
-   Palco: uma área 16:9 compacta, com perspectiva forte
+   Palco: ocupa o quadro pontilhado inteiro, com perspectiva forte
    -------------------------------------------------------------------------- */
-.hero-palco {
-  position: relative;
-  width: min(600px, 100%);
-  aspect-ratio: 600 / 338;
-  margin-top: var(--s-8);
-}
+.hero-moldura { margin-top: var(--s-7); }
+.hero-moldura .lp-quadro { height: 660px; }
+.hero-palco { position: absolute; inset: 0; }
 
 .hero-cena {
   position: absolute;
@@ -163,7 +101,7 @@ html { color-scheme: dark; background: var(--bg); }
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  width: min(460px, 100%);
+  width: min(460px, 100% - var(--s-6));
   height: calc(var(--meia-barra) * 2);
   padding: 0 var(--s-2);
   background: var(--bg-modal);
@@ -211,6 +149,18 @@ html { color-scheme: dark; background: var(--bg); }
   transition: opacity var(--dur-botao) var(--ease-botao);
 }
 .hero-pedido.tem-texto .hero-enviar { opacity: 1; }
+
+.hero-autor {
+  position: absolute;
+  left: calc(50% + min(230px, 50% - var(--s-4)) - var(--s-6));
+  top: calc(var(--orbita-y) + 14px);
+  z-index: 4;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-card) var(--ease-entrada), transform var(--dur-card) var(--ease-entrada);
+}
+.hero.is-pedido .hero-autor { opacity: 1; transform: none; }
+.hero.is-enviado .hero-autor { opacity: 0; transform: translateY(-6px); transition-duration: 300ms; }
 
 .hero.is-enviado .hero-pedido-texto { opacity: 0; transform: translateY(-10px); }
 .hero.is-enviado .hero-enviar { opacity: 0; transition-duration: 300ms; }
@@ -359,8 +309,8 @@ html { color-scheme: dark; background: var(--bg); }
 .m-fio { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; }
 .m-aa { fill: var(--text); font: 500 26px/1 var(--font); letter-spacing: -0.03em; }
 .m-cor-1 { fill: var(--azul); }
-.m-cor-2 { fill: var(--acento-lilas); }
-.m-cor-3 { fill: var(--acento-magenta); }
+.m-cor-2 { fill: var(--azul-ceu); }
+.m-cor-3 { fill: var(--azul-gelo); }
 .m-seta { opacity: 0; }
 
 .hero-card.is-foco .mini-post .m-img { animation: hero-post-img 2.2s var(--ease-entrada) both; }
@@ -382,8 +332,8 @@ html { color-scheme: dark; background: var(--bg); }
    -------------------------------------------------------------------------- */
 .hero-controles {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: var(--s-4);
+  bottom: var(--s-4);
   z-index: 3;
   display: flex;
   gap: var(--s-2);
@@ -396,7 +346,7 @@ html { color-scheme: dark; background: var(--bg); }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--text);
+  background: var(--text-forte);
   color: var(--bg);
   cursor: pointer;
   transition: opacity var(--dur-botao) var(--ease-botao), transform var(--dur-botao) var(--ease-botao);
@@ -494,21 +444,14 @@ html { color-scheme: dark; background: var(--bg); }
 @media (max-width: 720px) {
   .hero {
     --logo-s: 112px;
-    min-height: 100svh;
-    padding: 112px var(--s-4) var(--s-6);
+    padding: var(--s-7) 0 var(--s-8);
   }
-  .hero-topo { padding: env(safe-area-inset-top, 0px) var(--s-4) 0; }
-  .hero-topo .ps-nav { height: 64px; }
-  .hero-topo .ps-btn { font-size: var(--t-apoio); }
-  .hero-rotulo { margin-bottom: var(--s-4); }
+  .hero-texto .ps-display { margin-top: var(--s-4); }
   .hero-texto .ps-corpo { margin-top: var(--s-4); }
-
-  .hero-palco {
-    width: 100%;
-    aspect-ratio: auto;
-    height: 320px;
-    margin-top: var(--s-6);
-  }
+  .hero-acoes { margin-top: var(--s-5); }
+  .hero-moldura { margin-top: var(--s-6); }
+  .hero-moldura .lp-quadro { height: 460px; }
+  .hero-pedido-linha { font-size: var(--t-apoio); }
 }
 
 /* Movimento reduzido: a cena final aparece parada */

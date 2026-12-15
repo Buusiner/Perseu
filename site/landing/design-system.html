@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#050506">
+<meta name="theme-color" content="#1C1C1B">
 <title>Perseu · Design system</title>
 <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="perseu-system.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap">
+<link rel="stylesheet" href="perseu-system.css?v=2">
 <style>
   /* Layout desta página de referência. Não faz parte do sistema. */
   html { background: var(--bg); }
@@ -144,14 +147,14 @@
     <header class="ds-intro">
       <p class="ps-rotulo">Design system · Parte 1</p>
       <h1 class="ps-display">Perseu no escuro.</h1>
-      <p class="ps-corpo">Fundo preto, texto claro, a logo azul em vidro e um único material de acento: o degradê rosa-lilás. Esta página reúne tokens e componentes da nova landing. Nada aqui está aplicado na home ainda.</p>
+      <p class="ps-corpo">Quase-preto quente, texto cinza-claro, a logo do Perseu e uma única cor: o azul. Esta página reúne tokens e componentes da nova landing. Nada aqui está aplicado na home ainda.</p>
       <ul class="ds-indice">
         <li><a class="ps-link" href="#cores">Cores</a></li>
         <li><a class="ps-link" href="#tipografia">Tipografia</a></li>
         <li><a class="ps-link" href="#raio-espaco">Raio e espaço</a></li>
         <li><a class="ps-link" href="#logo">Logo</a></li>
         <li><a class="ps-link" href="#botoes">Botões</a></li>
-        <li><a class="ps-link" href="#acento">Degradê</a></li>
+        <li><a class="ps-link" href="#acento">Azul</a></li>
         <li><a class="ps-link" href="#cards">Cards</a></li>
         <li><a class="ps-link" href="#campo">Campo</a></li>
         <li><a class="ps-link" href="#chat">Chat</a></li>
@@ -166,47 +169,41 @@
       <div class="ds-sec-cab" id="cores">
         <p class="ps-rotulo">Tokens</p>
         <h2 class="ps-titulo" id="t-cores">Cores</h2>
-        <p class="ps-corpo">Preto quase puro no fundo, duas elevações e linhas finas de branco translúcido. O azul da logo cuida de texto frio, links e foco. O degradê é o acento.</p>
+        <p class="ps-corpo">Quase-preto quente no fundo, superfícies em cinza-escuro e linhas finas de branco translúcido. O azul da logo é a única cor: botões, destaques, textura pontilhada e foco.</p>
       </div>
 
       <h3 class="ps-rotulo ds-sub">Fundo e superfícies</h3>
       <div class="ds-grade ds-g4">
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg)"></div><div class="ds-cor-info"><strong>--bg</strong><span>#050506 · fundo da página</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev)"></div><div class="ds-cor-info"><strong>--bg-elev</strong><span>#0E0E11 · cards</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev-2)"></div><div class="ds-cor-info"><strong>--bg-elev-2</strong><span>#16161A · campos, ícones</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-modal)"></div><div class="ds-cor-info"><strong>--bg-modal</strong><span>#121216 · modal de chat</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line), inset 0 -1px 0 var(--line)"></div><div class="ds-cor-info"><strong>--line</strong><span>rgba(255,255,255,.08)</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line-strong)"></div><div class="ds-cor-info"><strong>--line-strong</strong><span>rgba(255,255,255,.14)</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg)"></div><div class="ds-cor-info"><strong>--bg</strong><span>#1C1C1B · fundo da página</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-barra)"></div><div class="ds-cor-info"><strong>--bg-barra</strong><span>#1B1B1A · navegação e rodapé</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev)"></div><div class="ds-cor-info"><strong>--bg-elev</strong><span>#212120 · cards</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev-2)"></div><div class="ds-cor-info"><strong>--bg-elev-2</strong><span>#2B2B2B · campos, janelas</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-modal)"></div><div class="ds-cor-info"><strong>--bg-modal</strong><span>#262626 · modal de chat</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line), inset 0 -1px 0 var(--line)"></div><div class="ds-cor-info"><strong>--line</strong><span>rgba(255,255,255,.06)</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line-strong)"></div><div class="ds-cor-info"><strong>--line-strong</strong><span>rgba(255,255,255,.1)</span></div></div>
       </div>
 
       <h3 class="ps-rotulo ds-sub">Texto</h3>
       <div class="ps-card">
-        <div class="ds-texto-linha"><span class="ps-apoio">--text · #F5F6F8</span><span style="color:var(--text)">Títulos e texto principal</span><span class="ps-apoio">18.8:1</span></div>
-        <div class="ds-texto-linha"><span class="ps-apoio">--text-2 · #A7AAB4</span><span style="color:var(--text-2)">Corpo e descrições</span><span class="ps-apoio">8.8:1</span></div>
-        <div class="ds-texto-linha"><span class="ps-apoio">--text-3 · #7C808C</span><span style="color:var(--text-3)">Só apoio: legendas e placeholders</span><span class="ps-apoio">5.2:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text-forte · #F4F4F4</span><span style="color:var(--text-forte)">Texto dentro de janelas e campos</span><span class="ps-apoio">14.8:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text · #D8D7D7</span><span style="color:var(--text)">Títulos e texto principal</span><span class="ps-apoio">11.9:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text-2 · #B9B6B6</span><span style="color:var(--text-2)">Corpo, descrições e links da navegação</span><span class="ps-apoio">8.5:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text-3 · #999595</span><span style="color:var(--text-3)">Só apoio: legendas e placeholders</span><span class="ps-apoio">5.8:1</span></div>
       </div>
-      <p class="ds-nota">Contraste sobre <code>--bg</code>. O <code>--text-3</code> fica em 4.9:1 sobre <code>--bg-elev</code> e 4.6:1 sobre <code>--bg-elev-2</code>, acima do mínimo de 4.5:1.</p>
+      <p class="ds-nota">Contraste sobre <code>--bg</code>. O <code>--text-3</code> fica em 5.4:1 sobre <code>--bg-elev</code> e 4.8:1 sobre <code>--bg-elev-2</code>, acima do mínimo de 4.5:1.</p>
 
-      <h3 class="ps-rotulo ds-sub">Degradê de acento</h3>
+      <h3 class="ps-rotulo ds-sub">Azul</h3>
       <div class="ds-grade ds-g2">
-        <div class="ds-cor"><div class="ds-grad-faixa" style="background:var(--grad-acento);border-radius:0"></div><div class="ds-cor-info"><strong>--grad-acento</strong><span>90° · #E65ACC 0% → #AD72F2 48% → #EA75CF 100%</span></div></div>
+        <div class="ds-cor"><div class="ds-grad-faixa" style="background:var(--grad-acento);border-radius:0"></div><div class="ds-cor-info"><strong>--grad-acento</strong><span>165° · #3A7AEC → #4E9CF6 · botão primário</span></div></div>
         <div class="ds-cor"><div class="ds-grad-faixa" style="background:var(--grad-acento-soft);border-radius:0;box-shadow:none"></div><div class="ds-cor-info"><strong>--grad-acento-soft</strong><span>o mesmo degradê a 16% de opacidade</span></div></div>
       </div>
       <div class="ds-grade ds-g4" style="margin-top:16px">
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#E65ACC"></div><div class="ds-cor-info"><strong>--acento-magenta</strong><span>#E65ACC · ponta</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#EA75CF"></div><div class="ds-cor-info"><strong>--acento-magenta-2</strong><span>#EA75CF · ponta</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#AD72F2"></div><div class="ds-cor-info"><strong>--acento-lilas</strong><span>#AD72F2 · centro</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#9D8AE5"></div><div class="ds-cor-info"><strong>--acento-violeta</strong><span>#9D8AE5 · vizinho</span></div></div>
-      </div>
-      <p class="ds-nota">Sombra do acento: <code>--sombra-acento</code> = 0 10px 30px rgba(173,114,242,.28). Brilho interno do topo: <code>--brilho-interno</code>. Texto branco sobre o degradê fica entre 2.6:1 e 3.3:1: use só em rótulos curtos de peso 500, nunca em texto corrido.</p>
-
-      <h3 class="ps-rotulo ds-sub">Azul da marca</h3>
-      <div class="ds-grade ds-g4">
         <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-gelo)"></div><div class="ds-cor-info"><strong>--azul-gelo</strong><span>#B0E2FD · anel de foco</span></div></div>
         <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-ceu)"></div><div class="ds-cor-info"><strong>--azul-ceu</strong><span>#78C6FB · link de destaque</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul)"></div><div class="ds-cor-info"><strong>--azul</strong><span>#4E9CF6 · brilhos frios</span></div></div>
-        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-fundo)"></div><div class="ds-cor-info"><strong>--azul-fundo</strong><span>#3A7AEC · base da logo</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul)"></div><div class="ds-cor-info"><strong>--azul</strong><span>#4E9CF6 · destaques, textura</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-fundo)"></div><div class="ds-cor-info"><strong>--azul-fundo</strong><span>#3A7AEC · base do botão</span></div></div>
       </div>
+      <p class="ds-nota">Sombras: <code>--sombra-acento</code> (azul, em camadas, no primário) e <code>--sombra-neutra</code> (escura, no secundário). Texto branco sobre o azul fica entre 2.8:1 e 4.1:1: use só em rótulos curtos, nunca em texto corrido.</p>
     </section>
 
     <section class="ds-sec" id="tipografia" aria-labelledby="t-tipo">
@@ -290,7 +287,7 @@
       <div class="ds-sec-cab">
         <p class="ps-rotulo">Componentes 2, 3 e 4</p>
         <h2 class="ps-titulo" id="t-botoes">Botões e links</h2>
-        <p class="ps-corpo">O primário leva o degradê com um brilho fino no topo. O secundário é só contorno. Hover sobe 1px, clique encolhe para 98%, foco ganha um anel azul-gelo de 2px.</p>
+        <p class="ps-corpo">O primário é azul com sombra em camadas. O secundário é cinza translúcido com sombra escura. Hover sobe 1px, clique encolhe para 98%, foco ganha um anel azul-gelo de 2px.</p>
       </div>
 
       <h3 class="ps-rotulo ds-sub">Primário · 48px</h3>
@@ -347,7 +344,7 @@
     <section class="ds-sec" id="acento" aria-labelledby="t-acento">
       <div class="ds-sec-cab">
         <p class="ps-rotulo">Componente 5</p>
-        <h2 class="ps-titulo" id="t-acento">O degradê fora dos botões</h2>
+        <h2 class="ps-titulo" id="t-acento">O azul fora dos botões</h2>
         <p class="ps-corpo">O mesmo material em chips, selos, abas, progresso, bordas e brilho. Regra: no máximo um acento forte por bloco.</p>
       </div>
       <div class="ds-grade ds-g3">
@@ -364,7 +361,7 @@
           <span class="ps-apoio">Chip suave, selo e chip neutro</span>
         </div>
         <div class="ps-card ps-card--destaque ds-estado">
-          <span style="font-weight:500;color:var(--text)">Borda em degradê</span>
+          <span style="font-weight:500;color:var(--text)">Borda azul</span>
           <span class="ps-apoio">1px de --grad-acento, miolo --bg-elev</span>
         </div>
         <div class="ps-card ds-estado" style="justify-items:stretch">
@@ -383,7 +380,7 @@
         <div class="ds-estado" style="padding:12px 0 24px">
           <div class="ps-card ps-brilho" style="width:100%">
             <span style="font-weight:500;color:var(--text)">Brilho difuso</span>
-            <p class="ps-apoio" style="margin-top:6px">Mancha baixa do degradê, desfocada, atrás do card.</p>
+            <p class="ps-apoio" style="margin-top:6px">Mancha baixa de azul, desfocada, atrás do card.</p>
           </div>
           <span class="ps-apoio" style="margin-top:12px">Brilho atrás de card</span>
         </div>
@@ -394,7 +391,7 @@
       <div class="ds-sec-cab">
         <p class="ps-rotulo">Componente 6</p>
         <h2 class="ps-titulo" id="t-cards">Card</h2>
-        <p class="ps-corpo">Fundo --bg-elev, linha de 1px e raio 24. A variante de destaque troca a linha pelo degradê.</p>
+        <p class="ps-corpo">Fundo --bg-elev, linha de 1px e raio 14. A variante de destaque troca a linha pelo azul.</p>
       </div>
       <div class="ds-grade ds-g2">
         <div class="ps-card ds-card-txt">
@@ -485,7 +482,7 @@
       <div class="ds-sec-cab">
         <p class="ps-rotulo">Componente 9</p>
         <h2 class="ps-titulo" id="t-funcoes">Card de função</h2>
-        <p class="ps-corpo">Quadrado de 148 a 180px, raio 28, parado. Um só com borda em degradê por grupo.</p>
+        <p class="ps-corpo">Quadrado de 148 a 180px, raio 14, parado. Um só com borda azul por grupo.</p>
       </div>
       <div class="ds-funcoes">
         <div class="ps-funcao ps-funcao--destaque">
@@ -520,7 +517,7 @@
       <div class="ds-sec-cab">
         <p class="ps-rotulo">Componente 10</p>
         <h2 class="ps-titulo" id="t-nav">Navegação</h2>
-        <p class="ps-corpo">Barra escura e translúcida: logo pequena, links no centro, “Entrar” secundário e o primário com degradê. No celular os links somem e ficam os dois botões.</p>
+        <p class="ps-corpo">Barra plana de 80px: logo à esquerda, links à direita, “Entrar” cinza e o primário azul. No celular os links somem e ficam os dois botões.</p>
       </div>
       <div class="ds-palco">
         <nav class="ps-nav" aria-label="Exemplo de navegação">
