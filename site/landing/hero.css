@@ -1,6 +1,6 @@
 /* Hero animada da landing. Usa só os tokens de perseu-system.css.
-   A sequência é dirigida por hero.js, que liga as classes de cena no .hero:
-   is-chat → is-enviado → is-morph → is-cards → is-texto → is-final. */
+   hero.js liga as classes de cena no .hero (is-texto, is-pedido, is-enviado,
+   is-condensa, is-logo, is-final) e move os cards da órbita a cada quadro. */
 
 html { color-scheme: dark; background: var(--bg); }
 .hero-pagina { margin: 0; }
@@ -17,18 +17,26 @@ html { color-scheme: dark; background: var(--bg); }
 }
 .hero-pular:focus-visible { transform: none; }
 
+.hero-topo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--s-6) 0;
+}
+.hero-topo .ps-nav { max-width: 1120px; margin: 0 auto; }
+
 .hero {
-  --logo-s: 184px;
-  --card-s: 156px;
+  --logo-s: 168px;
+  --card-s: 148px;
+  --origem-y: 42%;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--s-7);
+  gap: var(--s-5);
   min-height: max(100svh, 720px);
-  padding: 112px var(--s-6) var(--s-7);
+  padding: 112px var(--s-6) var(--s-6);
   overflow: hidden;
 }
 
@@ -39,51 +47,109 @@ html { color-scheme: dark; background: var(--bg); }
 .hero.is-pausado *::before,
 .hero.is-pausado *::after { animation-play-state: paused !important; }
 
-/* Navegação por cima da hero */
-.hero-topo {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 5;
-  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--s-6) 0;
+/* --------------------------------------------------------------------------
+   Texto: entra logo ao carregar, a página nunca começa vazia
+   -------------------------------------------------------------------------- */
+.hero-texto {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  max-width: 1160px;
+  text-align: center;
 }
-.hero-topo .ps-nav { max-width: 1120px; margin: 0 auto; }
+.hero-texto .ps-corpo { max-width: 34em; }
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.hero-entra {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-card) var(--ease-entrada),
+    transform var(--dur-card) var(--ease-entrada);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.hero.is-texto .hero-entra { opacity: 1; transform: none; }
 
 /* --------------------------------------------------------------------------
-   Palco: centralizado na tela durante a introdução, sobe quando o texto entra
+   Palco 3D
    -------------------------------------------------------------------------- */
 .hero-palco {
   position: relative;
   width: 100%;
+  flex: 1;
   max-width: 1200px;
-  height: 360px;
-  transform: translateY(var(--desce, 0px));
-  transition: transform var(--dur-cena) var(--ease-cena);
+  min-height: 300px;
+  max-height: 460px;
 }
-.hero.is-texto .hero-palco { transform: none; }
+
+.hero-cena {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+  perspective-origin: 50% var(--origem-y);
+}
 
 .hero-orbita {
   position: absolute;
   left: 50%;
-  top: var(--origem-y, 50%);
+  top: var(--origem-y);
   width: 0;
   height: 0;
+  transform-style: preserve-3d;
+  transform: scale(var(--k, 1));
+}
+
+.hero-brilho {
+  position: absolute;
+  left: 50%;
+  top: var(--origem-y);
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--azul-ceu), transparent);
+  opacity: 0;
+  transform: scale(calc(var(--k, 1) * 0.6));
+  pointer-events: none;
+  transition:
+    opacity 1400ms var(--ease-cena),
+    transform 1400ms var(--ease-cena);
+}
+.hero.is-logo .hero-brilho {
+  opacity: 0.16;
   transform: scale(var(--k, 1));
 }
 
 /* --------------------------------------------------------------------------
-   Cena 1: o pedido
+   Cena 1: o pedido, numa barra compacta
    -------------------------------------------------------------------------- */
-.hero-chat {
+.hero-pedido {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: var(--origem-y);
   z-index: 3;
-  width: min(560px, calc(100vw - 2 * var(--s-4)));
-  padding: var(--s-5) var(--s-5) var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  --meia-barra: 30px;
+  width: min(600px, 100%);
+  height: calc(var(--meia-barra) * 2);
+  padding: 0 10px 0 var(--s-2);
   background: var(--bg-modal);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-modal);
+  border-radius: var(--r-chip);
   box-shadow: inset 0 1px 0 var(--line);
+  clip-path: inset(0 0 round var(--r-chip));
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -50%) translateY(12px);
@@ -91,98 +157,71 @@ html { color-scheme: dark; background: var(--bg); }
     opacity var(--dur-card) var(--ease-entrada),
     transform var(--dur-card) var(--ease-entrada);
 }
-.hero.is-chat .hero-chat {
+.hero.is-pedido .hero-pedido {
   opacity: 1;
   transform: translate(-50%, -50%);
 }
 
-.hero-chat > * { transition: opacity 200ms ease-out; }
-
-.hero-chat-topo {
-  margin: 0 0 var(--s-3);
-  font-size: var(--t-apoio);
-  line-height: var(--t-apoio-lh);
-  color: var(--text-3);
-}
-
-.hero-chat-texto {
-  margin: 0;
-  min-height: calc(2 * 1.4em);
-  font-size: 20px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  transition:
-    opacity 350ms ease-out,
-    transform 350ms ease-out;
-}
-.hero-chat .ps-cursor { animation: hero-pisca 1.1s ease-in-out infinite; }
-
-.hero-chat-base {
+/* Linha do texto: curta fica à esquerda, longa mostra o final, como num campo real */
+.hero-pedido-texto {
   display: flex;
+  flex: 1;
   justify-content: flex-end;
-  margin-top: var(--s-4);
+  min-width: 0;
+  overflow: hidden;
+  padding-left: var(--s-4);
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--text) var(--s-4));
+  mask-image: linear-gradient(90deg, transparent, var(--text) var(--s-4));
+  transition: opacity 200ms ease-out, transform 300ms ease-out;
 }
+.hero-pedido-linha {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text);
+}
+.hero-dica { color: var(--text-3); }
+.hero-pedido.tem-texto .hero-dica { display: none; }
+.hero-pedido .ps-cursor { animation: hero-pisca 1.1s ease-in-out infinite; }
+
 .hero-enviar {
   opacity: 0.4;
   transition: opacity var(--dur-botao) var(--ease-botao);
 }
-.hero-chat.tem-texto .hero-enviar { opacity: 1; }
+.hero-pedido.tem-texto .hero-enviar { opacity: 1; }
 
-/* Enviado: o texto sobe e some */
-.hero.is-enviado .hero-chat-texto {
-  opacity: 0;
-  transform: translateY(-14px);
-}
+.hero.is-enviado .hero-pedido-texto { opacity: 0; transform: translateY(-10px); }
+.hero.is-enviado .hero-enviar { opacity: 0; transition-duration: 300ms; }
 
-/* --------------------------------------------------------------------------
-   Cena 2: o modal encolhe no lugar da logo
-   -------------------------------------------------------------------------- */
-.hero.is-morph .hero-chat {
-  opacity: 0;
-  transform:
-    translate(-50%, -50%)
-    translateY(var(--morph-dy, 0px))
-    scale(var(--sx, 0.33), var(--sy, 1));
-  transition:
-    transform var(--dur-cena) var(--ease-cena),
-    opacity 450ms ease-out 380ms;
+/* Cena 2: a barra se fecha num círculo do tamanho da sua altura, e dele nasce a logo */
+.hero.is-condensa .hero-pedido {
+  clip-path: inset(0 calc(50% - var(--meia-barra)) round var(--r-chip));
+  transition: clip-path 420ms var(--ease-cena);
 }
-.hero.is-morph .hero-chat > * { opacity: 0; }
+.hero.is-logo .hero-pedido {
+  opacity: 0;
+  transition: clip-path 420ms var(--ease-cena), opacity 260ms ease-out;
+}
 
 /* --------------------------------------------------------------------------
    Cena 3: a logo
    -------------------------------------------------------------------------- */
-.hero-brilho {
-  position: absolute;
-  left: -220px;
-  top: -220px;
-  width: 440px;
-  height: 440px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--azul-ceu), transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1200ms var(--ease-cena) 400ms;
-}
-.hero.is-morph .hero-brilho { opacity: 0.16; }
-
 .hero-logo {
   position: absolute;
   left: calc(var(--logo-s) / -2);
   top: calc(var(--logo-s) / -2);
-  z-index: 2;
   width: var(--logo-s);
   height: var(--logo-s);
   opacity: 0;
-  transform: scale(0.92);
+  transform: translateZ(0) scale(var(--logo-inicio, 0.38));
   transition:
-    opacity 700ms var(--ease-cena) 250ms,
-    transform var(--dur-cena) var(--ease-cena) 250ms;
+    opacity 300ms ease-out,
+    transform 1000ms var(--ease-cena);
 }
-.hero.is-morph .hero-logo {
+.hero.is-logo .hero-logo {
   opacity: 1;
-  transform: none;
+  transform: translateZ(0) scale(1);
 }
 
 .hero-logo-respira { position: relative; width: 100%; height: 100%; }
@@ -209,55 +248,34 @@ html { color-scheme: dark; background: var(--bg); }
 }
 
 .hero.is-final .hero-logo-respira { animation: hero-respira 7s ease-in-out infinite alternate; }
-.hero.is-final .hero-logo-reflexo i { animation: hero-reflexo 6s var(--ease-cena) 600ms infinite; }
+.hero.is-final .hero-logo-reflexo i { animation: hero-reflexo 6s var(--ease-cena) 400ms infinite; }
 
 /* --------------------------------------------------------------------------
-   Cena 3: os cards de função e as linhas
+   Cena 3: os cards em órbita (posição e opacidade vêm do hero.js)
    -------------------------------------------------------------------------- */
-.hero-funcoes { margin: 0; padding: 0; list-style: none; }
+.hero-funcoes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
 
 .hero-card {
   position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
+  left: calc(var(--card-s) / -2);
+  top: calc(var(--card-s) / -2);
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.55);
-  transition:
-    opacity var(--dur-card) var(--ease-entrada),
-    transform var(--dur-card) var(--ease-entrada);
-  transition-delay: calc(var(--i) * 110ms);
+  will-change: transform, opacity;
 }
-.hero.is-cards .hero-card {
-  opacity: 1;
-  transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px));
+.hero-card .ps-funcao {
+  --lado: var(--card-s);
+  padding: var(--s-4);
+  transition: border-color var(--dur-card) var(--ease-entrada);
 }
 
-.hero-card .ps-funcao { --lado: var(--card-s); padding: var(--s-4); }
-.hero.is-final .hero-card .ps-funcao {
-  animation: hero-flutua var(--f) ease-in-out calc(var(--i) * -0.9s) infinite alternate;
-}
-
-.hero-linha {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  width: var(--len, 0px);
-  height: 1px;
-  background: var(--line-strong);
-  transform-origin: 0 50%;
-  transform: rotate(var(--a, 0rad)) scaleX(0);
-  transition:
-    transform 450ms var(--ease-entrada) calc(var(--i) * 110ms),
-    opacity 900ms ease-out calc(var(--i) * 110ms + 600ms);
-}
-.hero.is-cards .hero-linha {
-  opacity: 0.4;
-  transform: rotate(var(--a, 0rad)) scaleX(1);
-}
-
-/* Micro-animações dos cards: o estado sem animação já é o final */
+/* Micro-animações: o estado parado já é o final; a animação roda quando o card vem para a frente */
 .hero-mini { display: block; width: 84px; height: 56px; overflow: visible; }
 .hero-mini * { transform-box: fill-box; transform-origin: center; }
 
@@ -277,59 +295,23 @@ html { color-scheme: dark; background: var(--bg); }
 .m-cor-3 { fill: var(--acento-magenta); }
 .m-seta { opacity: 0; }
 
-.hero.is-cards .mini-post .m-img { animation: hero-post-img 6s ease-out 1.4s infinite; }
-.hero.is-cards .mini-post .m-linha { transform-origin: left center; animation: hero-post-linha 6s ease-out 1.4s infinite; }
-.hero.is-cards .mini-post .m-linha + .m-linha { animation-name: hero-post-linha-2; }
-
-.hero.is-cards .mini-publica .m-seta { animation: hero-pub-seta 6.4s ease-in-out 1.6s infinite; }
-.hero.is-cards .mini-publica .m-ok { animation: hero-pub-ok 6.4s ease-out 1.6s infinite; }
-.hero.is-cards .mini-publica--foto .m-seta,
-.hero.is-cards .mini-publica--foto .m-ok { animation-delay: 2.8s; }
-
-.hero.is-cards .m-com-1 { animation: hero-com-1 6s ease-out 1.8s infinite; }
-.hero.is-cards .m-com-2 { animation: hero-com-2 6s ease-out 1.8s infinite; }
-
-.hero.is-cards .m-dm-a { animation: hero-dm-a 5s ease-in-out 1.9s infinite; }
-.hero.is-cards .m-dm-b { animation: hero-dm-b 5s ease-in-out 1.9s infinite; }
-
-.hero.is-cards .m-cor { animation: hero-marca 4.8s ease-in-out 2s infinite; }
-.hero.is-cards .m-cor-2 { animation-delay: 2.3s; }
-.hero.is-cards .m-cor-3 { animation-delay: 2.6s; }
+.hero-card.is-foco .mini-post .m-img { animation: hero-post-img 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .mini-post .m-linha { transform-origin: left center; animation: hero-post-linha 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .mini-post .m-linha + .m-linha { animation-name: hero-post-linha-2; }
+.hero-card.is-foco .mini-publica .m-seta { animation: hero-pub-seta 2.2s ease-in-out both; }
+.hero-card.is-foco .mini-publica .m-ok { animation: hero-pub-ok 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-com-1 { animation: hero-com-1 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-com-2 { animation: hero-com-2 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-dm-a { animation: hero-dm-a 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-dm-b { animation: hero-dm-b 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-aa { animation: hero-marca-aa 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-cor { animation: hero-marca 2.2s var(--ease-entrada) both; }
+.hero-card.is-foco .m-cor-2 { animation-delay: 120ms; }
+.hero-card.is-foco .m-cor-3 { animation-delay: 240ms; }
 
 /* --------------------------------------------------------------------------
-   Cena 4: o texto
+   Pausar e Rever
    -------------------------------------------------------------------------- */
-.hero-texto {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-4);
-  max-width: 1080px;
-  text-align: center;
-}
-.hero-texto .ps-corpo { max-width: 34em; }
-
-.hero-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-}
-
-.hero-entra {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity var(--dur-card) var(--ease-entrada),
-    transform var(--dur-card) var(--ease-entrada);
-  transition-delay: calc(var(--i) * 90ms);
-}
-.hero.is-texto .hero-entra { opacity: 1; transform: none; }
-
-/* Pausar e Rever */
 .hero-controles {
   position: absolute;
   right: var(--s-5);
@@ -359,7 +341,7 @@ html { color-scheme: dark; background: var(--bg); }
 }
 
 /* --------------------------------------------------------------------------
-   Animações contínuas
+   Keyframes
    -------------------------------------------------------------------------- */
 @keyframes hero-pisca {
   0%, 45% { opacity: 1; }
@@ -374,24 +356,17 @@ html { color-scheme: dark; background: var(--bg); }
   0% { transform: translateX(-130%) rotate(14deg); }
   30%, 100% { transform: translateX(290%) rotate(14deg); }
 }
-@keyframes hero-flutua {
-  from { transform: translateY(0); }
-  to { transform: translateY(-3px); }
-}
 @keyframes hero-post-img {
-  0%, 8% { opacity: 0; transform: scale(0.9); }
-  18%, 86% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; transform: none; }
+  0%, 10% { opacity: 0; transform: scale(0.9); }
+  35%, 100% { opacity: 1; transform: none; }
 }
 @keyframes hero-post-linha {
-  0%, 22% { opacity: 1; transform: scaleX(0); }
-  34%, 86% { opacity: 1; transform: scaleX(1); }
-  96%, 100% { opacity: 0; transform: scaleX(1); }
+  0%, 30% { transform: scaleX(0); }
+  55%, 100% { transform: scaleX(1); }
 }
 @keyframes hero-post-linha-2 {
-  0%, 34% { opacity: 1; transform: scaleX(0); }
-  46%, 86% { opacity: 1; transform: scaleX(1); }
-  96%, 100% { opacity: 0; transform: scaleX(1); }
+  0%, 45% { transform: scaleX(0); }
+  70%, 100% { transform: scaleX(1); }
 }
 @keyframes hero-pub-seta {
   0% { opacity: 0; transform: translateY(6px); }
@@ -401,32 +376,32 @@ html { color-scheme: dark; background: var(--bg); }
 }
 @keyframes hero-pub-ok {
   0%, 48% { opacity: 0; transform: scale(0.6); }
-  60%, 88% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
+  66%, 100% { opacity: 1; transform: none; }
 }
 @keyframes hero-com-1 {
-  0%, 4% { opacity: 0; transform: translateY(4px); }
-  16%, 88% { opacity: 1; transform: none; }
-  98%, 100% { opacity: 0; transform: none; }
+  0%, 8% { opacity: 0; transform: translateY(4px); }
+  30%, 100% { opacity: 1; transform: none; }
 }
 @keyframes hero-com-2 {
-  0%, 36% { opacity: 0; transform: translateX(6px); }
-  50%, 88% { opacity: 1; transform: none; }
-  98%, 100% { opacity: 0; transform: none; }
+  0%, 40% { opacity: 0; transform: translateX(6px); }
+  65%, 100% { opacity: 1; transform: none; }
 }
 @keyframes hero-dm-a {
-  0%, 40% { opacity: 1; }
-  50%, 90% { opacity: 0.3; }
-  100% { opacity: 1; }
+  0%, 8% { opacity: 0; transform: translateY(4px); }
+  30%, 100% { opacity: 1; transform: none; }
 }
 @keyframes hero-dm-b {
-  0%, 40% { opacity: 0.3; }
-  50%, 90% { opacity: 1; }
-  100% { opacity: 0.3; }
+  0%, 45% { opacity: 0; transform: translateY(4px); }
+  70%, 100% { opacity: 1; transform: none; }
+}
+@keyframes hero-marca-aa {
+  0%, 10% { opacity: 0; }
+  35%, 100% { opacity: 1; }
 }
 @keyframes hero-marca {
-  0%, 30%, 100% { transform: scale(1); }
-  15% { transform: scale(1.25); }
+  0%, 30% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1.15); }
+  65%, 100% { opacity: 1; transform: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -434,24 +409,23 @@ html { color-scheme: dark; background: var(--bg); }
    -------------------------------------------------------------------------- */
 @media (max-width: 720px) {
   .hero {
-    --logo-s: 120px;
-    --card-s: 106px;
-    gap: var(--s-6);
+    --logo-s: 96px;
+    --card-s: 86px;
+    gap: var(--s-4);
     min-height: 100svh;
-    padding: 88px var(--s-4) var(--s-7);
+    padding: 96px var(--s-4) var(--s-7);
   }
   .hero-topo { padding: calc(var(--s-3) + env(safe-area-inset-top, 0px)) var(--s-4) 0; }
-  .hero-palco { height: 372px; }
-
-  .hero-chat-texto { min-height: calc(3 * 1.4em); font-size: var(--t-corpo); }
-
-  .hero-card .ps-funcao { padding: var(--s-3); }
-  .hero-card .ps-funcao-nome { font-size: 12.5px; line-height: 1.2; }
-  .hero-mini { width: 57px; height: 38px; }
-  .hero-brilho { left: -160px; top: -160px; width: 320px; height: 320px; }
+  .hero-pedido { --meia-barra: 26px; }
 
   .hero-acoes { flex-direction: column; align-self: stretch; }
   .hero-acoes .ps-btn { width: 100%; }
+
+  .hero-pedido-linha { font-size: 15px; }
+
+  .hero-card .ps-funcao { padding: var(--s-2); border-radius: 22px; }
+  .hero-card .ps-funcao-nome { font-size: 11px; line-height: 1.2; }
+  .hero-mini { width: 48px; height: 32px; }
 
   .hero-controles { right: var(--s-4); bottom: var(--s-4); }
 }
