@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050506">
+<title>Perseu · Design system</title>
+<link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="perseu-system.css">
+<style>
+  /* Layout desta página de referência. Não faz parte do sistema. */
+  html { background: var(--bg); }
+  body { margin: 0; }
+  .ds { min-height: 100vh; }
+  .ds-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .ds-topo { position: sticky; top: 0; z-index: 10; padding: 16px 0; background: linear-gradient(var(--bg) 60%, rgba(5,5,6,0)); }
+
+  .ds-intro { padding: 72px 0 48px; display: grid; gap: 20px; max-width: 760px; }
+  .ds-intro .ps-corpo { max-width: 560px; }
+  .ds-indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 0; list-style: none; }
+  .ds-indice a { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--line); }
+
+  .ds-sec { padding: 72px 0; border-top: 1px solid var(--line); }
+  .ds-sec-cab { display: grid; gap: 12px; margin-bottom: 40px; max-width: 640px; }
+  .ds-sub { margin: 48px 0 16px; }
+  .ds-sub:first-of-type { margin-top: 0; }
+  .ds-nota { font-size: 13px; line-height: 1.45; color: var(--text-3); margin: 12px 0 0; }
+  .ds-nota code, .ds code { font: 500 12.5px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-2); }
+
+  .ds-grade { display: grid; gap: 16px; }
+  .ds-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ds-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ds-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .ds-palco { padding: 32px; border-radius: var(--r-card); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .ds-estado { display: grid; gap: 10px; justify-items: start; align-content: start; }
+  .ds-estado .ps-apoio { font-size: 12px; }
+
+  /* Cores */
+  .ds-cor { border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--bg-elev); }
+  .ds-cor-amostra { height: 88px; box-shadow: inset 0 -1px 0 var(--line); }
+  .ds-cor-info { padding: 12px 14px 14px; display: grid; gap: 4px; }
+  .ds-cor-info strong { font-weight: 500; font-size: 14px; color: var(--text); }
+  .ds-cor-info span { font-size: 12.5px; color: var(--text-3); }
+  .ds-grad-faixa { height: 120px; border-radius: 20px; box-shadow: var(--brilho-interno); }
+
+  /* Texto */
+  .ds-texto-linha { display: grid; grid-template-columns: 140px 1fr auto; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .ds-texto-linha:last-child { border-bottom: 0; }
+
+  /* Raio e espaço */
+  .ds-raio { display: grid; gap: 10px; justify-items: start; }
+  .ds-raio i { display: block; width: 72px; height: 64px; background: var(--bg-elev-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .ds-espaco { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; font-size: 13px; color: var(--text-2); }
+  .ds-espaco i { display: block; height: 10px; border-radius: 3px; background: rgba(120,198,251,0.35); }
+
+  /* Tipografia */
+  .ds-tipo { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .ds-tipo:last-child { border-bottom: 0; }
+  .ds-tipo-meta { display: grid; gap: 4px; }
+
+  /* Movimento */
+  .ds-mov { display: grid; gap: 10px; }
+  .ds-mov-pista { position: relative; height: 44px; border-radius: 14px; background: var(--bg-elev); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .ds-mov-bola { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 9px; background: var(--bg-elev-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .ds-mov.is-rodando .ds-mov-bola { left: calc(100% - 36px); }
+  .ds-cenas { position: relative; height: 120px; border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .ds-cena { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: var(--text-2); }
+  .ds-cena:nth-child(1) { background: radial-gradient(120% 120% at 50% 120%, rgba(58,122,236,0.28), transparent 60%), var(--bg-elev); }
+  .ds-cena:nth-child(2) { background: radial-gradient(120% 120% at 50% 120%, rgba(173,114,242,0.24), transparent 60%), var(--bg-elev); }
+  .ds-cena[hidden] { display: none; }
+
+  /* Logo */
+  .ds-logos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 48px; }
+  .ds-logos figure { margin: 0; display: grid; gap: 14px; justify-items: start; }
+  .ds-logo-aviso { display: none; margin-top: 24px; }
+  .ds.tem-fallback .ds-logo-aviso { display: block; }
+
+  /* Funções */
+  .ds-funcoes { display: flex; flex-wrap: wrap; gap: 16px; }
+  .ds-funcoes .ps-funcao { --lado: 160px; }
+
+  /* Chat */
+  .ds-chats { display: grid; gap: 32px; justify-items: center; }
+  .ds-chats > div { width: 100%; max-width: 560px; display: grid; gap: 12px; }
+
+  /* Cards de exemplo */
+  .ds-card-txt { display: grid; gap: 8px; align-content: start; }
+  .ds-card-txt h4 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; color: var(--text); }
+
+  .ds-rodape { padding: 48px 0 72px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 900px) {
+    .ds-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ds-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .ds-wrap { padding: 0 20px; }
+    .ds-topo { padding: 12px 0; }
+    .ds-intro { padding: 48px 0 32px; }
+    .ds-sec { padding: 56px 0; }
+    .ds-sec-cab { margin-bottom: 28px; }
+    .ds-g2, .ds-g3 { grid-template-columns: minmax(0, 1fr); }
+    .ds-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ds-palco { padding: 20px; }
+    .ds-texto-linha { grid-template-columns: 1fr auto; }
+    .ds-texto-linha > :first-child { grid-column: 1 / -1; }
+    .ds-tipo { grid-template-columns: 1fr; gap: 12px; }
+    .ds-logos { gap: 28px; }
+    .ds-funcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ds-funcoes .ps-funcao { --lado: 100%; max-width: 180px; min-width: 148px; aspect-ratio: 1; height: auto; }
+    .ds-chats { justify-items: stretch; }
+    .ps-chat-corpo { min-height: 160px; }
+  }
+</style>
+</head>
+<body class="ps">
+<div class="ds" id="ds">
+
+  <!-- Navegação (componente 10) -->
+  <div class="ds-topo">
+    <div class="ds-wrap">
+      <nav class="ps-nav" aria-label="Principal">
+        <a class="ps-nav-marca" href="#">
+          <span class="ps-logo" style="--logo:28px"><img src="perseu-logo.png" alt="" data-logo></span>
+          Perseu
+        </a>
+        <ul class="ps-nav-links">
+          <li><a class="ps-link" href="#tokens">Tokens</a></li>
+          <li><a class="ps-link" href="#componentes">Componentes</a></li>
+          <li><a class="ps-link" href="#movimento">Movimento</a></li>
+        </ul>
+        <div class="ps-nav-acoes">
+          <a class="ps-btn ps-btn--secundario" href="#">Entrar</a>
+          <a class="ps-btn ps-btn--primario" href="#">Começar</a>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <main class="ds-wrap">
+
+    <header class="ds-intro">
+      <p class="ps-rotulo">Design system · Parte 1</p>
+      <h1 class="ps-display">Perseu no escuro.</h1>
+      <p class="ps-corpo">Fundo preto, texto claro, a logo azul em vidro e um único material de acento: o degradê rosa-lilás. Esta página reúne tokens e componentes da nova landing. Nada aqui está aplicado na home ainda.</p>
+      <ul class="ds-indice">
+        <li><a class="ps-link" href="#cores">Cores</a></li>
+        <li><a class="ps-link" href="#tipografia">Tipografia</a></li>
+        <li><a class="ps-link" href="#raio-espaco">Raio e espaço</a></li>
+        <li><a class="ps-link" href="#logo">Logo</a></li>
+        <li><a class="ps-link" href="#botoes">Botões</a></li>
+        <li><a class="ps-link" href="#acento">Degradê</a></li>
+        <li><a class="ps-link" href="#cards">Cards</a></li>
+        <li><a class="ps-link" href="#campo">Campo</a></li>
+        <li><a class="ps-link" href="#chat">Chat</a></li>
+        <li><a class="ps-link" href="#funcoes">Funções</a></li>
+        <li><a class="ps-link" href="#navegacao">Navegação</a></li>
+        <li><a class="ps-link" href="#movimento">Movimento</a></li>
+      </ul>
+    </header>
+
+    <!-- ===================================================== TOKENS -->
+    <section class="ds-sec" id="tokens" aria-labelledby="t-cores">
+      <div class="ds-sec-cab" id="cores">
+        <p class="ps-rotulo">Tokens</p>
+        <h2 class="ps-titulo" id="t-cores">Cores</h2>
+        <p class="ps-corpo">Preto quase puro no fundo, duas elevações e linhas finas de branco translúcido. O azul da logo cuida de texto frio, links e foco. O degradê é o acento.</p>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Fundo e superfícies</h3>
+      <div class="ds-grade ds-g4">
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg)"></div><div class="ds-cor-info"><strong>--bg</strong><span>#050506 · fundo da página</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev)"></div><div class="ds-cor-info"><strong>--bg-elev</strong><span>#0E0E11 · cards</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-elev-2)"></div><div class="ds-cor-info"><strong>--bg-elev-2</strong><span>#16161A · campos, ícones</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg-modal)"></div><div class="ds-cor-info"><strong>--bg-modal</strong><span>#121216 · modal de chat</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line), inset 0 -1px 0 var(--line)"></div><div class="ds-cor-info"><strong>--line</strong><span>rgba(255,255,255,.08)</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line-strong)"></div><div class="ds-cor-info"><strong>--line-strong</strong><span>rgba(255,255,255,.14)</span></div></div>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Texto</h3>
+      <div class="ps-card">
+        <div class="ds-texto-linha"><span class="ps-apoio">--text · #F5F6F8</span><span style="color:var(--text)">Títulos e texto principal</span><span class="ps-apoio">18.8:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text-2 · #A7AAB4</span><span style="color:var(--text-2)">Corpo e descrições</span><span class="ps-apoio">8.8:1</span></div>
+        <div class="ds-texto-linha"><span class="ps-apoio">--text-3 · #7C808C</span><span style="color:var(--text-3)">Só apoio: legendas e placeholders</span><span class="ps-apoio">5.2:1</span></div>
+      </div>
+      <p class="ds-nota">Contraste sobre <code>--bg</code>. O <code>--text-3</code> fica em 4.9:1 sobre <code>--bg-elev</code> e 4.6:1 sobre <code>--bg-elev-2</code>, acima do mínimo de 4.5:1.</p>
+
+      <h3 class="ps-rotulo ds-sub">Degradê de acento</h3>
+      <div class="ds-grade ds-g2">
+        <div class="ds-cor"><div class="ds-grad-faixa" style="background:var(--grad-acento);border-radius:0"></div><div class="ds-cor-info"><strong>--grad-acento</strong><span>90° · #E65ACC 0% → #AD72F2 48% → #EA75CF 100%</span></div></div>
+        <div class="ds-cor"><div class="ds-grad-faixa" style="background:var(--grad-acento-soft);border-radius:0;box-shadow:none"></div><div class="ds-cor-info"><strong>--grad-acento-soft</strong><span>o mesmo degradê a 16% de opacidade</span></div></div>
+      </div>
+      <div class="ds-grade ds-g4" style="margin-top:16px">
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#E65ACC"></div><div class="ds-cor-info"><strong>--acento-magenta</strong><span>#E65ACC · ponta</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#EA75CF"></div><div class="ds-cor-info"><strong>--acento-magenta-2</strong><span>#EA75CF · ponta</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#AD72F2"></div><div class="ds-cor-info"><strong>--acento-lilas</strong><span>#AD72F2 · centro</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:#9D8AE5"></div><div class="ds-cor-info"><strong>--acento-violeta</strong><span>#9D8AE5 · vizinho</span></div></div>
+      </div>
+      <p class="ds-nota">Sombra do acento: <code>--sombra-acento</code> = 0 10px 30px rgba(173,114,242,.28). Brilho interno do topo: <code>--brilho-interno</code>. Texto branco sobre o degradê fica entre 2.6:1 e 3.3:1: use só em rótulos curtos de peso 500, nunca em texto corrido.</p>
+
+      <h3 class="ps-rotulo ds-sub">Azul da marca</h3>
+      <div class="ds-grade ds-g4">
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-gelo)"></div><div class="ds-cor-info"><strong>--azul-gelo</strong><span>#B0E2FD · anel de foco</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-ceu)"></div><div class="ds-cor-info"><strong>--azul-ceu</strong><span>#78C6FB · link de destaque</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul)"></div><div class="ds-cor-info"><strong>--azul</strong><span>#4E9CF6 · brilhos frios</span></div></div>
+        <div class="ds-cor"><div class="ds-cor-amostra" style="background:var(--azul-fundo)"></div><div class="ds-cor-info"><strong>--azul-fundo</strong><span>#3A7AEC · base da logo</span></div></div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="tipografia" aria-labelledby="t-tipo">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Tokens</p>
+        <h2 class="ps-titulo" id="t-tipo">Tipografia</h2>
+        <p class="ps-corpo">Só Inter. Títulos em peso 500, nunca 700. O tamanho e o espaçamento negativo fazem a hierarquia.</p>
+      </div>
+      <div class="ps-card" style="padding-top:0;padding-bottom:0">
+        <div class="ds-tipo">
+          <div class="ds-tipo-meta"><span class="ps-rotulo">Display</span><span class="ps-apoio">64 / 40 · 500 · −0.04em · 1.05</span></div>
+          <p class="ps-display">Posts que parecem de gente</p>
+        </div>
+        <div class="ds-tipo">
+          <div class="ds-tipo-meta"><span class="ps-rotulo">Título de seção</span><span class="ps-apoio">40 / 32 · 500 · −0.03em</span></div>
+          <p class="ps-titulo">A Lia cria, o Téo responde</p>
+        </div>
+        <div class="ds-tipo">
+          <div class="ds-tipo-meta"><span class="ps-rotulo">Corpo</span><span class="ps-apoio">17 · 400 · 1.5 · --text-2</span></div>
+          <p class="ps-corpo">O Perseu cria conteúdo para o seu app no TikTok e no Instagram, com posts que soam como alguém falando, e não como um anúncio.</p>
+        </div>
+        <div class="ds-tipo">
+          <div class="ds-tipo-meta"><span class="ps-rotulo">Apoio</span><span class="ps-apoio">14 · 400 · --text-3</span></div>
+          <p class="ps-apoio">Legendas, ajudas de campo e notas de rodapé.</p>
+        </div>
+        <div class="ds-tipo">
+          <div class="ds-tipo-meta"><span class="ps-rotulo">Rótulo</span><span class="ps-apoio">12 · 600 · 0.12em · maiúsculas</span></div>
+          <p class="ps-rotulo">Como funciona</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="raio-espaco" aria-labelledby="t-raio">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Tokens</p>
+        <h2 class="ps-titulo" id="t-raio">Raio e espaço</h2>
+      </div>
+      <div class="ds-grade ds-g2">
+        <div class="ps-card">
+          <div class="ds-linha" style="gap:20px;align-items:flex-start">
+            <div class="ds-raio"><i style="border-radius:var(--r-botao)"></i><span class="ps-apoio">--r-botao · 18</span></div>
+            <div class="ds-raio"><i style="border-radius:var(--r-chip);height:40px"></i><span class="ps-apoio">--r-chip · 999</span></div>
+            <div class="ds-raio"><i style="border-radius:var(--r-card)"></i><span class="ps-apoio">--r-card · 24</span></div>
+            <div class="ds-raio"><i style="border-radius:var(--r-modal)"></i><span class="ps-apoio">--r-modal · 28</span></div>
+            <div class="ds-raio"><i style="border-radius:var(--r-campo)"></i><span class="ps-apoio">--r-campo · 16</span></div>
+          </div>
+        </div>
+        <div class="ps-card" style="display:grid;gap:8px">
+          <div class="ds-espaco"><span>s-1 · 4</span><i style="width:4px"></i></div>
+          <div class="ds-espaco"><span>s-2 · 8</span><i style="width:8px"></i></div>
+          <div class="ds-espaco"><span>s-3 · 12</span><i style="width:12px"></i></div>
+          <div class="ds-espaco"><span>s-4 · 16</span><i style="width:16px"></i></div>
+          <div class="ds-espaco"><span>s-5 · 24</span><i style="width:24px"></i></div>
+          <div class="ds-espaco"><span>s-6 · 32</span><i style="width:32px"></i></div>
+          <div class="ds-espaco"><span>s-7 · 48</span><i style="width:48px"></i></div>
+          <div class="ds-espaco"><span>s-8 · 72</span><i style="width:72px"></i></div>
+          <div class="ds-espaco"><span>s-9 · 96</span><i style="width:96px"></i></div>
+          <div class="ds-espaco"><span>s-10 · 128</span><i style="width:128px"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== COMPONENTES -->
+    <section class="ds-sec" id="logo" aria-labelledby="t-logo">
+      <div class="ds-sec-cab" id="componentes">
+        <p class="ps-rotulo">Componente 1</p>
+        <h2 class="ps-titulo" id="t-logo">Logo</h2>
+        <p class="ps-corpo">O swirl 3D azul em vidro fosco, do ciano claro no topo ao azul fundo embaixo, já dentro do card branco. Usada como imagem, sem redesenho.</p>
+      </div>
+      <div class="ds-palco">
+        <div class="ds-logos">
+          <figure><span class="ps-logo" style="--logo:40px"><img src="perseu-logo.png" alt="Perseu" data-logo></span><figcaption class="ps-apoio">40px</figcaption></figure>
+          <figure><span class="ps-logo" style="--logo:72px"><img src="perseu-logo.png" alt="Perseu" data-logo></span><figcaption class="ps-apoio">72px</figcaption></figure>
+          <figure><span class="ps-logo" style="--logo:160px"><img src="perseu-logo.png" alt="Perseu" data-logo></span><figcaption class="ps-apoio">160px</figcaption></figure>
+        </div>
+        <p class="ds-nota ds-logo-aviso">Provisório: o arquivo da logo nova não está no projeto. Coloque a imagem em <code>site/landing/perseu-logo.png</code> (fundo transparente fora do card branco) e ela entra aqui sozinha. Até lá aparece o swirl atual num card branco.</p>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="botoes" aria-labelledby="t-botoes">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componentes 2, 3 e 4</p>
+        <h2 class="ps-titulo" id="t-botoes">Botões e links</h2>
+        <p class="ps-corpo">O primário leva o degradê com um brilho fino no topo. O secundário é só contorno. Hover sobe 1px, clique encolhe para 98%, foco ganha um anel azul-gelo de 2px.</p>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Primário · 48px</h3>
+      <div class="ds-palco">
+        <div class="ds-linha" style="gap:28px;align-items:flex-start">
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario" type="button">Começar</button><span class="ps-apoio">Padrão</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario is-hover" type="button" tabindex="-1">Começar</button><span class="ps-apoio">Hover</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario is-active" type="button" tabindex="-1">Começar</button><span class="ps-apoio">Active</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario is-focus" type="button" tabindex="-1">Começar</button><span class="ps-apoio">Focus</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario" type="button" disabled>Começar</button><span class="ps-apoio">Disabled</span></div>
+          <div class="ds-estado">
+            <button class="ps-btn ps-btn--primario" type="button">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
+              Novo post
+            </button>
+            <span class="ps-apoio">Com ícone</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Primário grande · 56px</h3>
+      <div class="ds-palco">
+        <div class="ds-linha" style="gap:28px;align-items:flex-start">
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario ps-btn--lg" type="button">Começar com o Perseu</button><span class="ps-apoio">Padrão</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario ps-btn--lg is-hover" type="button" tabindex="-1">Começar com o Perseu</button><span class="ps-apoio">Hover</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--primario ps-btn--lg" type="button" disabled>Começar com o Perseu</button><span class="ps-apoio">Disabled</span></div>
+        </div>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Secundário</h3>
+      <div class="ds-palco">
+        <div class="ds-linha" style="gap:28px;align-items:flex-start">
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario" type="button">Entrar</button><span class="ps-apoio">Padrão</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario is-hover" type="button" tabindex="-1">Entrar</button><span class="ps-apoio">Hover</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario is-active" type="button" tabindex="-1">Entrar</button><span class="ps-apoio">Active</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario is-focus" type="button" tabindex="-1">Entrar</button><span class="ps-apoio">Focus</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario" type="button" disabled>Entrar</button><span class="ps-apoio">Disabled</span></div>
+          <div class="ds-estado"><button class="ps-btn ps-btn--secundario ps-btn--lg" type="button">Ver como funciona</button><span class="ps-apoio">Grande</span></div>
+        </div>
+      </div>
+
+      <h3 class="ps-rotulo ds-sub">Links</h3>
+      <div class="ds-palco">
+        <div class="ds-linha" style="gap:28px;align-items:flex-start">
+          <div class="ds-estado"><a class="ps-link" href="#botoes">Como funciona</a><span class="ps-apoio">Padrão · --text-2</span></div>
+          <div class="ds-estado"><a class="ps-link is-hover" href="#botoes" tabindex="-1">Como funciona</a><span class="ps-apoio">Hover · branco</span></div>
+          <div class="ds-estado"><a class="ps-link is-focus" href="#botoes" tabindex="-1">Como funciona</a><span class="ps-apoio">Focus</span></div>
+          <div class="ds-estado"><a class="ps-link ps-link--destaque" href="#botoes">Fale com a gente</a><span class="ps-apoio">Destaque · --azul-ceu</span></div>
+          <div class="ds-estado"><a class="ps-link ps-link--destaque is-hover" href="#botoes" tabindex="-1">Fale com a gente</a><span class="ps-apoio">Destaque hover · --azul-gelo</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="acento" aria-labelledby="t-acento">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 5</p>
+        <h2 class="ps-titulo" id="t-acento">O degradê fora dos botões</h2>
+        <p class="ps-corpo">O mesmo material em chips, selos, abas, progresso, bordas e brilho. Regra: no máximo um acento forte por bloco.</p>
+      </div>
+      <div class="ds-grade ds-g3">
+        <div class="ps-card ds-estado">
+          <span class="ps-chip ps-chip--acento">Novo</span>
+          <span class="ps-apoio">Chip com --grad-acento</span>
+        </div>
+        <div class="ps-card ds-estado">
+          <div class="ds-linha" style="gap:8px">
+            <span class="ps-chip ps-chip--suave"><span class="ps-chip-ponto" aria-hidden="true"></span>Lia</span>
+            <span class="ps-selo">Em breve</span>
+            <span class="ps-chip">Téo</span>
+          </div>
+          <span class="ps-apoio">Chip suave, selo e chip neutro</span>
+        </div>
+        <div class="ps-card ps-card--destaque ds-estado">
+          <span style="font-weight:500;color:var(--text)">Borda em degradê</span>
+          <span class="ps-apoio">1px de --grad-acento, miolo --bg-elev</span>
+        </div>
+        <div class="ps-card ds-estado" style="justify-items:stretch">
+          <div class="ps-abas" role="tablist" aria-label="Exemplo de abas">
+            <button class="ps-aba" role="tab" aria-selected="true" type="button">Lia</button>
+            <button class="ps-aba" role="tab" aria-selected="false" type="button" tabindex="-1">Téo</button>
+            <button class="ps-aba" role="tab" aria-selected="false" type="button" tabindex="-1">Marca</button>
+          </div>
+          <span class="ps-apoio">Aba ativa com traço curto</span>
+        </div>
+        <div class="ps-card ds-estado" style="justify-items:stretch">
+          <div class="ds-linha" style="justify-content:space-between"><span style="font-size:14px;color:var(--text)">Montando o post</span><span class="ps-apoio">3 de 5</span></div>
+          <div class="ps-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-label="Exemplo de progresso"><span style="--valor:60%"></span></div>
+          <span class="ps-apoio">Barra fina de 4px</span>
+        </div>
+        <div class="ds-estado" style="padding:12px 0 24px">
+          <div class="ps-card ps-brilho" style="width:100%">
+            <span style="font-weight:500;color:var(--text)">Brilho difuso</span>
+            <p class="ps-apoio" style="margin-top:6px">Mancha baixa do degradê, desfocada, atrás do card.</p>
+          </div>
+          <span class="ps-apoio" style="margin-top:12px">Brilho atrás de card</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="cards" aria-labelledby="t-cards">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 6</p>
+        <h2 class="ps-titulo" id="t-cards">Card</h2>
+        <p class="ps-corpo">Fundo --bg-elev, linha de 1px e raio 24. A variante de destaque troca a linha pelo degradê.</p>
+      </div>
+      <div class="ds-grade ds-g2">
+        <div class="ps-card ds-card-txt">
+          <span class="ps-rotulo">Padrão</span>
+          <h4>A Lia cria os posts</h4>
+          <p class="ps-corpo" style="font-size:15px">Roteiro, legenda e formato pensados para parecer conversa de gente, não anúncio.</p>
+        </div>
+        <div class="ps-card ps-card--destaque ds-card-txt">
+          <span class="ps-rotulo">Destaque</span>
+          <h4>O Téo responde por você</h4>
+          <p class="ps-corpo" style="font-size:15px">Comentários e DMs respondidos no tom da sua marca.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="campo" aria-labelledby="t-campo">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 7</p>
+        <h2 class="ps-titulo" id="t-campo">Campo</h2>
+      </div>
+      <div class="ds-grade ds-g3">
+        <div><label class="ps-campo-rotulo" for="c1">Nome do app</label><input class="ps-campo" id="c1" placeholder="Ex.: Treino em Casa"><p class="ds-nota">Padrão</p></div>
+        <div><label class="ps-campo-rotulo" for="c2">Nome do app</label><input class="ps-campo is-focus" id="c2" value="Treino em Casa"><p class="ds-nota">Foco · borda --azul-ceu</p></div>
+        <div><label class="ps-campo-rotulo" for="c3">Nome do app</label><input class="ps-campo" id="c3" placeholder="Ex.: Treino em Casa" disabled><p class="ds-nota">Disabled</p></div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="chat" aria-labelledby="t-chat">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 8</p>
+        <h2 class="ps-titulo" id="t-chat">Modal de chat</h2>
+        <p class="ps-corpo">560px, fundo #121216, raio 28. Três estados parados: vazio, escrevendo e enviado. É ele que abre a hero na próxima parte.</p>
+      </div>
+      <div class="ds-chats">
+        <div>
+          <p class="ps-rotulo">Vazio</p>
+          <div class="ps-chat" role="dialog" aria-label="Chat com a Lia, vazio">
+            <div class="ps-chat-topo"><span class="ps-logo" style="--logo:28px"><img src="perseu-logo.png" alt="" data-logo></span><div><strong>Lia</strong> <span>cria os posts</span></div></div>
+            <div class="ps-chat-corpo">
+              <div class="ps-chat-vazio">
+                <p style="margin:0 0 6px;font-size:17px;font-weight:500;color:var(--text);letter-spacing:-0.01em">O que você quer postar?</p>
+                <p class="ps-apoio">Conte do seu app e de quem você quer alcançar.</p>
+              </div>
+            </div>
+            <div class="ps-chat-entrada">
+              <div class="ps-chat-texto is-vazio">Conte sobre o seu app…</div>
+              <button class="ps-btn-icone" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="ps-rotulo">Escrevendo</p>
+          <div class="ps-chat" role="dialog" aria-label="Chat com a Lia, escrevendo">
+            <div class="ps-chat-topo"><span class="ps-logo" style="--logo:28px"><img src="perseu-logo.png" alt="" data-logo></span><div><strong>Lia</strong> <span>cria os posts</span></div></div>
+            <div class="ps-chat-corpo">
+              <div class="ps-chat-vazio">
+                <p style="margin:0 0 6px;font-size:17px;font-weight:500;color:var(--text);letter-spacing:-0.01em">O que você quer postar?</p>
+                <p class="ps-apoio">Conte do seu app e de quem você quer alcançar.</p>
+              </div>
+            </div>
+            <div class="ps-chat-entrada is-focus">
+              <div class="ps-chat-texto">Meu app é de treino em casa. Quero posts para quem não tem tempo de ir à academia<span class="ps-cursor" aria-hidden="true"></span></div>
+              <button class="ps-btn-icone" type="button" aria-label="Enviar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="ps-rotulo">Enviado</p>
+          <div class="ps-chat" role="dialog" aria-label="Chat com a Lia, mensagem enviada">
+            <div class="ps-chat-topo"><span class="ps-logo" style="--logo:28px"><img src="perseu-logo.png" alt="" data-logo></span><div><strong>Lia</strong> <span>cria os posts</span></div></div>
+            <div class="ps-chat-corpo">
+              <div class="ps-bolha ps-bolha--eu">Meu app é de treino em casa. Quero posts para quem não tem tempo de ir à academia.</div>
+              <span class="ps-chat-status">Enviado</span>
+              <div class="ps-bolha ps-bolha--lia"><span class="ps-digitando" aria-label="Lia está escrevendo"><i></i><i></i><i></i></span></div>
+            </div>
+            <div class="ps-chat-entrada">
+              <div class="ps-chat-texto is-vazio">Escreva uma mensagem…</div>
+              <button class="ps-btn-icone" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="funcoes" aria-labelledby="t-funcoes">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 9</p>
+        <h2 class="ps-titulo" id="t-funcoes">Card de função</h2>
+        <p class="ps-corpo">Quadrado de 148 a 180px, raio 28, parado. Um só com borda em degradê por grupo.</p>
+      </div>
+      <div class="ds-funcoes">
+        <div class="ps-funcao ps-funcao--destaque">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3.5"/><path d="M10 7v6M7 10h6"/></svg></span>
+          <span class="ps-funcao-nome">Cria o post</span>
+        </div>
+        <div class="ps-funcao">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14.5V4.5l7-1.5v10"/><circle cx="6" cy="14.5" r="2"/><circle cx="13" cy="13" r="2"/></svg></span>
+          <span class="ps-funcao-nome">Publica no TikTok</span>
+        </div>
+        <div class="ps-funcao">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h2l1.2-2h4.6l1.2 2h2A1.5 1.5 0 0 1 17 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5z"/><circle cx="10" cy="11" r="2.75"/></svg></span>
+          <span class="ps-funcao-nome">Publica no Instagram</span>
+        </div>
+        <div class="ps-funcao">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 3.5h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-3.5 3v-3H6a2 2 0 0 1-2-2z"/><path d="M7.5 8.5h5"/></svg></span>
+          <span class="ps-funcao-nome">Responde comentários</span>
+        </div>
+        <div class="ps-funcao">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3 8.5 11.5M17 3l-5 14-3.5-5.5L3 8z"/></svg></span>
+          <span class="ps-funcao-nome">Responde DMs</span>
+        </div>
+        <div class="ps-funcao">
+          <span class="ps-funcao-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/><path d="M15.5 14v3M14 15.5h3"/></svg></span>
+          <span class="ps-funcao-nome">Mantém a sua marca</span>
+        </div>
+      </div>
+      <p class="ds-nota">Os rótulos descrevem funções do produto. O card não mostra conexão ativa com TikTok ou Instagram: essa conexão oficial ainda está sendo construída.</p>
+    </section>
+
+    <section class="ds-sec" id="navegacao" aria-labelledby="t-nav">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Componente 10</p>
+        <h2 class="ps-titulo" id="t-nav">Navegação</h2>
+        <p class="ps-corpo">Barra escura e translúcida: logo pequena, links no centro, “Entrar” secundário e o primário com degradê. No celular os links somem e ficam os dois botões.</p>
+      </div>
+      <div class="ds-palco">
+        <nav class="ps-nav" aria-label="Exemplo de navegação">
+          <a class="ps-nav-marca" href="#navegacao">
+            <span class="ps-logo" style="--logo:28px"><img src="perseu-logo.png" alt="" data-logo></span>
+            Perseu
+          </a>
+          <ul class="ps-nav-links">
+            <li><a class="ps-link" href="#navegacao">Como funciona</a></li>
+            <li><a class="ps-link" href="#navegacao">Lia e Téo</a></li>
+            <li><a class="ps-link" href="#navegacao">Ajuda</a></li>
+          </ul>
+          <div class="ps-nav-acoes">
+            <a class="ps-btn ps-btn--secundario" href="#navegacao">Entrar</a>
+            <a class="ps-btn ps-btn--primario" href="#navegacao">Começar</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <section class="ds-sec" id="movimento" aria-labelledby="t-mov">
+      <div class="ds-sec-cab">
+        <p class="ps-rotulo">Tokens</p>
+        <h2 class="ps-titulo" id="t-mov">Movimento</h2>
+        <p class="ps-corpo">Curto nos botões, macio nos cards, lento na troca de cena. Sem bounce. Com movimento reduzido ligado no sistema, tudo aparece direto no estado final.</p>
+      </div>
+      <div class="ds-grade ds-g3">
+        <div class="ps-card ds-mov" data-mov="botao">
+          <span class="ps-rotulo">Botão</span>
+          <span class="ps-apoio">--dur-botao · 160ms · ease-out</span>
+          <div class="ds-mov-pista"><span class="ds-mov-bola" style="transition:left var(--dur-botao) var(--ease-botao)"></span></div>
+        </div>
+        <div class="ps-card ds-mov" data-mov="card">
+          <span class="ps-rotulo">Entrada de card</span>
+          <span class="ps-apoio">--dur-card · 500ms · cubic-bezier(.22,1,.36,1)</span>
+          <div class="ds-mov-pista"><span class="ds-mov-bola" style="transition:left var(--dur-card) var(--ease-entrada)"></span></div>
+        </div>
+        <div class="ps-card ds-mov" data-mov="cena">
+          <span class="ps-rotulo">Troca de cena</span>
+          <span class="ps-apoio">--dur-cena · 800ms (700 a 900)</span>
+          <div class="ds-mov-pista"><span class="ds-mov-bola" style="transition:left var(--dur-cena) var(--ease-cena)"></span></div>
+        </div>
+      </div>
+      <div class="ds-grade ds-g2" style="margin-top:16px">
+        <div class="ps-card ds-estado" style="justify-items:stretch">
+          <span class="ps-rotulo">Entrada de card</span>
+          <div id="entrada-palco" class="ds-grade ds-g3" style="min-height:76px">
+            <div class="ps-card" style="padding:16px;background:var(--bg-elev-2)"><span class="ps-apoio">Post 1</span></div>
+            <div class="ps-card" style="padding:16px;background:var(--bg-elev-2)"><span class="ps-apoio">Post 2</span></div>
+            <div class="ps-card" style="padding:16px;background:var(--bg-elev-2)"><span class="ps-apoio">Post 3</span></div>
+          </div>
+        </div>
+        <div class="ps-card ds-estado" style="justify-items:stretch">
+          <span class="ps-rotulo">Troca de cena</span>
+          <div class="ds-cenas" id="cenas"><div class="ds-cena">Cena A</div><div class="ds-cena" hidden>Cena B</div></div>
+        </div>
+      </div>
+      <div class="ds-linha" style="margin-top:20px">
+        <button class="ps-btn ps-btn--secundario ps-btn--sm" type="button" id="tocar">Tocar movimentos</button>
+      </div>
+    </section>
+
+    <footer class="ds-rodape">
+      <p class="ps-apoio">Perseu · design system, parte 1. Arquivo: <code>site/landing/perseu-system.css</code></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Logo: se perseu-logo.png ainda não existe, mostra o swirl atual num card branco.
+  (function () {
+    var raiz = document.getElementById('ds');
+    document.querySelectorAll('img[data-logo]').forEach(function (img) {
+      function cair() {
+        if (img.dataset.caiu) return;
+        img.dataset.caiu = '1';
+        img.parentNode.classList.add('is-fallback');
+        raiz.classList.add('tem-fallback');
+        img.src = '../assets/perseu-simbolo-azul.png';
+      }
+      img.addEventListener('error', cair);
+      if (img.complete && img.naturalWidth === 0) cair();
+    });
+  })();
+
+  // Demonstração dos tempos de movimento.
+  (function () {
+    var botao = document.getElementById('tocar');
+    var palco = document.getElementById('entrada-palco');
+    var cenas = document.getElementById('cenas');
+    var reduz = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var ligado = false;
+
+    botao.addEventListener('click', function () {
+      ligado = !ligado;
+      document.querySelectorAll('.ds-mov').forEach(function (m) { m.classList.toggle('is-rodando', ligado); });
+
+      Array.prototype.forEach.call(palco.children, function (c, i) {
+        c.classList.remove('ps-entra');
+        void c.offsetWidth;
+        c.style.animationDelay = reduz.matches ? '0ms' : (i * 80) + 'ms';
+        c.classList.add('ps-entra');
+      });
+
+      var a = cenas.children[0], b = cenas.children[1];
+      var atual = a.hidden ? b : a, prox = a.hidden ? a : b;
+      if (reduz.matches) { atual.hidden = true; prox.hidden = false; return; }
+      prox.hidden = false;
+      prox.classList.remove('ps-cena-sai'); prox.classList.add('ps-cena-entra');
+      atual.classList.remove('ps-cena-entra'); atual.classList.add('ps-cena-sai');
+      setTimeout(function () { atual.hidden = true; atual.classList.remove('ps-cena-sai'); }, 820);
+    });
+  })();
+</script>
+</body>
+</html>

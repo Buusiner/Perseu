@@ -1,0 +1,667 @@
+/* ==========================================================================
+   Perseu · Design System
+   Tokens e componentes da nova landing escura.
+   Ainda não aplicado na home: só a página design-system.html usa este arquivo.
+   Todos os componentes têm o prefixo .ps- para não colidir com o CSS atual.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fundo e superfícies */
+  --bg: #050506;
+  --bg-elev: #0E0E11;
+  --bg-elev-2: #16161A;
+  --bg-modal: #121216;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Texto */
+  --text: #F5F6F8;
+  --text-2: #A7AAB4;
+  --text-3: #7C808C; /* só apoio: 5.2:1 sobre --bg, 4.6:1 sobre --bg-elev-2 */
+
+  /* Acento: degradê rosa-magenta / lilás amostrado do botão de referência */
+  --acento-magenta: #E65ACC;
+  --acento-magenta-2: #EA75CF;
+  --acento-lilas: #AD72F2;
+  --acento-violeta: #9D8AE5;
+  --grad-acento: linear-gradient(90deg, #E65ACC 0%, #AD72F2 48%, #EA75CF 100%);
+  --grad-acento-soft: linear-gradient(90deg,
+      rgba(230, 90, 204, 0.16) 0%,
+      rgba(173, 114, 242, 0.16) 48%,
+      rgba(234, 117, 207, 0.16) 100%);
+  --grad-acento-brilho: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%);
+  --sombra-acento: 0 10px 30px rgba(173, 114, 242, 0.28);
+  --brilho-interno: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+
+  /* Azul da marca: texto, links, foco e brilhos frios */
+  --azul-gelo: #B0E2FD;
+  --azul-ceu: #78C6FB;
+  --azul: #4E9CF6;
+  --azul-fundo: #3A7AEC;
+  --grad-logo: linear-gradient(180deg, #B0E2FD 0%, #78C6FB 35%, #4E9CF6 70%, #3A7AEC 100%);
+
+  /* Raio */
+  --r-botao: 18px;
+  --r-campo: 16px;
+  --r-chip: 999px;
+  --r-card: 24px;
+  --r-modal: 28px;
+  --r-funcao: 28px;
+
+  /* Espaço */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* Tipografia */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --t-display: 64px;
+  --t-display-lh: 1.05;
+  --t-display-ls: -0.04em;
+  --t-titulo: 40px;
+  --t-titulo-lh: 1.1;
+  --t-titulo-ls: -0.03em;
+  --t-corpo: 17px;
+  --t-corpo-lh: 1.5;
+  --t-apoio: 14px;
+  --t-apoio-lh: 1.45;
+  --t-rotulo: 12px;
+  --t-rotulo-ls: 0.12em;
+
+  /* Movimento */
+  --dur-botao: 160ms;
+  --ease-botao: ease-out;
+  --dur-card: 500ms;
+  --ease-entrada: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-cena: 800ms;     /* faixa permitida: 700ms a 900ms */
+  --dur-cena-min: 700ms;
+  --dur-cena-max: 900ms;
+  --ease-cena: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Foco */
+  --anel-foco: 0 0 0 2px var(--azul-gelo);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --t-display: 40px;
+    --t-titulo: 32px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Base (só dentro de .ps, para não vazar para outras páginas)
+   -------------------------------------------------------------------------- */
+.ps {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--t-corpo);
+  line-height: var(--t-corpo-lh);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.ps *, .ps *::before, .ps *::after { box-sizing: border-box; }
+.ps ::selection { background: rgba(173, 114, 242, 0.35); color: #fff; }
+
+/* Tipografia */
+.ps-display {
+  font-size: var(--t-display);
+  line-height: var(--t-display-lh);
+  letter-spacing: var(--t-display-ls);
+  font-weight: 500;
+  color: var(--text);
+  margin: 0;
+  text-wrap: balance;
+}
+.ps-titulo {
+  font-size: var(--t-titulo);
+  line-height: var(--t-titulo-lh);
+  letter-spacing: var(--t-titulo-ls);
+  font-weight: 500;
+  color: var(--text);
+  margin: 0;
+  text-wrap: balance;
+}
+.ps-corpo {
+  font-size: var(--t-corpo);
+  line-height: var(--t-corpo-lh);
+  font-weight: 400;
+  color: var(--text-2);
+  margin: 0;
+  text-wrap: pretty;
+}
+.ps-apoio {
+  font-size: var(--t-apoio);
+  line-height: var(--t-apoio-lh);
+  color: var(--text-3);
+  margin: 0;
+}
+.ps-rotulo {
+  font-size: var(--t-rotulo);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Logo
+   A logo oficial é uma imagem que já traz o card branco (perseu-logo.png).
+   Enquanto ela não existe, .is-fallback mostra o swirl atual num card branco.
+   -------------------------------------------------------------------------- */
+.ps-logo {
+  --logo: 40px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--logo);
+  height: var(--logo);
+  flex: none;
+  border-radius: calc(var(--logo) * 0.235);
+  overflow: hidden;
+}
+.ps-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ps-logo.is-fallback {
+  background: #fff;
+  padding: calc(var(--logo) * 0.2);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+/* --------------------------------------------------------------------------
+   4. Botões
+   -------------------------------------------------------------------------- */
+.ps-btn {
+  --h: 48px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--h);
+  padding: 0 22px;
+  border-radius: var(--r-botao);
+  border: 0;
+  font: 500 15px/1 var(--font);
+  letter-spacing: -0.005em;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-botao) var(--ease-botao),
+    box-shadow var(--dur-botao) var(--ease-botao),
+    background-color var(--dur-botao) var(--ease-botao),
+    border-color var(--dur-botao) var(--ease-botao),
+    opacity var(--dur-botao) var(--ease-botao),
+    filter var(--dur-botao) var(--ease-botao);
+}
+.ps-btn svg { width: 18px; height: 18px; flex: none; }
+.ps-btn--lg { --h: 56px; padding: 0 26px; font-size: 16px; }
+.ps-btn--sm { --h: 36px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+
+/* Primário: degradê de acento com brilho fino no topo */
+.ps-btn--primario {
+  background-image: var(--grad-acento-brilho), var(--grad-acento);
+  box-shadow: var(--brilho-interno), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 20px rgba(173, 114, 242, 0.22);
+}
+.ps-btn--primario:hover, .ps-btn--primario.is-hover {
+  transform: translateY(-1px);
+  box-shadow: var(--brilho-interno), 0 0 0 1px rgba(255, 255, 255, 0.08), var(--sombra-acento);
+  filter: saturate(1.06) brightness(1.04);
+}
+
+/* Secundário: transparente, borda forte, sem degradê */
+.ps-btn--secundario {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ps-btn--secundario:hover, .ps-btn--secundario.is-hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Estados comuns */
+.ps-btn:active, .ps-btn.is-active { transform: scale(0.98); }
+.ps-btn:focus { outline: none; }
+.ps-btn:focus-visible, .ps-btn.is-focus {
+  outline: 2px solid var(--azul-gelo);
+  outline-offset: 2px;
+}
+.ps-btn:disabled, .ps-btn[aria-disabled="true"], .ps-btn.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+.ps-btn--primario:disabled, .ps-btn--primario.is-disabled {
+  box-shadow: var(--brilho-interno);
+}
+
+/* Botão de ícone com degradê (enviar do chat) */
+.ps-btn-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  background-image: var(--grad-acento-brilho), var(--grad-acento);
+  box-shadow: var(--brilho-interno), 0 4px 14px rgba(173, 114, 242, 0.25);
+  transition: transform var(--dur-botao) var(--ease-botao), opacity var(--dur-botao) var(--ease-botao), box-shadow var(--dur-botao) var(--ease-botao);
+}
+.ps-btn-icone svg { width: 18px; height: 18px; }
+.ps-btn-icone:hover { transform: translateY(-1px); box-shadow: var(--brilho-interno), var(--sombra-acento); }
+.ps-btn-icone:active { transform: scale(0.96); }
+.ps-btn-icone:focus { outline: none; }
+.ps-btn-icone:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: 2px; }
+.ps-btn-icone:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: var(--brilho-interno); }
+
+/* --------------------------------------------------------------------------
+   5. Links
+   -------------------------------------------------------------------------- */
+.ps-link {
+  color: var(--text-2);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color var(--dur-botao) var(--ease-botao);
+}
+.ps-link:hover, .ps-link.is-hover { color: #fff; }
+.ps-link--destaque { color: var(--azul-ceu); }
+.ps-link--destaque:hover, .ps-link--destaque.is-hover { color: var(--azul-gelo); }
+.ps-link:focus { outline: none; }
+.ps-link:focus-visible, .ps-link.is-focus { outline: 2px solid var(--azul-gelo); outline-offset: 3px; }
+
+/* --------------------------------------------------------------------------
+   6. Degradê fora dos botões
+   -------------------------------------------------------------------------- */
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-chip);
+  font: 500 13px/1 var(--font);
+  color: var(--text);
+  background: var(--bg-elev-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
+}
+.ps-chip svg { width: 14px; height: 14px; }
+.ps-chip--acento {
+  color: #fff;
+  background-image: var(--grad-acento-brilho), var(--grad-acento);
+  box-shadow: var(--brilho-interno);
+}
+.ps-chip--suave {
+  color: #F4E6FB;
+  background-image: var(--grad-acento-soft);
+  box-shadow: inset 0 0 0 1px rgba(196, 128, 236, 0.22);
+}
+.ps-chip-ponto {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--grad-acento);
+}
+
+/* Selo pequeno em maiúsculas */
+.ps-selo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font: 600 11px/1 var(--font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #F4E6FB;
+  background-image: var(--grad-acento-soft);
+  box-shadow: inset 0 0 0 1px rgba(196, 128, 236, 0.22);
+}
+
+/* Abas: ativa com traço curto em degradê */
+.ps-abas {
+  display: flex;
+  gap: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.ps-aba {
+  position: relative;
+  padding: 10px 14px 14px;
+  border: 0;
+  background: none;
+  font: 500 14px/1 var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  transition: color var(--dur-botao) var(--ease-botao);
+}
+.ps-aba:hover { color: var(--text); }
+.ps-aba:focus { outline: none; }
+.ps-aba:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: -2px; }
+.ps-aba[aria-selected="true"] { color: var(--text); }
+.ps-aba[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 20px;
+  height: 2px;
+  margin-left: -10px;
+  border-radius: 2px;
+  background: var(--grad-acento);
+}
+
+/* Barra de progresso fina */
+.ps-progresso {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.ps-progresso > span {
+  display: block;
+  height: 100%;
+  width: var(--valor, 40%);
+  border-radius: inherit;
+  background: var(--grad-acento);
+  transition: width var(--dur-card) var(--ease-entrada);
+}
+
+/* Brilho difuso baixo atrás de um card */
+.ps-brilho { position: relative; isolation: isolate; }
+.ps-brilho::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -18px;
+  height: 60%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--grad-acento);
+  filter: blur(36px);
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Cards
+   -------------------------------------------------------------------------- */
+.ps-card {
+  position: relative;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--s-5);
+}
+/* Destaque: borda em degradê de 1px com miolo escuro */
+.ps-card--destaque {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
+    var(--grad-acento) border-box;
+}
+
+/* Entrada de card */
+@keyframes ps-entrada {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.ps-entra { animation: ps-entrada var(--dur-card) var(--ease-entrada) both; }
+
+/* Troca de cena (crossfade suave, sem bounce) */
+@keyframes ps-cena-sai {
+  to { opacity: 0; transform: scale(0.985); filter: blur(4px); }
+}
+@keyframes ps-cena-entra {
+  from { opacity: 0; transform: scale(1.015); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.ps-cena-sai   { animation: ps-cena-sai var(--dur-cena) var(--ease-cena) both; }
+.ps-cena-entra { animation: ps-cena-entra var(--dur-cena) var(--ease-cena) both; }
+
+/* --------------------------------------------------------------------------
+   8. Campo
+   -------------------------------------------------------------------------- */
+.ps-campo {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--r-campo);
+  border: 1px solid var(--line);
+  background: var(--bg-elev-2);
+  color: var(--text);
+  font: 400 15px/1 var(--font);
+  transition: border-color var(--dur-botao) var(--ease-botao), box-shadow var(--dur-botao) var(--ease-botao);
+}
+.ps-campo::placeholder { color: var(--text-3); }
+.ps-campo:hover { border-color: var(--line-strong); }
+.ps-campo:focus, .ps-campo.is-focus {
+  outline: none;
+  border-color: var(--azul-ceu);
+  box-shadow: 0 0 0 3px rgba(120, 198, 251, 0.14);
+}
+.ps-campo:disabled { opacity: 0.4; cursor: not-allowed; }
+.ps-campo-rotulo {
+  display: block;
+  margin-bottom: var(--s-2);
+  font: 500 14px/1.2 var(--font);
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   9. Modal de chat
+   -------------------------------------------------------------------------- */
+.ps-chat {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-modal);
+  border-radius: var(--r-modal);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.ps-chat-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ps-chat-topo strong { font-weight: 500; font-size: 15px; color: var(--text); }
+.ps-chat-topo span { font-size: 13px; color: var(--text-3); }
+.ps-chat-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 180px;
+  padding: 20px;
+}
+.ps-chat-vazio {
+  margin: auto 0;
+  text-align: center;
+}
+.ps-bolha {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ps-bolha--eu {
+  align-self: flex-end;
+  color: var(--text);
+  background: var(--bg-elev-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  border-bottom-right-radius: 6px;
+}
+.ps-bolha--lia {
+  align-self: flex-start;
+  color: var(--text-2);
+  background: transparent;
+  padding-left: 0;
+}
+.ps-chat-status { align-self: flex-end; font-size: 12px; color: var(--text-3); margin-top: -4px; }
+.ps-chat-entrada {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+  margin: 0 12px 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 20px;
+  background: var(--bg-elev-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--dur-botao) var(--ease-botao);
+}
+.ps-chat-entrada.is-focus { box-shadow: inset 0 0 0 1px rgba(120, 198, 251, 0.55); }
+.ps-chat-texto {
+  flex: 1;
+  min-height: 36px;
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.ps-chat-texto.is-vazio { color: var(--text-3); }
+.ps-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  border-radius: 1px;
+  background: var(--azul-ceu);
+}
+.ps-digitando { display: inline-flex; gap: 4px; align-items: center; }
+.ps-digitando i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+
+/* --------------------------------------------------------------------------
+   10. Card quadrado de função
+   -------------------------------------------------------------------------- */
+.ps-funcao {
+  --lado: 164px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: var(--lado);
+  height: var(--lado);
+  padding: 18px;
+  border-radius: var(--r-funcao);
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.ps-funcao-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--bg-elev-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--azul-gelo);
+}
+.ps-funcao-icone svg { width: 20px; height: 20px; }
+.ps-funcao-nome {
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.ps-funcao--destaque {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
+    var(--grad-acento) border-box;
+}
+
+/* --------------------------------------------------------------------------
+   11. Navegação
+   -------------------------------------------------------------------------- */
+.ps-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  height: 64px;
+  padding: 0 12px 0 16px;
+  border-radius: 20px;
+  background: rgba(14, 14, 17, 0.72);
+  box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.ps-nav-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  border-radius: 10px;
+}
+.ps-nav-marca:focus { outline: none; }
+.ps-nav-marca:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: 3px; }
+.ps-nav-links {
+  display: flex;
+  gap: var(--s-5);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ps-nav-acoes { display: flex; gap: var(--s-2); margin-left: auto; }
+.ps-nav-links + .ps-nav-acoes { margin-left: 0; }
+@media (max-width: 720px) {
+  .ps-nav { gap: var(--s-3); height: 56px; padding: 0 8px 0 12px; }
+  .ps-nav-links { display: none; }
+  .ps-nav-links + .ps-nav-acoes { margin-left: auto; }
+  .ps-nav .ps-btn { --h: 38px; padding: 0 14px; font-size: 14px; border-radius: 13px; }
+}
+
+/* --------------------------------------------------------------------------
+   12. Movimento reduzido: mostra o estado final, sem transição
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-botao: 0ms;
+    --dur-card: 0ms;
+    --dur-cena: 0ms;
+  }
+  .ps-entra, .ps-cena-entra { animation: none; opacity: 1; transform: none; filter: none; }
+  .ps-cena-sai { animation: none; opacity: 0; }
+  .ps-btn:hover, .ps-btn.is-hover, .ps-btn-icone:hover { transform: none; }
+}
