@@ -1,69 +1,65 @@
-// Sequência da hero: pedido digitado, a barra se condensa na logo e as janelas entram em órbita 3D.
-// Um relógio só, que anda apenas com a hero visível, liga as cenas e move os cards a cada quadro.
+// Sequência da hero: o pedido é digitado no chat, o quadro de agendamento sobe e cada conta
+// passa de "Agendando" para "Agendado". Um relógio só, que anda apenas com a hero visível, conduz tudo.
 
 const hero = document.querySelector('.hero');
 const palco = hero.querySelector('.hero-palco');
-const pedido = hero.querySelector('.hero-pedido');
+const chat = hero.querySelector('.hero-chat');
 const digitado = hero.querySelector('.hero-digitado');
 const enviar = hero.querySelector('.hero-enviar');
-const logo = hero.querySelector('.hero-logo');
-const cards = [...hero.querySelectorAll('.hero-card')];
+const autor = hero.querySelector('.hero-autor');
+const fila = hero.querySelector('.hero-lista-fila');
+const feito = hero.querySelector('.hero-lista-feito');
+const [contaFila, contaFeito] = hero.querySelectorAll('.hero-conta');
+const nomeFila = hero.querySelector('.hero-coluna-nome');
+const posts = [...hero.querySelectorAll('.hero-post')];
 const botaoPausar = hero.querySelector('.hero-pausar');
 const botaoRever = hero.querySelector('.hero-rever');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const telaEstreita = matchMedia('(max-width: 720px)');
 
-const PEDIDO = 'Cria um post para o meu app e publica no TikTok e no Instagram';
-const PAUSA_NA_LETRA = PEDIDO.indexOf(' e publica');
+const PEDIDO = 'Posta esse vídeo amanhã às 19h nas minhas 5 contas';
+const PAUSA_NA_LETRA = PEDIDO.indexOf(' nas');
+const LARGURA_QUADRO = 1060;
 
-// Instante em que cada letra aparece: ritmo humano, um pouco mais lento nos espaços e antes de "e publica"
+// Instante em que cada letra aparece: ritmo humano, um pouco mais lento nos espaços e antes de "nas"
 const tempos = [];
-let instante = 800;
+let instante = 900;
 for (let i = 0; i < PEDIDO.length; i++) {
-  instante += 36 + ((i * 37) % 15) + (PEDIDO[i] === ' ' ? 18 : 0) + (i === PAUSA_NA_LETRA ? 180 : 0);
+  instante += 38 + ((i * 37) % 17) + (PEDIDO[i] === ' ' ? 22 : 0) + (i === PAUSA_NA_LETRA ? 220 : 0);
   tempos.push(instante);
 }
 const FIM_DIGITACAO = instante;
 
-const INICIO_VOO = FIM_DIGITACAO + 1150;
-const DURACAO_VOO = 1100;
-const INTERVALO_VOO = 95;
-const FIM = INICIO_VOO + INTERVALO_VOO * (cards.length - 1) + DURACAO_VOO;
-const PULSO = FIM_DIGITACAO + 200;
-const TEMPO_FOCO = 2600;
-const UMA_VOLTA = 60000;
-const ANGULO_INICIAL = (-5 * Math.PI) / 6;
+const MIRA = FIM_DIGITACAO + 250;
+const CLIQUE = FIM_DIGITACAO + 900;
+const ENVIO = CLIQUE + 200;
+const QUADRO = ENVIO + 80;
+const LISTA = QUADRO + 380;
+const ENTRADA = 90;
+const PRIMEIRO_AGENDA = LISTA + 1300;
+const INTERVALO_AGENDA = 480;
+const DURACAO_VOO = 720;
+const FIM = PRIMEIRO_AGENDA + INTERVALO_AGENDA * (posts.length - 1) + DURACAO_VOO;
 
 const CENAS = [
   [100, 'is-texto'],
-  [300, 'is-pedido'],
-  [FIM_DIGITACAO + 420, 'is-enviado'],
-  [FIM_DIGITACAO + 640, 'is-condensa'],
-  [FIM_DIGITACAO + 960, 'is-logo'],
+  [300, 'is-chat'],
+  [MIRA, 'is-mira'],
+  [ENVIO, 'is-enviado'],
+  [QUADRO, 'is-quadro'],
+  [LISTA, 'is-lista'],
   [FIM, 'is-final'],
 ];
 
-// Elipse da órbita em px, antes da escala --k (que vai até maximo): rx e ry no plano da tela, rz na profundidade, cy sobe o anel.
-// As janelas inclinam conforme o lado em que estão (inclinaY, inclinaX, inclinaZ, em graus).
-const ORBITAS = {
-  larga: {
-    largura: 600, altura: 400, maximo: 1.3, rx: 223, ry: 122, cy: -35, rz: 116,
-    inclinaY: 24, inclinaX: 16, inclinaZ: 6, escala: 0.62, foco: 0.26, avanca: 40,
-  },
-  estreita: {
-    largura: 440, altura: 400, maximo: 1, rx: 155, ry: 118, cy: -20, rz: 90,
-    inclinaY: 20, inclinaX: 14, inclinaZ: 5, escala: 0.62, foco: 0.18, avanca: 30,
-  },
-};
-
-let orbita = ORBITAS.larga;
 let relogio = 0;
 let ultimoQuadro = null;
 let quadro = 0;
 let letras = 0;
-let pulsou = false;
-let focoAtual = -1;
-const focos = cards.map(() => 0);
+let clicou = false;
+let agendados = 0;
+let k = 1;
+let estreito = telaEstreita.matches;
+const voos = new Map();
 let naTela = true;
 let pausaPedida = false;
 
@@ -76,66 +72,87 @@ function passo(agora) {
   const dt = ultimoQuadro === null ? 0 : Math.min(agora - ultimoQuadro, 64);
   ultimoQuadro = agora;
   relogio += dt;
-  avancar(dt);
+  avancar();
   if (rodando()) quadro = requestAnimationFrame(passo);
 }
 
-function avancar(dt) {
+function escrever(elemento, texto) {
+  if (elemento.textContent !== texto) elemento.textContent = texto;
+}
+
+function avancar() {
   while (letras < PEDIDO.length && relogio >= tempos[letras]) letras++;
-  if (digitado.textContent.length !== letras) {
-    digitado.textContent = PEDIDO.slice(0, letras);
-    pedido.classList.toggle('tem-texto', letras > 0);
-  }
+  escrever(digitado, PEDIDO.slice(0, letras));
+  chat.classList.toggle('tem-texto', letras > 0);
 
   for (const [inicio, classe] of CENAS) hero.classList.toggle(classe, relogio >= inicio);
 
-  if (!pulsou && relogio >= PULSO) {
-    pulsou = true;
-    enviar.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(0.9)' }, { transform: 'scale(1)' }],
-      { duration: 160, easing: 'ease-out' },
-    );
+  if (!clicou && relogio >= CLIQUE) {
+    clicou = true;
+    const aperto = { duration: 160, easing: 'ease-out' };
+    enviar.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.88)' }, { transform: 'scale(1)' }], aperto);
+    autor.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.85)' }, { transform: 'scale(1)' }], aperto);
   }
 
-  atualizarFoco();
-  desenharCards(dt);
+  while (agendados < posts.length && relogio >= PRIMEIRO_AGENDA + agendados * INTERVALO_AGENDA) {
+    agendar(posts[agendados]);
+    agendados++;
+  }
+
+  const entraram = relogio < LISTA ? 0 : Math.min(Math.floor((relogio - LISTA) / ENTRADA) + 1, posts.length);
+  escrever(contaFila, String(estreito ? entraram : entraram - agendados));
+  escrever(contaFeito, String(agendados));
+  escrever(nomeFila, estreito && relogio >= FIM ? 'Agendado' : 'Agendando');
+
+  desenharVoos();
 }
 
-// Depois da entrada, uma janela por vez cresce, ganha a borda de acento e roda a sua micro-animação
-function atualizarFoco() {
-  const indice = relogio < FIM ? -1 : Math.floor((relogio - FIM) / TEMPO_FOCO) % cards.length;
-  if (indice === focoAtual) return;
-  focoAtual = indice;
-  cards.forEach((card, i) => card.classList.toggle('is-foco', i === indice));
+// FLIP: mede onde cada card está, muda o card de coluna e anima de onde ele estava até o lugar novo
+function agendar(post) {
+  post.classList.add('is-feito');
+  if (estreito) return;
+
+  const antes = new Map(posts.map((p) => [p, p.getBoundingClientRect()]));
+  feito.append(post);
+  for (const p of posts) p.style.transform = '';
+  for (const p of posts) {
+    const a = antes.get(p);
+    const b = p.getBoundingClientRect();
+    const dx = (a.left - b.left) / k;
+    const dy = (a.top - b.top) / k;
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) voos.set(p, { dx, dy, inicio: relogio, sobe: p === post });
+  }
 }
 
-function desenharCards(dt) {
-  if (relogio < INICIO_VOO) return;
-  const parado = movimentoReduzido.matches;
-  const giro = parado ? 0 : ((relogio - INICIO_VOO) / UMA_VOLTA) * Math.PI * 2;
-  const aproxima = 1 - Math.exp(-dt / 220);
+function desenharVoos() {
+  for (const [post, voo] of voos) {
+    const t = Math.min(Math.max((relogio - voo.inicio) / DURACAO_VOO, 0), 1);
+    if (t >= 1) {
+      post.style.transform = '';
+      post.classList.remove('is-voando');
+      voos.delete(post);
+      continue;
+    }
+    const resto = (1 - t) ** 4;
+    const escala = voo.sobe ? 1 + 0.03 * Math.sin(Math.PI * t) : 1;
+    post.classList.toggle('is-voando', voo.sobe);
+    post.style.transform =
+      `translate(${(voo.dx * resto).toFixed(1)}px, ${(voo.dy * resto).toFixed(1)}px) scale(${escala.toFixed(3)})`;
+  }
+}
 
-  cards.forEach((card, i) => {
-    const progresso = Math.min(Math.max((relogio - INICIO_VOO - i * INTERVALO_VOO) / DURACAO_VOO, 0), 1);
-    const voo = 1 - (1 - progresso) ** 4;
-    focos[i] += ((i === focoAtual ? 1 : 0) - focos[i]) * aproxima;
+function pararVoos() {
+  voos.clear();
+  for (const p of posts) {
+    p.style.transform = '';
+    p.classList.remove('is-voando');
+  }
+}
 
-    const angulo = ANGULO_INICIAL + giro + (i * Math.PI) / 3;
-    const cos = Math.cos(angulo);
-    const sen = Math.sin(angulo);
-    const flutua = parado ? 0 : Math.sin(relogio / (900 + i * 137)) * 3;
-
-    const x = orbita.rx * cos * voo;
-    const y = (orbita.cy + orbita.ry * sen + flutua) * voo;
-    const z = (orbita.rz * sen + orbita.avanca * focos[i]) * voo - 200 * (1 - voo);
-    const escala = (orbita.escala + orbita.foco * focos[i]) * (0.35 + 0.65 * voo);
-
-    card.style.transform =
-      `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
-      `rotateY(${(-orbita.inclinaY * cos).toFixed(2)}deg) rotateX(${(orbita.inclinaX * sen).toFixed(2)}deg) ` +
-      `rotateZ(${(-orbita.inclinaZ * cos).toFixed(2)}deg) scale(${escala.toFixed(3)})`;
-    card.style.opacity = Math.min(progresso * 2.5, 1).toFixed(3);
-  });
+// Põe cada card na coluna do seu estado, na ordem das contas
+function arrumar() {
+  pararVoos();
+  for (const p of posts) (p.classList.contains('is-feito') && !estreito ? feito : fila).append(p);
 }
 
 function semTransicao(mudar) {
@@ -149,8 +166,9 @@ function concluir() {
   if (relogio >= FIM) return;
   semTransicao(() => {
     relogio = FIM;
-    pulsou = true;
-    avancar(0);
+    clicou = true;
+    avancar();
+    pararVoos();
   });
 }
 
@@ -158,16 +176,11 @@ function reiniciar() {
   semTransicao(() => {
     relogio = 0;
     letras = 0;
-    pulsou = false;
-    focoAtual = -1;
-    focos.fill(0);
-    digitado.textContent = '';
-    pedido.classList.remove('tem-texto');
-    cards.forEach((card) => {
-      card.style.opacity = '0';
-      card.classList.remove('is-foco');
-    });
-    avancar(0);
+    clicou = false;
+    agendados = 0;
+    for (const p of posts) p.classList.remove('is-feito');
+    arrumar();
+    avancar();
   });
   pausaPedida = false;
   botaoPausar.setAttribute('aria-pressed', 'false');
@@ -187,12 +200,17 @@ function atualizarPausa() {
 }
 
 function medir() {
-  orbita = telaEstreita.matches ? ORBITAS.estreita : ORBITAS.larga;
-  const k = Math.min(palco.clientWidth / orbita.largura, palco.clientHeight / orbita.altura, orbita.maximo);
-  const inicioLogo = pedido.offsetHeight / (logo.offsetWidth * k);
+  if (estreito !== telaEstreita.matches) {
+    estreito = telaEstreita.matches;
+    arrumar();
+    avancar();
+  }
+  k = estreito ? 1 : Math.min(palco.clientWidth / LARGURA_QUADRO, 1);
   hero.style.setProperty('--k', k.toFixed(3));
-  hero.style.setProperty('--logo-inicio', inicioLogo.toFixed(3));
-  if (!rodando()) desenharCards(0);
+  const alvoX = enviar.offsetLeft + enviar.offsetWidth * 0.55;
+  const alvoY = enviar.offsetTop + enviar.offsetHeight * 0.55;
+  hero.style.setProperty('--mira-x', `${(alvoX - autor.offsetLeft).toFixed(1)}px`);
+  hero.style.setProperty('--mira-y', `${(alvoY - autor.offsetTop).toFixed(1)}px`);
 }
 
 let medindo = 0;
@@ -226,6 +244,6 @@ movimentoReduzido.addEventListener('change', () => {
 });
 
 medir();
-avancar(0);
+avancar();
 if (movimentoReduzido.matches) concluir();
 atualizarPausa();
