@@ -1,0 +1,468 @@
+/* Hero animada da landing. Usa só os tokens de perseu-system.css.
+   A sequência é dirigida por hero.js, que liga as classes de cena no .hero:
+   is-chat → is-enviado → is-morph → is-cards → is-texto → is-final. */
+
+html { color-scheme: dark; background: var(--bg); }
+.hero-pagina { margin: 0; }
+
+.hero-pular {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+  z-index: 10;
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-elev-2);
+  color: var(--text);
+  transform: translateY(-200%);
+}
+.hero-pular:focus-visible { transform: none; }
+
+.hero {
+  --logo-s: 184px;
+  --card-s: 156px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-7);
+  min-height: max(100svh, 720px);
+  padding: 112px var(--s-6) var(--s-7);
+  overflow: hidden;
+}
+
+.hero.sem-transicao,
+.hero.sem-transicao * { transition: none !important; }
+
+.hero.is-pausado *,
+.hero.is-pausado *::before,
+.hero.is-pausado *::after { animation-play-state: paused !important; }
+
+/* Navegação por cima da hero */
+.hero-topo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--s-6) 0;
+}
+.hero-topo .ps-nav { max-width: 1120px; margin: 0 auto; }
+
+/* --------------------------------------------------------------------------
+   Palco: centralizado na tela durante a introdução, sobe quando o texto entra
+   -------------------------------------------------------------------------- */
+.hero-palco {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  height: 360px;
+  transform: translateY(var(--desce, 0px));
+  transition: transform var(--dur-cena) var(--ease-cena);
+}
+.hero.is-texto .hero-palco { transform: none; }
+
+.hero-orbita {
+  position: absolute;
+  left: 50%;
+  top: var(--origem-y, 50%);
+  width: 0;
+  height: 0;
+  transform: scale(var(--k, 1));
+}
+
+/* --------------------------------------------------------------------------
+   Cena 1: o pedido
+   -------------------------------------------------------------------------- */
+.hero-chat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(560px, calc(100vw - 2 * var(--s-4)));
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  background: var(--bg-modal);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-modal);
+  box-shadow: inset 0 1px 0 var(--line);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(12px);
+  transition:
+    opacity var(--dur-card) var(--ease-entrada),
+    transform var(--dur-card) var(--ease-entrada);
+}
+.hero.is-chat .hero-chat {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.hero-chat > * { transition: opacity 200ms ease-out; }
+
+.hero-chat-topo {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-apoio);
+  line-height: var(--t-apoio-lh);
+  color: var(--text-3);
+}
+
+.hero-chat-texto {
+  margin: 0;
+  min-height: calc(2 * 1.4em);
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  transition:
+    opacity 350ms ease-out,
+    transform 350ms ease-out;
+}
+.hero-chat .ps-cursor { animation: hero-pisca 1.1s ease-in-out infinite; }
+
+.hero-chat-base {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s-4);
+}
+.hero-enviar {
+  opacity: 0.4;
+  transition: opacity var(--dur-botao) var(--ease-botao);
+}
+.hero-chat.tem-texto .hero-enviar { opacity: 1; }
+
+/* Enviado: o texto sobe e some */
+.hero.is-enviado .hero-chat-texto {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+/* --------------------------------------------------------------------------
+   Cena 2: o modal encolhe no lugar da logo
+   -------------------------------------------------------------------------- */
+.hero.is-morph .hero-chat {
+  opacity: 0;
+  transform:
+    translate(-50%, -50%)
+    translateY(var(--morph-dy, 0px))
+    scale(var(--sx, 0.33), var(--sy, 1));
+  transition:
+    transform var(--dur-cena) var(--ease-cena),
+    opacity 450ms ease-out 380ms;
+}
+.hero.is-morph .hero-chat > * { opacity: 0; }
+
+/* --------------------------------------------------------------------------
+   Cena 3: a logo
+   -------------------------------------------------------------------------- */
+.hero-brilho {
+  position: absolute;
+  left: -220px;
+  top: -220px;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--azul-ceu), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1200ms var(--ease-cena) 400ms;
+}
+.hero.is-morph .hero-brilho { opacity: 0.16; }
+
+.hero-logo {
+  position: absolute;
+  left: calc(var(--logo-s) / -2);
+  top: calc(var(--logo-s) / -2);
+  z-index: 2;
+  width: var(--logo-s);
+  height: var(--logo-s);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 700ms var(--ease-cena) 250ms,
+    transform var(--dur-cena) var(--ease-cena) 250ms;
+}
+.hero.is-morph .hero-logo {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-logo-respira { position: relative; width: 100%; height: 100%; }
+.hero-logo-respira img { display: block; width: 100%; height: 100%; }
+
+/* Reflexo frio que passa pelo card, recortado pelo formato da logo */
+.hero-logo-reflexo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: url("perseu-logo.png") center / 100% 100% no-repeat;
+  mask: url("perseu-logo.png") center / 100% 100% no-repeat;
+}
+.hero-logo-reflexo i {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--azul-gelo), transparent);
+  opacity: 0.5;
+  transform: translateX(-130%) rotate(14deg);
+}
+
+.hero.is-final .hero-logo-respira { animation: hero-respira 7s ease-in-out infinite alternate; }
+.hero.is-final .hero-logo-reflexo i { animation: hero-reflexo 6s var(--ease-cena) 600ms infinite; }
+
+/* --------------------------------------------------------------------------
+   Cena 3: os cards de função e as linhas
+   -------------------------------------------------------------------------- */
+.hero-funcoes { margin: 0; padding: 0; list-style: none; }
+
+.hero-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  transition:
+    opacity var(--dur-card) var(--ease-entrada),
+    transform var(--dur-card) var(--ease-entrada);
+  transition-delay: calc(var(--i) * 110ms);
+}
+.hero.is-cards .hero-card {
+  opacity: 1;
+  transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px));
+}
+
+.hero-card .ps-funcao { --lado: var(--card-s); padding: var(--s-4); }
+.hero.is-final .hero-card .ps-funcao {
+  animation: hero-flutua var(--f) ease-in-out calc(var(--i) * -0.9s) infinite alternate;
+}
+
+.hero-linha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: var(--len, 0px);
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a, 0rad)) scaleX(0);
+  transition:
+    transform 450ms var(--ease-entrada) calc(var(--i) * 110ms),
+    opacity 900ms ease-out calc(var(--i) * 110ms + 600ms);
+}
+.hero.is-cards .hero-linha {
+  opacity: 0.4;
+  transform: rotate(var(--a, 0rad)) scaleX(1);
+}
+
+/* Micro-animações dos cards: o estado sem animação já é o final */
+.hero-mini { display: block; width: 84px; height: 56px; overflow: visible; }
+.hero-mini * { transform-box: fill-box; transform-origin: center; }
+
+.m-moldura { fill: var(--bg-elev-2); stroke: var(--line-strong); stroke-width: 1; }
+.m-img { fill: var(--azul); fill-opacity: 0.35; }
+.m-linha { fill: var(--text-3); }
+.m-linha-clara { fill: var(--azul-gelo); fill-opacity: 0.75; }
+.m-claro { fill: var(--text-2); }
+.m-escuro { fill: var(--text-3); }
+.m-azul { fill: none; stroke: var(--azul-ceu); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-ok-fundo { fill: var(--azul-fundo); fill-opacity: 0.25; }
+.m-balao { fill: var(--azul-fundo); fill-opacity: 0.35; }
+.m-fio { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; }
+.m-aa { fill: var(--text); font: 500 26px/1 var(--font); letter-spacing: -0.03em; }
+.m-cor-1 { fill: var(--azul); }
+.m-cor-2 { fill: var(--acento-lilas); }
+.m-cor-3 { fill: var(--acento-magenta); }
+.m-seta { opacity: 0; }
+
+.hero.is-cards .mini-post .m-img { animation: hero-post-img 6s ease-out 1.4s infinite; }
+.hero.is-cards .mini-post .m-linha { transform-origin: left center; animation: hero-post-linha 6s ease-out 1.4s infinite; }
+.hero.is-cards .mini-post .m-linha + .m-linha { animation-name: hero-post-linha-2; }
+
+.hero.is-cards .mini-publica .m-seta { animation: hero-pub-seta 6.4s ease-in-out 1.6s infinite; }
+.hero.is-cards .mini-publica .m-ok { animation: hero-pub-ok 6.4s ease-out 1.6s infinite; }
+.hero.is-cards .mini-publica--foto .m-seta,
+.hero.is-cards .mini-publica--foto .m-ok { animation-delay: 2.8s; }
+
+.hero.is-cards .m-com-1 { animation: hero-com-1 6s ease-out 1.8s infinite; }
+.hero.is-cards .m-com-2 { animation: hero-com-2 6s ease-out 1.8s infinite; }
+
+.hero.is-cards .m-dm-a { animation: hero-dm-a 5s ease-in-out 1.9s infinite; }
+.hero.is-cards .m-dm-b { animation: hero-dm-b 5s ease-in-out 1.9s infinite; }
+
+.hero.is-cards .m-cor { animation: hero-marca 4.8s ease-in-out 2s infinite; }
+.hero.is-cards .m-cor-2 { animation-delay: 2.3s; }
+.hero.is-cards .m-cor-3 { animation-delay: 2.6s; }
+
+/* --------------------------------------------------------------------------
+   Cena 4: o texto
+   -------------------------------------------------------------------------- */
+.hero-texto {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  max-width: 1080px;
+  text-align: center;
+}
+.hero-texto .ps-corpo { max-width: 34em; }
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.hero-entra {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-card) var(--ease-entrada),
+    transform var(--dur-card) var(--ease-entrada);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.hero.is-texto .hero-entra { opacity: 1; transform: none; }
+
+/* Pausar e Rever */
+.hero-controles {
+  position: absolute;
+  right: var(--s-5);
+  bottom: var(--s-5);
+  z-index: 3;
+  display: flex;
+  gap: var(--s-2);
+}
+.hero-controles .ps-btn { color: var(--text-2); }
+.hero-controles .ps-btn:hover,
+.hero-pausar[aria-pressed="true"] { color: var(--text); }
+.hero-pausar[aria-pressed="true"] { background: var(--bg-elev-2); }
+.hero-controles svg { width: 16px; height: 16px; }
+
+.hero-rever {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-card) ease-out,
+    visibility 0s linear var(--dur-card),
+    color var(--dur-botao) var(--ease-botao);
+}
+.hero.is-final .hero-rever {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* --------------------------------------------------------------------------
+   Animações contínuas
+   -------------------------------------------------------------------------- */
+@keyframes hero-pisca {
+  0%, 45% { opacity: 1; }
+  60%, 90% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+@keyframes hero-respira {
+  from { transform: scale(1); }
+  to { transform: scale(1.02); }
+}
+@keyframes hero-reflexo {
+  0% { transform: translateX(-130%) rotate(14deg); }
+  30%, 100% { transform: translateX(290%) rotate(14deg); }
+}
+@keyframes hero-flutua {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+@keyframes hero-post-img {
+  0%, 8% { opacity: 0; transform: scale(0.9); }
+  18%, 86% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hero-post-linha {
+  0%, 22% { opacity: 1; transform: scaleX(0); }
+  34%, 86% { opacity: 1; transform: scaleX(1); }
+  96%, 100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes hero-post-linha-2 {
+  0%, 34% { opacity: 1; transform: scaleX(0); }
+  46%, 86% { opacity: 1; transform: scaleX(1); }
+  96%, 100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes hero-pub-seta {
+  0% { opacity: 0; transform: translateY(6px); }
+  12% { opacity: 1; transform: translateY(2px); }
+  38% { opacity: 1; transform: translateY(-3px); }
+  50%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes hero-pub-ok {
+  0%, 48% { opacity: 0; transform: scale(0.6); }
+  60%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes hero-com-1 {
+  0%, 4% { opacity: 0; transform: translateY(4px); }
+  16%, 88% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hero-com-2 {
+  0%, 36% { opacity: 0; transform: translateX(6px); }
+  50%, 88% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hero-dm-a {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+@keyframes hero-dm-b {
+  0%, 40% { opacity: 0.3; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+@keyframes hero-marca {
+  0%, 30%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .hero {
+    --logo-s: 120px;
+    --card-s: 106px;
+    gap: var(--s-6);
+    min-height: 100svh;
+    padding: 88px var(--s-4) var(--s-7);
+  }
+  .hero-topo { padding: calc(var(--s-3) + env(safe-area-inset-top, 0px)) var(--s-4) 0; }
+  .hero-palco { height: 372px; }
+
+  .hero-chat-texto { min-height: calc(3 * 1.4em); font-size: var(--t-corpo); }
+
+  .hero-card .ps-funcao { padding: var(--s-3); }
+  .hero-card .ps-funcao-nome { font-size: 12.5px; line-height: 1.2; }
+  .hero-mini { width: 57px; height: 38px; }
+  .hero-brilho { left: -160px; top: -160px; width: 320px; height: 320px; }
+
+  .hero-acoes { flex-direction: column; align-self: stretch; }
+  .hero-acoes .ps-btn { width: 100%; }
+
+  .hero-controles { right: var(--s-4); bottom: var(--s-4); }
+}
+
+/* Movimento reduzido: a cena final aparece parada */
+@media (prefers-reduced-motion: reduce) {
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-controles { display: none; }
+}
