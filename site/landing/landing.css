@@ -52,7 +52,7 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 }
 .lp-topo .ps-nav { gap: 12px; }
 .lp-marca { gap: var(--s-2); margin-right: auto; font-size: 18px; font-weight: 400; letter-spacing: -0.02em; }
-.lp-simbolo { width: 22px; height: 22px; }
+.lp-simbolo { width: 32px; height: 32px; }
 .lp-topo .ps-nav-links { gap: var(--s-5); margin: 0; }
 .lp-topo .ps-nav-links .ps-link { color: var(--text-2); }
 .lp-topo .ps-nav-links .ps-link:hover { color: var(--text-forte); }
