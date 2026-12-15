@@ -447,7 +447,8 @@
     padding: var(--s-7) 0 var(--s-8);
   }
   .hero-texto .ps-display { margin-top: var(--s-4); }
-  .hero-linha { white-space: normal; text-wrap: balance; }
+  .hero-linha { display: inline; white-space: normal; }
+  .hero-texto .ps-display { text-wrap: balance; }
   .hero-texto .ps-corpo { margin-top: var(--s-4); }
   .hero-acoes { margin-top: var(--s-5); }
   .hero-moldura { margin-top: var(--s-6); }
