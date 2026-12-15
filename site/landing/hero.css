@@ -28,8 +28,8 @@
   text-align: center;
 }
 .hero-texto .ps-selo { margin: 0; }
-.hero-texto .ps-display { max-width: 820px; margin: 20px 0 0; }
-.hero-texto .ps-display .lp-pontos { white-space: nowrap; }
+.hero-texto .ps-display { margin: 20px 0 0; }
+.hero-linha { display: block; white-space: nowrap; }
 .hero-texto .ps-corpo { margin: 20px 0 0; color: var(--text-2); }
 .hero-acoes { display: flex; gap: var(--s-3); margin-top: 28px; }
 .lp-selo-simbolo { width: 16px; height: 16px; }
@@ -447,6 +447,7 @@
     padding: var(--s-7) 0 var(--s-8);
   }
   .hero-texto .ps-display { margin-top: var(--s-4); }
+  .hero-linha { white-space: normal; text-wrap: balance; }
   .hero-texto .ps-corpo { margin-top: var(--s-4); }
   .hero-acoes { margin-top: var(--s-5); }
   .hero-moldura { margin-top: var(--s-6); }
