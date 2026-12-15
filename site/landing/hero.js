@@ -1,4 +1,4 @@
-// Sequência da hero: pedido digitado, a barra se condensa na logo e os cards entram em órbita 3D.
+// Sequência da hero: pedido digitado, a barra se condensa na logo e as janelas entram em órbita 3D.
 // Um relógio só, que anda apenas com a hero visível, liga as cenas e move os cards a cada quadro.
 
 const hero = document.querySelector('.hero');
@@ -8,7 +8,6 @@ const digitado = hero.querySelector('.hero-digitado');
 const enviar = hero.querySelector('.hero-enviar');
 const logo = hero.querySelector('.hero-logo');
 const cards = [...hero.querySelectorAll('.hero-card')];
-const funcoes = cards.map((card) => card.querySelector('.ps-funcao'));
 const botaoPausar = hero.querySelector('.hero-pausar');
 const botaoRever = hero.querySelector('.hero-rever');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,7 +32,7 @@ const FIM = INICIO_VOO + INTERVALO_VOO * (cards.length - 1) + DURACAO_VOO;
 const PULSO = FIM_DIGITACAO + 200;
 const TEMPO_FOCO = 2600;
 const UMA_VOLTA = 60000;
-const ANGULO_INICIAL = (-2 * Math.PI) / 3;
+const ANGULO_INICIAL = (-5 * Math.PI) / 6;
 
 const CENAS = [
   [100, 'is-texto'],
@@ -44,10 +43,17 @@ const CENAS = [
   [FIM, 'is-final'],
 ];
 
-// Elipse da órbita em px, antes da escala --k: rx e ry no plano da tela, rz na profundidade
+// Elipse da órbita em px, antes da escala --k: rx e ry no plano da tela, rz na profundidade, cy sobe o anel.
+// As janelas inclinam conforme o lado em que estão (inclinaY, inclinaX, inclinaZ, em graus).
 const ORBITAS = {
-  larga: { largura: 1200, altura: 420, rx: 430, ry: 112, rz: 200, giro: 24, foco: 80 },
-  estreita: { largura: 344, altura: 310, rx: 128, ry: 104, rz: 40, giro: 14, foco: 24 },
+  larga: {
+    largura: 600, altura: 338, rx: 223, ry: 122, cy: -35, rz: 116,
+    inclinaY: 24, inclinaX: 16, inclinaZ: 6, escala: 0.62, foco: 0.26, avanca: 40,
+  },
+  estreita: {
+    largura: 440, altura: 400, rx: 155, ry: 118, cy: -20, rz: 90,
+    inclinaY: 20, inclinaX: 14, inclinaZ: 5, escala: 0.62, foco: 0.18, avanca: 30,
+  },
 };
 
 let orbita = ORBITAS.larga;
@@ -95,15 +101,12 @@ function avancar(dt) {
   desenharCards(dt);
 }
 
-// Depois da entrada, um card por vez vem um pouco para a frente, ganha a borda de acento e roda a sua micro-animação
+// Depois da entrada, uma janela por vez cresce, ganha a borda de acento e roda a sua micro-animação
 function atualizarFoco() {
   const indice = relogio < FIM ? -1 : Math.floor((relogio - FIM) / TEMPO_FOCO) % cards.length;
   if (indice === focoAtual) return;
   focoAtual = indice;
-  cards.forEach((card, i) => {
-    card.classList.toggle('is-foco', i === indice);
-    funcoes[i].classList.toggle('ps-funcao--destaque', i === indice);
-  });
+  cards.forEach((card, i) => card.classList.toggle('is-foco', i === indice));
 }
 
 function desenharCards(dt) {
@@ -123,13 +126,14 @@ function desenharCards(dt) {
     const flutua = parado ? 0 : Math.sin(relogio / (900 + i * 137)) * 3;
 
     const x = orbita.rx * cos * voo;
-    const y = (orbita.ry * sen + flutua) * voo;
-    const z = (orbita.rz * sen + orbita.foco * focos[i]) * voo - 260 * (1 - voo);
-    const escala = (0.35 + 0.65 * voo) * (1 + 0.05 * focos[i]);
+    const y = (orbita.cy + orbita.ry * sen + flutua) * voo;
+    const z = (orbita.rz * sen + orbita.avanca * focos[i]) * voo - 200 * (1 - voo);
+    const escala = (orbita.escala + orbita.foco * focos[i]) * (0.35 + 0.65 * voo);
 
     card.style.transform =
       `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
-      `rotateY(${(-orbita.giro * cos).toFixed(2)}deg) scale(${escala.toFixed(3)})`;
+      `rotateY(${(-orbita.inclinaY * cos).toFixed(2)}deg) rotateX(${(orbita.inclinaX * sen).toFixed(2)}deg) ` +
+      `rotateZ(${(-orbita.inclinaZ * cos).toFixed(2)}deg) scale(${escala.toFixed(3)})`;
     card.style.opacity = Math.min(progresso * 2.5, 1).toFixed(3);
   });
 }
@@ -159,10 +163,9 @@ function reiniciar() {
     focos.fill(0);
     digitado.textContent = '';
     pedido.classList.remove('tem-texto');
-    cards.forEach((card, i) => {
+    cards.forEach((card) => {
       card.style.opacity = '0';
       card.classList.remove('is-foco');
-      funcoes[i].classList.remove('ps-funcao--destaque');
     });
     avancar(0);
   });
