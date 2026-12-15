@@ -40,7 +40,17 @@ html { color-scheme: dark; background: var(--bg); }
 }
 .hero-topo .ps-nav-links .ps-link { color: var(--text); }
 .hero-topo .ps-nav-links .ps-link:hover { color: var(--text-2); }
-.hero-topo .ps-btn { border-radius: var(--r-chip); }
+.hero-topo .ps-btn { border-radius: var(--r-chip); font-size: var(--t-corpo); }
+
+/* Botões da navegação: o principal branco com texto escuro, o outro cinza-escuro */
+.hero-btn-claro {
+  background: var(--text);
+  color: var(--bg);
+}
+.hero-btn-claro:hover { transform: translateY(-1px); background: var(--text-2); }
+.hero-btn-claro svg { width: 16px; height: 16px; }
+.hero-btn-escuro { background: var(--bg-elev-2); }
+.hero-btn-escuro:hover { transform: translateY(-1px); background: var(--line-strong); }
 
 .hero {
   --logo-s: 160px;
@@ -489,6 +499,7 @@ html { color-scheme: dark; background: var(--bg); }
   }
   .hero-topo { padding: env(safe-area-inset-top, 0px) var(--s-4) 0; }
   .hero-topo .ps-nav { height: 64px; }
+  .hero-topo .ps-btn { font-size: var(--t-apoio); }
   .hero-rotulo { margin-bottom: var(--s-4); }
   .hero-texto .ps-corpo { margin-top: var(--s-4); }
 
