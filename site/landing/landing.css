@@ -231,7 +231,7 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   background: var(--text-forte);
   transform-origin: left;
   transform: scaleX(0.4);
-  animation: lp-post-toca 6s linear infinite;
+  animation: lp-post-toca 3s linear infinite;
 }
 @keyframes lp-post-toca { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .lp-post-play i::after { animation: none; } }
