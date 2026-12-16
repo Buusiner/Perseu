@@ -1131,7 +1131,7 @@ ${centro === 'subir' ? `
         <div class="vx-barra">
           <button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>
           <h1 class="sr">Vídeos</h1>${migalhas(base, ws, 'Vídeos')}
-          <label class="vx-novo vx-enviar" for="vid-arquivo" role="button" tabindex="0" aria-label="Enviar vídeo">${icl('mais')}<span>Novo vídeo</span></label>
+          <button type="button" class="vx-novo vx-enviar" aria-label="Enviar vídeo" aria-haspopup="dialog">${icl('mais')}<span>Novo vídeo</span></button>
           <input type="file" id="vid-arquivo" accept="video/mp4,video/quicktime,video/webm,video/*" multiple hidden>
         </div>
         <div class="vx-rola" id="vx-rola">
@@ -1364,7 +1364,19 @@ ${centro === 'subir' ? `
     if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();$('#vid-busca').focus();return;}
     if(e.key==='Escape'&&menuDe){var mb=$('[data-menu="'+menuDe+'"]',raiz);fechaMenu();if(mb)mb.focus();return;}
     if(e.key==='Escape'){var a=document.activeElement;if(a&&a.id==='vid-busca')return a.blur();if(a&&a.classList&&a.classList.contains('vid-renome'))return;if(sel)fecha();}});
-  $$('.vx-enviar').forEach(function(l){l.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#vid-arquivo').click();}});});
+  $$('.vx-enviar').forEach(function(l){l.onclick=abreUp;});
+  // Novo vídeo: modal com área para arrastar o arquivo ou escolher do computador.
+  function abreUp(){var d=document.getElementById('vx-up');
+    if(!d){d=document.createElement('dialog');d.id='vx-up';d.className='vx-up';d.setAttribute('aria-labelledby','vx-up-tit');
+      d.innerHTML='<div class="vx-up-caixa"><header><div><b id="vx-up-tit">Novo vídeo</b><small>MP4, MOV ou WEBM, na vertical (9:16) de preferência.</small></div><button type="button" class="vx-up-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>'+
+        '<button type="button" class="vx-up-zona" id="vx-up-zona"><span class="vx-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><b>Arraste o vídeo para cá</b><small>ou <u>escolha do computador</u></small></button>'+
+        '<p class="vx-up-nota">O vídeo fica guardado neste navegador até você publicar.</p></div>';
+      document.body.appendChild(d);
+      d.querySelector('.vx-up-x').onclick=function(){d.close();};
+      d.addEventListener('click',function(e){if(e.target===d)d.close();});
+      d.querySelector('#vx-up-zona').onclick=function(){$('#vid-arquivo').click();};}
+    d.classList.remove('sobre');d.showModal();d.querySelector('#vx-up-zona').focus();}
+  function fechaUp(){var d=document.getElementById('vx-up');if(d&&d.open)d.close();}
   // Enviar: pelo botão ou arrastando para qualquer lugar da página
   // Lê a duração e tira uma imagem do vídeo (um quadro perto do começo) para a capa da linha
   function le(f){return new Promise(function(ok){var v=document.createElement('video'),u=URL.createObjectURL(f),feito=false,ar=0,t=setTimeout(function(){fim(null)},8000);
@@ -1386,12 +1398,13 @@ ${centro === 'subir' ? `
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
   $('#vx-bv-enviar').onclick=function(){$('#vid-arquivo').click();};
-  $('#vid-arquivo').addEventListener('change',function(){envia(this.files);this.value='';});
+  $('#vid-arquivo').addEventListener('change',function(){if(this.files.length)fechaUp();envia(this.files);this.value='';});
   var arrastando=0;function temArq(e){return e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0;}
-  addEventListener('dragenter',function(e){if(!temArq(e))return;e.preventDefault();arrastando++;solta.hidden=false;});
+  function upAberto(){var d=document.getElementById('vx-up');return d&&d.open?d:null;}
+  addEventListener('dragenter',function(e){if(!temArq(e))return;e.preventDefault();arrastando++;var d=upAberto();if(d)d.classList.add('sobre');else solta.hidden=false;});
   addEventListener('dragover',function(e){if(temArq(e))e.preventDefault();});
-  addEventListener('dragleave',function(e){if(!temArq(e))return;arrastando=Math.max(0,arrastando-1);if(!arrastando)solta.hidden=true;});
-  addEventListener('drop',function(e){if(!temArq(e))return;e.preventDefault();arrastando=0;solta.hidden=true;envia(e.dataTransfer.files);});
+  addEventListener('dragleave',function(e){if(!temArq(e))return;arrastando=Math.max(0,arrastando-1);if(!arrastando){solta.hidden=true;var d=upAberto();if(d)d.classList.remove('sobre');}});
+  addEventListener('drop',function(e){if(!temArq(e))return;e.preventDefault();arrastando=0;solta.hidden=true;fechaUp();envia(e.dataTransfer.files);});
   try{var qB=new URLSearchParams(location.search).get('busca');if(qB){busca=qB.trim();$('#vid-busca').value=busca;}}catch(e){}
   pinta(true);carrega();
 })();
@@ -1796,6 +1809,24 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .vx-menu .vx-perigo{color:#DC2626}.vid .vx-menu .vx-perigo .ic{color:#DC2626}.vx-menu .vx-perigo:hover,.vx-menu .vx-perigo:focus-visible{background:#FEF2F2}
 @keyframes vx-menu{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .vx-massa-ag{color:#fff}
+/* Modal Novo vídeo: visual escuro da landing, área de arrastar com brilho azul */
+.vx-up{border:0;padding:0;background:none;max-width:none;max-height:none;color:#D8D7D7;font-family:Inter,system-ui,sans-serif;color-scheme:dark}
+.vx-up::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
+.vx-up[open] .vx-up-caixa{animation:vx-rm-entra .34s cubic-bezier(.22,.8,.24,1) both}
+.vx-up-caixa{width:min(520px,calc(100vw - 32px));padding:18px;border-radius:20px;background:radial-gradient(90% 60% at 50% 115%,rgba(58,122,236,.3),transparent 70%),#1C1C1B;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
+.vx-up header{display:flex;align-items:flex-start;gap:12px;padding:2px 2px 16px}.vx-up header>div{flex:1}
+.vx-up header b{display:block;font-size:16px;font-weight:600;color:#F4F4F4;letter-spacing:-.01em}.vx-up header small{display:block;margin-top:2px;color:#999595;font-size:12.5px}
+.vx-up-x{width:32px;height:32px;border-radius:9px;border:0;background:none;color:#999595;display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}.vx-up-x svg{width:16px;height:16px}.vx-up-x:hover{background:#2B2B2B;color:#F4F4F4}
+.vx-up-zona{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 20px 40px;border-radius:16px;border:1.5px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:#D8D7D7;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .25s cubic-bezier(.22,.8,.24,1)}
+.vx-up-zona:hover{border-color:rgba(78,156,246,.55);background:rgba(78,156,246,.05)}
+.vx-up-zona b{font-size:15px;font-weight:600;color:#F4F4F4}.vx-up-zona small{font-size:13px;color:#999595}.vx-up-zona u{color:#4E9CF6;text-underline-offset:2px;text-decoration-color:rgba(78,156,246,.45)}
+.vx-up-ic{width:52px;height:52px;margin-bottom:8px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(165deg,#3A7AEC,#4E9CF6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 3px rgba(24,74,184,.3),0 12px 24px -8px rgba(58,122,236,.6);transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.vx-up-ic svg{width:22px;height:22px}
+.vx-up.sobre .vx-up-zona{border-style:solid;border-color:#4E9CF6;background:rgba(78,156,246,.1);transform:scale(1.01)}
+.vx-up.sobre .vx-up-ic{transform:translateY(-4px)}
+.vx-up-zona:focus-visible,.vx-up-x:focus-visible{outline:2px solid #B0E2FD;outline-offset:2px}
+.vx-up-nota{margin:12px 2px 2px;text-align:center;color:#999595;font-size:12px}
+@media (prefers-reduced-motion:reduce){.vx-up *{animation:none!important;transition:none!important}}
 /* Modal de remover vídeo: visual escuro da landing */
 .vx-rm{border:0;padding:0;background:none;max-width:none;max-height:none;color:#D8D7D7;font-family:Inter,system-ui,sans-serif;color-scheme:dark}
 .vx-rm::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
