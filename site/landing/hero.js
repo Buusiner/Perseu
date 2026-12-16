@@ -291,7 +291,7 @@ function girarAgenda() {
   const sobem = [...fila.children].filter((p) => p.style.opacity !== '0').slice(0, 2);
   // Um por vez: some o agendado mais antigo, o primeiro da fila ganha o selo e sobe; repete; depois entram os novos
   saem.forEach((sai, n) => {
-    const t0 = n * 2400;
+    const t0 = n * 2800;
     depois(t0, () => sai.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }));
     depois(t0 + 320, () => {
       sai.style.opacity = '0';
@@ -303,14 +303,15 @@ function girarAgenda() {
       }, []);
       sobem[n].classList.add('is-feito');
     });
-    depois(t0 + 1000, () => mover(() => feito.append(sobem[n]), [sobem[n]]));
+    // Só sobe depois que os agendados terminaram de subir (320 + voo), sem interromper o voo deles
+    depois(t0 + 320 + DURACAO_VOO + 100, () => mover(() => feito.append(sobem[n]), [sobem[n]]));
     // Entrada: primeiro a frase desce e abre o espaço, depois o card aparece nele
-    depois(4800 + n * 1000, () => {
+    depois(5500 + n * 1000, () => {
       const antes = vazia.getBoundingClientRect().top;
       sai.classList.remove('is-oculto');
       deslizarVazia(antes);
     });
-    depois(5250 + n * 1000, () => {
+    depois(5950 + n * 1000, () => {
       sai.style.opacity = '';
       sai.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
     });
