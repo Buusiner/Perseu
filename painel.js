@@ -1158,6 +1158,7 @@ ${centro === 'subir' ? `
           </div>
         </section>
         <div class="vx-massa" id="vx-massa" hidden><span id="vx-massa-n"></span>
+          <button type="button" class="vx-massa-pub" id="vx-massa-pub">${icl('subir')}Publicar vídeo</button>
           <button type="button" class="vx-massa-x vx-massa-ag" id="vx-massa-ag">${icl('calendario')}Agendar</button>
           <button type="button" class="vx-massa-x" id="vx-massa-baixa">${icl('baixar')}Baixar</button>
           <button type="button" class="vx-massa-x vx-massa-tira" id="vx-massa-tira">${icl('lixo')}Remover</button>
@@ -1320,13 +1321,15 @@ ${centro === 'subir' ? `
     i.onclick=function(e){e.stopPropagation();};
     i.onkeydown=function(e){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fim(true);}else if(e.key==='Escape'){fim(false);}};i.onblur=function(){fim(true);};}
   function marcados(){return Object.keys(marc).filter(function(id){return marc[id]}).map(porId).filter(Boolean);}
+  // Publicar: abre a janela do TikTok com o vídeo marcado (um por vez, porque cada post tem a sua legenda e privacidade).
+  $('#vx-massa-pub').onclick=function(){var l=marcados();if(l.length!==1)return toast('Selecione um vídeo por vez para publicar.');abreTikTok(l[0]);};
   $('#vx-massa-ag').onclick=function(){var l=marcados().filter(function(v){return !v.publicado});if(!l.length)return toast('Esses vídeos já foram publicados.');vaiAgendar(l.map(function(v){return v.id}));};
   $('#vx-massa-limpa').onclick=function(){marc={};pintaLista();};
   $('#vx-massa-baixa').onclick=function(){marcados().forEach(function(v,i){setTimeout(function(){baixa(v)},i*250);});};
   $('#vx-massa-tira').onclick=function(){var l=marcados();if(!l.length||!confirm('Remover '+(l.length>1?'estes '+l.length+' vídeos':'este vídeo')+'?'))return;
     apaga(l.map(function(v){return v.id})).then(function(){toast(l.length>1?l.length+' vídeos removidos.':'Vídeo removido.');},function(){toast('Não deu para remover. Tente de novo.');});};
   lado.addEventListener('keydown',function(e){var i=e.target;if((e.key===' '||e.key==='Enter')&&i.classList.contains('vx-cel-tela')){e.preventDefault();alterna();}});
-  lado.addEventListener('click',function(e){if(e.target.closest('.vx-cel-tela'))alterna();});
+  lado.addEventListener('click',function(e){var b=e.target.closest('.vx-tk-bt'),v;if(b){if((v=porId(b.dataset.id)))abreTikTok(v);return;}if(e.target.closest('.vx-cel-tela'))alterna();});
   $('#vx-esc').onclick=fecha;
   // Cliques na lista
   raiz.addEventListener('change',function(e){var i=e.target,v;
@@ -1631,8 +1634,8 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-lado-c.anima .vx-ia-it:nth-child(4){animation-delay:.26s}.vx-lado-c.anima .vx-ia-it:nth-child(n+5){animation-delay:.3s}
 @keyframes vx-cel-entra{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .vx-lado-c.anima .vx-cel{animation:vx-cel-entra .55s cubic-bezier(.22,.8,.24,1) both}
-.vx-cel-wrap{display:flex;align-items:center;justify-content:center;min-height:100%;padding:0 0 12px}
-.vx-cel{position:relative;height:min(860px,calc(var(--alto,100vh) - 92px));aspect-ratio:9/19.5;padding:9px;border-radius:46px;background:#0B0B0D;box-shadow:inset 0 0 0 1.5px #2C2C31,0 0 0 1px #D4D4D8,0 30px 60px -12px rgba(16,24,40,.28),0 12px 24px -8px rgba(16,24,40,.14)}
+.vx-cel-wrap{display:flex;align-items:center;justify-content:center;padding:4px 0 0}
+.vx-cel{position:relative;height:min(760px,calc(var(--alto,100vh) - 168px));aspect-ratio:9/19.5;padding:9px;border-radius:46px;background:#0B0B0D;box-shadow:inset 0 0 0 1.5px #2C2C31,0 0 0 1px #D4D4D8,0 30px 60px -12px rgba(16,24,40,.28),0 12px 24px -8px rgba(16,24,40,.14)}
 .vx-cel::before,.vx-cel::after{content:"";position:absolute;width:3px;border-radius:2px;background:#C9C9CE}
 .vx-cel::before{left:-3px;top:22%;height:9%;box-shadow:0 64px 0 #C9C9CE}
 .vx-cel::after{right:-3px;top:28%;height:14%}
@@ -1646,7 +1649,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-cel-tela.tocando .vx-cel-play{opacity:0;transform:translate(-50%,-50%) scale(.9)}
 .vx-cel-barra{position:absolute;left:18px;right:18px;bottom:14px;z-index:2;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
 .vx-cel-barra i{display:block;width:0;height:100%;border-radius:2px;background:#fff}
-@media (max-width:1000px){.vid.cel .vx-lado{width:min(460px,calc(100vw - 16px))}}@media (max-width:640px){.vx-cel{height:min(640px,calc(100vh - 90px))}.vid.cel .vx-lado{width:100vw}}
+@media (max-width:1000px){.vid.cel .vx-lado{width:min(460px,calc(100vw - 16px))}}@media (max-width:640px){.vx-cel{height:min(600px,calc(100vh - 168px))}.vid.cel .vx-lado{width:100vw}}
 @media (prefers-reduced-motion:reduce){.vid,.vx-lado{transition:none}.vx-lado-c.anima *,.vx-lado-pe.anima{animation:none!important}}@container vx (max-width:760px){.vx-avs{display:none}.vx-busca kbd{display:none}}@container vx (max-width:640px){.vx-enviar span{display:none}.vx-enviar{width:32px;padding:0;justify-content:center}}
 .vid .ic{width:16px;height:16px}
 .vid [hidden]{display:none!important}
@@ -1783,6 +1786,8 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 /* Selecionados: barra escura flutuando no pé da página */
 .vx-massa{position:absolute;left:50%;bottom:28px;z-index:7;display:flex;align-items:center;gap:4px;width:max-content;margin:0;padding:6px 6px 6px 16px;border-radius:14px;background:#0A0A0A;color:#fff;font-size:13px;box-shadow:0 14px 30px -12px rgba(15,23,42,.5);transform:translateX(-50%);animation:vx-massa .3s cubic-bezier(.22,.8,.24,1) both}
 .vx-massa>span{margin-right:10px}
+.vx-massa-pub{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;margin:0 6px 0 0;border-radius:9px;background:#2563EB;color:#fff;font-size:13px;font-weight:600;transition:background .15s}
+.vx-massa-pub:hover{background:#1D4ED8}.vx-massa-pub:focus-visible{outline:2px solid #93C5FD;outline-offset:2px}
 .vx-massa-x{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:9px;font-size:13px;color:#D4D4D4;transition:background .15s,color .15s}
 .vx-massa-x:hover{background:rgba(255,255,255,.1);color:#fff}.vx-massa-tira:hover{background:rgba(239,68,68,.18);color:#FCA5A5}
 .vid .vx-massa .ic{width:15px;height:15px}
@@ -1802,8 +1807,8 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .vx-lado-topo{display:flex;align-items:center;gap:8px;height:60px;padding:0 12px 0 14px;flex:none}
 .vx-esc{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:7px;background:#E7E7EA;font-size:12.5px;color:#52525B;transition:background .15s,color .15s}
 .vx-esc:hover{background:#DDDDE1;color:#111827}.vid .vx-esc .ic{width:13px;height:13px}
-.vx-lado-c{flex:1;min-height:0;overflow:auto;padding:0 14px 16px}
-.vx-tk-pe{position:sticky;bottom:0;z-index:2;display:flex;justify-content:center;padding:12px 0 2px;background:linear-gradient(transparent,var(--app) 40%)}
+.vx-lado-c{flex:1;min-height:0;overflow:auto;padding:0 14px 16px;scrollbar-width:none}.vx-lado-c::-webkit-scrollbar{display:none}
+.vx-tk-pe{position:sticky;bottom:0;z-index:2;display:flex;justify-content:center;padding:12px 0 2px}
 .vx-tk-bt{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--acento);color:var(--acento-txt);font:inherit;font-weight:600;cursor:pointer}
 .vx-tk-bt .ic{width:16px;height:16px}.vx-tk-bt:hover{filter:brightness(1.06)}
 @keyframes vx-pulso{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}60%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}

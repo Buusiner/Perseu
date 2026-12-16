@@ -91,6 +91,7 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   function pinta(){
     if(S.fim||S.enviando)return pintaStatus();
     var h='';
+    if(/-previa(\\/|$)/.test(location.pathname)){lado.innerHTML='<div class="tk-st"><b>Na prévia não dá para publicar</b><p>A prévia local não tem login nem conta do TikTok. Para publicar de verdade, use o site: www.perseu.dev/painel/videos.</p></div>';return;}
     if(!CONTAS.length){lado.innerHTML='<div class="tk-st"><b>Nenhuma conta do TikTok conectada</b><p>Conecte uma conta para publicar os seus vídeos nela.</p><a class="tk-bt" style="display:inline-grid;place-items:center;text-decoration:none" href="'+CONTAS_URL+'#tiktok">Conectar o TikTok</a></div>';return;}
     var conta=CONTAS.filter(function(c){return c.id===S.conta})[0]||CONTAS[0],i=S.info;
     h+='<div class="tk-conta"><span class="tk-rot">Publicar em</span><div class="tk-quem">'+(i&&i.foto?'<img src="'+esc(i.foto)+'" alt="">':conta.foto?'<img src="'+esc(conta.foto)+'" alt="">':'<i>'+esc(conta.nome.charAt(0).toUpperCase())+'</i>')+
@@ -116,8 +117,9 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
     if(pr.length)h+='<p class="tk-erro">'+esc(pr[0])+'</p>';
     if(S.modo==='publicar')h+='<p class="tk-decl">Ao publicar, você concorda com '+(S.parceria?'a <a href="'+MARCA+'" target="_blank" rel="noopener">Política de conteúdo de marca</a> e ':'')+'a <a href="'+MUSICA+'" target="_blank" rel="noopener">Confirmação de uso de música</a> do TikTok.</p>';
     h+='<p class="tk-nota">O Perseu envia o seu vídeo como ele está, sem marca d’água nem edição.</p>';
-    h+='<div class="tk-pe"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" id="tk-ok"'+(problemas().length?' disabled':'')+'>'+(S.modo==='rascunho'?'Enviar como rascunho':'Publicar no TikTok')+'</button></div>';
+    h+='<div class="tk-pe"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" id="tk-ok"'+(problemas().length?' disabled title="'+esc(dica())+'"':'')+'>'+(S.modo==='rascunho'?'Enviar como rascunho':'Publicar no TikTok')+'</button></div>';
     lado.innerHTML=h;liga();}
+  function dica(){if(!S.info)return 'Carregando a conta do TikTok.';if(S.modo==='publicar'&&S.divulga&&!S.propria&&!S.parceria)return 'Você precisa indicar se o conteúdo promove você mesmo, um terceiro ou os dois.';if(S.modo==='publicar'&&!S.priv)return 'Escolha quem pode ver o vídeo.';return problemas().filter(Boolean)[0]||'';}
   function ck(id,txt,off){return '<label class="tk-ck'+(off?' off':'')+'"><input type="checkbox" data-ck="'+id+'"'+(S[id]&&!off?' checked':'')+(off?' disabled':'')+'>'+txt+'</label>';}
   function liga(){
     var e;
@@ -144,14 +146,20 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   function espera(ms){return new Promise(function(r){setTimeout(r,ms)});}
   function envia(){if(problemas().length)return;
     var arq=video.arquivo,rasc=S.modo==='rascunho',conta=S.conta,caminho,pid;
-    S.enviando=true;S.passo='Enviando o vídeo…';S.pct=0;pinta();
-    post('envio',{tamanho:arq.size,tipo:arq.type||'video/mp4'}).then(function(e){caminho=e.caminho;return sobe(e.envio,arq);})
+    S.enviando=true;S.passo='Conferindo a conta no TikTok…';S.pct=null;pinta();
+    // Regra do TikTok: ler o creator_info de novo logo antes de cada post.
+    post('criador',{open_id:conta}).then(function(i){S.info=i;
+      if(i.maxSegundos&&dur()>i.maxSegundos)throw new Error('Esse vídeo é mais longo do que essa conta aceita ('+i.maxSegundos+' s).');
+      if(!rasc&&(i.privacidades||[]).indexOf(S.priv)<0)throw new Error('Essa opção de privacidade não está mais disponível para a conta. Escolha de novo.');
+      S.passo='Enviando o vídeo…';S.pct=0;pinta();
+      return post('envio',{tamanho:arq.size,tipo:arq.type||'video/mp4'});})
+    .then(function(e){caminho=e.caminho;return sobe(e.envio,arq);})
     .then(function(){S.passo='Entregando ao TikTok…';S.pct=null;pinta();
       return post('publicar',{open_id:conta,caminho:caminho,modo:rasc?'rascunho':'publicar',legenda:S.legenda,privacidade:S.priv,comentarios:S.com&&!S.info.semComentario,duet:S.duet&&!S.info.semDuet,stitch:S.stitch&&!S.info.semStitch,marcaPropria:S.divulga&&S.propria,marcaParceria:S.divulga&&S.parceria});})
     .then(function(r){pid=r.publish_id;S.passo='O TikTok está processando o vídeo…';pinta();return confere(0);})
     .catch(function(e){S.enviando=false;S.fim={ok:false,erro:e.message};pinta();});
     function confere(n){return espera(n?4000:2500).then(function(){return post('status',{open_id:conta,publish_id:pid,caminho:caminho});}).then(function(r){
-      if(r.status==='PUBLISH_COMPLETE'||r.status==='SEND_TO_USER_INBOX'){S.enviando=false;S.fim={ok:true,rascunho:r.status==='SEND_TO_USER_INBOX'};pinta();
+      if(r.status==='PUBLISH_COMPLETE'||r.status==='SEND_TO_USER_INBOX'){S.enviando=false;S.fim={ok:true,rascunho:rasc||r.status==='SEND_TO_USER_INBOX'};pinta();
         var c=CONTAS.filter(function(x){return x.id===conta})[0]||{};if(aoFim)aoFim({rascunho:S.fim.rascunho,user:S.info&&S.info.usuario||c.nome,foto:S.info&&S.info.foto||c.foto});return;}
       if(r.status==='FAILED')throw new Error(motivo(r.motivo));
       if(n>=60){S.enviando=false;S.fim={ok:true,rascunho:rasc};pinta();return;}

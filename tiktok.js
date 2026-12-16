@@ -248,11 +248,14 @@ async function comAcesso(req, res) {
   return { ...p, tok };
 }
 
+// Mensagens dos códigos de erro do TikTok (creator_info e publicação).
+const ERROS = { spam_risk_too_many_posts: 'Essa conta atingiu o limite de posts de hoje no TikTok. Tente amanhã.', unaudited_client_can_only_post_to_private_accounts: 'Enquanto o app não for aprovado pelo TikTok, só dá para publicar em conta privada. Deixe a conta privada no app do TikTok e tente de novo.', url_ownership_unverified: 'O TikTok não reconheceu o domínio do vídeo.', privacy_level_option_mismatch: 'Essa privacidade não está disponível para essa conta. Escolha de novo.', spam_risk_too_many_pending_share: 'Essa conta já tem rascunhos demais esperando no app do TikTok. Publique ou apague alguns e tente de novo.', reached_active_user_cap: 'O limite diário de contas do app no TikTok foi atingido. Tente amanhã.', spam_risk_user_banned_from_posting: 'O TikTok impediu essa conta de publicar no momento.', rate_limit_exceeded: 'Muitos pedidos seguidos. Espere um minuto e tente de novo.', scope_not_authorized: 'Essa conta não deu permissão para publicar. Conecte de novo em Contas.' };
+
 async function criador(req, res) {
   const p = await comAcesso(req, res);
   if (!p) return;
   const r = await api(p.tok, '/post/publish/creator_info/query/');
-  if (!r.ok) return sj(res, 502, { erro: r.erro && r.erro.code === 'spam_risk_too_many_posts' ? 'Essa conta atingiu o limite de posts de hoje no TikTok. Tente amanhã.' : 'O TikTok não respondeu agora. Tente de novo.', codigo: r.erro && r.erro.code });
+  if (!r.ok) return sj(res, 502, { erro: ERROS[r.erro && r.erro.code] || 'O TikTok não respondeu agora. Tente de novo.', codigo: r.erro && r.erro.code });
   const d = r.data;
   sj(res, 200, { apelido: d.creator_nickname || '', usuario: d.creator_username || '', foto: d.creator_avatar_url || '',
     privacidades: Array.isArray(d.privacy_level_options) ? d.privacy_level_options : [],
@@ -307,7 +310,7 @@ async function publicar(req, res) {
   }
   if (!r.ok) {
     console.error('[tiktok] publicação recusada:', r.erro && r.erro.code, r.erro && r.erro.message);
-    const msg = { spam_risk_too_many_posts: 'Essa conta atingiu o limite de posts de hoje no TikTok.', unaudited_client_can_only_post_to_private_accounts: 'Enquanto o app não for aprovado pelo TikTok, só dá para publicar em conta privada. Deixe a conta privada no app do TikTok e tente de novo.', url_ownership_unverified: 'O TikTok não reconheceu o domínio do vídeo.', privacy_level_option_mismatch: 'Essa privacidade não está disponível para essa conta.' }[r.erro && r.erro.code];
+    const msg = ERROS[r.erro && r.erro.code];
     return sj(res, 502, { erro: msg || 'O TikTok recusou o envio agora. Tente de novo.', codigo: r.erro && r.erro.code });
   }
   sj(res, 200, { publish_id: r.data.publish_id });
