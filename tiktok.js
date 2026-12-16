@@ -125,7 +125,11 @@ async function conectar(req, res) {
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('redirect_uri', volta(req));
   u.searchParams.set('state', estado);
-  const h = { 'set-cookie': `${ESTADO}=${estado}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=600${seguro(req)}` };
+  // PKCE, exigido pelo TikTok: o TikTok usa o SHA-256 do verificador em hexadecimal.
+  const verificador = crypto.randomBytes(32).toString('hex');
+  u.searchParams.set('code_challenge', crypto.createHash('sha256').update(verificador).digest('hex'));
+  u.searchParams.set('code_challenge_method', 'S256');
+  const h = { 'set-cookie': `${ESTADO}=${estado}.${verificador}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=600${seguro(req)}` };
   if (cu.cookie) h['set-cookie'] = [h['set-cookie'], cu.cookie];
   redirect(res, u.toString(), h);
 }
@@ -134,7 +138,7 @@ async function callback(req, res) {
   const q = new URL(req.url, 'http://x').searchParams;
   const apaga = `${ESTADO}=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0${seguro(req)}`;
   const fim = (r, extra) => redirect(res, `/painel/contas?tiktok=${r}#tiktok`, { 'set-cookie': extra ? [apaga, extra] : apaga });
-  const m = (req.headers.cookie || '').match(new RegExp(`(?:^|; )${ESTADO}=([a-f0-9]+)`));
+  const m = (req.headers.cookie || '').match(new RegExp(`(?:^|; )${ESTADO}=([a-f0-9]+)\\.([a-f0-9]+)`));
   const estado = q.get('state') || '';
   // O estado confere que o pedido saiu do Perseu nesta mesma janela (protege contra CSRF).
   if (!m || estado.length !== m[1].length || !crypto.timingSafeEqual(Buffer.from(estado), Buffer.from(m[1]))) return fim('erro');
@@ -145,7 +149,7 @@ async function callback(req, res) {
   if (!key || !secret) return fim('config', cu.cookie);
   const t = await fetch(TT + '/oauth/token/', {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_key: key, client_secret: secret, code: q.get('code'), grant_type: 'authorization_code', redirect_uri: volta(req) }),
+    body: new URLSearchParams({ client_key: key, client_secret: secret, code: q.get('code'), grant_type: 'authorization_code', redirect_uri: volta(req), code_verifier: m[2] }),
   }).then((r) => r.json()).catch(() => ({}));
   if (!t.access_token || !t.open_id) { console.error('[tiktok] troca do código falhou:', t.error || '', t.error_description || ''); return fim('erro', cu.cookie); }
   const i = await fetch(TT + '/user/info/?fields=open_id,avatar_url,display_name', { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
