@@ -1172,12 +1172,13 @@ ${centro === 'subir' ? `
     <div class="vid-solta" id="vid-solta" hidden><div>${icl('subir')}<b>Solte para enviar para Vídeos</b></div></div>
     <p class="vid-toast" id="vid-toast" role="status" aria-live="polite"></p>`;
 
+  const tk = videos ? require('./painel-tiktok').publicarTikTok({ contas: tiktok || [], contasUrl: base + '/contas' }) : null;
   const scriptVideos = `<script>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var raiz=$('#vid');if(!raiz)return;
   var DONO=${JSON.stringify(String(email || '')).replace(/</g, '\\u003c')};
-  var IC=${JSON.stringify({ seta: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 5.2v3.3C7.6 9.2 4.6 13 3.6 18.6c-.1.6.6.9 1 .5 2.3-2.6 5-3.8 8.9-3.8v3.5c0 .6.7.9 1.2.5l6.6-6.1c.3-.3.3-.8 0-1.1l-6.6-6.1c-.5-.4-1.2-.1-1.2.5Z"/></svg>', fixar: icl('fixar'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), agenda: icl('calendario'), check: icl('check'), pontos: icl('pontos') }).replace(/</g, '\\u003c')};
+  var IC=${JSON.stringify({ seta: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 5.2v3.3C7.6 9.2 4.6 13 3.6 18.6c-.1.6.6.9 1 .5 2.3-2.6 5-3.8 8.9-3.8v3.5c0 .6.7.9 1.2.5l6.6-6.1c.3-.3.3-.8 0-1.1l-6.6-6.1c-.5-.4-1.2-.1-1.2.5Z"/></svg>', fixar: icl('fixar'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), agenda: icl('calendario'), check: icl('check'), pontos: icl('pontos'), tiktok: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>' }).replace(/</g, '\\u003c')};
   var AGS=${JSON.stringify(agsVid).replace(/</g, '\\u003c')};
   var MAX=500*1048576;
   // lido: só mostra a tela vazia depois de ler os vídeos guardados, para não piscar em quem já tem vídeos.
@@ -1271,7 +1272,7 @@ ${centro === 'subir' ? `
   // Menu "mais opções" do cartão: renomear, fixar e remover
   var menu=$('#vx-menu'),menuDe=null;
   function abreMenu(b){var v=porId(b.dataset.menu);if(!v)return;if(menuDe===v.id)return fechaMenu();fechaMenu();menuDe=v.id;
-    menu.innerHTML='<button type="button" role="menuitem" data-acao="nome" data-id="'+v.id+'">'+IC.editar+'Renomear</button>'+
+    menu.innerHTML='<button type="button" role="menuitem" data-acao="tiktok" data-id="'+v.id+'">'+IC.tiktok+'Publicar no TikTok</button>'+'<button type="button" role="menuitem" data-acao="nome" data-id="'+v.id+'">'+IC.editar+'Renomear</button>'+
       '<button type="button" role="menuitem" data-acao="fixa" data-id="'+v.id+'">'+IC.fixar+(v.fixado?'Desafixar':'Fixar no topo')+'</button>'+
       '<button type="button" role="menuitem" data-acao="marca" data-id="'+v.id+'">'+IC.check+(marc[v.id]?'Desmarcar':'Selecionar')+'</button>'+
       '<button type="button" role="menuitem" class="vx-perigo" data-acao="tira" data-id="'+v.id+'">'+IC.lixo+'Remover</button>';
@@ -1286,7 +1287,8 @@ ${centro === 'subir' ? `
   function pintaCel(){var v=porId(sel);if(!v)return;$('#vx-lado-tit').textContent=titulo(v);
     $('#vx-lado-c').innerHTML='<div class="vx-cel-wrap"><div class="vx-cel"><div class="vx-cel-tela" role="button" tabindex="0" aria-label="Tocar ou pausar '+escH(titulo(v))+'"><span class="vx-cel-ilha" aria-hidden="true"></span>'+
       '<video class="vx-player vx-cel-v" src="'+url(v)+'" playsinline loop preload="metadata"></video>'+
-      '<span class="vx-cel-play" aria-hidden="true">'+PLAY+'</span><span class="vx-cel-barra" aria-hidden="true"><i></i></span></div></div></div>';
+      '<span class="vx-cel-play" aria-hidden="true">'+PLAY+'</span><span class="vx-cel-barra" aria-hidden="true"><i></i></span></div></div></div>'+
+      '<div class="vx-tk-pe"><button type="button" class="vx-tk-bt" data-acao="tiktok" data-id="'+v.id+'">'+IC.tiktok+'Publicar no TikTok</button></div>';
     var c=$('#vx-lado-c');c.classList.remove('anima');void c.offsetWidth;c.classList.add('anima');
     var vv=$('.vx-cel-v',lado),tela=$('.vx-cel-tela',lado),bar=$('.vx-cel-barra i',lado);
     vv.onplay=function(){tela.classList.add('tocando')};vv.onpause=function(){tela.classList.remove('tocando')};
@@ -1304,6 +1306,8 @@ ${centro === 'subir' ? `
   function abre(id,toca){if(sel===id&&!toca)return fecha();sel=id;pinta();if(toca){var pl=$('.vx-player',lado);if(pl){var pr=pl.play();if(pr&&pr.catch)pr.catch(function(){});}}}
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
+  function abreTikTok(v){if(!window.PerseuTikTok)return;window.PerseuTikTok.abre({arquivo:v.arquivo,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
+    v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});}
   function fixa(v,on){v.fixado=on;guarda(v).then(function(){pintaLista();toast(v.fixado?'Vídeo fixado no topo.':'Vídeo desafixado.');});}
   function apaga(ids){return loja('readwrite',function(o){var q;ids.forEach(function(id){q=o.delete(id)});return q;}).then(function(){
     ids.forEach(function(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id];}if(capas[id]){URL.revokeObjectURL(capas[id]);delete capas[id];}delete marc[id];if(sel===id)sel=null;});
@@ -1331,7 +1335,7 @@ ${centro === 'subir' ? `
   raiz.addEventListener('click',function(e){var t=e.target,b,v;if(lado.contains(t))return;
     if(t.closest('.vx-marca')){e.stopPropagation();return;}
     if((b=t.closest('[data-menu]'))){e.stopPropagation();return abreMenu(b);}
-    if((b=t.closest('[data-acao]'))){e.stopPropagation();fechaMenu();if(!(v=porId(b.dataset.id)))return;var a=b.dataset.acao;if(a==='agenda')vaiAgendar([v.id]);else if(a==='nome')renomeia(v);else if(a==='fixa')fixa(v,!v.fixado);else if(a==='marca'){marc[v.id]=!marc[v.id];pintaLista();}else if(a==='baixar')baixa(v);else if(a==='tira')tira(v);return;}
+    if((b=t.closest('[data-acao]'))){e.stopPropagation();fechaMenu();if(!(v=porId(b.dataset.id)))return;var a=b.dataset.acao;if(a==='agenda')vaiAgendar([v.id]);else if(a==='nome')renomeia(v);else if(a==='fixa')fixa(v,!v.fixado);else if(a==='marca'){marc[v.id]=!marc[v.id];pintaLista();}else if(a==='baixar')baixa(v);else if(a==='tira')tira(v);else if(a==='tiktok')abreTikTok(v);return;}
     if(t.closest('.vid-renome'))return;
     // Com algum vídeo marcado, clicar no cartão marca ou desmarca; sem nenhum, abre o vídeo no celular ao lado.
     if((b=t.closest('[data-abre]'))){var id=b.dataset.abre;if(marcados().length){marc[id]=!marc[id];b.classList.toggle('marc',marc[id]);var ck=$('[data-marca]',b);if(ck)ck.checked=marc[id];return pintaMassa();}
@@ -1799,6 +1803,9 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .vx-esc{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:7px;background:#E7E7EA;font-size:12.5px;color:#52525B;transition:background .15s,color .15s}
 .vx-esc:hover{background:#DDDDE1;color:#111827}.vid .vx-esc .ic{width:13px;height:13px}
 .vx-lado-c{flex:1;min-height:0;overflow:auto;padding:0 14px 16px}
+.vx-tk-pe{position:sticky;bottom:0;z-index:2;display:flex;justify-content:center;padding:12px 0 2px;background:linear-gradient(transparent,var(--app) 40%)}
+.vx-tk-bt{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--acento);color:var(--acento-txt);font:inherit;font-weight:600;cursor:pointer}
+.vx-tk-bt .ic{width:16px;height:16px}.vx-tk-bt:hover{filter:brightness(1.06)}
 @keyframes vx-pulso{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}60%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
 @media (prefers-reduced-motion:reduce){.vx-ag.trabalha i{animation:none}}
 .vx-itens{display:flex;flex-direction:column;gap:2px;width:100%}
@@ -2536,7 +2543,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? scriptVideos : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
+${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagInicio ? pagInicio.js : ''}${pagChat ? pagChat.js : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
   return TEMA_ESCURO ? escurecePagina(pagina_html) : pagina_html;

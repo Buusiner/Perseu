@@ -186,7 +186,7 @@ async function painel(req, res) {
   const m = cu.user.user_metadata || {};
   const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio'; })(new URL(req.url, 'http://x'));
   // Contas do TikTok conectadas pelo login oficial (sem as chaves de acesso, que ficam só no servidor).
-  const tiktok = pag === 'contas' ? await require('./tiktok').contasDe(cu.user.id) : [];
+  const tiktok = pag === 'contas' || pag === 'videos' ? await require('./tiktok').contasDe(cu.user.id) : [];
   const html = require('./painel').render({
     tiktok,
     nome: m.full_name || m.name || cu.user.email,

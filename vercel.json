@@ -21,6 +21,10 @@
   ],
   "rewrites": [
     {
+      "source": "/media/tiktok/:path*",
+      "destination": "https://kgqdwgqdnfbwjfbhzwgn.supabase.co/storage/v1/object/sign/tiktok-videos/:path*"
+    },
+    {
       "source": "/api/auth/tiktok/callback",
       "destination": "/api/auth/tiktok-callback"
     },

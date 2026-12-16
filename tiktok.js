@@ -186,5 +186,147 @@ async function sair(req, res) {
   json(d.ok ? 200 : 503, { ok: d.ok });
 }
 
-module.exports = { perfil, conectar, callback, sair, contasDe };
+/* ---- Publicar no TikTok (Content Posting API) ----
+   POST /api/auth/tiktok-criador  { open_id }                      creator_info: apelido, foto, privacidades e limites
+   POST /api/auth/tiktok-envio    { tamanho, tipo }                link assinado para o navegador subir o vídeo no Storage
+   POST /api/auth/tiktok-publicar { open_id, caminho, modo, ... }  modo 'publicar' (Direct Post) ou 'rascunho' (caixa do app)
+   POST /api/auth/tiktok-status   { open_id, publish_id, caminho } situação da publicação; apaga o arquivo no fim
+   O vídeo fica num bucket privado do Supabase (tiktok-videos) e o TikTok o busca em www.perseu.dev/media/tiktok/...,
+   que o vercel.json repassa ao Storage (o TikTok só aceita links de domínio verificado). */
+const BUCKET = 'tiktok-videos';
+const MAX_VIDEO = 50 * 1048576; // shortcut: limite por arquivo do plano grátis do Supabase; aumentar junto com o plano
+const sj = (res, st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+const okId = (s) => /^[\w.-]{1,128}$/.test(String(s || ''));
+const okCaminho = (uid, c) => typeof c === 'string' && c.startsWith(uid + '/') && /^[\w-]+\/[\w-]+\.(mp4|mov|webm)$/.test(c);
+
+async function storage(path, opts = {}) {
+  const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(env().url + '/storage/v1' + path, { ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => null) };
+}
+
+// Chave de acesso da conta, renovada quando está para vencer (dura ~24 h; a de renovação, ~1 ano).
+async function acesso(userId, openId) {
+  const filtro = `/tiktok_contas?user_id=eq.${encodeURIComponent(userId)}&open_id=eq.${encodeURIComponent(openId)}`;
+  const l = await banco(filtro + '&select=access_token,refresh_token,expira_em');
+  const c = l.ok && l.body && l.body[0];
+  if (!c) return null;
+  if (new Date(c.expira_em).getTime() - Date.now() > 120000) return c.access_token;
+  const { key, secret } = chaves();
+  const t = await fetch(TT + '/oauth/token/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_key: key, client_secret: secret, grant_type: 'refresh_token', refresh_token: c.refresh_token }) }).then((r) => r.json()).catch(() => ({}));
+  if (!t.access_token) { console.error('[tiktok] renovação falhou:', t.error || '', t.error_description || ''); return null; }
+  const agora = Date.now();
+  await banco(filtro, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({
+    access_token: t.access_token, refresh_token: t.refresh_token || c.refresh_token,
+    expira_em: new Date(agora + (t.expires_in || 86400) * 1000).toISOString(),
+    ...(t.refresh_expires_in ? { refresh_expira_em: new Date(agora + t.refresh_expires_in * 1000).toISOString() } : {}),
+    atualizado_em: new Date(agora).toISOString() }) });
+  return t.access_token;
+}
+
+async function api(tok, path, corpo) {
+  const r = await fetch(TT + path, { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify(corpo || {}) });
+  const j = await r.json().catch(() => ({}));
+  const e = j.error || {};
+  return { ok: r.ok && (!e.code || e.code === 'ok'), data: j.data || {}, erro: e.code && e.code !== 'ok' ? e : null };
+}
+
+// Lê o pedido: precisa ser POST, de alguém logado, e devolve { cu, b } ou já respondeu.
+async function pedido(req, res) {
+  if (req.method !== 'POST') { sj(res, 405, {}); return null; }
+  const cu = await currentUser(req);
+  if (!cu) { sj(res, 401, { erro: 'Sua sessão expirou. Entre de novo.' }); return null; }
+  return { cu, b: await readBody(req) };
+}
+async function comAcesso(req, res) {
+  const p = await pedido(req, res);
+  if (!p) return null;
+  if (!okId(p.b.open_id)) { sj(res, 400, { erro: 'Conta inválida.' }); return null; }
+  const tok = await acesso(p.cu.user.id, p.b.open_id);
+  if (!tok) { sj(res, 409, { erro: 'A conexão com essa conta do TikTok expirou. Conecte de novo em Contas.' }); return null; }
+  return { ...p, tok };
+}
+
+async function criador(req, res) {
+  const p = await comAcesso(req, res);
+  if (!p) return;
+  const r = await api(p.tok, '/post/publish/creator_info/query/');
+  if (!r.ok) return sj(res, 502, { erro: r.erro && r.erro.code === 'spam_risk_too_many_posts' ? 'Essa conta atingiu o limite de posts de hoje no TikTok. Tente amanhã.' : 'O TikTok não respondeu agora. Tente de novo.', codigo: r.erro && r.erro.code });
+  const d = r.data;
+  sj(res, 200, { apelido: d.creator_nickname || '', usuario: d.creator_username || '', foto: d.creator_avatar_url || '',
+    privacidades: Array.isArray(d.privacy_level_options) ? d.privacy_level_options : [],
+    semComentario: !!d.comment_disabled, semDuet: !!d.duet_disabled, semStitch: !!d.stitch_disabled,
+    maxSegundos: d.max_video_post_duration_sec || 0 });
+}
+
+async function envio(req, res) {
+  const p = await pedido(req, res);
+  if (!p) return;
+  const tamanho = Number(p.b.tamanho) || 0, tipo = String(p.b.tipo || '');
+  if (!tamanho || tamanho > MAX_VIDEO) return sj(res, 413, { erro: 'O vídeo precisa ter até 50 MB.' });
+  const ext = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' }[tipo];
+  if (!ext) return sj(res, 415, { erro: 'Use um vídeo MP4, MOV ou WEBM.' });
+  const caminho = `${p.cu.user.id}/${crypto.randomUUID()}.${ext}`;
+  const s = await storage(`/object/upload/sign/${BUCKET}/${caminho}`, { method: 'POST', body: '{}' });
+  if (!s.ok || !s.body || !s.body.url) { console.error('[tiktok] link de envio falhou:', s.status, JSON.stringify(s.body).slice(0, 200)); return sj(res, 503, { erro: 'Não deu para preparar o envio agora.' }); }
+  sj(res, 200, { caminho, envio: env().url + '/storage/v1' + s.body.url });
+}
+
+// Link que o TikTok usa para buscar o vídeo: no domínio verificado, com uma assinatura do Storage que vale 1 hora.
+async function linkPublico(req, caminho) {
+  const s = await storage(`/object/sign/${BUCKET}/${caminho}`, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
+  const token = s.ok && s.body && s.body.signedURL && new URL(s.body.signedURL, 'http://x').searchParams.get('token');
+  if (!token) return '';
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  return `https://${/localhost|127\.0\.0\.1/.test(host) ? 'www.perseu.dev' : host}/media/tiktok/${caminho}?token=${encodeURIComponent(token)}`;
+}
+
+const PRIVACIDADES = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'];
+async function publicar(req, res) {
+  const p = await comAcesso(req, res);
+  if (!p) return;
+  const b = p.b;
+  if (!okCaminho(p.cu.user.id, b.caminho)) return sj(res, 400, { erro: 'Vídeo inválido.' });
+  const video_url = await linkPublico(req, b.caminho);
+  if (!video_url) return sj(res, 503, { erro: 'Não achei o vídeo enviado. Tente de novo.' });
+  let r;
+  if (b.modo === 'rascunho') {
+    r = await api(p.tok, '/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url } });
+  } else {
+    // As regras do TikTok: a pessoa escolhe a privacidade (sem padrão) e, com conteúdo de marca, não pode ser "só eu".
+    const marca = !!b.marcaParceria, sua = !!b.marcaPropria;
+    if (!PRIVACIDADES.includes(b.privacidade)) return sj(res, 400, { erro: 'Escolha quem pode ver o vídeo.' });
+    if (marca && b.privacidade === 'SELF_ONLY') return sj(res, 400, { erro: 'Conteúdo de marca não pode ser privado.' });
+    r = await api(p.tok, '/post/publish/video/init/', {
+      post_info: { title: String(b.legenda || '').slice(0, 2200), privacy_level: b.privacidade,
+        disable_comment: !b.comentarios, disable_duet: !b.duet, disable_stitch: !b.stitch,
+        brand_content_toggle: marca, brand_organic_toggle: sua },
+      source_info: { source: 'PULL_FROM_URL', video_url },
+    });
+  }
+  if (!r.ok) {
+    console.error('[tiktok] publicação recusada:', r.erro && r.erro.code, r.erro && r.erro.message);
+    const msg = { spam_risk_too_many_posts: 'Essa conta atingiu o limite de posts de hoje no TikTok.', unaudited_client_can_only_post_to_private_accounts: 'Enquanto o app não for aprovado pelo TikTok, só dá para publicar em conta privada. Deixe a conta privada no app do TikTok e tente de novo.', url_ownership_unverified: 'O TikTok não reconheceu o domínio do vídeo.', privacy_level_option_mismatch: 'Essa privacidade não está disponível para essa conta.' }[r.erro && r.erro.code];
+    return sj(res, 502, { erro: msg || 'O TikTok recusou o envio agora. Tente de novo.', codigo: r.erro && r.erro.code });
+  }
+  sj(res, 200, { publish_id: r.data.publish_id });
+}
+
+async function situacao(req, res) {
+  const p = await comAcesso(req, res);
+  if (!p) return;
+  if (!/^[\w.~-]{1,200}$/.test(String(p.b.publish_id || ''))) return sj(res, 400, { erro: 'Envio inválido.' });
+  const r = await api(p.tok, '/post/publish/status/fetch/', { publish_id: p.b.publish_id });
+  if (!r.ok) return sj(res, 502, { erro: 'Não deu para ver a situação agora.' });
+  const st = r.data.status || '';
+  // Terminou (publicado, na caixa do app ou falhou): o TikTok já baixou o vídeo, então o Perseu apaga a cópia.
+  if (['PUBLISH_COMPLETE', 'SEND_TO_USER_INBOX', 'FAILED'].includes(st) && okCaminho(p.cu.user.id, p.b.caminho)) {
+    await storage(`/object/${BUCKET}`, { method: 'DELETE', body: JSON.stringify({ prefixes: [p.b.caminho] }) }).catch(() => {});
+  }
+  sj(res, 200, { status: st, motivo: r.data.fail_reason || '' });
+}
+
+module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao };
+
 

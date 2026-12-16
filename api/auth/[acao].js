@@ -2,7 +2,8 @@
 const auth = require('../../auth');
 const tt = require('../../tiktok');
 // tiktok-callback chega de /api/auth/tiktok/callback (rewrite no vercel.json).
-const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair, tiktok: tt.conectar, 'tiktok-callback': tt.callback, 'tiktok-sair': tt.sair };
+const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair, tiktok: tt.conectar, 'tiktok-callback': tt.callback, 'tiktok-sair': tt.sair,
+  'tiktok-criador': tt.criador, 'tiktok-envio': tt.envio, 'tiktok-publicar': tt.publicar, 'tiktok-status': tt.situacao };
 
 module.exports = (req, res) => {
   const p = new URL(req.url, 'http://x').pathname;
