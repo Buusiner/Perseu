@@ -9,58 +9,123 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   const html = `
 <dialog class="tk" id="tk" aria-labelledby="tk-tit">
   <form method="dialog" class="tk-caixa" id="tk-form" novalidate>
-    <header class="tk-cab"><b id="tk-tit">Publicar no TikTok</b><button type="button" class="tk-x" id="tk-x" aria-label="Fechar">×</button></header>
+    <header class="tk-cab">
+      <span class="tk-marca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg></span>
+      <div><b id="tk-tit">Publicar no TikTok</b><small>Revise tudo antes de enviar. Nada sai daqui sem o seu clique.</small></div>
+      <button type="button" class="tk-x" id="tk-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
     <div class="tk-corpo">
-      <div class="tk-ver"><video id="tk-video" playsinline controls muted preload="metadata"></video></div>
+      <div class="tk-ver">
+        <div class="tk-cel">
+          <video id="tk-video" playsinline muted loop preload="metadata" aria-label="Prévia do vídeo"></video>
+          <button type="button" class="tk-play" id="tk-play" aria-label="Tocar a prévia"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
+          <div class="tk-sobre" aria-hidden="true"><b id="tk-pv-user"></b><p id="tk-pv-leg"></p></div>
+        </div>
+        <span class="tk-pv-rot">Prévia do que vai para o TikTok</span>
+      </div>
       <div class="tk-lado" id="tk-lado"></div>
     </div>
   </form>
 </dialog>`;
   const css = `<style>
-.tk{border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--txt)}
-.tk::backdrop{background:rgba(0,0,0,.6)}
-.tk-caixa{width:min(880px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--app);border:1px solid var(--linha);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);overflow:hidden;font-size:13.5px}
-.tk-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--linha)}
-.tk-cab b{font-size:15px;font-weight:600}
-.tk-x{width:30px;height:30px;border-radius:8px;font-size:20px;line-height:1;color:var(--sub);background:none;border:0;cursor:pointer}.tk-x:hover{background:var(--sup);color:var(--txt)}
-.tk-corpo{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:18px;overflow:auto}
-.tk-ver video{width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:12px}
-.tk-lado{display:flex;flex-direction:column;gap:16px;min-width:0}
-.tk-rot{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin:0 0 7px}
-.tk-quem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--app2)}
-.tk-quem img,.tk-quem i{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover;background:var(--sup2);display:grid;place-items:center;font-style:normal;font-weight:600}
-.tk-quem div{flex:1;min-width:0}.tk-quem small{display:block;color:var(--sub);font-size:12px}
-.tk select,.tk textarea{width:100%;font:inherit;color:var(--txt);background:var(--campo);border:1px solid var(--linha2);border-radius:10px;padding:9px 11px;outline:none}
-.tk textarea{min-height:84px;resize:vertical;line-height:1.45}
-.tk select:focus,.tk textarea:focus{border-color:var(--acento-borda);box-shadow:0 0 0 3px var(--acento-bg)}
+.tk{--bg:#1C1C1B;--elev:#212120;--elev2:#2B2B2B;--linha:rgba(255,255,255,.07);--linha2:rgba(255,255,255,.12);--t1:#F4F4F4;--t2:#D8D7D7;--t3:#B9B6B6;--t4:#999595;--azul:#4E9CF6;--gelo:#B0E2FD;--grad:linear-gradient(165deg,#3A7AEC 0%,#4E9CF6 100%);--grad-soft:linear-gradient(165deg,rgba(58,122,236,.18),rgba(78,156,246,.12));--sombra-az:inset 0 1px 0 rgba(255,255,255,.22),0 14px 3px rgba(24,74,184,.04),0 8px 3px rgba(24,74,184,.14),0 3px 3px rgba(24,74,184,.3),0 1px 1px rgba(24,74,184,.4);--ease:cubic-bezier(.22,.8,.24,1);
+  border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--t2);font-family:Inter,system-ui,sans-serif;color-scheme:dark}
+.tk::backdrop{background:rgba(10,10,10,.62);backdrop-filter:blur(6px)}
+.tk[open] .tk-caixa{animation:tk-entra .38s var(--ease) both}
+@keyframes tk-entra{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.tk-caixa{position:relative;width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:radial-gradient(90% 60% at 18% 110%,rgba(58,122,236,.28) 0,rgba(58,122,236,.06) 45%,transparent 70%),var(--bg);border:1px solid var(--linha2);border-radius:20px;box-shadow:0 40px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);overflow:hidden;font-size:13.5px;line-height:1.45}
+.tk-cab{display:flex;align-items:center;gap:12px;padding:16px 18px 16px 20px;border-bottom:1px solid var(--linha)}
+.tk-cab>div{flex:1;min-width:0}.tk-cab b{display:block;font-size:15.5px;font-weight:600;color:var(--t1);letter-spacing:-.01em}.tk-cab small{display:block;color:var(--t4);font-size:12.5px;margin-top:1px}
+.tk-marca{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--elev2);color:var(--t1);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);flex:none}.tk-marca svg{width:17px;height:17px}
+.tk-x{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--t4);background:none;border:0;cursor:pointer;transition:background .15s,color .15s}.tk-x svg{width:17px;height:17px}.tk-x:hover{background:var(--elev2);color:var(--t1)}
+.tk-corpo{flex:1;min-height:0;display:grid;grid-template-columns:256px 1fr;gap:28px;padding:22px 22px 0 22px;overflow:auto;scrollbar-width:none}.tk-corpo::-webkit-scrollbar{display:none}
+.tk-ver{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:22px}
+.tk-cel{position:relative;width:100%;aspect-ratio:9/16;border-radius:22px;padding:6px;background:#0B0B0C;box-shadow:inset 0 0 0 1px #2C2C31,0 0 0 1px rgba(255,255,255,.06),0 30px 50px -24px rgba(58,122,236,.55)}
+.tk-cel video{width:100%;height:100%;object-fit:cover;border-radius:17px;background:#000;display:block}
+.tk-play{position:absolute;inset:6px;border-radius:17px;border:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.25),transparent 60%);color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
+.tk-play svg{width:46px;height:46px;padding:13px 11px 13px 15px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.tk-cel.toca .tk-play{opacity:0}.tk-cel.toca .tk-play:focus-visible{opacity:1}
+.tk-sobre{position:absolute;left:6px;right:6px;bottom:6px;padding:40px 14px 14px;border-radius:0 0 17px 17px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;pointer-events:none}
+.tk-sobre b{display:block;font-size:13px;font-weight:600}.tk-sobre p{margin:3px 0 0;font-size:12px;line-height:1.35;color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;word-break:break-word}
+.tk-pv-rot{font-size:11.5px;color:var(--t4)}
+.tk-lado{display:flex;flex-direction:column;gap:18px;min-width:0;padding-bottom:0}
+.tk-rot{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t4);margin:0 0 9px}
+.tk-quem{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--elev);border:1px solid var(--linha)}
+.tk-quem img,.tk-quem i{width:38px;height:38px;border-radius:50%;flex:none;object-fit:cover;background:var(--grad);display:grid;place-items:center;font-style:normal;font-weight:600;color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(78,156,246,.5)}
+.tk-quem div{flex:1;min-width:0}.tk-quem b{color:var(--t1);font-weight:600}.tk-quem small{display:block;color:var(--t4);font-size:12.5px}
+.tk select,.tk textarea{width:100%;font:inherit;color:var(--t1);background:var(--elev);border:1px solid var(--linha2);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.tk select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999595' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.tk select:invalid,.tk select.vazio{color:var(--t4)}.tk option{color:var(--t1);background:#262626}
+.tk textarea{min-height:92px;resize:vertical;line-height:1.5}.tk textarea::placeholder{color:var(--t4)}
+.tk select:hover,.tk textarea:hover{border-color:rgba(255,255,255,.2)}
+.tk select:focus-visible,.tk textarea:focus{border-color:rgba(78,156,246,.6);box-shadow:0 0 0 4px rgba(78,156,246,.16)}
 .tk-conta select{margin-top:8px}
-.tk-cont{display:block;text-align:right;color:var(--sub2);font-size:11.5px;margin-top:4px}
-.tk-modo{display:flex;gap:4px;padding:3px;border:1px solid var(--linha);border-radius:10px;background:var(--app2)}
-.tk-modo button{flex:1;height:32px;border-radius:8px;border:0;background:none;color:var(--sub);font:inherit;cursor:pointer}
-.tk-modo button[aria-pressed=true]{background:var(--sup2);color:var(--txt)}
-.tk-checks{display:flex;flex-wrap:wrap;gap:8px 18px}
-.tk-ck{display:flex;align-items:center;gap:8px;cursor:pointer}.tk-ck input{width:16px;height:16px;accent-color:var(--acento)}
-.tk-ck.off{opacity:.45;cursor:not-allowed}
-.tk-nota{color:var(--sub);font-size:12px;line-height:1.5;margin:6px 0 0}
-.tk-com{border:1px solid var(--linha);border-radius:12px;padding:12px}
-.tk-com .tk-ck b{font-weight:500}
-.tk-com-op{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linha)}
-.tk-com-op label{display:flex;gap:9px;cursor:pointer}.tk-com-op input{margin-top:2px;accent-color:var(--acento)}
-.tk-com-op small{display:block;color:var(--sub);font-size:12px;line-height:1.45}
-.tk-selo{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:var(--acento-bg);color:var(--acento);font-size:11.5px}
-.tk-decl{color:var(--sub);font-size:12px;line-height:1.5;margin:0}.tk-decl a{color:var(--acento)}
-.tk-erro{color:#f87171;font-size:12.5px;margin:0}
-.tk-pe{display:flex;align-items:center;justify-content:flex-end;gap:12px}
-.tk-bt{height:38px;padding:0 18px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--acento);color:var(--acento-txt)}
-.tk-bt:disabled{background:var(--sup2);color:var(--sub2);cursor:not-allowed}
-.tk-bt2{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--linha2);background:none;color:var(--txt);font:inherit;cursor:pointer}
-.tk-st{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--linha);border-radius:12px;background:var(--app2)}
-.tk-st b{font-size:14px}.tk-st p{margin:0;color:var(--sub);line-height:1.5}
-.tk-barra{width:100%;height:4px;border-radius:4px;background:var(--sup2);overflow:hidden}.tk-barra i{display:block;height:100%;width:0;background:var(--acento);transition:width .3s}
-.tk-gira{width:14px;height:14px;border-radius:50%;border:2px solid var(--sup2);border-top-color:var(--acento);animation:tk-gira .8s linear infinite;display:inline-block;vertical-align:-2px;margin-right:6px}
+.tk-cont{display:block;text-align:right;color:var(--t4);font-size:11.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+.tk-modo{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--elev);border:1px solid var(--linha)}
+.tk-modo::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--elev2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.35);transition:transform .32s var(--ease)}
+.tk-modo.rasc::before{transform:translateX(100%)}
+.tk-modo button{position:relative;height:36px;border:0;background:none;color:var(--t4);font:inherit;font-weight:500;cursor:pointer;border-radius:9px;transition:color .2s}
+.tk-modo button[aria-pressed=true]{color:var(--t1)}
+.tk-checks{display:flex;flex-wrap:wrap;gap:8px}
+.tk-chip{position:relative;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--linha2);background:var(--elev);color:var(--t3);cursor:pointer;user-select:none;transition:background .18s,border-color .18s,color .18s}
+.tk-chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tk-chip i{width:16px;height:16px;border-radius:50%;border:1.5px solid #5a5858;display:grid;place-items:center;transition:background .18s,border-color .18s}
+.tk-chip i svg{width:10px;height:10px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s var(--ease)}
+.tk-chip:hover{border-color:rgba(255,255,255,.22);color:var(--t1)}
+.tk-chip:has(input:checked){background:var(--grad-soft);border-color:rgba(78,156,246,.55);color:var(--t1)}
+.tk-chip:has(input:checked) i{background:var(--grad);border-color:transparent}.tk-chip:has(input:checked) i svg{opacity:1;transform:none}
+.tk-chip:has(input:focus-visible){outline:2px solid var(--gelo);outline-offset:2px}
+.tk-chip.off{opacity:.4;cursor:not-allowed}.tk-chip.off:hover{border-color:var(--linha2);color:var(--t3)}
+.tk-nota{color:var(--t4);font-size:12.5px;line-height:1.5;margin:8px 0 0}
+.tk-com{border-radius:14px;background:var(--elev);border:1px solid var(--linha);overflow:hidden}
+.tk-sw{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+.tk-sw>span{flex:1;min-width:0}.tk-sw b{display:block;color:var(--t1);font-weight:500}.tk-sw small{display:block;color:var(--t4);font-size:12.5px;margin-top:2px;line-height:1.45}
+.tk-sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tk-sw i{position:relative;width:38px;height:22px;flex:none;border-radius:999px;background:#3a3a39;transition:background .2s}
+.tk-sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#F4F4F4;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .25s var(--ease)}
+.tk-sw:has(input:checked) i{background:var(--grad);box-shadow:var(--sombra-az)}.tk-sw:has(input:checked) i::after{transform:translateX(16px)}
+.tk-sw:has(input:focus-visible) i{outline:2px solid var(--gelo);outline-offset:2px}
+.tk-com-op{display:grid;gap:8px;padding:0 12px 12px;animation:tk-abre .3s var(--ease) both}
+@keyframes tk-abre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tk-op{position:relative;display:flex;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--linha2);background:var(--bg);cursor:pointer;transition:border-color .18s,background .18s}
+.tk-op input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tk-op i{width:18px;height:18px;margin-top:1px;flex:none;border-radius:6px;border:1.5px solid #5a5858;display:grid;place-items:center;transition:background .18s,border-color .18s}
+.tk-op i svg{width:11px;height:11px;opacity:0;transition:opacity .15s}
+.tk-op b{display:block;color:var(--t1);font-weight:500}.tk-op small{display:block;color:var(--t4);font-size:12.5px;line-height:1.45;margin-top:1px}
+.tk-op:hover{border-color:rgba(255,255,255,.22)}
+.tk-op:has(input:checked){border-color:rgba(78,156,246,.55);background:var(--grad-soft)}
+.tk-op:has(input:checked) i{background:var(--grad);border-color:transparent}.tk-op:has(input:checked) i svg{opacity:1}
+.tk-op:has(input:focus-visible){outline:2px solid var(--gelo);outline-offset:2px}
+.tk-selo{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(78,156,246,.1);color:var(--gelo);font-size:12.5px}
+.tk-selo::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--azul);box-shadow:0 0 0 3px rgba(78,156,246,.25);flex:none}
+.tk-erro{display:flex;gap:8px;align-items:flex-start;color:#FCA5A5;font-size:12.5px;margin:0;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.1)}
+.tk-pe{position:sticky;bottom:0;z-index:2;margin:4px -22px 0 0;padding:14px 22px 18px 0;background:var(--bg);border-top:1px solid var(--linha);display:flex;flex-direction:column;gap:12px}
+.tk-decl{color:var(--t3);font-size:12.5px;line-height:1.5;margin:0}.tk-decl a{color:var(--azul);text-decoration:underline;text-decoration-color:rgba(78,156,246,.4);text-underline-offset:2px}.tk-decl a:hover{color:var(--gelo)}
+.tk-agua{color:var(--t4);font-size:12px;margin:0}
+.tk-bts{display:flex;justify-content:flex-end;gap:10px}
+.tk-bt,.tk-bt2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:10px;border:0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .2s var(--ease),filter .2s,box-shadow .2s,background .2s,color .2s}
+.tk-bt{background:var(--grad);color:#fff;box-shadow:var(--sombra-az)}
+.tk-bt:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.08)}
+.tk-bt:disabled{background:#2E2E2D;color:#7d7979;box-shadow:inset 0 0 0 1px var(--linha2);cursor:not-allowed}
+.tk-bt svg{width:16px;height:16px}
+.tk-bt2{background:linear-gradient(180deg,rgba(39,39,39,.22),rgba(104,104,104,.22));color:var(--t2);box-shadow:0 4px 5px rgba(22,22,22,.35),0 1px 2px rgba(22,22,22,.5)}
+.tk-bt2:hover{transform:translateY(-1px);color:var(--t1)}
+.tk-bt:focus-visible,.tk-bt2:focus-visible,.tk-x:focus-visible,.tk-modo button:focus-visible,.tk-play:focus-visible,.tk-decl a:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.tk-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:40px 24px 28px}
+.tk-st-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:4px}
+.tk-st-ic svg{width:28px;height:28px}
+.tk-st-ic.ok{background:var(--grad);color:#fff;box-shadow:var(--sombra-az),0 0 0 8px rgba(78,156,246,.1),0 0 40px rgba(78,156,246,.35);animation:tk-pop .5s var(--ease) both}
+.tk-st-ic.ruim{background:rgba(239,68,68,.12);color:#FCA5A5;box-shadow:0 0 0 8px rgba(239,68,68,.06)}
+.tk-st-ic.vai{border:3px solid rgba(78,156,246,.16);border-top-color:var(--azul);animation:tk-gira .9s linear infinite}
+@keyframes tk-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.tk-st b{font-size:18px;font-weight:600;color:var(--t1);letter-spacing:-.01em}.tk-st p{margin:0;color:var(--t3);line-height:1.55;max-width:380px}
+.tk-barra{width:min(320px,100%);height:6px;border-radius:999px;background:var(--elev2);overflow:hidden;margin-top:4px}.tk-barra i{display:block;height:100%;width:0;border-radius:inherit;background:var(--grad);box-shadow:0 0 12px rgba(78,156,246,.6);transition:width .3s var(--ease)}
+.tk-pct{font-size:12px;color:var(--t4);font-variant-numeric:tabular-nums}
+.tk-st .tk-bts{justify-content:center;margin-top:10px}
+.tk-gira{width:14px;height:14px;border-radius:50%;border:2px solid rgba(78,156,246,.2);border-top-color:var(--azul);animation:tk-gira .8s linear infinite;display:inline-block;vertical-align:-2px;margin-right:6px}
 @keyframes tk-gira{to{transform:rotate(360deg)}}
-@media (max-width:720px){.tk-corpo{grid-template-columns:1fr}.tk-ver video{max-height:260px}}
-@media (prefers-reduced-motion:reduce){.tk-gira{animation:none}}
+@media (max-width:720px){.tk-caixa{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}.tk-corpo{grid-template-columns:1fr;gap:18px;padding:16px 16px 0}.tk-ver{position:static;padding-bottom:0}.tk-cel{width:150px}.tk-pe{margin:4px -16px 0;padding:12px 16px 16px}.tk-bts>*{flex:1;padding:0 12px}.tk-bts>.tk-bt{flex:1.6}.tk-pe{gap:8px}.tk-cab small{display:none}}
+@media (prefers-reduced-motion:reduce){.tk *,.tk *::before,.tk *::after{animation:none!important;transition:none!important}}
 </style>`;
   const script = `<script>
 (function(){
@@ -73,7 +138,9 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   var S,video,aoFim,urlVid;
   function post(acao,b){return fetch('/api/auth/tiktok-'+acao,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j;});});}
   function fecha(){if(S&&S.enviando&&!confirm('O envio ainda está em andamento. Fechar mesmo assim?'))return;dlg.close();}
-  $('#tk-x').onclick=fecha;dlg.addEventListener('cancel',function(e){e.preventDefault();fecha();});
+  $('#tk-x').onclick=fecha;
+  var cel=$('.tk-cel');function toca(){if(vid.paused){vid.play().catch(function(){});}else vid.pause();}
+  $('#tk-play').onclick=toca;vid.onclick=toca;vid.onplay=function(){cel.classList.add('toca')};vid.onpause=function(){cel.classList.remove('toca')};dlg.addEventListener('cancel',function(e){e.preventDefault();fecha();});
   dlg.addEventListener('close',function(){vid.pause();if(urlVid){URL.revokeObjectURL(urlVid);urlVid='';}if(S)S.fechado=true;});
   window.PerseuTikTok={abre:function(v,fim){
     if(!v||!v.arquivo)return;video=v;aoFim=fim;
@@ -88,60 +155,67 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
     if(video.arquivo.size>50*1048576)p.push('O vídeo precisa ter até 50 MB.');
     if(S.modo==='publicar'){if(!S.priv)p.push('');if(S.divulga&&!S.propria&&!S.parceria)p.push('Você precisa indicar se o conteúdo promove você mesmo, um terceiro ou os dois.');}
     return p;}
+  var OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+  var IC={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
+    ruim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>',
+    envia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    caixa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>'};
+  function st(ic,tit,txt,extra){return '<div class="tk-st">'+(ic?'<span class="tk-st-ic '+ic+'">'+(ic==='vai'?'':IC[ic])+'</span>':'')+'<b>'+tit+'</b>'+(txt?'<p>'+txt+'</p>':'')+(extra||'')+'</div>';}
+  function previa(){var i=S&&S.info,c=CONTAS.filter(function(x){return S&&x.id===S.conta})[0];
+    $('#tk-pv-user').textContent=i&&i.usuario?'@'+i.usuario:c?c.nome:'';
+    $('#tk-pv-leg').textContent=S&&S.modo==='publicar'&&!S.fim?S.legenda:'';}
   function pinta(){
-    if(S.fim||S.enviando)return pintaStatus();
+    if(S.fim||S.enviando){pintaStatus();previa();return;}
     var h='';
-    if(/-previa(\\/|$)/.test(location.pathname)){lado.innerHTML='<div class="tk-st"><b>Na prévia não dá para publicar</b><p>A prévia local não tem login nem conta do TikTok. Para publicar de verdade, use o site: www.perseu.dev/painel/videos.</p></div>';return;}
-    if(!CONTAS.length){lado.innerHTML='<div class="tk-st"><b>Nenhuma conta do TikTok conectada</b><p>Conecte uma conta para publicar os seus vídeos nela.</p><a class="tk-bt" style="display:inline-grid;place-items:center;text-decoration:none" href="'+CONTAS_URL+'#tiktok">Conectar o TikTok</a></div>';return;}
+    if(/-previa(\\/|$)/.test(location.pathname)){lado.innerHTML=st('ruim','Na prévia não dá para publicar','A prévia local não tem login nem conta do TikTok. Para publicar de verdade, use o site: www.perseu.dev/painel/videos.');return;}
+    if(!CONTAS.length){lado.innerHTML=st('caixa','Nenhuma conta do TikTok conectada','Conecte uma conta para publicar os seus vídeos nela.','<div class="tk-bts"><a class="tk-bt" href="'+CONTAS_URL+'#tiktok">Conectar o TikTok</a></div>');return;}
     var conta=CONTAS.filter(function(c){return c.id===S.conta})[0]||CONTAS[0],i=S.info;
     h+='<div class="tk-conta"><span class="tk-rot">Publicar em</span><div class="tk-quem">'+(i&&i.foto?'<img src="'+esc(i.foto)+'" alt="">':conta.foto?'<img src="'+esc(conta.foto)+'" alt="">':'<i>'+esc(conta.nome.charAt(0).toUpperCase())+'</i>')+
       '<div><b>'+esc(i?i.apelido||conta.nome:conta.nome)+'</b><small>'+(i?(i.usuario?'@'+esc(i.usuario):'Conta do TikTok'):S.erro?'':'<span class="tk-gira"></span>Lendo a conta no TikTok…')+'</small></div></div>'+
       (CONTAS.length>1?'<select id="tk-conta" aria-label="Conta do TikTok">'+CONTAS.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.conta?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select>':'')+'</div>';
-    if(S.erro){lado.innerHTML=h+'<p class="tk-erro">'+esc(S.erro)+'</p><div class="tk-pe"><button type="button" class="tk-bt2" data-tk="tenta">Tentar de novo</button></div>';liga();return;}
-    h+='<div><span class="tk-rot">Como enviar</span><div class="tk-modo" role="group" aria-label="Como enviar"><button type="button" data-modo="publicar" aria-pressed="'+(S.modo==='publicar')+'">Publicar agora</button><button type="button" data-modo="rascunho" aria-pressed="'+(S.modo==='rascunho')+'">Enviar como rascunho</button></div></div>';
+    if(S.erro){lado.innerHTML=h+'<p class="tk-erro">'+esc(S.erro)+'</p><div class="tk-pe"><div class="tk-bts"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" data-tk="tenta">Tentar de novo</button></div></div>';liga();previa();return;}
+    h+='<div><span class="tk-rot">Como enviar</span><div class="tk-modo'+(S.modo==='rascunho'?' rasc':'')+'" role="group" aria-label="Como enviar"><button type="button" data-modo="publicar" aria-pressed="'+(S.modo==='publicar')+'">Publicar agora</button><button type="button" data-modo="rascunho" aria-pressed="'+(S.modo==='rascunho')+'">Enviar como rascunho</button></div></div>';
     if(S.modo==='rascunho'){
-      h+='<p class="tk-nota">O vídeo vai para a caixa de entrada do app do TikTok. Lá você escreve a legenda, escolhe quem pode ver e publica.</p>';
+      h+='<p class="tk-nota" style="margin-top:-6px">O vídeo vai para a caixa de entrada do app do TikTok. Lá você escreve a legenda, escolhe quem pode ver e publica.</p>';
     }else if(i){
       var ops=(i.privacidades||[]).map(function(p){var bloq=S.parceria&&p==='SELF_ONLY';return '<option value="'+p+'"'+(S.priv===p?' selected':'')+(bloq?' disabled title="A visibilidade de conteúdo de marca não pode ser privada."':'')+'>'+esc(PRIV[p]||p)+(bloq?' (indisponível para conteúdo de marca)':'')+'</option>'}).join('');
       h+='<div><label class="tk-rot" for="tk-leg">Legenda</label><textarea id="tk-leg" maxlength="2200" placeholder="Escreva a legenda do vídeo">'+esc(S.legenda)+'</textarea><span class="tk-cont" id="tk-cont">'+S.legenda.length+'/2200</span></div>'+
-        '<div><label class="tk-rot" for="tk-priv">Quem pode ver este vídeo</label><select id="tk-priv"><option value=""'+(S.priv?'':' selected')+' disabled>Escolha quem pode ver</option>'+ops+'</select></div>'+
+        '<div><label class="tk-rot" for="tk-priv">Quem pode ver este vídeo</label><select id="tk-priv"'+(S.priv?'':' class="vazio"')+'><option value=""'+(S.priv?'':' selected')+' disabled>Escolha quem pode ver</option>'+ops+'</select></div>'+
         '<div><span class="tk-rot">Permitir que outras pessoas</span><div class="tk-checks">'+ck('com','Comentem',i.semComentario)+ck('duet','Façam Duet',i.semDuet)+ck('stitch','Façam Stitch',i.semStitch)+'</div>'+
           (i.semComentario||i.semDuet||i.semStitch?'<p class="tk-nota">As opções apagadas estão desligadas nas configurações de privacidade da sua conta no TikTok.</p>':'')+'</div>'+
-        '<div class="tk-com"><label class="tk-ck"><input type="checkbox" id="tk-divulga"'+(S.divulga?' checked':'')+'><b>Divulgar conteúdo comercial</b></label>'+
-          '<p class="tk-nota">Ligue se este vídeo promove você, a sua marca, um produto ou serviço, ou outra marca.</p>'+
-          (S.divulga?'<div class="tk-com-op"><label><input type="checkbox" id="tk-propria"'+(S.propria?' checked':'')+'><span><b>Sua marca</b><small>Você está promovendo você mesmo ou o seu próprio negócio.</small></span></label>'+
-            '<label><input type="checkbox" id="tk-parceria"'+(S.parceria?' checked':'')+'><span><b>Conteúdo de marca</b><small>Você está promovendo outra marca ou um terceiro.</small></span></label>'+
+        '<div class="tk-com"><label class="tk-sw"><span><b>Divulgar conteúdo comercial</b><small>Ligue se este vídeo promove você, a sua marca, um produto ou serviço, ou outra marca.</small></span><input type="checkbox" role="switch" id="tk-divulga"'+(S.divulga?' checked':'')+'><i aria-hidden="true"></i></label>'+
+          (S.divulga?'<div class="tk-com-op">'+op('tk-propria',S.propria,'Sua marca','Você está promovendo você mesmo ou o seu próprio negócio.')+op('tk-parceria',S.parceria,'Conteúdo de marca','Você está promovendo outra marca ou um terceiro.')+
             (S.parceria?'<span class="tk-selo">O vídeo será marcado como "Parceria paga"</span>':S.propria?'<span class="tk-selo">O vídeo será marcado como "Conteúdo promocional"</span>':'')+'</div>':'')+'</div>';
     }
     var pr=problemas().filter(function(x){return x&&x!=='carregando'});
     if(pr.length)h+='<p class="tk-erro">'+esc(pr[0])+'</p>';
+    h+='<div class="tk-pe">';
     if(S.modo==='publicar')h+='<p class="tk-decl">Ao publicar, você concorda com '+(S.parceria?'a <a href="'+MARCA+'" target="_blank" rel="noopener">Política de conteúdo de marca</a> e ':'')+'a <a href="'+MUSICA+'" target="_blank" rel="noopener">Confirmação de uso de música</a> do TikTok.</p>';
-    h+='<p class="tk-nota">O Perseu envia o seu vídeo como ele está, sem marca d’água nem edição.</p>';
-    h+='<div class="tk-pe"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" id="tk-ok"'+(problemas().length?' disabled title="'+esc(dica())+'"':'')+'>'+(S.modo==='rascunho'?'Enviar como rascunho':'Publicar no TikTok')+'</button></div>';
-    lado.innerHTML=h;liga();}
+    h+='<p class="tk-agua">O Perseu envia o seu vídeo como ele está, sem marca d’água nem edição.</p>';
+    h+='<div class="tk-bts"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" id="tk-ok"'+(problemas().length?' disabled title="'+esc(dica())+'"':'')+'>'+(S.modo==='rascunho'?IC.caixa+'Enviar como rascunho':IC.envia+'Publicar no TikTok')+'</button></div></div>';
+    lado.innerHTML=h;liga();previa();}
   function dica(){if(!S.info)return 'Carregando a conta do TikTok.';if(S.modo==='publicar'&&S.divulga&&!S.propria&&!S.parceria)return 'Você precisa indicar se o conteúdo promove você mesmo, um terceiro ou os dois.';if(S.modo==='publicar'&&!S.priv)return 'Escolha quem pode ver o vídeo.';return problemas().filter(Boolean)[0]||'';}
-  function ck(id,txt,off){return '<label class="tk-ck'+(off?' off':'')+'"><input type="checkbox" data-ck="'+id+'"'+(S[id]&&!off?' checked':'')+(off?' disabled':'')+'>'+txt+'</label>';}
+  function ck(id,txt,off){return '<label class="tk-chip'+(off?' off':'')+'"><input type="checkbox" data-ck="'+id+'"'+(S[id]&&!off?' checked':'')+(off?' disabled':'')+'><i aria-hidden="true">'+OK+'</i>'+txt+'</label>';}
+  function op(id,on,tit,txt){return '<label class="tk-op"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><i aria-hidden="true">'+OK+'</i><span><b>'+tit+'</b><small>'+txt+'</small></span></label>';}
   function liga(){
     var e;
     if((e=$('#tk-conta')))e.onchange=function(){S.conta=this.value;carrega();};
-    lado.querySelectorAll('[data-modo]').forEach(function(b){b.onclick=function(){S.modo=b.dataset.modo;pinta();};});
-    if((e=$('#tk-leg')))e.oninput=function(){S.legenda=this.value;$('#tk-cont').textContent=this.value.length+'/2200';};
-    if((e=$('#tk-priv')))e.onchange=function(){S.priv=this.value;pinta();};
+    lado.querySelectorAll('[data-modo]').forEach(function(b){b.onclick=function(){S.modo=b.dataset.modo;pinta();var n=lado.querySelector('[data-modo="'+S.modo+'"]');if(n)n.focus();};});
+    if((e=$('#tk-leg')))e.oninput=function(){S.legenda=this.value;$('#tk-cont').textContent=this.value.length+'/2200';previa();};
+    if((e=$('#tk-priv')))e.onchange=function(){S.priv=this.value;pinta();var n=$('#tk-priv');if(n)n.focus();};
     lado.querySelectorAll('[data-ck]').forEach(function(c){c.onchange=function(){S[c.dataset.ck]=c.checked;};});
-    if((e=$('#tk-divulga')))e.onchange=function(){S.divulga=this.checked;if(!S.divulga){S.propria=S.parceria=false;}pinta();};
-    if((e=$('#tk-propria')))e.onchange=function(){S.propria=this.checked;pinta();};
-    if((e=$('#tk-parceria')))e.onchange=function(){S.parceria=this.checked;if(S.parceria&&S.priv==='SELF_ONLY')S.priv='';pinta();};
+    if((e=$('#tk-divulga')))e.onchange=function(){S.divulga=this.checked;if(!S.divulga){S.propria=S.parceria=false;}pinta();$('#tk-divulga').focus();};
+    if((e=$('#tk-propria')))e.onchange=function(){S.propria=this.checked;pinta();$('#tk-propria').focus();};
+    if((e=$('#tk-parceria')))e.onchange=function(){S.parceria=this.checked;if(S.parceria&&S.priv==='SELF_ONLY')S.priv='';pinta();$('#tk-parceria').focus();};
     lado.querySelectorAll('[data-tk]').forEach(function(b){b.onclick=function(){if(b.dataset.tk==='tenta')carrega();else if(b.dataset.tk==='fecha')fecha();else if(b.dataset.tk==='fechar-fim'){dlg.close();}else if(b.dataset.tk==='outra'){S.fim=null;S.passo='';pinta();}};});
     if((e=$('#tk-ok')))e.onclick=envia;}
-  function pintaStatus(){var f=S.fim,h='<div class="tk-st">';
-    if(f&&f.ok)h+='<b>'+(f.rascunho?'Enviado para o TikTok':'Publicado no TikTok')+'</b><p>'+(f.rascunho?'Abra o app do TikTok: o vídeo está na caixa de entrada (notificações). Lá você termina e publica.':'Pode levar alguns minutos para o vídeo aparecer no seu perfil do TikTok.')+'</p>';
-    else if(f)h+='<b>Não deu para enviar</b><p>'+esc(f.erro)+'</p>';
-    else h+='<b><span class="tk-gira"></span>'+esc(S.passo)+'</b>'+(S.pct!=null?'<span class="tk-barra"><i style="width:'+S.pct+'%"></i></span>':'')+'<p>Você pode fechar esta janela depois que o envio terminar.</p>';
-    h+='</div>';
-    if(f)h+='<div class="tk-pe">'+(f.ok?'':'<button type="button" class="tk-bt2" data-tk="outra">Voltar</button>')+'<button type="button" class="tk-bt" data-tk="fechar-fim">Fechar</button></div>';
+  function pintaStatus(){var f=S.fim,h;
+    if(f&&f.ok)h=st('ok',f.rascunho?'Enviado para o TikTok':'Publicado no TikTok',f.rascunho?'Abra o app do TikTok: o vídeo está na caixa de entrada (notificações). Lá você termina e publica.':'Pode levar alguns minutos para o vídeo aparecer no seu perfil do TikTok.','<div class="tk-bts"><button type="button" class="tk-bt" data-tk="fechar-fim">Fechar</button></div>');
+    else if(f)h=st('ruim','Não deu para enviar',esc(f.erro),'<div class="tk-bts"><button type="button" class="tk-bt2" data-tk="outra">Voltar</button><button type="button" class="tk-bt" data-tk="fechar-fim">Fechar</button></div>');
+    else h=st('vai',esc(S.passo),'Não feche esta janela até o envio terminar.',S.pct!=null?'<span class="tk-barra" role="progressbar" aria-label="Envio do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+S.pct+'"><i style="width:'+S.pct+'%"></i></span><span class="tk-pct" id="tk-pct">'+S.pct+'%</span>':'');
     lado.innerHTML=h;liga();}
   function sobe(url,arq){return new Promise(function(ok,falha){var x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('content-type',arq.type||'video/mp4');
-    x.upload.onprogress=function(e){if(e.lengthComputable){S.pct=Math.round(e.loaded/e.total*100);var b=lado.querySelector('.tk-barra i');if(b)b.style.width=S.pct+'%';}};
+    x.upload.onprogress=function(e){if(e.lengthComputable){S.pct=Math.round(e.loaded/e.total*100);var b=lado.querySelector('.tk-barra'),p=lado.querySelector('#tk-pct');if(b){b.firstChild.style.width=S.pct+'%';b.setAttribute('aria-valuenow',S.pct);}if(p)p.textContent=S.pct+'%';}};
     x.onload=function(){x.status<300?ok():falha(new Error('O envio do vídeo falhou. Tente de novo.'));};x.onerror=function(){falha(new Error('O envio do vídeo falhou. Confira a internet.'));};x.send(arq);});}
   function espera(ms){return new Promise(function(r){setTimeout(r,ms)});}
   function envia(){if(problemas().length)return;
