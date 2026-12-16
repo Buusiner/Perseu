@@ -601,3 +601,19 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 .lp-carrossel-pontos { display: flex; gap: 3px; }
 .lp-carrossel-pontos i { width: 4px; height: 4px; border-radius: 50%; background: rgba(38, 38, 38, 0.3); }
 .lp-carrossel-pontos i.on { width: 10px; border-radius: 2px; background: var(--bg-modal); }
+
+/* Cartão do Téo: quem comenta tem foto, e a resposta vem em balão azul com o avatar do Perseu */
+.lp-avatar--pessoa-2 { background: url("pessoa-comentario-2.jpg") center / cover; }
+.lp-mini-conversa { width: 240px; }
+.lp-mini-fala { display: flex; align-items: flex-end; gap: var(--s-2); margin: 0; }
+.lp-mini-fala .lp-bolha { max-width: none; }
+.lp-mini-fala--teo { justify-content: flex-end; }
+.lp-bolha--viva {
+  display: grid;
+  gap: 2px;
+  background: var(--grad-acento);
+  color: var(--text-forte);
+  border-bottom-right-radius: 4px;
+  box-shadow: var(--sombra-acento);
+}
+.lp-bolha--viva small { font-size: 10.5px; color: var(--azul-gelo); }
