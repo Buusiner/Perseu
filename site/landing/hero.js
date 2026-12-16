@@ -12,6 +12,8 @@ const feito = hero.querySelector('.hero-lista-feito');
 const [contaFila, contaFeito] = hero.querySelectorAll('.hero-conta');
 const nomeFila = hero.querySelector('.hero-coluna-nome');
 const posts = [...hero.querySelectorAll('.hero-post')];
+// Os 2 últimos ficam em "Agendando", para a fila não terminar vazia
+const AGENDAR = posts.length - 2;
 const botaoPausar = hero.querySelector('.hero-pausar');
 const botaoRever = hero.querySelector('.hero-rever');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,7 +41,7 @@ const ENTRADA = 90;
 const PRIMEIRO_AGENDA = LISTA + 1300;
 const INTERVALO_AGENDA = 480;
 const DURACAO_VOO = 720;
-const FIM = PRIMEIRO_AGENDA + INTERVALO_AGENDA * (posts.length - 1) + DURACAO_VOO;
+const FIM = PRIMEIRO_AGENDA + INTERVALO_AGENDA * (AGENDAR - 1) + DURACAO_VOO;
 
 const CENAS = [
   [100, 'is-texto'],
@@ -94,7 +96,7 @@ function avancar() {
     autor.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.85)' }, { transform: 'scale(1)' }], aperto);
   }
 
-  while (agendados < posts.length && relogio >= PRIMEIRO_AGENDA + agendados * INTERVALO_AGENDA) {
+  while (agendados < AGENDAR && relogio >= PRIMEIRO_AGENDA + agendados * INTERVALO_AGENDA) {
     agendar(posts[agendados]);
     agendados++;
   }
