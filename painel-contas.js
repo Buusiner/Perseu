@@ -128,6 +128,24 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
     <p class="ct-toast" id="ct-toast" role="status" aria-live="polite"></p>`;
 
   const css = `
+/* Modal de excluir conta: visual escuro da landing */
+.ct-rm{border:0;padding:0;background:none;max-width:none;max-height:none;color:#D8D7D7;font-family:Inter,system-ui,sans-serif;color-scheme:dark}
+.ct-rm::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
+.ct-rm[open] .ct-rm-caixa{animation:ct-rm-entra .34s cubic-bezier(.22,.8,.24,1) both}
+@keyframes ct-rm-entra{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.ct-rm-caixa{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 24px 22px;border-radius:20px;background:radial-gradient(90% 55% at 50% 0,rgba(239,68,68,.12),transparent 70%),#1C1C1B;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
+.ct-rm-av{width:56px;height:56px;margin-bottom:16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(165deg,#3A7AEC,#4E9CF6);color:#fff;font-size:22px;font-weight:600;box-shadow:0 0 0 4px #1C1C1B,0 0 0 5px rgba(239,68,68,.35)}
+.ct-rm-av.foto{background:#2B2B2B}.ct-rm-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ct-rm b{font-size:17px;font-weight:600;color:#F4F4F4;letter-spacing:-.01em;word-break:break-word}
+.ct-rm p{margin:8px 0 0;color:#B9B6B6;font-size:13.5px;line-height:1.5}
+.ct-rm small{display:block;margin-top:6px;color:#999595;font-size:12.5px;line-height:1.45}.ct-rm small:empty{display:none}
+.ct-rm-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:22px}
+.ct-rm-bts button{height:42px;border-radius:10px;border:0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .2s cubic-bezier(.22,.8,.24,1),filter .2s,color .2s}
+.ct-rm-nao{background:linear-gradient(180deg,rgba(39,39,39,.22),rgba(104,104,104,.22));color:#D8D7D7;box-shadow:0 4px 5px rgba(22,22,22,.35),0 1px 2px rgba(22,22,22,.5)}
+.ct-rm-sim{background:linear-gradient(165deg,#DC2626,#EF4444);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 3px rgba(127,29,29,.35),0 8px 16px -6px rgba(220,38,38,.45)}
+.ct-rm-bts button:hover{transform:translateY(-1px);filter:brightness(1.08);color:#fff}
+.ct-rm-bts button:focus-visible{outline:2px solid #B0E2FD;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ct-rm *{animation:none!important;transition:none!important}}
 .ct{position:relative;flex:1;min-width:0;padding:40px 48px 64px;color:#111827}
 .ct .ic{flex:none}
 .ct>.ct-lado{position:absolute;top:12px;left:12px;margin:0}
@@ -447,21 +465,30 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
 
   // Excluir: a conta some da lista e a vaga fica livre. A pedida à equipe Perseu também sai do cadastro no servidor.
   function limpaLocal(c){['KP','KG'].forEach(function(n){var k=n==='KP'?KP:KG,m=le(k,{});delete m[c.id];grava(k,m);});}
+  // Confirmação própria (no lugar do confirm do navegador). Chama sim() só no botão vermelho.
+  function confirma(c,o,sim){var d=document.getElementById('ct-rm');
+    if(!d){d=document.createElement('dialog');d.id='ct-rm';d.className='ct-rm';d.setAttribute('aria-labelledby','ct-rm-tit');d.setAttribute('aria-describedby','ct-rm-txt');
+      d.innerHTML='<div class="ct-rm-caixa"><span class="ct-rm-av" id="ct-rm-av"></span><b id="ct-rm-tit"></b><p id="ct-rm-txt"></p><small id="ct-rm-nota"></small><div class="ct-rm-bts"><button type="button" class="ct-rm-nao" value="nao">Cancelar</button><button type="button" class="ct-rm-sim" value="sim"></button></div></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d)d.close('nao');var b=e.target.closest('button[value]');if(b)d.close(b.value);});}
+    var av=d.querySelector('#ct-rm-av'),f=c.perfil&&c.perfil.foto;av.textContent='';av.classList.toggle('foto',!!f);
+    if(f){var i=document.createElement('img');i.alt='';i.src=f;av.appendChild(i);}else av.textContent=(c.user.replace(/[^a-z0-9]/gi,'').charAt(0)||'?').toUpperCase();
+    d.querySelector('#ct-rm-tit').textContent=o.tit;d.querySelector('#ct-rm-txt').textContent=o.txt;d.querySelector('#ct-rm-nota').textContent=o.nota||'';d.querySelector('.ct-rm-sim').textContent=o.bt;
+    d.returnValue='';d.onclose=function(){d.onclose=null;if(d.returnValue==='sim')sim();};
+    d.showModal();d.querySelector('.ct-rm-nao').focus();}
   function exclui(c){
-    if(c.oauth){if(!confirm('Desconectar '+c.user+'? O Perseu deixa de publicar nela e a vaga fica livre.'))return;
+    if(c.oauth)return confirma(c,{tit:'Desconectar '+c.user+'?',txt:'O Perseu deixa de publicar nesta conta do TikTok e a vaga fica livre.',nota:'Os vídeos já publicados continuam no TikTok. Dá para conectar de novo quando quiser.',bt:'Desconectar'},function(){
       fetch('/api/auth/tiktok-sair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({open_id:c.oauth})})
         .then(function(r){if(!r.ok)throw new Error(r.status);OAUTH=OAUTH.filter(function(o){return o.id!==c.oauth});limpaLocal(c);pinta();toast(c.user+' foi desconectada. A vaga ficou livre.');})
-        .catch(function(){toast('Não deu para desconectar agora. Tente de novo em instantes.');});
-      return;}
-    if(c.hosted){if(!confirm('Excluir @'+c.user+'? A equipe Perseu deixa de criar esta conta e a vaga fica livre.'))return;
+        .catch(function(){toast('Não deu para desconectar agora. Tente de novo em instantes.');});});
+    if(c.hosted)return confirma(c,{tit:'Excluir @'+c.user+'?',txt:'A equipe Perseu deixa de criar esta conta e a vaga fica livre.',bt:'Excluir conta'},function(){
       var k=chave(c.rede,c.user),X=le(KX,[]);if(X.indexOf(k)<0)X.push(k);grava(KX,X);limpaLocal(c);pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');
       if(PREVIA)return;
       fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({excluirConta:{rede:c.rede,handle:c.user}})})
         .then(function(r){if(!r.ok&&r.status!==404)throw new Error(r.status);})
-        .catch(function(){grava(KX,le(KX,[]).filter(function(x){return x!==k}));pintaRede();toast('Não deu para excluir @'+c.user+' agora. Tente de novo em instantes.');});
-      return;}
-    if(!confirm('Excluir @'+c.user+'? A vaga fica livre de novo.'))return;
-    limpaLocal(c);grava(KC,le(KC,[]).filter(function(x){return x.id!==c.id}));pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');}
+        .catch(function(){grava(KX,le(KX,[]).filter(function(x){return x!==k}));pintaRede();toast('Não deu para excluir @'+c.user+' agora. Tente de novo em instantes.');});});
+    confirma(c,{tit:'Excluir @'+c.user+'?',txt:'A conta sai da lista do Perseu e a vaga fica livre de novo.',bt:'Excluir conta'},function(){
+    limpaLocal(c);grava(KC,le(KC,[]).filter(function(x){return x.id!==c.id}));pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');});}
 
   $('#ct-linhas').addEventListener('click',function(e){var t=e.target,r=t.closest('.ct-l');if(!r)return;var c=porId(r.dataset.id);if(!c)return;
     var op=t.closest('[data-op]');
