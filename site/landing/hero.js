@@ -314,10 +314,25 @@ if (videoHero) {
   videoHero.querySelector('.hero-video-barra').addEventListener('animationiteration', () => {
     atual = (atual + 1) % capas.length;
     girarAgenda();
-    img.style.opacity = '0';
-    setTimeout(() => {
-      [img.src, nome.textContent] = capas[atual];
-      img.style.opacity = '1';
-    }, 240);
+    troca(...capas[atual]);
   });
+
+  // Cross-fade: a capa nova entra por cima da antiga já decodificada, sem mostrar o fundo entre as duas
+  const topo = img.cloneNode();
+  topo.style.opacity = '0';
+  img.after(topo);
+  async function troca(src, texto) {
+    topo.src = src;
+    await topo.decode().catch(() => {});
+    topo.style.opacity = '1';
+    nome.textContent = texto;
+    setTimeout(async () => {
+      img.src = src;
+      await img.decode().catch(() => {});
+      topo.style.transition = 'none';
+      topo.style.opacity = '0';
+      void topo.offsetWidth;
+      topo.style.transition = '';
+    }, 500);
+  }
 }
