@@ -286,7 +286,7 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   background: var(--line-strong);
 }
 .lp-avatar--perseu { background: url("perseu-logo.png") center / cover; }
-.lp-avatar--pessoa { background: url("pessoa-comentario.jpg?v=3") center / cover; }
+.lp-avatar--pessoa { background: url("pessoa-comentario.jpg?v=4") center / cover; }
 
 .lp-conversa--dm { gap: var(--s-2); }
 .lp-bolha {

@@ -120,7 +120,8 @@ function mover(mudar, sobem) {
   const antes = new Map(posts.map((p) => [p, p.getBoundingClientRect()]));
   const vaziaAntes = vazia.getBoundingClientRect().top;
   mudar();
-  deslizarVazia(vaziaAntes);
+  // Mesmo tempo e curva do voo dos cards, para a frase não subir antes deles
+  deslizarVazia(vaziaAntes, DURACAO_VOO, 'cubic-bezier(0.65, 0, 0.35, 1)');
   for (const p of posts) p.style.transform = '';
   for (const p of posts) {
     const a = antes.get(p);
@@ -132,10 +133,10 @@ function mover(mudar, sobem) {
 }
 
 // "Nada mais para agendar" fica logo abaixo da fila e desliza até o lugar novo quando ela muda de tamanho
-function deslizarVazia(antes) {
+function deslizarVazia(antes, duration = 450, easing = 'cubic-bezier(0.22, 1, 0.36, 1)') {
   const dy = (antes - vazia.getBoundingClientRect().top) / k;
   if (Math.abs(dy) > 0.5) {
-    vazia.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    vazia.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing });
   }
 }
 
