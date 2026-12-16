@@ -284,14 +284,9 @@
 .hero-coluna--feito .hero-coluna-icone { border-color: var(--azul-ceu); background: var(--azul-ceu); }
 .hero-conta { color: var(--text-3); font-variant-numeric: tabular-nums; }
 
-/* Presa no pé da coluna: os cards que entram e saem da fila não a empurram */
-.hero-coluna:has(.hero-coluna-vazia) { position: relative; }
+.hero-post.is-oculto { display: none; }
 .hero-coluna-vazia {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--s-6);
-  margin: 0;
+  margin: var(--s-5) 0 0;
   text-align: center;
   font-size: var(--t-apoio);
   color: var(--text-3);

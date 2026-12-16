@@ -11,6 +11,7 @@ const fila = hero.querySelector('.hero-lista-fila');
 const feito = hero.querySelector('.hero-lista-feito');
 const [contaFila, contaFeito] = hero.querySelectorAll('.hero-conta');
 const nomeFila = hero.querySelector('.hero-coluna-nome');
+const vazia = hero.querySelector('.hero-coluna-vazia');
 const posts = [...hero.querySelectorAll('.hero-post')];
 // Os 2 últimos ficam em "Agendando", para a fila não terminar vazia
 const AGENDAR = posts.length - 2;
@@ -117,14 +118,24 @@ function agendar(post) {
 
 function mover(mudar, sobem) {
   const antes = new Map(posts.map((p) => [p, p.getBoundingClientRect()]));
+  const vaziaAntes = vazia.getBoundingClientRect().top;
   mudar();
+  deslizarVazia(vaziaAntes);
   for (const p of posts) p.style.transform = '';
   for (const p of posts) {
     const a = antes.get(p);
     const b = p.getBoundingClientRect();
     const dx = (a.left - b.left) / k;
     const dy = (a.top - b.top) / k;
-    if (Math.abs(dx) + Math.abs(dy) > 0.5) voos.set(p, { dx, dy, inicio: relogio, sobe: sobem.includes(p) });
+    if (Math.abs(dx) + Math.abs(dy) > 0.5 && !p.classList.contains('is-oculto')) voos.set(p, { dx, dy, inicio: relogio, sobe: sobem.includes(p) });
+  }
+}
+
+// "Nada mais para agendar" fica logo abaixo da fila e desliza até o lugar novo quando ela muda de tamanho
+function deslizarVazia(antes) {
+  const dy = (antes - vazia.getBoundingClientRect().top) / k;
+  if (Math.abs(dy) > 0.5) {
+    vazia.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   }
 }
 
@@ -186,6 +197,7 @@ function reiniciar() {
     for (const p of posts) {
       p.classList.remove('is-feito');
       p.style.opacity = '';
+      p.classList.remove('is-oculto');
     }
     arrumar();
     avancar();
@@ -241,11 +253,6 @@ botaoPausar.addEventListener('click', () => {
 });
 botaoRever.addEventListener('click', reiniciar);
 
-// Quem navega pelo teclado não espera a sequência: vai direto para a cena final
-hero.addEventListener('focusin', (evento) => {
-  if (!evento.target.closest('.hero-controles')) concluir();
-});
-
 movimentoReduzido.addEventListener('change', () => {
   if (movimentoReduzido.matches) concluir();
   atualizarPausa();
@@ -287,11 +294,20 @@ function girarAgenda() {
       sai.style.opacity = '0';
       sai.classList.remove('is-feito');
       sortear(sai);
-      mover(() => fila.append(sai), []);
+      mover(() => {
+        sai.classList.add('is-oculto');
+        fila.append(sai);
+      }, []);
       sobem[n].classList.add('is-feito');
     });
     depois(t0 + 1000, () => mover(() => feito.append(sobem[n]), [sobem[n]]));
-    depois(3700 + n * 500, () => {
+    // Entrada: primeiro a frase desce e abre o espaço, depois o card aparece nele
+    depois(3700 + n * 900, () => {
+      const antes = vazia.getBoundingClientRect().top;
+      sai.classList.remove('is-oculto');
+      deslizarVazia(antes);
+    });
+    depois(4150 + n * 900, () => {
       sai.style.opacity = '';
       sai.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
     });
