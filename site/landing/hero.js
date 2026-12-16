@@ -13,8 +13,8 @@ const [contaFila, contaFeito] = hero.querySelectorAll('.hero-conta');
 const nomeFila = hero.querySelector('.hero-coluna-nome');
 const vazia = hero.querySelector('.hero-coluna-vazia');
 const posts = [...hero.querySelectorAll('.hero-post')];
-// Os 2 últimos ficam em "Agendando", para a fila não terminar vazia
-const AGENDAR = posts.length - 2;
+// Os 3 últimos ficam em "Agendando": 4 agendados cabem na coluna sem vazar
+const AGENDAR = posts.length - 3;
 const botaoPausar = hero.querySelector('.hero-pausar');
 const botaoRever = hero.querySelector('.hero-rever');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +41,7 @@ const LISTA = QUADRO + 380;
 const ENTRADA = 90;
 const PRIMEIRO_AGENDA = LISTA + 1300;
 const INTERVALO_AGENDA = 480;
-const DURACAO_VOO = 720;
+const DURACAO_VOO = 1000;
 const FIM = PRIMEIRO_AGENDA + INTERVALO_AGENDA * (AGENDAR - 1) + DURACAO_VOO;
 
 const CENAS = [
@@ -148,7 +148,8 @@ function desenharVoos() {
       voos.delete(post);
       continue;
     }
-    const resto = (1 - t) ** 4;
+    // Suave na saída e na chegada
+    const resto = 1 - (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
     const escala = voo.sobe ? 1 + 0.03 * Math.sin(Math.PI * t) : 1;
     post.classList.toggle('is-voando', voo.sobe);
     post.style.transform =
@@ -288,7 +289,7 @@ function girarAgenda() {
   const sobem = [...fila.children].filter((p) => p.style.opacity !== '0').slice(0, 2);
   // Um por vez: some o agendado mais antigo, o primeiro da fila ganha o selo e sobe; repete; depois entram os novos
   saem.forEach((sai, n) => {
-    const t0 = n * 1800;
+    const t0 = n * 2000;
     depois(t0, () => sai.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }));
     depois(t0 + 320, () => {
       sai.style.opacity = '0';
@@ -302,12 +303,12 @@ function girarAgenda() {
     });
     depois(t0 + 1000, () => mover(() => feito.append(sobem[n]), [sobem[n]]));
     // Entrada: primeiro a frase desce e abre o espaço, depois o card aparece nele
-    depois(3700 + n * 900, () => {
+    depois(4200 + n * 900, () => {
       const antes = vazia.getBoundingClientRect().top;
       sai.classList.remove('is-oculto');
       deslizarVazia(antes);
     });
-    depois(4150 + n * 900, () => {
+    depois(4650 + n * 900, () => {
       sai.style.opacity = '';
       sai.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
     });
