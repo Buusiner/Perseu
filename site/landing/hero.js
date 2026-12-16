@@ -17,7 +17,7 @@ const botaoRever = hero.querySelector('.hero-rever');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const telaEstreita = matchMedia('(max-width: 720px)');
 
-const PEDIDO = 'Posta esse vídeo amanhã às 19h nas minhas 5 contas';
+const PEDIDO = 'Posta esse vídeo amanhã às 19h nas minhas 7 contas';
 const PAUSA_NA_LETRA = PEDIDO.indexOf(' nas');
 const LARGURA_QUADRO = 1060;
 
@@ -247,3 +247,26 @@ medir();
 avancar();
 if (movimentoReduzido.matches) concluir();
 atualizarPausa();
+
+// Vídeo da hero: a cada volta da barra, troca a capa e o nome do arquivo.
+const videoHero = document.querySelector('.hero-video');
+if (videoHero) {
+  const capas = [
+    ['/landing/hero-capa-1.jpg', 'lancamento.mp4'],
+    ['/landing/hero-capa-2.jpg', 'novidade.mp4'],
+    ['/landing/hero-capa-3.jpg', 'estreia.mp4'],
+    ['/landing/hero-capa-4.jpg', 'teaser.mp4'],
+  ];
+  const img = videoHero.querySelector('.hero-video-capa');
+  const nome = videoHero.querySelector('.hero-video-nome');
+  let atual = 0;
+  capas.slice(1).forEach(([src]) => { new Image().src = src; });
+  videoHero.querySelector('.hero-video-barra').addEventListener('animationiteration', () => {
+    atual = (atual + 1) % capas.length;
+    img.style.opacity = '0';
+    setTimeout(() => {
+      [img.src, nome.textContent] = capas[atual];
+      img.style.opacity = '1';
+    }, 240);
+  });
+}

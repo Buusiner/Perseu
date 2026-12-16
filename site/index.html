@@ -33,9 +33,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=4">
 <link rel="stylesheet" href="/landing/landing.css?v=7">
-<link rel="stylesheet" href="/landing/hero.css?v=9">
+<link rel="stylesheet" href="/landing/hero.css?v=11">
 <script src="/landing/pontilhado.js?v=4" type="module"></script>
-<script src="/landing/hero.js?v=6" type="module"></script>
+<script src="/landing/hero.js?v=8" type="module"></script>
 <script src="/landing/passos.js?v=4" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok e no Instagram. A Lia cria e publica posts que parecem de gente, e o Téo responde comentários e DMs no tom da sua marca."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok e no Instagram. A Lia cria e publica posts que parecem de gente, e o Téo responde comentários e DMs no tom da sua marca.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -85,6 +85,7 @@
           <div class="hero-palco" aria-hidden="true">
             <div class="hero-quadro">
               <div class="hero-video">
+                <img class="hero-video-capa" src="/landing/hero-capa-1.jpg" alt="" width="440" height="782" decoding="async">
                 <span class="hero-video-play"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7 5.2v9.6a.8.8 0 0 0 1.2.7l7.6-4.8a.8.8 0 0 0 0-1.4L8.2 4.5A.8.8 0 0 0 7 5.2z"/></svg></span>
                 <p class="hero-video-nome">lancamento.mp4</p>
                 <span class="hero-video-barra"></span>
@@ -94,41 +95,55 @@
                 <ol class="hero-lista hero-lista-fila">
                   <li class="hero-post" style="--n:0">
                     <div class="hero-post-corpo">
-                      <p class="hero-post-topo"><span>Conta 1</span><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></p>
-                      <p class="hero-post-titulo">Vídeo de lançamento no TikTok</p>
-                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span><span class="hero-estado-feito">Agendado</span></span></p>
+                      <p class="hero-post-topo"><span>Conta 1</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Lançamento: conheça o app</p>
+                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
                     </div>
                   </li>
                   <li class="hero-post" style="--n:1">
                     <div class="hero-post-corpo">
-                      <p class="hero-post-topo"><span>Conta 2</span><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></p>
-                      <p class="hero-post-titulo">Vídeo de lançamento no TikTok</p>
-                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span><span class="hero-estado-feito">Agendado</span></span></p>
+                      <p class="hero-post-topo"><span>Conta 2</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">3 coisas que o app faz</p>
+                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
                     </div>
                   </li>
                   <li class="hero-post" style="--n:2">
                     <div class="hero-post-corpo">
-                      <p class="hero-post-topo"><span>Conta 3</span><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></p>
-                      <p class="hero-post-titulo">Vídeo de lançamento no TikTok</p>
-                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span><span class="hero-estado-feito">Agendado</span></span></p>
+                      <p class="hero-post-topo"><span>Conta 3</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Bastidores do lançamento</p>
+                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
                     </div>
                   </li>
                   <li class="hero-post" style="--n:3">
                     <div class="hero-post-corpo">
-                      <p class="hero-post-topo"><span>Conta 4</span><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></p>
-                      <p class="hero-post-titulo">Vídeo de lançamento no Instagram</p>
-                      <p class="hero-post-tags"><span class="hero-tag">Instagram<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span><span class="hero-estado-feito">Agendado</span></span></p>
+                      <p class="hero-post-topo"><span>Conta 4</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Tour rápido pelo app</p>
+                      <p class="hero-post-tags"><span class="hero-tag">Instagram<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
                     </div>
                   </li>
                   <li class="hero-post" style="--n:4">
                     <div class="hero-post-corpo">
-                      <p class="hero-post-topo"><span>Conta 5</span><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></p>
-                      <p class="hero-post-titulo">Vídeo de lançamento no Instagram</p>
-                      <p class="hero-post-tags"><span class="hero-tag">Instagram<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span><span class="hero-estado-feito">Agendado</span></span></p>
+                      <p class="hero-post-topo"><span>Conta 5</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Antes e depois com o app</p>
+                      <p class="hero-post-tags"><span class="hero-tag">Instagram<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
+                    </div>
+                  </li>
+                  <li class="hero-post" style="--n:5">
+                    <div class="hero-post-corpo">
+                      <p class="hero-post-topo"><span>Conta 6</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Chegou! Baixe hoje</p>
+                      <p class="hero-post-tags"><span class="hero-tag">TikTok<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
+                    </div>
+                  </li>
+                  <li class="hero-post" style="--n:6">
+                    <div class="hero-post-corpo">
+                      <p class="hero-post-topo"><span>Conta 7</span><span class="hero-post-marca"><img src="/landing/perseu-marca.png" alt="" width="18" height="18"></span></p>
+                      <p class="hero-post-titulo">Seu dia mais leve</p>
+                      <p class="hero-post-tags"><span class="hero-tag">Instagram<i></i>Amanhã, 19:00</span><span class="hero-estado"><span class="hero-estado-agendando">Agendando</span></span></p>
                     </div>
                   </li>
                 </ol>
-                <p class="hero-coluna-vazia">Tudo agendado</p>
+                <p class="hero-coluna-vazia">Nada mais para agendar</p>
               </section>
               <section class="hero-coluna hero-coluna--feito">
                 <p class="hero-coluna-topo"><span class="hero-coluna-icone"></span><span>Agendado</span><span class="hero-conta">0</span></p>

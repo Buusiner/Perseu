@@ -234,7 +234,27 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.hero.is-quadro .hero-video-barra { animation: hero-tocar 14s linear infinite; }
+.hero.is-quadro .hero-video-barra { animation: hero-tocar 7s linear infinite; }
+
+/* Capa do vídeo: foto que troca junto com o nome a cada volta da barra (hero.js) */
+.hero-video-capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 240ms var(--ease-cena);
+}
+.hero-video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+}
+.hero-video-play,
+.hero-video-nome,
+.hero-video-barra { z-index: 1; }
+.hero-video-nome { color: var(--text-forte); }
 
 .hero-coluna {
   flex: 1;
@@ -488,3 +508,22 @@
   }
   .hero-controles { display: none; }
 }
+
+/* Selo do Perseu: cinza enquanto agenda, azul com confere quando termina (no lugar do "Agendado" repetido) */
+.hero-post-marca { position: relative; display: inline-grid; }
+.hero-post-marca img { filter: grayscale(1); opacity: 0.5; transition: filter 300ms ease-out, opacity 300ms ease-out; }
+.hero-post-marca::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg-elev);
+  border-radius: 50%;
+  background: var(--azul-ceu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2 5 8l4-4.2' fill='none' stroke='%23212120' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat;
+  transform: scale(0);
+  transition: transform 300ms var(--ease-entrada);
+}
+.hero-post.is-feito .hero-post-marca img { filter: none; opacity: 1; }
+.hero-post.is-feito .hero-post-marca::after { transform: scale(1); }
