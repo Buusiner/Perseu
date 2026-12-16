@@ -234,7 +234,7 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.hero.is-quadro .hero-video-barra { animation: hero-tocar 7s linear infinite; }
+.hero.is-quadro .hero-video-barra { animation: hero-tocar 11s linear infinite; }
 
 /* Capa do vídeo: foto que troca junto com o nome a cada volta da barra (hero.js) */
 .hero-video-capa {
