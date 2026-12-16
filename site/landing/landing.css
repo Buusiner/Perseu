@@ -73,19 +73,20 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   padding: var(--s-2) var(--s-4);
   border-block: 1px solid var(--line);
   background: var(--bg-barra);
-  font: 700 var(--t-rotulo)/16px var(--font-pixel);
+  font: 800 var(--t-rotulo)/16px var(--font-pixel);
   letter-spacing: var(--t-rotulo-ls);
   text-align: center;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--text-3);
+  color: var(--text-2);
   transition: color var(--dur-botao) var(--ease-botao);
 }
-.lp-faixa:hover { color: var(--text-2); }
+.lp-faixa:hover { color: var(--text-forte); }
+.lp-faixa-cta { color: var(--azul-ceu); }
 .lp-faixa:focus { outline: none; }
 .lp-faixa:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: -2px; }
-.lp-faixa img { width: 16px; height: 16px; filter: grayscale(1); opacity: 0.7; }
-.lp-faixa-seta { flex: none; width: 12px; height: 12px; }
+.lp-faixa img { width: 16px; height: 16px; }
+.lp-faixa-seta { flex: none; width: 12px; height: 12px; color: var(--azul-ceu); }
 
 /* --------------------------------------------------------------------------
    Molduras com a textura pontilhada (hero, passos e destaque)
