@@ -33,3 +33,30 @@ if (carrossel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     };
   }, 2400);
 }
+
+// Cena "Novo post": a cada volta da barra de progresso, a Lia mostra outro vídeo (gancho e duração).
+const videoPost = document.querySelector('.lp-post-img--video');
+const VIDEOS = [
+  ['0:15', 'POV: você achou o app que organiza a sua semana inteira'],
+  ['0:22', 'Testei esse app por 7 dias e olha o que mudou'],
+  ['0:18', '3 truques do app que ninguém te conta'],
+  ['0:12', 'Minha rotina antes e depois desse app'],
+];
+
+if (videoPost) {
+  const selo = videoPost.querySelector('.lp-post-selo');
+  const gancho = videoPost.querySelector('.lp-post-gancho');
+  let atualVideo = 0;
+  videoPost.querySelector('.lp-post-play i').addEventListener('animationiteration', () => {
+    atualVideo = (atualVideo + 1) % VIDEOS.length;
+    const [duracao, texto] = VIDEOS[atualVideo];
+    const saida = [selo, gancho].map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+    saida[1].onfinish = () => {
+      selo.textContent = `Vídeo · ${duracao}`;
+      gancho.textContent = texto;
+      saida.forEach((a) => a.cancel());
+      gancho.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      selo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    };
+  });
+}
