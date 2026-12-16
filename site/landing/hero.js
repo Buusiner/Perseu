@@ -279,22 +279,22 @@ function girarAgenda() {
   const depois = (ms, f) => setTimeout(() => este === giro && f(), ms);
   const saem = [...feito.children].slice(0, 2);
   const sobem = [...fila.children].filter((p) => p.style.opacity !== '0').slice(0, 2);
-  for (const p of saem) p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' });
-  depois(320, () => {
-    for (const p of saem) {
-      p.style.opacity = '0';
-      p.classList.remove('is-feito');
-      sortear(p);
-    }
-    mover(() => fila.append(...saem), []);
-    for (const p of sobem) p.classList.add('is-feito');
-  });
-  depois(1100, () => mover(() => feito.append(...sobem), sobem));
-  depois(1900, () => {
-    for (const p of saem) {
-      p.style.opacity = '';
-      p.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
-    }
+  // Um por vez: some o agendado mais antigo, o primeiro da fila ganha o selo e sobe; repete; depois entram os novos
+  saem.forEach((sai, n) => {
+    const t0 = n * 1800;
+    depois(t0, () => sai.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }));
+    depois(t0 + 320, () => {
+      sai.style.opacity = '0';
+      sai.classList.remove('is-feito');
+      sortear(sai);
+      mover(() => fila.append(sai), []);
+      sobem[n].classList.add('is-feito');
+    });
+    depois(t0 + 1000, () => mover(() => feito.append(sobem[n]), [sobem[n]]));
+    depois(3700 + n * 500, () => {
+      sai.style.opacity = '';
+      sai.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
+    });
   });
 }
 
