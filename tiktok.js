@@ -2,7 +2,8 @@
 // (nome, foto, seguidores, curtidas, vídeos). Usado no "Conectar" da página Contas.
 // Lê pela Apify (ator clockworks/tiktok-profile-scraper). Leva uns 30 s. Variável: APIFY_TOKEN.
 // shortcut: isto só lê o perfil público; publicar na conta ainda precisa do login oficial do TikTok (OAuth).
-const { currentUser } = require('./auth');
+const { currentUser, redirect, readBody, env } = require('./auth');
+const crypto = require('crypto');
 
 const ATOR = 'clockworks~tiktok-profile-scraper';
 
@@ -80,4 +81,106 @@ async function perfil(req, res, { previa = false } = {}) {
   }, extra);
 }
 
-module.exports = { perfil };
+/* ---------- Login oficial do TikTok (Login Kit + Content Posting API) ----------
+   GET  /api/auth/tiktok            abre o login do TikTok (precisa estar logado no Perseu)
+   GET  /api/auth/tiktok/callback   o TikTok volta aqui; troca o código pelas chaves e guarda a conta
+   POST /api/auth/tiktok-sair       { open_id } desconecta a conta
+   Variáveis: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET e SUPABASE_SERVICE_ROLE_KEY. As chaves de acesso de cada conta
+   ficam só na tabela tiktok_contas (supabase/tiktok.sql), que nenhum navegador consegue ler. */
+const TT = 'https://open.tiktokapis.com/v2';
+const ESCOPOS = 'user.info.basic,video.publish,video.upload';
+const ESTADO = 'perseu_tt_estado';
+const chaves = () => ({ key: (process.env.TIKTOK_CLIENT_KEY || '').trim(), secret: (process.env.TIKTOK_CLIENT_SECRET || '').trim() });
+const volta = (req) => {
+  const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  return `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}/api/auth/tiktok/callback`;
+};
+const seguro = (req) => ((req.headers['x-forwarded-proto'] || '').startsWith('https') ? '; Secure' : '');
+
+// Supabase com a chave secreta (só no servidor): a tabela não tem acesso pela chave pública.
+async function banco(path, opts = {}) {
+  const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!sk) return { ok: false, status: 503, body: { erro: 'falta SUPABASE_SERVICE_ROLE_KEY' } };
+  const r = await fetch(env().url + '/rest/v1' + path, { ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
+  const body = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, body };
+}
+
+// Contas conectadas de uma pessoa, sem as chaves de acesso (é o que vai para a página).
+async function contasDe(userId) {
+  if (!userId) return [];
+  const r = await banco(`/tiktok_contas?user_id=eq.${encodeURIComponent(userId)}&select=open_id,nome,foto,conectado_em&order=conectado_em.asc`);
+  return r.ok && Array.isArray(r.body) ? r.body : [];
+}
+
+async function conectar(req, res) {
+  const cu = await currentUser(req);
+  if (!cu) return redirect(res, '/login?de=' + encodeURIComponent('/painel/contas#tiktok'));
+  const { key } = chaves();
+  if (!key) return redirect(res, '/painel/contas?tiktok=config#tiktok');
+  const estado = crypto.randomBytes(24).toString('hex');
+  const u = new URL('https://www.tiktok.com/v2/auth/authorize/');
+  u.searchParams.set('client_key', key);
+  u.searchParams.set('scope', ESCOPOS);
+  u.searchParams.set('response_type', 'code');
+  u.searchParams.set('redirect_uri', volta(req));
+  u.searchParams.set('state', estado);
+  const h = { 'set-cookie': `${ESTADO}=${estado}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=600${seguro(req)}` };
+  if (cu.cookie) h['set-cookie'] = [h['set-cookie'], cu.cookie];
+  redirect(res, u.toString(), h);
+}
+
+async function callback(req, res) {
+  const q = new URL(req.url, 'http://x').searchParams;
+  const apaga = `${ESTADO}=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0${seguro(req)}`;
+  const fim = (r, extra) => redirect(res, `/painel/contas?tiktok=${r}#tiktok`, { 'set-cookie': extra ? [apaga, extra] : apaga });
+  const m = (req.headers.cookie || '').match(new RegExp(`(?:^|; )${ESTADO}=([a-f0-9]+)`));
+  const estado = q.get('state') || '';
+  // O estado confere que o pedido saiu do Perseu nesta mesma janela (protege contra CSRF).
+  if (!m || estado.length !== m[1].length || !crypto.timingSafeEqual(Buffer.from(estado), Buffer.from(m[1]))) return fim('erro');
+  if (q.get('error') || !q.get('code')) return fim(q.get('error') === 'access_denied' ? 'cancelado' : 'erro');
+  const cu = await currentUser(req);
+  if (!cu) return redirect(res, '/login', { 'set-cookie': apaga });
+  const { key, secret } = chaves();
+  if (!key || !secret) return fim('config', cu.cookie);
+  const t = await fetch(TT + '/oauth/token/', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_key: key, client_secret: secret, code: q.get('code'), grant_type: 'authorization_code', redirect_uri: volta(req) }),
+  }).then((r) => r.json()).catch(() => ({}));
+  if (!t.access_token || !t.open_id) { console.error('[tiktok] troca do código falhou:', t.error || '', t.error_description || ''); return fim('erro', cu.cookie); }
+  const i = await fetch(TT + '/user/info/?fields=open_id,avatar_url,display_name', { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
+  const u = (i.data && i.data.user) || {};
+  const agora = Date.now();
+  const s = await banco('/tiktok_contas?on_conflict=user_id,open_id', {
+    method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({
+      user_id: cu.user.id, open_id: t.open_id, nome: String(u.display_name || 'TikTok').slice(0, 80), foto: u.avatar_url ? await foto(u.avatar_url) : '',
+      escopos: String(t.scope || ''), access_token: t.access_token, refresh_token: t.refresh_token || '',
+      expira_em: new Date(agora + (t.expires_in || 86400) * 1000).toISOString(),
+      refresh_expira_em: new Date(agora + (t.refresh_expires_in || 31536000) * 1000).toISOString(),
+      atualizado_em: new Date(agora).toISOString(),
+    }),
+  });
+  if (!s.ok) { console.error('[tiktok] não consegui guardar a conta:', s.status, JSON.stringify(s.body).slice(0, 200)); return fim('erro', cu.cookie); }
+  fim('ok', cu.cookie);
+}
+
+async function sair(req, res) {
+  const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  if (req.method !== 'POST') return json(405, {});
+  const cu = await currentUser(req);
+  if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
+  const id = String((await readBody(req)).open_id || '');
+  if (!/^[\w.-]{1,128}$/.test(id)) return json(400, { erro: 'Conta inválida.' });
+  const filtro = `/tiktok_contas?user_id=eq.${encodeURIComponent(cu.user.id)}&open_id=eq.${encodeURIComponent(id)}`;
+  const l = await banco(filtro + '&select=access_token');
+  const tok = l.ok && l.body && l.body[0] && l.body[0].access_token;
+  const { key, secret } = chaves();
+  // Avisa o TikTok para cancelar a autorização; se falhar, a conta sai do Perseu mesmo assim.
+  if (tok && key && secret) await fetch(TT + '/oauth/revoke/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: key, client_secret: secret, token: tok }) }).catch(() => {});
+  const d = await banco(filtro, { method: 'DELETE', headers: { prefer: 'return=minimal' } });
+  json(d.ok ? 200 : 503, { ok: d.ok });
+}
+
+module.exports = { perfil, conectar, callback, sair, contasDe };
+

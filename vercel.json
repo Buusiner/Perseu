@@ -21,6 +21,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/auth/tiktok/callback",
+      "destination": "/api/auth/tiktok-callback"
+    },
+    {
       "source": "/admin",
       "destination": "/api/admin"
     },

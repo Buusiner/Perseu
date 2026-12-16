@@ -1,9 +1,12 @@
-// /api/auth/google, /session, /senha e /sair numa função só (o plano Hobby da Vercel aceita até 12) — ver auth.js
+// /api/auth/google, /session, /senha, /sair e o login do TikTok numa função só (o plano Hobby da Vercel aceita até 12) — ver auth.js
 const auth = require('../../auth');
-const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair };
+const tt = require('../../tiktok');
+// tiktok-callback chega de /api/auth/tiktok/callback (rewrite no vercel.json).
+const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair, tiktok: tt.conectar, 'tiktok-callback': tt.callback, 'tiktok-sair': tt.sair };
 
 module.exports = (req, res) => {
-  const acao = new URL(req.url, 'http://x').pathname.split('/').filter(Boolean).pop();
+  const p = new URL(req.url, 'http://x').pathname;
+  const acao = /\/tiktok\/callback\/?$/.test(p) ? 'tiktok-callback' : p.split('/').filter(Boolean).pop();
   const fn = Object.prototype.hasOwnProperty.call(ACOES, acao) && ACOES[acao];
   if (!fn) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Não encontrado'); }
   return fn(req, res);

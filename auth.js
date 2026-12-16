@@ -184,13 +184,17 @@ async function painel(req, res) {
     ob.linha.dados = dados;
   }
   const m = cu.user.user_metadata || {};
+  const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio'; })(new URL(req.url, 'http://x'));
+  // Contas do TikTok conectadas pelo login oficial (sem as chaves de acesso, que ficam só no servidor).
+  const tiktok = pag === 'contas' ? await require('./tiktok').contasDe(cu.user.id) : [];
   const html = require('./painel').render({
+    tiktok,
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
     // /painel/agentes, /painel/videos, /painel/contas, /painel/chat, /painel/configuracoes e /painel/calendario (na Vercel chegam como /api/painel?p=...)
-    pagina: ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio'; })(new URL(req.url, 'http://x')),
+    pagina: pag,
   });
   // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
   send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie ? { 'set-cookie': cu.cookie } : {}) });

@@ -927,7 +927,7 @@ function escurecePagina(html) {
   return html.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => '<style>' + escureceCss(css) + CSS_ESCURO_FIXO + '</style>');
 }
 
-function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel', tema }) {
+function render({ nome, foto, email, dados, pagina = 'inicio', base = '/painel', tema, tiktok }) {
   const TEMA_ESCURO = tema === 'noturno';
   dados = dados || {};
   const agentes = pagina === 'agentes';
@@ -1380,7 +1380,7 @@ ${centro === 'subir' ? `
   const FORMATOS = [['posts', 'Carrossel'], ['estudio', 'Slideshow'], ['magia', 'Vídeo UGC'], '-', ['pedido', 'Legenda'], ['conversas', 'Responder comentários']];
   // Início: título, caixa de pedido e atalhos (painel-inicio.js)
   const pagInicio = !agentes && !videos && !contasPag && !chatPag ? require('./painel-inicio').paginaInicio({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` })), ativo: (dados || {}).agenteAtivo, formatos: FORMATOS, email, base }) : null;
-  const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base }) : null;
+  const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base, tiktok }) : null;
   // Chat com o Perseu (painel-chat.js): abre quando se envia algo na caixa do Início
   const pagChat = chatPag ? require('./painel-chat').paginaChat({ icl, email, base }) : null;
 
