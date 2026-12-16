@@ -580,3 +580,24 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   .passo-cena,
   .passos-lista li { transition: none; }
 }
+
+/* Post fictício do cartão da Lia: carrossel (diferente do vídeo da cena "A Lia cria os posts") */
+.lp-post-img--carrossel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s-2);
+  background: linear-gradient(160deg, var(--azul-gelo) 0%, var(--azul-ceu) 100%);
+  color: var(--bg-modal);
+}
+.lp-carrossel-topo {
+  display: flex;
+  justify-content: space-between;
+  font: 700 9px/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+}
+.lp-carrossel-titulo { font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.lp-carrossel-pontos { display: flex; gap: 3px; }
+.lp-carrossel-pontos i { width: 4px; height: 4px; border-radius: 50%; background: rgba(38, 38, 38, 0.3); }
+.lp-carrossel-pontos i.on { width: 10px; border-radius: 2px; background: var(--bg-modal); }
