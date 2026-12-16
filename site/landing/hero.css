@@ -258,13 +258,15 @@
 
 .hero-coluna {
   flex: 1;
-  min-height: 560px;
+  height: 560px;
   padding: 0 var(--s-2) var(--s-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-card);
   background: var(--bg-elev);
   box-shadow: var(--sombra-neutra);
 }
+/* Tamanho fixo: os posts da fila que não cabem ficam escondidos dentro da coluna até chegar a vez deles */
+.hero-coluna:not(.hero-coluna--feito) { overflow: clip; }
 .hero-coluna-topo {
   display: flex;
   align-items: center;
@@ -493,7 +495,7 @@
   .hero-video,
   .hero-coluna--feito,
   .hero-coluna-vazia { display: none; }
-  .hero-coluna { min-height: 480px; }
+  .hero-coluna { height: auto; min-height: 480px; }
   .hero-post-corpo { padding: var(--s-3); }
   .hero-post-titulo { font-size: var(--t-apoio); }
   .hero-controles { left: auto; right: var(--s-6); bottom: auto; top: 24px; }
