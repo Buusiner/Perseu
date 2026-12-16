@@ -618,3 +618,9 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   box-shadow: var(--sombra-acento);
 }
 .lp-bolha--viva small { font-size: 10.5px; color: var(--azul-gelo); }
+
+/* Resposta do Téo alinhada à direita, com o avatar do Perseu do lado direito */
+.lp-fala--resposta { flex-direction: row-reverse; margin-left: 34px; text-align: right; }
+
+/* Carrossel da Lia: o título desliza a cada slide (passos.js) */
+.lp-carrossel-titulo { display: block; }

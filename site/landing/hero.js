@@ -112,17 +112,19 @@ function avancar() {
 // FLIP: mede onde cada card está, muda o card de coluna e anima de onde ele estava até o lugar novo
 function agendar(post) {
   post.classList.add('is-feito');
-  if (estreito) return;
+  if (!estreito) mover(() => feito.append(post), [post]);
+}
 
+function mover(mudar, sobem) {
   const antes = new Map(posts.map((p) => [p, p.getBoundingClientRect()]));
-  feito.append(post);
+  mudar();
   for (const p of posts) p.style.transform = '';
   for (const p of posts) {
     const a = antes.get(p);
     const b = p.getBoundingClientRect();
     const dx = (a.left - b.left) / k;
     const dy = (a.top - b.top) / k;
-    if (Math.abs(dx) + Math.abs(dy) > 0.5) voos.set(p, { dx, dy, inicio: relogio, sobe: p === post });
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) voos.set(p, { dx, dy, inicio: relogio, sobe: sobem.includes(p) });
   }
 }
 
@@ -180,7 +182,11 @@ function reiniciar() {
     letras = 0;
     clicou = false;
     agendados = 0;
-    for (const p of posts) p.classList.remove('is-feito');
+    giro++;
+    for (const p of posts) {
+      p.classList.remove('is-feito');
+      p.style.opacity = '';
+    }
     arrumar();
     avancar();
   });
@@ -250,6 +256,48 @@ avancar();
 if (movimentoReduzido.matches) concluir();
 atualizarPausa();
 
+// Depois do pedido, a cada vídeo novo a agenda gira: os 2 agendados mais antigos somem, os 2 da fila
+// ganham o selo, sobem para "Agendado" e 2 posts novos (título sorteado) entram na fila.
+const TITULOS = [
+  'Lançamento: conheça o app', '3 coisas que o app faz', 'Bastidores do lançamento', 'Tour rápido pelo app',
+  'Antes e depois com o app', 'Chegou! Baixe hoje', 'Seu dia mais leve', 'Como começar em 1 minuto',
+  'O app que faltava na sua rotina', 'Por que criamos o app', 'Novidade no ar', 'Dica rápida do app',
+  'Sua semana organizada', 'Um dia usando o app', 'O que mudou com o app', 'Primeiros passos no app',
+];
+let giro = 0;
+
+function sortear(post) {
+  const usados = posts.map((p) => p.querySelector('.hero-post-titulo').textContent);
+  const livres = TITULOS.filter((x) => !usados.includes(x));
+  post.querySelector('.hero-post-titulo').textContent = livres[Math.floor(Math.random() * livres.length)];
+  post.querySelector('.hero-tag').firstChild.nodeValue = Math.random() < 0.6 ? 'TikTok' : 'Instagram';
+}
+
+function girarAgenda() {
+  if (estreito || relogio < FIM || !rodando()) return;
+  const este = ++giro;
+  const depois = (ms, f) => setTimeout(() => este === giro && f(), ms);
+  const saem = [...feito.children].slice(0, 2);
+  const sobem = [...fila.children].filter((p) => p.style.opacity !== '0').slice(0, 2);
+  for (const p of saem) p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' });
+  depois(320, () => {
+    for (const p of saem) {
+      p.style.opacity = '0';
+      p.classList.remove('is-feito');
+      sortear(p);
+    }
+    mover(() => fila.append(...saem), []);
+    for (const p of sobem) p.classList.add('is-feito');
+  });
+  depois(1100, () => mover(() => feito.append(...sobem), sobem));
+  depois(1900, () => {
+    for (const p of saem) {
+      p.style.opacity = '';
+      p.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-out' });
+    }
+  });
+}
+
 // Vídeo da hero: a cada volta da barra, troca a capa e o nome do arquivo.
 const videoHero = document.querySelector('.hero-video');
 if (videoHero) {
@@ -265,6 +313,7 @@ if (videoHero) {
   capas.slice(1).forEach(([src]) => { new Image().src = src; });
   videoHero.querySelector('.hero-video-barra').addEventListener('animationiteration', () => {
     atual = (atual + 1) % capas.length;
+    girarAgenda();
     img.style.opacity = '0';
     setTimeout(() => {
       [img.src, nome.textContent] = capas[atual];
