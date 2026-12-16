@@ -184,6 +184,57 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 }
 .lp-post-linha--curta { width: 48%; }
 
+/* Post fictício da cena "A Lia cria os posts": capa de vídeo com gancho, duração e progresso */
+.lp-post-img--video {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s-3);
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(176, 226, 253, 0.22) 0%, transparent 55%), var(--grad-acento);
+}
+.lp-post-selo {
+  align-self: flex-start;
+  padding: 3px var(--s-2);
+  border-radius: var(--r-chip);
+  background: rgba(0, 0, 0, 0.28);
+  font: 700 10px/1.2 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+  color: var(--text-forte);
+}
+.lp-post-gancho {
+  max-width: 88%;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-forte);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+}
+.lp-post-play { display: flex; align-items: center; gap: var(--s-2); color: var(--text-forte); }
+.lp-post-play svg { flex: none; width: 14px; height: 14px; }
+.lp-post-play i {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.lp-post-play i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text-forte);
+  transform-origin: left;
+  transform: scaleX(0.4);
+  animation: lp-post-toca 6s linear infinite;
+}
+@keyframes lp-post-toca { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .lp-post-play i::after { animation: none; } }
+
 .lp-destinos { margin: 0; padding: 0; list-style: none; }
 .lp-destinos li {
   display: flex;
@@ -234,6 +285,7 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   background: var(--line-strong);
 }
 .lp-avatar--perseu { background: url("perseu-logo.png") center / cover; }
+.lp-avatar--pessoa { background: url("pessoa-comentario.jpg") center / cover; }
 
 .lp-conversa--dm { gap: var(--s-2); }
 .lp-bolha {
