@@ -1313,8 +1313,21 @@ ${centro === 'subir' ? `
   function apaga(ids){return loja('readwrite',function(o){var q;ids.forEach(function(id){q=o.delete(id)});return q;}).then(function(){
     ids.forEach(function(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id];}if(capas[id]){URL.revokeObjectURL(capas[id]);delete capas[id];}delete marc[id];if(sel===id)sel=null;});
     vids=vids.filter(function(x){return ids.indexOf(x.id)<0});pinta(true);});}
-  function tira(v){if(!confirm('Remover “'+titulo(v)+'” dos seus vídeos?'))return;
-    apaga([v.id]).then(function(){toast('Vídeo removido.');},function(){toast('Não deu para remover. Tente de novo.');});}
+  // Confirmação de remover: modal próprio (no lugar do confirm do navegador). Resolve true só no "Remover".
+  function confirmaRemover(l){return new Promise(function(ok){
+    var d=document.getElementById('vx-rm');
+    if(!d){d=document.createElement('dialog');d.id='vx-rm';d.className='vx-rm';d.setAttribute('aria-labelledby','vx-rm-tit');d.setAttribute('aria-describedby','vx-rm-txt');
+      d.innerHTML='<div class="vx-rm-caixa"><div class="vx-rm-pv" id="vx-rm-pv"></div><span class="vx-rm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6"/></svg></span><b id="vx-rm-tit"></b><p id="vx-rm-txt"></p><small>O que já foi publicado no TikTok continua lá.</small><div class="vx-rm-bts"><button type="button" class="vx-rm-nao" value="nao">Cancelar</button><button type="button" class="vx-rm-sim" value="sim">Remover</button></div></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d)d.close('nao');var b=e.target.closest('button[value]');if(b)d.close(b.value);});}
+    var um=l.length===1;
+    d.querySelector('#vx-rm-tit').textContent=um?'Remover este vídeo?':'Remover '+l.length+' vídeos?';
+    d.querySelector('#vx-rm-txt').textContent=um?'“'+titulo(l[0])+'” sai dos seus vídeos no Perseu. Não dá para desfazer.':'Os '+l.length+' vídeos selecionados saem dos seus vídeos no Perseu. Não dá para desfazer.';
+    d.querySelector('#vx-rm-pv').innerHTML=l.slice(0,3).map(function(v,i){return '<video muted playsinline preload="metadata" src="'+url(v)+'#t=0.5" style="--i:'+i+'"></video>'}).join('');
+    d.returnValue='';d.onclose=function(){d.onclose=null;d.querySelectorAll('video').forEach(function(x){x.removeAttribute('src');});ok(d.returnValue==='sim');};
+    d.showModal();d.querySelector('.vx-rm-nao').focus();});}
+  function tira(v){confirmaRemover([v]).then(function(sim){if(!sim)return;
+    apaga([v.id]).then(function(){toast('Vídeo removido.');},function(){toast('Não deu para remover. Tente de novo.');});});}
   function baixa(v){var a=document.createElement('a');a.href=url(v);a.download=v.nome;document.body.appendChild(a);a.click();a.remove();}
   function renomeia(v){var r=$('[data-abre="'+v.id+'"] .vx-c-nome',raiz);if(!r)return;r.closest('.vx-card').classList.add('renomeia');var i=document.createElement('input'),feito=false;i.className='vid-renome';i.value=titulo(v);i.setAttribute('aria-label','Novo nome do vídeo');r.replaceWith(i);i.focus();i.select();
     function fim(ok){if(feito)return;feito=true;var n=i.value.trim().slice(0,120);if(ok&&n&&n!==titulo(v)){v.titulo=n;guarda(v).then(function(){pinta(true)},function(){pinta(true)});}else pinta(true);}
@@ -1326,8 +1339,8 @@ ${centro === 'subir' ? `
   $('#vx-massa-ag').onclick=function(){var l=marcados().filter(function(v){return !v.publicado});if(!l.length)return toast('Esses vídeos já foram publicados.');vaiAgendar(l.map(function(v){return v.id}));};
   $('#vx-massa-limpa').onclick=function(){marc={};pintaLista();};
   $('#vx-massa-baixa').onclick=function(){marcados().forEach(function(v,i){setTimeout(function(){baixa(v)},i*250);});};
-  $('#vx-massa-tira').onclick=function(){var l=marcados();if(!l.length||!confirm('Remover '+(l.length>1?'estes '+l.length+' vídeos':'este vídeo')+'?'))return;
-    apaga(l.map(function(v){return v.id})).then(function(){toast(l.length>1?l.length+' vídeos removidos.':'Vídeo removido.');},function(){toast('Não deu para remover. Tente de novo.');});};
+  $('#vx-massa-tira').onclick=function(){var l=marcados();if(!l.length)return;confirmaRemover(l).then(function(sim){if(!sim)return;
+    apaga(l.map(function(v){return v.id})).then(function(){toast(l.length>1?l.length+' vídeos removidos.':'Vídeo removido.');},function(){toast('Não deu para remover. Tente de novo.');});});};
   lado.addEventListener('keydown',function(e){var i=e.target;if((e.key===' '||e.key==='Enter')&&i.classList.contains('vx-cel-tela')){e.preventDefault();alterna();}});
   lado.addEventListener('click',function(e){var b=e.target.closest('.vx-tk-bt'),v;if(b){if((v=porId(b.dataset.id)))abreTikTok(v);return;}if(e.target.closest('.vx-cel-tela'))alterna();});
   $('#vx-esc').onclick=fecha;
@@ -1783,6 +1796,28 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .vx-menu .vx-perigo{color:#DC2626}.vid .vx-menu .vx-perigo .ic{color:#DC2626}.vx-menu .vx-perigo:hover,.vx-menu .vx-perigo:focus-visible{background:#FEF2F2}
 @keyframes vx-menu{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .vx-massa-ag{color:#fff}
+/* Modal de remover vídeo: visual escuro da landing */
+.vx-rm{border:0;padding:0;background:none;max-width:none;max-height:none;color:#D8D7D7;font-family:Inter,system-ui,sans-serif;color-scheme:dark}
+.vx-rm::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
+.vx-rm[open] .vx-rm-caixa{animation:vx-rm-entra .34s cubic-bezier(.22,.8,.24,1) both}
+@keyframes vx-rm-entra{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.vx-rm-caixa{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 24px 22px;border-radius:20px;background:radial-gradient(90% 55% at 50% 0,rgba(239,68,68,.12),transparent 70%),#1C1C1B;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
+.vx-rm-pv{position:relative;height:92px;width:120px;margin-bottom:-14px}
+.vx-rm-pv video{position:absolute;left:50%;top:0;width:52px;height:92px;object-fit:cover;border-radius:10px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 24px -8px rgba(0,0,0,.8);transform:translateX(calc(-50% + (var(--i) - 1) * 26px)) rotate(calc((var(--i) - 1) * 7deg))}
+.vx-rm-pv video:only-child{transform:translateX(-50%)}
+.vx-rm-pv video:first-child:nth-last-child(2){transform:translateX(calc(-50% - 14px)) rotate(-6deg)}.vx-rm-pv video:last-child:nth-child(2){transform:translateX(calc(-50% + 14px)) rotate(6deg)}
+.vx-rm-ic{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#2a1717;color:#FCA5A5;box-shadow:0 0 0 4px #1C1C1B,0 0 0 5px rgba(239,68,68,.35);margin-bottom:14px}
+.vx-rm-ic svg{width:18px;height:18px}
+.vx-rm b{font-size:17px;font-weight:600;color:#F4F4F4;letter-spacing:-.01em}
+.vx-rm p{margin:8px 0 0;color:#B9B6B6;font-size:13.5px;line-height:1.5;word-break:break-word}
+.vx-rm small{display:block;margin-top:6px;color:#999595;font-size:12.5px}
+.vx-rm-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:22px}
+.vx-rm-bts button{height:42px;border-radius:10px;border:0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .2s cubic-bezier(.22,.8,.24,1),filter .2s,color .2s}
+.vx-rm-nao{background:linear-gradient(180deg,rgba(39,39,39,.22),rgba(104,104,104,.22));color:#D8D7D7;box-shadow:0 4px 5px rgba(22,22,22,.35),0 1px 2px rgba(22,22,22,.5)}
+.vx-rm-sim{background:linear-gradient(165deg,#DC2626,#EF4444);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 3px rgba(127,29,29,.35),0 8px 16px -6px rgba(220,38,38,.45)}
+.vx-rm-bts button:hover{transform:translateY(-1px);filter:brightness(1.08);color:#fff}
+.vx-rm-bts button:focus-visible{outline:2px solid #B0E2FD;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.vx-rm *{animation:none!important;transition:none!important}}
 /* Selecionados: barra escura flutuando no pé da página */
 .vx-massa{position:absolute;left:50%;bottom:28px;z-index:7;display:flex;align-items:center;gap:4px;width:max-content;margin:0;padding:6px 6px 6px 16px;border-radius:14px;background:#0A0A0A;color:#fff;font-size:13px;box-shadow:0 14px 30px -12px rgba(15,23,42,.5);transform:translateX(-50%);animation:vx-massa .3s cubic-bezier(.22,.8,.24,1) both}
 .vx-massa>span{margin-right:10px}
