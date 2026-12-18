@@ -41,6 +41,7 @@ async function supa(path, opts = {}) {
 const getUser = (token) => supa('/auth/v1/user', { headers: { authorization: `Bearer ${token}` } });
 
 // Valida a sessão do cookie; renova o token se expirou. Retorna { user, cookie? } ou null.
+// Quem chama precisa devolver o cookie: a renovação invalida o token antigo, e sem o novo a pessoa é deslogada.
 async function currentUser(req) {
   const s = readCookie(req);
   if (!s || !configured()) return null;
@@ -159,7 +160,7 @@ async function senha(req, res) {
 async function sair(req, res) {
   const s = readCookie(req);
   if (s && configured()) {
-    await supa('/auth/v1/logout', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+    await supa('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }).catch(() => {});
   }
   redirect(res, '/login', { 'set-cookie': clearCookie(req) });
 }
@@ -170,7 +171,7 @@ async function painel(req, res) {
   // se o mesmo token foi confirmado pelo currentUser; senão (token renovado) lê de novo com o token novo.
   const s = readCookie(req);
   const [cu, cedo] = await Promise.all([currentUser(req), s && s.access_token ? lerOnboarding({ token: s.access_token }) : null]);
-  if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
+  if (!cu) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
   const ob = cedo && cedo.ok && cu.token === s.access_token ? cedo : await lerOnboarding(cu);
   const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
@@ -223,7 +224,7 @@ async function salvarOnboarding(cu, { passo, dados, concluir }) {
 // GET /comecar — passo a passo de criação de conta.
 async function comecar(req, res) {
   const cu = await currentUser(req);
-  if (!cu) return redirect(res, '/login', { 'set-cookie': clearCookie(req) });
+  if (!cu) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
   const ob = await lerOnboarding(cu);
   const m = cu.user.user_metadata || {};
   const html = require('./onboarding').render({
@@ -242,6 +243,7 @@ const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true
 
 async function onboardingApi(req, res) {
   const cu = await currentUser(req);
+  if (cu && cu.cookie) res.setHeader('set-cookie', cu.cookie);
   const json = (st, obj) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
   if (!cu) return json(401, { erro: 'sem sessão' });
   if (req.method === 'GET') { const ob = await lerOnboarding(cu); return json(ob.ok ? 200 : 503, ob); }

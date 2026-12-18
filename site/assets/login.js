@@ -9,6 +9,13 @@
   var criar = /criar|cadastro/.test(location.search);
   var AVISOS = { google: 'Não deu para entrar com o Google. Tente de novo.', sessao: 'A sessão expirou. Entre de novo.' };
 
+  // Para onde ir depois de entrar: só endereços do próprio site.
+  function destino() {
+    var de = q.get('de') || '';
+    try { var u = new URL(de, location.origin); if (de.charAt(0) === '/' && u.origin === location.origin) return u.href; } catch (e) {}
+    return '/painel';
+  }
+
   function mostrarErro(msg, campo) {
     erro.textContent = msg || '';
     [email, senha].forEach(function (c) { c.removeAttribute('aria-invalid'); });
@@ -35,6 +42,9 @@
   modo();
   if (AVISOS[q.get('erro')]) mostrarErro(AVISOS[q.get('erro')]);
 
+  // Quem já está logado não precisa entrar de novo.
+  if (!q.get('erro')) fetch('/api/eu').then(function (r) { return r.json(); }).then(function (j) { if (j.logado) location.replace(destino()); }).catch(function () {});
+
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     if (botao.disabled) return;
@@ -49,8 +59,7 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         if (!r.ok) throw new Error(r.j.erro || 'Não deu certo. Tente de novo.');
-        var de = q.get('de');
-        location.replace(de && de.charAt(0) === '/' && de.charAt(1) !== '/' ? de : '/painel');
+        location.replace(destino());
       })
       .catch(function (err) {
         mostrarErro(err.message && !/fetch|json/i.test(err.message) ? err.message : 'Sem conexão. Tente de novo.');

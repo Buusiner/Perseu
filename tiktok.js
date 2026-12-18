@@ -173,6 +173,7 @@ async function sair(req, res) {
   const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (req.method !== 'POST') return json(405, {});
   const cu = await currentUser(req);
+  if (cu && cu.cookie) res.setHeader('set-cookie', cu.cookie);
   if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
   const id = String((await readBody(req)).open_id || '');
   if (!/^[\w.-]{1,128}$/.test(id)) return json(400, { erro: 'Conta inválida.' });
@@ -236,6 +237,7 @@ async function api(tok, path, corpo) {
 async function pedido(req, res) {
   if (req.method !== 'POST') { sj(res, 405, {}); return null; }
   const cu = await currentUser(req);
+  if (cu && cu.cookie) res.setHeader('set-cookie', cu.cookie);
   if (!cu) { sj(res, 401, { erro: 'Sua sessão expirou. Entre de novo.' }); return null; }
   return { cu, b: await readBody(req) };
 }
