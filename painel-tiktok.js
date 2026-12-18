@@ -60,6 +60,22 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
 .tk select:hover,.tk textarea:hover{border-color:rgba(255,255,255,.2)}
 .tk select:focus-visible,.tk textarea:focus{border-color:rgba(78,156,246,.6);box-shadow:0 0 0 4px rgba(78,156,246,.16)}
 .tk-conta select{margin-top:8px}
+/* Lista aberta no estilo do painel. Navegador sem base-select mostra a lista padrão, com os mesmos textos. */
+@supports (appearance:base-select){
+.tk select,.tk select::picker(select){appearance:base-select}
+.tk select{display:flex;align-items:center;min-height:44px}.tk select::picker-icon{display:none}
+.tk select>button{all:unset;flex:1;min-width:0}.tk selectedcontent small{display:none}
+.tk select::picker(select){margin:6px 0;padding:6px;border:1px solid var(--linha2);border-radius:14px;background:var(--elev);box-shadow:0 24px 50px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05)}
+.tk select:open{border-color:rgba(78,156,246,.6);box-shadow:0 0 0 4px rgba(78,156,246,.16)}
+.tk option{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 12px;border-radius:9px;background:none;outline:none;cursor:pointer}
+.tk option[hidden],.tk-sep{display:none}
+.tk option:not(:disabled):is(:hover,:focus-visible){background:var(--elev2)}
+.tk option:checked{background:var(--grad-soft)}
+.tk option::checkmark{order:1;margin-left:auto;color:var(--azul)}
+.tk option:disabled{color:var(--t4);cursor:not-allowed}
+.tk option small{margin-left:auto;padding:3px 10px;border-radius:999px;background:rgba(78,156,246,.1);color:var(--gelo);font-size:12px}
+.tk option:disabled::checkmark{display:none}
+}
 .tk-cont{display:block;text-align:right;color:var(--t4);font-size:11.5px;margin-top:5px;font-variant-numeric:tabular-nums}
 .tk-modo{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--elev);border:1px solid var(--linha)}
 .tk-modo::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--elev2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.35);transition:transform .32s var(--ease)}
@@ -132,7 +148,7 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   var CONTAS=${J(lista)},CONTAS_URL=${J(contasUrl)};
   var dlg=document.getElementById('tk');if(!dlg)return;
   var $=function(s){return dlg.querySelector(s)},lado=$('#tk-lado'),vid=$('#tk-video');
-  var PRIV={PUBLIC_TO_EVERYONE:'Todo mundo',MUTUAL_FOLLOW_FRIENDS:'Amigos (quem você segue e te segue)',FOLLOWER_OF_CREATOR:'Seguidores',SELF_ONLY:'Só eu'};
+  var PRIV={PUBLIC_TO_EVERYONE:'Todos',MUTUAL_FOLLOW_FRIENDS:'Amigos (quem você segue e te segue)',FOLLOWER_OF_CREATOR:'Seguidores',SELF_ONLY:'Só eu'};
   var MUSICA='https://www.tiktok.com/legal/page/global/music-usage-confirmation/en',MARCA='https://www.tiktok.com/legal/page/global/bc-policy/en';
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var S,video,aoFim,urlVid;
@@ -155,6 +171,7 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
     if(video.arquivo.size>50*1048576)p.push('O vídeo precisa ter até 50 MB.');
     if(S.modo==='publicar'){if(!S.priv)p.push('');if(S.divulga&&!S.propria&&!S.parceria)p.push('Você precisa indicar se o conteúdo promove você mesmo, um terceiro ou os dois.');}
     return p;}
+  var BT='<button type="button"><selectedcontent></selectedcontent></button>';
   var OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>';
   var IC={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
     ruim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>',
@@ -172,15 +189,19 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
     var conta=CONTAS.filter(function(c){return c.id===S.conta})[0]||CONTAS[0],i=S.info;
     h+='<div class="tk-conta"><span class="tk-rot">Publicar em</span><div class="tk-quem">'+(i&&i.foto?'<img src="'+esc(i.foto)+'" alt="">':conta.foto?'<img src="'+esc(conta.foto)+'" alt="">':'<i>'+esc(conta.nome.charAt(0).toUpperCase())+'</i>')+
       '<div><b>'+esc(i?i.apelido||conta.nome:conta.nome)+'</b><small>'+(i?(i.usuario?'@'+esc(i.usuario):'Conta do TikTok'):S.erro?'':'<span class="tk-gira"></span>Lendo a conta no TikTok…')+'</small></div></div>'+
-      (CONTAS.length>1?'<select id="tk-conta" aria-label="Conta do TikTok">'+CONTAS.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.conta?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select>':'')+'</div>';
+      (CONTAS.length>1?'<select id="tk-conta" aria-label="Conta do TikTok">'+BT+CONTAS.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.conta?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select>':'')+'</div>';
     if(S.erro){lado.innerHTML=h+'<p class="tk-erro">'+esc(S.erro)+'</p><div class="tk-pe"><div class="tk-bts"><button type="button" class="tk-bt2" data-tk="fecha">Cancelar</button><button type="button" class="tk-bt" data-tk="tenta">Tentar de novo</button></div></div>';liga();previa();return;}
     h+='<div><span class="tk-rot">Como enviar</span><div class="tk-modo'+(S.modo==='rascunho'?' rasc':'')+'" role="group" aria-label="Como enviar"><button type="button" data-modo="publicar" aria-pressed="'+(S.modo==='publicar')+'">Publicar agora</button><button type="button" data-modo="rascunho" aria-pressed="'+(S.modo==='rascunho')+'">Enviar como rascunho</button></div></div>';
     if(S.modo==='rascunho'){
       h+='<p class="tk-nota" style="margin-top:-6px">O vídeo vai para a caixa de entrada do app do TikTok. Lá você escreve a legenda, escolhe quem pode ver e publica.</p>';
     }else if(i){
-      var ops=(i.privacidades||[]).map(function(p){var bloq=S.parceria&&p==='SELF_ONLY';return '<option value="'+p+'"'+(S.priv===p?' selected':'')+(bloq?' disabled title="A visibilidade de conteúdo de marca não pode ser privada."':'')+'>'+esc(PRIV[p]||p)+(bloq?' (indisponível para conteúdo de marca)':'')+'</option>'}).join('');
+      // O TikTok só oferece "Todos" para conta pública; aparece apagado para explicar por que falta.
+      var ps=i.privacidades||[],semTodos=ps.indexOf('PUBLIC_TO_EVERYONE')<0,privada=semTodos&&ps.indexOf('FOLLOWER_OF_CREATOR')>=0;
+      var ops=(semTodos?['PUBLIC_TO_EVERYONE'].concat(ps):ps).map(function(p){
+        var aviso=p==='PUBLIC_TO_EVERYONE'&&semTodos?(privada?'Sua conta está privada':'Indisponível nesta conta'):S.parceria&&p==='SELF_ONLY'?'Indisponível para conteúdo de marca':'';
+        return '<option value="'+p+'"'+(S.priv===p?' selected':'')+(aviso?' disabled':'')+'>'+esc(PRIV[p]||p)+(aviso?'<small><span class="tk-sep"> · </span>'+aviso+'</small>':'')+'</option>'}).join('');
       h+='<div><label class="tk-rot" for="tk-leg">Legenda</label><textarea id="tk-leg" maxlength="2200" placeholder="Escreva a legenda do vídeo">'+esc(S.legenda)+'</textarea><span class="tk-cont" id="tk-cont">'+S.legenda.length+'/2200</span></div>'+
-        '<div><label class="tk-rot" for="tk-priv">Quem pode ver este vídeo</label><select id="tk-priv"'+(S.priv?'':' class="vazio"')+'><option value=""'+(S.priv?'':' selected')+' disabled>Escolha quem pode ver</option>'+ops+'</select></div>'+
+        '<div><label class="tk-rot" for="tk-priv">Quem pode ver este vídeo</label><select id="tk-priv"'+(S.priv?'':' class="vazio"')+'>'+BT+'<option value=""'+(S.priv?'':' selected')+' disabled hidden>Escolha quem pode ver</option>'+ops+'</select></div>'+
         '<div><span class="tk-rot">Permitir que outras pessoas</span><div class="tk-checks">'+ck('com','Comentem',i.semComentario)+ck('duet','Façam Duet',i.semDuet)+ck('stitch','Façam Stitch',i.semStitch)+'</div>'+
           (i.semComentario||i.semDuet||i.semStitch?'<p class="tk-nota">As opções apagadas estão desligadas nas configurações de privacidade da sua conta no TikTok.</p>':'')+'</div>'+
         '<div class="tk-com"><label class="tk-sw"><span><b>Divulgar conteúdo comercial</b><small>Ligue se este vídeo promove você, a sua marca, um produto ou serviço, ou outra marca.</small></span><input type="checkbox" role="switch" id="tk-divulga"'+(S.divulga?' checked':'')+'><i aria-hidden="true"></i></label>'+
