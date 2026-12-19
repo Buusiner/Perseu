@@ -19,10 +19,18 @@
 :root {
   /* Fundo e superfícies: quase-preto quente */
   --bg: #1C1C1B;
+  --bg-fundo: #121211; /* atrás de uma moldura: separa pelo tom, sem linha */
+  --bg-lista: #0C0C0C; /* menu e lista ao lado do chat, que fica em --bg-fundo: só o tom separa */
   --bg-barra: #1B1B1A;
   --bg-elev: #212120;
   --bg-elev-2: #2B2B2B;
   --bg-modal: #262626;
+  /* Falas do chat: um clareado leve em cima, quase imperceptível, dá volume sem sombra */
+  --fala-agente: linear-gradient(#222222, #1B1B1B);
+  --fala-pessoa: linear-gradient(#3D3D3D, #3B3B3B);
+  --fala-linha: rgba(255, 255, 255, 0.035);
+  --fala-texto: #F5F5F5;
+  --fala-hora: #A8A8A8;
   --line: rgba(255, 255, 255, 0.06);
   --line-strong: rgba(255, 255, 255, 0.1);
 

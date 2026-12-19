@@ -57,6 +57,22 @@
       "destination": "/api/painel?p=contas"
     },
     {
+      "source": "/painel/planos",
+      "destination": "/api/painel?p=planos"
+    },
+    {
+      "source": "/painel/conteudos",
+      "destination": "/api/painel?p=conteudos"
+    },
+    {
+      "source": "/painel/metricas",
+      "destination": "/api/painel?p=metricas"
+    },
+    {
+      "source": "/painel/novo",
+      "destination": "/api/painel?p=novo"
+    },
+    {
       "source": "/painel/chat",
       "destination": "/api/painel?p=chat"
     },
@@ -84,6 +100,15 @@
         {
           "key": "Content-Type",
           "value": "image/png"
+        }
+      ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
         }
       ]
     },

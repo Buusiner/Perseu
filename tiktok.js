@@ -1,11 +1,29 @@
 // GET /api/tiktok?user=<usuario> — confere se o perfil do TikTok existe e devolve os dados públicos
 // (nome, foto, seguidores, curtidas, vídeos). Usado no "Conectar" da página Contas.
+// Com &posts=1 traz também os números dos vídeos mais recentes (página Métricas).
 // Lê pela Apify (ator clockworks/tiktok-profile-scraper). Leva uns 30 s. Variável: APIFY_TOKEN.
 // shortcut: isto só lê o perfil público; publicar na conta ainda precisa do login oficial do TikTok (OAuth).
-const { currentUser, redirect, readBody, env } = require('./auth');
+const { currentUser, redirect, readBody, env, cookieGravou } = require('./auth');
 const crypto = require('crypto');
 
 const ATOR = 'clockworks~tiktok-profile-scraper';
+
+const MAX_POSTS = 30; // cada vídeo lido é cobrado pela Apify
+const doTikTok = (link, dominios) => {
+  try { const u = new URL(link); return u.protocol === 'https:' && dominios.test(u.hostname) ? u.href : ''; } catch { return ''; }
+};
+const numero = (v) => (Number.isFinite(+v) ? +v : 0);
+
+function lerPosts(lista) {
+  return lista.filter((i) => i && i.id && i.createTime).slice(0, MAX_POSTS).map((i) => ({
+    id: String(i.id),
+    texto: String(i.text || '').replace(/\s+/g, ' ').trim().slice(0, 140),
+    url: doTikTok(i.webVideoUrl, /(^|\.)tiktok\.com$/i),
+    capa: doTikTok((i.videoMeta || {}).coverUrl, /(^|\.)(tiktokcdn(-[a-z]+)?\.com|ibyteimg\.com)$/i),
+    em: numero(i.createTime) * 1000,
+    views: numero(i.playCount), curtidas: numero(i.diggCount), comentarios: numero(i.commentCount), envios: numero(i.shareCount),
+  }));
+}
 
 // A foto do TikTok vem num link que expira em poucos dias: baixa aqui e devolve como data: URL.
 async function foto(url) {
@@ -33,7 +51,8 @@ async function perfil(req, res, { previa = false } = {}) {
     cookie = cu.cookie;
   }
   const extra = cookie ? { 'set-cookie': cookie } : {};
-  const user = String(new URL(req.url, 'http://x').searchParams.get('user') || '').trim().replace(/^@+/, '').toLowerCase();
+  const busca = new URL(req.url, 'http://x').searchParams, comPosts = busca.get('posts') === '1';
+  const user = String(busca.get('user') || '').trim().replace(/^@+/, '').toLowerCase();
   if (!/^[a-z0-9._]{2,24}$/.test(user)) return json(400, { erro: 'Use de 2 a 24 caracteres: letras, números, ponto e _.' }, extra);
 
   let itens;
@@ -43,7 +62,7 @@ async function perfil(req, res, { previa = false } = {}) {
       signal: AbortSignal.timeout(110000),
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        profiles: [user], resultsPerPage: 1,
+        profiles: [user], resultsPerPage: comPosts ? MAX_POSTS : 1,
         shouldDownloadVideos: false, shouldDownloadCovers: false, shouldDownloadAvatars: false,
         shouldDownloadSubtitles: false, shouldDownloadSlideshowImages: false,
       }),
@@ -68,7 +87,6 @@ async function perfil(req, res, { previa = false } = {}) {
     console.error('[tiktok] resposta sem perfil:', JSON.stringify(lista).slice(0, 300));
     return json(502, { erro: 'Não consegui ler esse perfil agora. Tente de novo.' }, extra);
   }
-  const n = (v) => (Number.isFinite(+v) ? +v : 0);
   json(200, {
     user: String(a.name || user).toLowerCase(),
     nome: String(a.nickName || a.name || user).slice(0, 60),
@@ -76,7 +94,8 @@ async function perfil(req, res, { previa = false } = {}) {
     foto: await foto(a.avatar || a.originalAvatarUrl || ''),
     verificado: !!a.verified,
     privada: !!a.privateAccount,
-    seguidores: n(a.fans), seguindo: n(a.following), curtidas: n(a.heart), videos: n(a.video),
+    seguidores: numero(a.fans), seguindo: numero(a.following), curtidas: numero(a.heart), videos: numero(a.video),
+    ...(comPosts ? { posts: lerPosts(lista) } : {}),
     lidoEm: new Date().toISOString(),
   }, extra);
 }
@@ -106,11 +125,11 @@ async function banco(path, opts = {}) {
   return { ok: r.ok, status: r.status, body };
 }
 
-// Contas conectadas de uma pessoa, sem as chaves de acesso (é o que vai para a página).
+// Contas conectadas de uma pessoa, sem as chaves de acesso (é o que vai para a página). null se a leitura falhou.
 async function contasDe(userId) {
   if (!userId) return [];
   const r = await banco(`/tiktok_contas?user_id=eq.${encodeURIComponent(userId)}&select=open_id,nome,foto,conectado_em&order=conectado_em.asc`);
-  return r.ok && Array.isArray(r.body) ? r.body : [];
+  return r.ok && Array.isArray(r.body) ? r.body : null;
 }
 
 async function conectar(req, res) {
@@ -137,7 +156,7 @@ async function conectar(req, res) {
 async function callback(req, res) {
   const q = new URL(req.url, 'http://x').searchParams;
   const apaga = `${ESTADO}=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0${seguro(req)}`;
-  const fim = (r, extra) => redirect(res, `/painel/contas?tiktok=${r}#tiktok`, { 'set-cookie': extra ? [apaga, extra] : apaga });
+  const fim = (r, ...cookies) => redirect(res, `/painel/contas?tiktok=${r}#tiktok`, { 'set-cookie': [apaga, ...cookies.filter(Boolean)] });
   const m = (req.headers.cookie || '').match(new RegExp(`(?:^|; )${ESTADO}=([a-f0-9]+)\\.([a-f0-9]+)`));
   const estado = q.get('state') || '';
   // O estado confere que o pedido saiu do Perseu nesta mesma janela (protege contra CSRF).
@@ -166,7 +185,7 @@ async function callback(req, res) {
     }),
   });
   if (!s.ok) { console.error('[tiktok] não consegui guardar a conta:', s.status, JSON.stringify(s.body).slice(0, 200)); return fim('erro', cu.cookie); }
-  fim('ok', cu.cookie);
+  fim('ok', cu.cookie, cookieGravou(req));
 }
 
 async function sair(req, res) {
@@ -184,6 +203,8 @@ async function sair(req, res) {
   // Avisa o TikTok para cancelar a autorização; se falhar, a conta sai do Perseu mesmo assim.
   if (tok && key && secret) await fetch(TT + '/oauth/revoke/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: key, client_secret: secret, token: tok }) }).catch(() => {});
   const d = await banco(filtro, { method: 'DELETE', headers: { prefer: 'return=minimal' } });
+  // A página guardada ainda mostraria a conta
+  if (d.ok) { res.setHeader('set-cookie', cookieGravou(req)); res.setHeader('clear-site-data', '"prefetchCache"'); }
   json(d.ok ? 200 : 503, { ok: d.ok });
 }
 

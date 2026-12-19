@@ -1,5 +1,5 @@
 // Página /comecar (criação de conta). O conteúdo é montado no navegador por /assets/comecar/app.js.
-const SIMB = '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">';
+const SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
 
 // Enquanto o Perseu não cobra, qualquer conta escolhe um plano e entra de graça.
 // Para começar a cobrar, defina COBRAR_PLANOS=1 nas variáveis de ambiente (Vercel e .env).
@@ -12,7 +12,10 @@ function render({ nome, email, estado, salvaNoServidor }) {
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Criar conta — Perseu</title><link rel="icon" href="/icon.svg?v=perseu3" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=11">
+<meta name="theme-color" content="#1C1C1B">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing/perseu-system.css?v=3">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=27">
 </head><body>
 <div class="ob" id="ob">
   <section class="esq">
@@ -24,7 +27,7 @@ function render({ nome, email, estado, salvaNoServidor }) {
     <div class="palco" id="palco"></div>
   </section>
   <aside class="dir" id="dir" aria-hidden="true">
-    <img class="colinas" src="/assets/hero-colinas.webp?v=6" alt="" width="1672" height="941" decoding="async">
+    <canvas class="pontilhado" data-semente="21"></canvas>
     <div class="aba-marca">${SIMB}PERSEU</div>
     <div class="dir-tit" id="dir-tit">Seu Perseu até agora</div>
     <div class="janela" id="janela">
@@ -34,7 +37,8 @@ function render({ nome, email, estado, salvaNoServidor }) {
   </aside>
 </div>
 <script>window.__PERSEU__=${ini};</script>
-<script src="/assets/comecar/app.js?v=18"></script>
+<script src="/assets/comecar/app.js?v=41"></script>
+<script src="/landing/pontilhado.js?v=4" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
 }

@@ -57,6 +57,61 @@ async function currentUser(req) {
   return { user: r.body, token: t.body.access_token, cookie: sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) };
 }
 
+// A conta lida há pouco (usuário, cadastro e contas do TikTok), para o menu do painel não esperar o Supabase a cada clique.
+// Só o painel usa: as APIs continuam conferindo a sessão. A chave é o token inteiro, já validado pelo Supabase.
+// Até CONTA_FRESCA a leitura vale como está; até CONTA_GUARDADA ela é mostrada e relida por trás.
+const CONTA_FRESCA = 60e3, CONTA_GUARDADA = 10 * 60e3, MAX_CONTAS = 500;
+const contas = new Map();
+// Hora da última gravação desta pessoa. Vai em cookie porque, na Vercel, quem grava e quem lê podem ser instâncias diferentes.
+const COOKIE_GRAVOU = 'perseu_gravou';
+const gravouEm = (req) => Number(((req.headers.cookie || '').match(new RegExp(`(?:^|; )${COOKIE_GRAVOU}=(\\d+)`)) || [])[1]) || 0;
+const cookieGravou = (req) => `${COOKIE_GRAVOU}=${Date.now()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${CONTA_GUARDADA / 1000}${isHttps(req) ? '; Secure' : ''}`;
+
+// O que o token diz de si (exp, sub), sem conferir a assinatura: quem confere é o Supabase, no getUser.
+function lerToken(token) {
+  try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')) || {}; } catch { return {}; }
+}
+function guardaConta(token, user, ob, tiktok, lidoEm) {
+  const antes = contas.get(token);
+  contas.delete(token);
+  if (!ob.ok) return;
+  // Se só o TikTok falhou, a conta vale com o que já se sabia dele e é relida por trás na próxima página
+  contas.set(token, { user, linha: JSON.stringify(ob.linha), tiktok: tiktok || (antes && antes.tiktok) || [], completa: !!tiktok, lidoEm });
+  if (contas.size > MAX_CONTAS) contas.delete(contas.keys().next().value);
+}
+// Relê sem renovar o token: o cookie novo não teria como chegar ao navegador.
+async function releConta(token, guardada) {
+  if (guardada.relendo) return;
+  guardada.relendo = true;
+  const lidoEm = Date.now();
+  try {
+    const [u, ob, tiktok] = await Promise.all([getUser(token), lerOnboarding({ token }), contasTikTok(guardada.user.id)]);
+    if (u.ok) guardaConta(token, u.body, ob, tiktok, lidoEm); else contas.delete(token);
+  } catch { guardada.relendo = false; }
+}
+
+// Contas do TikTok conectadas pelo login oficial (sem as chaves de acesso, que ficam só no servidor). null se não deu para ler.
+const contasTikTok = (userId) => require('./tiktok').contasDe(userId).catch(() => null);
+
+// Retorna { cu, ob, tiktok } ou null sem sessão.
+async function lerConta(req) {
+  const s = readCookie(req), token = s && s.access_token, agora = Date.now();
+  const guardada = token && contas.get(token);
+  if (guardada && guardada.lidoEm > gravouEm(req) && agora - guardada.lidoEm < CONTA_GUARDADA && lerToken(token).exp * 1000 > agora) {
+    if (!guardada.completa || agora - guardada.lidoEm > CONTA_FRESCA) releConta(token, guardada);
+    return { cu: { user: guardada.user, token }, ob: { ok: true, linha: JSON.parse(guardada.linha) }, tiktok: guardada.tiktok };
+  }
+  // Lê tudo ao mesmo tempo (eram três idas ao Supabase em fila). A leitura antecipada só vale
+  // se o mesmo token foi confirmado pelo currentUser; senão (token renovado) lê de novo com o token novo.
+  const dono = token && lerToken(token).sub;
+  const [cu, cedo, tiktokCedo] = await Promise.all([currentUser(req), token ? lerOnboarding({ token }) : null, dono ? contasTikTok(dono) : null]);
+  if (!cu) return null;
+  const mesmo = cu.token === token;
+  const [ob, tiktok] = await Promise.all([mesmo && cedo && cedo.ok ? cedo : lerOnboarding(cu), mesmo && cu.user.id === dono ? tiktokCedo : contasTikTok(cu.user.id)]);
+  guardaConta(cu.token, cu.user, ob, tiktok, agora);
+  return { cu, ob, tiktok };
+}
+
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body; // já interpretado pela Vercel
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return {}; } }
@@ -159,6 +214,7 @@ async function senha(req, res) {
 // GET /api/auth/sair — encerra a sessão.
 async function sair(req, res) {
   const s = readCookie(req);
+  if (s) contas.delete(s.access_token);
   if (s && configured()) {
     await supa('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }).catch(() => {});
   }
@@ -167,12 +223,9 @@ async function sair(req, res) {
 
 // GET /painel — área logada (por enquanto, só a saudação).
 async function painel(req, res) {
-  // Lê a conta e o cadastro ao mesmo tempo (eram duas idas ao Supabase em fila). A leitura antecipada só vale
-  // se o mesmo token foi confirmado pelo currentUser; senão (token renovado) lê de novo com o token novo.
-  const s = readCookie(req);
-  const [cu, cedo] = await Promise.all([currentUser(req), s && s.access_token ? lerOnboarding({ token: s.access_token }) : null]);
-  if (!cu) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
-  const ob = cedo && cedo.ok && cu.token === s.access_token ? cedo : await lerOnboarding(cu);
+  const conta = await lerConta(req);
+  if (!conta) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
+  const { cu, ob, tiktok } = conta;
   const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
   if (ob.ok && !(ob.linha && ob.linha.concluido_em)) {
@@ -182,19 +235,19 @@ async function painel(req, res) {
     dados.plano = Object.assign({}, pl, { escolhido: pl.escolhido || pl.id || 'pro', status: 'ativo', gratis: true, liberado_em: pl.liberado_em || new Date().toISOString() });
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados, concluir: true });
     if (!r.ok) { console.error('[painel] não consegui concluir a criação de conta:', r.status, JSON.stringify(r.body).slice(0, 300)); return redirect(res, '/comecar', extra); }
+    contas.delete(cu.token);
     ob.linha.dados = dados;
   }
   const m = cu.user.user_metadata || {};
-  const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'inicio'; })(new URL(req.url, 'http://x'));
-  // Contas do TikTok conectadas pelo login oficial (sem as chaves de acesso, que ficam só no servidor).
-  const tiktok = pag === 'contas' || pag === 'videos' ? await require('./tiktok').contasDe(cu.user.id) : [];
+  const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { metricas: 'metricas', conteudos: 'postados', planos: 'planos', agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'novo'; })(new URL(req.url, 'http://x'));
+  if (pag === 'agentes' && require('./agentes').vaiParaConversa(ob.linha && ob.linha.dados, new URL(req.url, 'http://x').searchParams)) return redirect(res, '/painel/chat?agentes=1', extra);
   const html = require('./painel').render({
-    tiktok,
+    tiktok: tiktok || [],
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
     dados: (ob.linha && ob.linha.dados) || {},
-    // /painel/agentes, /painel/videos, /painel/contas, /painel/chat, /painel/configuracoes e /painel/calendario (na Vercel chegam como /api/painel?p=...)
+    // /painel é o Novo chat (/painel/novo também); /painel/metricas, /painel/conteudos, /painel/planos, /painel/agentes, /painel/videos, /painel/contas, /painel/chat, /painel/configuracoes e /painel/calendario (na Vercel chegam como /api/painel?p=...)
     pagina: pag,
   });
   // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
@@ -243,36 +296,25 @@ const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true
 
 async function onboardingApi(req, res) {
   const cu = await currentUser(req);
-  if (cu && cu.cookie) res.setHeader('set-cookie', cu.cookie);
-  const json = (st, obj) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  const json = (st, obj) => {
+    const gravou = req.method === 'POST' && st === 200;
+    const cookies = [cu && cu.cookie, gravou && cookieGravou(req)].filter(Boolean);
+    // Quem gravou não pode ver a página buscada antes da gravação
+    res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cookies.length && { 'set-cookie': cookies }), ...(gravou && { 'clear-site-data': '"prefetchCache"' }) });
+    res.end(JSON.stringify(obj));
+  };
   if (!cu) return json(401, { erro: 'sem sessão' });
   if (req.method === 'GET') { const ob = await lerOnboarding(cu); return json(ob.ok ? 200 : 503, ob); }
   if (req.method !== 'POST') return json(405, {});
   const b = await readBody(req);
-  // Guarda qual agente está escolhido (b.agenteAtivo.id).
-  if (b.agenteAtivo) {
-    const { agentesDe } = require('./painel');
+  // Só os agentes (escolher, excluir, editar ou criar), sem mexer no resto do passo a passo: agentes.js
+  if (b.agenteAtivo || b.excluirAgente || b.agente || b.novoAgente) {
     const ob = await lerOnboarding(cu);
     if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const id = String(b.agenteAtivo.id || '');
-    if (!agentesDe(ob.linha.dados).some((a) => a.id === id)) return json(404, { erro: 'agente não encontrado' });
-    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: { ...(ob.linha.dados || {}), agenteAtivo: id } });
-    return json(r.ok ? 200 : 503, { ok: r.ok });
-  }
-  // Exclui um agente (b.excluirAgente.id). Sempre sobra pelo menos um.
-  if (b.excluirAgente) {
-    const { agentesDe } = require('./painel');
-    const ob = await lerOnboarding(cu);
-    if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const agentes = agentesDe(ob.linha.dados);
-    if (agentes.length <= 1) return json(400, { erro: 'precisa de pelo menos um agente' });
-    const i = agentes.findIndex((a) => a.id === b.excluirAgente.id);
-    if (i < 0) return json(404, { erro: 'agente não encontrado' });
-    agentes.splice(i, 1);
-    const dados = { ...(ob.linha.dados || {}), agentes };
-    delete dados.agente;
-    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
-    return json(r.ok ? 200 : 503, { ok: r.ok });
+    const m = require('./agentes').mudaAgentes(ob.linha.dados, b);
+    if (!m.dados) return json(m.st, m.corpo);
+    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: m.dados });
+    return json(r.ok ? 200 : 503, { ok: r.ok, ...m.corpo });
   }
   // Exclui uma conta pedida à equipe Perseu na criação da conta (b.excluirConta = { rede, handle }).
   if (b.excluirConta) {
@@ -285,33 +327,6 @@ async function onboardingApi(req, res) {
     dados.hosted = { ...dados.hosted, contas: lista.filter((c) => !igual(c)) };
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
     return json(r.ok ? 200 : 503, { ok: r.ok });
-  }
-  // Só os agentes: edita um (b.agente, com id) ou cria um (b.novoAgente). Junta com o que já está salvo,
-  // sem mexer no resto do passo a passo.
-  const pedido = b.agente || b.novoAgente;
-  if (pedido) {
-    const { FORMAS, CORES, agentesDe } = require('./painel');
-    const nome = String(pedido.nome || '').trim();
-    if (!/^[\p{L}\p{N}]{1,10}$/u.test(nome) || !FORMAS[pedido.forma] || !CORES.some((c) => c[0] === pedido.cor)) return json(400, { erro: 'agente inválido' });
-    const ob = await lerOnboarding(cu);
-    if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const agentes = agentesDe(ob.linha.dados);
-    const novo = { nome, forma: pedido.forma, cor: pedido.cor };
-    let id;
-    if (b.novoAgente) {
-      if (agentes.length >= 20) return json(400, { erro: 'limite de agentes' });
-      id = require('crypto').randomUUID().slice(0, 8);
-      agentes.push({ id, ...novo });
-    } else {
-      const i = agentes.findIndex((a) => a.id === (pedido.id || agentes[0].id));
-      if (i < 0) return json(404, { erro: 'agente não encontrado' });
-      id = agentes[i].id;
-      agentes[i] = { id, ...novo };
-    }
-    const dados = { ...(ob.linha.dados || {}), agentes };
-    delete dados.agente;
-    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
-    return json(r.ok ? 200 : 503, { ok: r.ok, id });
   }
   if (JSON.stringify(b.dados || {}).length > 400000) return json(413, { erro: 'dados grandes demais' });
   // Aceite dos Termos de uso e da Privacidade (1ª tela do passo a passo): sem ele, a conta não é concluída.
@@ -356,4 +371,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, cookieGravou };

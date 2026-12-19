@@ -10,7 +10,10 @@ const MAX_MSGS = 30, MAX_TXT = 8000, MAX_TOTAL = 60000;
 function instrucoes({ dados, nome, agente, formato }) {
   const marca = (dados && dados.marca) || {};
   const linhas = [
-    'Você é o Perseu, o assistente da plataforma Perseu. A plataforma cria e publica conteúdo para TikTok e Instagram com agentes de IA: posts, carrosséis, slideshows, legendas e a postagem automática dos vídeos do usuário, além de responder comentários e DMs.',
+    agente
+      ? `Seu nome é ${agente}. Você é um agente de IA da equipe do usuário dentro da plataforma Perseu e conversa direto com ele. Apresente-se só como ${agente} e não assine as mensagens.`
+      : 'Você é o Perseu, o assistente da plataforma Perseu.',
+    'A plataforma cria e publica conteúdo para TikTok e Instagram com agentes de IA: posts, carrosséis, slideshows, legendas e a postagem automática dos vídeos do usuário, além de responder comentários e DMs.',
     'Fale sempre em português do Brasil, num tom próximo e direto. Responda o que foi pedido sem enrolar; use listas e negrito só quando ajudarem a ler.',
     'Quando pedirem um conteúdo (roteiro, legenda, ideias, carrossel), entregue o conteúdo pronto para usar, não só dicas.',
     'Não diga que publicou, agendou ou alterou algo na conta do usuário: aqui você só conversa e escreve. Para publicar, o usuário envia os vídeos na página Vídeos e conecta as redes em Contas.',
@@ -19,7 +22,6 @@ function instrucoes({ dados, nome, agente, formato }) {
   if (marca.nome) linhas.push(`A marca dele se chama ${marca.nome}.`);
   if (Array.isArray(marca.tom) && marca.tom.length) linhas.push(`Tom de voz da marca: ${marca.tom.join(', ')}.`);
   if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
-  if (agente) linhas.push(`O pedido foi feito para o agente ${agente}; fale como esse agente quando fizer sentido.`);
   if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
   return linhas.join('\n');
 }

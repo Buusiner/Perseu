@@ -1,5 +1,9 @@
-// Chat com o Perseu (/painel/chat?c=<id>): abre quando o usuário envia algo na caixa do Início.
-// As conversas ficam guardadas neste navegador (localStorage "perseu:chats:<email>"); a IA responde por /api/chat (chat.js).
+// Chat (/painel/chat): o histórico de conversas à esquerda (painel-chat-lista.js) e a conversa ?c=<id> ao lado.
+// Sem ?c, abre a conversa mais recente (no celular, só a lista); com ?agentes=1, a mais recente com um agente.
+// "ag-<id do agente>" é a conversa fixa de cada agente; as outras nascem na caixa do Novo chat. &t=<texto> já preenche a caixa.
+// Ficam guardadas neste navegador (localStorage "perseu:chats:<email>"); a IA responde por /api/chat (chat.js).
+const L = require('./painel-chat-lista');
+const { dialogo } = require('./painel-excluir');
 
 const SVG = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 const IC = {
@@ -16,6 +20,8 @@ const IC = {
   bom: SVG('<path d="M7 10.5v10"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>'),
   ruim: SVG('<path d="M17 13.5v-10"/><path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9Z"/>'),
   ouvir: SVG('<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A2 2 0 0 1 5 8.2H3a1 1 0 0 0-1 1v5.6a1 1 0 0 0 1 1h2a2 2 0 0 1 1.4.6l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 5.6a9 9 0 0 1 0 12.8"/>'),
+  volta: SVG('<path d="m14.5 6-6 6 6 6"/>'),
+  pessoa: SVG('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.8-6 7.5-6s6.7 2.3 7.5 6"/>'),
   refazer: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
 };
 
@@ -87,28 +93,43 @@ function md(src) {
   return h.join('');
 }
 
-// Roda no navegador (C = configuração vinda do servidor). ES5, como o resto do painel.
-function cliente(C) {
-  var raiz = document.getElementById('ch'); if (!raiz) return;
-  var $ = function (s) { return raiz.querySelector(s); };
+// Tudo daqui até paginaChat roda no navegador (C = configuração vinda do servidor). ES5, como o resto do painel.
+
+// Uma conversa dentro da tela dela (raiz). Devolve null se a conversa não existe mais.
+function conversa(C, F, raiz, id) {
+  var $ = function (s) { return raiz.querySelector(s); }, el = F.el, todas = F.todas;
   var lista = $('#ch-lista'), rolo = $('#ch-rolo'), form = $('#ch-form'), ta = $('#ch-txt'), env = $('#ch-env');
 
-  function todas() { try { var l = JSON.parse(localStorage.getItem(C.chave) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function grava(cv) {
     var l = todas().filter(function (x) { return x.id !== cv.id; });
     cv.em = Date.now(); l.push(cv);
     // Se o navegador ficar sem espaço, apaga as conversas mais antigas até caber.
-    for (var k = 0; k < 40 && l.length; k++) { try { localStorage.setItem(C.chave, JSON.stringify(l.slice(-40))); return; } catch (e) { if (l.length < 2) return; l.shift(); } }
+    for (var k = 0; k < 40 && l.length; k++) { try { F.salva(l); return; } catch (e) { if (l.length < 2) return; l.shift(); } }
   }
-  var id = new URLSearchParams(location.search).get('c');
-  var conv = todas().filter(function (x) { return x.id === id; })[0];
-  if (!conv || !conv.msgs || !conv.msgs.length) { location.replace(C.base); return; }
+  var conv = todas().filter(function (x) { return x.id === id; })[0], agId = F.idAgente(id);
+  // O agente da conversa: o dono dela ou, nas avulsas, quem foi escolhido na caixa do Novo chat.
+  var ag = C.ags.filter(function (a) { return agId ? a.id === agId : conv && a.nome === conv.ag; })[0];
+  if (agId ? !ag : !conv || !conv.msgs || !conv.msgs.length) return null;
+  if (agId) { conv = conv || { id: id, msgs: [] }; conv.ag = ag.nome; conv.titulo = 'Conversa com ' + ag.nome; }
+  var quem = ag ? ag.nome : 'Perseu';
+  raiz.hidden = false;
 
-  // Título da conversa (o começo da primeira mensagem)
-  function titulo() { $('#ch-tit-txt').textContent = conv.titulo || 'Conversa'; document.title = (conv.titulo || 'Conversa') + ' · Perseu'; }
-  titulo();
+  // Topo: o desenho e o nome do agente (nas avulsas, o começo da primeira mensagem)
+  var nomeTopo = agId ? ag.nome : conv.titulo || 'Conversa';
+  $('#ch-tit-txt').textContent = nomeTopo;
+  if (ag) {
+    // As suas mensagens e o botão de enviar usam a cor do agente
+    var fig = F.figura(ag); $('#ch-tit').insertBefore(fig, $('#ch-tit').firstChild);
+    raiz.style.setProperty('--fala-pessoa', ag.fala.fundo); raiz.style.setProperty('--fala-pessoa-texto', ag.fala.texto);
+    raiz.style.setProperty('--cor-ag', fig.style.getPropertyValue('--cor')); raiz.style.setProperty('--sobre-ag', fig.style.getPropertyValue('--olho'));
+  }
+  ta.placeholder = 'Mensagem para ' + quem; $('label[for=ch-txt]').textContent = 'Mensagem para ' + quem;
+  if (agId) {
+    $('#ch-inicio-tit').textContent = 'Converse com ' + ag.nome;
+    [$('#ch-ver'), $('#ch-ver-menu')].forEach(function (a) { a.hidden = false; a.href = C.base + '/agentes?a=' + encodeURIComponent(ag.id); });
+    $('#ch-apagar span').textContent = 'Limpar conversa';
+  }
 
-  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function bt(ic, rot, cls) { var b = el('button', cls || ''); b.type = 'button'; b.innerHTML = C.ic[ic]; b.title = rot; b.setAttribute('aria-label', rot); return b; }
   var perto = true;
   rolo.addEventListener('scroll', function () { perto = rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80; }, { passive: true });
@@ -116,10 +137,21 @@ function cliente(C) {
   // Se a lista crescer depois (fontes e emojis carregando, resposta chegando), continua no fim quando já estava lá.
   if (window.ResizeObserver) new ResizeObserver(function () { desce(); }).observe(lista);
 
-  function poeEu(m) { var w = el('div', 'ch-msg ch-eu'); w.appendChild(el('div', 'ch-bolha', m.t)); lista.appendChild(w); return w; }
-  function poeIa(m) { var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
+  // A hora aparece no meio da conversa quando passa mais de uma hora entre uma mensagem e outra.
+  var ultimaHora = 0;
+  function poeHora(m) {
+    if (m.em && m.em - ultimaHora > 36e5) lista.appendChild(el('p', 'ch-hora', F.dia(m.em) + ' ' + F.hora(m.em)));
+    if (m.em) ultimaHora = m.em;
+  }
+  // Só o que chega agora entra com movimento; o histórico já aparece pronto.
+  var calmo = matchMedia('(prefers-reduced-motion:reduce)');
+  function entra(w) { if (!calmo.matches) w.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); }
+  function poeEu(m) { poeHora(m); var w = el('div', 'ch-msg ch-eu'); w.appendChild(el('div', 'ch-bolha', m.t)); lista.appendChild(w); return w; }
+  function poeIa(m) { poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
 
-  // Ações embaixo de cada resposta: copiar, gostei, não gostei, ouvir e (na última) tentar de novo.
+  function escreve(t) { ta.value = t; ajusta(); ta.focus(); ta.setSelectionRange(t.length, t.length); }
+
+  // Ações ao lado de cada resposta: copiar, gostei, não gostei, ouvir e (na última) tentar de novo.
   var falando = null;
   function acoes(m) {
     var a = el('div', 'ch-acoes'), cp = bt('copiar', 'Copiar'), b1 = bt('bom', 'Boa resposta'), b2 = bt('ruim', 'Resposta ruim'), ou = bt('ouvir', 'Ouvir'), rf = bt('refazer', 'Tentar de novo', 'ch-refaz');
@@ -154,7 +186,7 @@ function cliente(C) {
   function mostraErro(t) {
     limpaErro(); erro = el('div', 'ch-msg ch-erro'); erro.setAttribute('role', 'alert');
     erro.appendChild(el('span', '', t)); var b = el('button', '', 'Tentar de novo'); b.type = 'button';
-    b.onclick = function () { limpaErro(); pede(); }; erro.appendChild(b); lista.appendChild(erro); desce(true);
+    b.onclick = function () { limpaErro(); pede(); }; erro.appendChild(b); lista.appendChild(erro); entra(erro); desce(true);
   }
 
   // Pede a resposta: o texto chega aos pedaços e vai sendo mostrado.
@@ -163,13 +195,13 @@ function cliente(C) {
   function pede() {
     limpaErro();
     var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false;
-    c.appendChild(el('span', 'ch-ponto')); w.appendChild(c); lista.appendChild(w); desce(true);
+    c.setAttribute('aria-label', quem + ' está escrevendo'); c.innerHTML = '<span class="ch-pontos"><i></i><i></i><i></i></span>'; w.appendChild(c); lista.appendChild(w); entra(w); desce(true);
     ctl = new AbortController(); ocupado(true);
     function pinta() { quadro = 0; c.innerHTML = md(m.t); desce(); }
     function termina(msgErro) {
       cancelAnimationFrame(quadro); ctl = null; ocupado(false);
       if (m.t.trim()) {
-        w.classList.remove('ch-esperando'); c.innerHTML = md(m.t); w.appendChild(acoes(m));
+        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
         if (parou) { m.parou = true; grava(conv); }
       } else {
@@ -200,10 +232,10 @@ function cliente(C) {
   }
 
   // Caixa de mensagem
-  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(40, ta.scrollHeight)) + 'px'; env.disabled = !ctl && !ta.value.trim(); }
+  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; env.disabled = !ctl && !ta.value.trim(); }
   function manda() {
     var t = ta.value.trim(); if (!t || ctl) return;
-    var m = { p: 'u', t: t }; conv.msgs.push(m); grava(conv); poeEu(m);
+    var m = { p: 'u', t: t, em: Date.now() }; conv.msgs.push(m); grava(conv); entra(poeEu(m));
     ta.value = ''; ajusta(); pede();
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); if (ctl) { ctl.abort(); return; } manda(); });
@@ -230,7 +262,7 @@ function cliente(C) {
     e.stopPropagation();
     if (!menu.hidden) return fechaMenu();
     var box = $('#ch-recentes'); box.replaceChildren();
-    var outras = todas().filter(function (x) { return x.id !== conv.id && x.msgs && x.msgs.length; }).reverse().slice(0, 6);
+    var outras = agId ? [] : todas().filter(function (x) { return x.id !== conv.id && !F.idAgente(x.id) && x.msgs && x.msgs.length; }).reverse().slice(0, 6);
     $('#ch-rot-recentes').hidden = !outras.length;
     outras.forEach(function (x) {
       var a = el('a'); a.href = C.base + '/chat?c=' + encodeURIComponent(x.id); a.setAttribute('role', 'menuitem');
@@ -246,142 +278,247 @@ function cliente(C) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
   });
   $('#ch-apagar').onclick = function () {
-    if (!confirm('Apagar esta conversa? Ela some deste navegador e não dá para recuperar.')) return;
+    if (!confirm((agId ? 'Limpar a conversa com ' + ag.nome : 'Apagar esta conversa') + '? As mensagens somem deste navegador e não dá para recuperar.')) return;
     if (ctl) ctl.abort();
-    try { localStorage.setItem(C.chave, JSON.stringify(todas().filter(function (x) { return x.id !== conv.id; }))); } catch (e) {}
-    location.href = C.base;
+    try { F.salva(todas().filter(function (x) { return x.id !== conv.id; })); } catch (e) {}
+    location.href = C.base + '/chat' + (agId ? '?c=' + encodeURIComponent(id) : '');
   };
-  addEventListener('pagehide', function () { if (window.speechSynthesis) window.speechSynthesis.cancel(); });
 
-  // Mostra a conversa; se a última mensagem é do usuário (acabou de chegar do Início), pede a resposta.
+  // Mostra a conversa; se a última mensagem é do usuário (acabou de chegar do Novo chat), pede a resposta.
   conv.msgs.forEach(function (m) { if (m.p === 'u') poeEu(m); else poeIa(m); });
   desce(true); ajusta();
-  if (conv.msgs[conv.msgs.length - 1].p === 'u') pede();
-  ta.focus({ preventScroll: true });
+  if (conv.msgs.length && conv.msgs[conv.msgs.length - 1].p === 'u') pede();
+
+  var rolagem = 0;
+  return {
+    raiz: raiz, titulo: nomeTopo, doAgente: !!agId, escreve: escreve,
+    ocupada: function () { return !!ctl; },
+    // Hora da última gravação: muda se a conversa andou em outra aba
+    gravada: function () { return conv.em; },
+    entra: function () {
+      ajusta(); rolo.scrollTop = perto ? rolo.scrollHeight : rolagem;
+      if (matchMedia('(hover:hover)').matches) ta.focus({ preventScroll: true });
+    },
+    sai: function () {
+      rolagem = rolo.scrollTop; fechaMenu();
+      if (falando) falando.onclick();
+      if (mic.getAttribute('aria-pressed') === 'true') mic.onclick();
+    },
+  };
 }
 
-function paginaChat({ icl, email, base }) {
+// Troca de conversa sem recarregar a página: cada uma fica guardada com a sua tela, o rascunho e a resposta que estiver chegando.
+function trocaConversas(C, F, conversa) {
+  var molde = document.getElementById('ch'), duo = molde.parentNode, CHAT = C.base + '/chat', telas = {}, atual = null;
+  molde.remove();
+
+  // Sem conversa escolhida: a mais recente ou, sem nenhuma, a do agente mais novo
+  function padrao(soAgentes) {
+    var ultima = F.todas().filter(function (c) {
+      var dono = F.idAgente(c.id);
+      return c.msgs && c.msgs.length && (dono ? C.ags.some(function (a) { return a.id === dono; }) : !soAgentes);
+    }).sort(function (x, y) { return (x.em || 0) - (y.em || 0); }).pop(), novo = C.ags[C.ags.length - 1];
+    return ultima ? ultima.id : novo ? 'ag-' + novo.id : '';
+  }
+  function tela(id) {
+    var salva = F.todas().filter(function (c) { return c.id === id; })[0], t = telas[id];
+    if (t && (t.ocupada() || t.gravada() === (salva && salva.em))) { duo.appendChild(t.raiz); return t; }
+    var raiz = molde.cloneNode(true);
+    duo.appendChild(raiz);
+    t = telas[id] = conversa(C, F, raiz, id);
+    if (!t) { raiz.remove(); delete telas[id]; }
+    return t;
+  }
+  function fecha() { if (atual) { atual.sai(); atual.raiz.remove(); atual = null; } }
+  function abre(id) {
+    fecha();
+    atual = tela(id);
+    if (!atual) { location.replace(CHAT); return; }
+    duo.classList.add('aberta'); atual.entra();
+    document.title = atual.titulo + ' · Perseu';
+    var item = document.querySelector('.lado [data-item=agente]');
+    item.classList.toggle('ativo', atual.doAgente);
+    if (atual.doAgente) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    dispatchEvent(new Event('perseu:chats'));
+  }
+  function endereco(id) { return CHAT + (id ? '?c=' + encodeURIComponent(id) : ''); }
+  function vai(id) {
+    if (id === new URLSearchParams(location.search).get('c')) return;
+    history.pushState(null, '', endereco(id)); abre(id);
+  }
+  function lista() { fecha(); duo.classList.remove('aberta'); dispatchEvent(new Event('perseu:chats')); }
+
+  function simples(e) { return !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
+  duo.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]'); if (!a || !simples(e) || a.pathname !== CHAT) return;
+    var id = new URLSearchParams(a.search).get('c');
+    if (id) { e.preventDefault(); vai(id); }
+    else if (a.classList.contains('ch-volta')) { e.preventDefault(); history.pushState(null, '', CHAT); lista(); }
+  });
+  // Já dentro do chat, "Agentes" só recolhe a lateral e volta para a conversa de um agente
+  document.querySelector('.lado [data-item=agente]').addEventListener('click', function (e) {
+    var id = padrao(true); if (!simples(e) || !id) return;
+    e.preventDefault();
+    if (!(atual && atual.doAgente)) vai(id);
+    if (!document.querySelector('.app').classList.contains('compacta')) document.getElementById('bt-lado').click();
+  });
+  addEventListener('popstate', function () { var id = new URLSearchParams(location.search).get('c'); if (id) abre(id); else lista(); });
+  addEventListener('pagehide', function () { if (window.speechSynthesis) window.speechSynthesis.cancel(); });
+
+  var busca = new URLSearchParams(location.search), inicial = busca.get('c');
+  if (!inicial) {
+    inicial = padrao(busca.has('agentes'));
+    if (!inicial) { document.getElementById('cl-vazio').hidden = false; return; }
+    if (matchMedia('(max-width:800px)').matches) return;
+    history.replaceState(null, '', endereco(inicial));
+  }
+  abre(inicial);
+  if (atual && busca.get('t')) { atual.escreve(busca.get('t')); history.replaceState(null, '', endereco(inicial)); }
+}
+
+function paginaChat({ email, base, ags, chats, corpo }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const cfg = {
     chave: 'perseu:chats:' + String(email || ''),
-    base,
+    base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
     ic: { copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa },
   };
 
+  const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
   const html = `
-    <section class="ch" id="ch" aria-label="Conversa com o Perseu">
+    <div class="duo">${L.html({ chats, lixo: IC.lixo })}
+    <div class="ch-vazio" id="cl-vazio" hidden>${silhueta}<h1>Crie um agente para conversar</h1><p>Ele aparece aqui à esquerda assim que estiver pronto.</p><a href="${base}/agentes">Criar agente</a></div>
+    <section class="ch" id="ch" aria-label="Conversa" hidden>
       <header class="ch-cab">
-        <button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>
+        <div class="ch-lado">
+          <a class="topo-bt ch-volta" href="${base}/chat" target="_top" title="Todas as conversas" aria-label="Todas as conversas">${IC.volta}</a>
+        </div>
         <div class="ch-tit-w">
           <button class="ch-tit" id="ch-tit" type="button" aria-haspopup="menu" aria-expanded="false"><span id="ch-tit-txt">Conversa</span>${IC.chev}</button>
           <div class="ch-menu" id="ch-menu" role="menu" hidden>
-            <a href="${base}" target="_top" role="menuitem">${IC.novo}<span>Nova conversa</span></a>
+            <a id="ch-ver-menu" target="_top" role="menuitem" hidden>${IC.pessoa}<span>Ver agente</span></a>
+            <a href="${base}" target="_top" role="menuitem">${IC.novo}<span>Novo chat</span></a>
             <p id="ch-rot-recentes" hidden>Recentes</p>
             <div id="ch-recentes"></div>
             <hr>
             <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Apagar conversa</span></button>
           </div>
         </div>
-        <a class="topo-bt ch-novo" href="${base}" target="_top" title="Nova conversa" aria-label="Nova conversa">${IC.novo}</a>
+        <div class="ch-lado"><a class="ch-ver" id="ch-ver" target="_top" hidden>Ver agente</a></div>
       </header>
       <div class="ch-rolo" id="ch-rolo">
         <div class="ch-lista" id="ch-lista" aria-live="polite"></div>
+        <div class="ch-inicio"><h2 id="ch-inicio-tit">Comece a conversa</h2><p>Peça ideias de posts, roteiros de vídeo ou legendas para o seu produto.</p></div>
       </div>
       <div class="ch-pe">
-        <p class="ch-nota">O Perseu pode cometer erros. Confira informações importantes.</p>
         <form class="ch-caixa" id="ch-form" autocomplete="off">
           <a class="ch-bt" href="${base}/videos" target="_top" title="Adicionar vídeos" aria-label="Adicionar vídeos">${IC.mais}</a>
           <label class="ch-sr" for="ch-txt">Mensagem para o Perseu</label>
-          <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Pergunte ao Perseu"></textarea>
+          <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
           <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
           <button class="ch-env" type="submit" id="ch-env" aria-label="Enviar" title="Enviar" disabled>${IC.sobe}${IC.parar}</button>
         </form>
       </div>
-    </section>`;
+    </section>
+    </div>${dialogo({ lixo: IC.lixo, email, base })}`;
 
-  const css = `
-/* Chat com o Perseu: mensagens numa coluna central, bolha azul para o usuário, resposta em texto corrido
-   com ações embaixo e a caixa de mensagem presa no pé (referência: ChatGPT) */
-.app.chat .principal{overflow:hidden}
-.ch{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff}
+  const css = `${L.css}
+/* Conversa com o agente: coluna central, o nome flutuando no topo (as falas somem por trás dele) e a caixa presa no pé */
+.app.chat .principal{overflow:hidden}.app.moldura.chat,.app.chat :is(.lado,.lado-topo){background:var(--bg-lista)}
+.ch{--coluna:680px;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.ch[hidden],.ch [hidden]{display:none}
 .ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ch-cab{flex:none;display:flex;align-items:center;gap:4px;height:56px;padding:0 12px 0 14px}
-.ch-cab #bt-mostrar{margin:0 2px 0 0}
+.ch-cab{position:absolute;inset:0 0 auto;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s-2);height:60px;padding:0 var(--s-4);pointer-events:none}
+.ch-cab::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;background:linear-gradient(var(--chat-fundo) 30%,transparent)}
+.ch-cab :is(a,button,.ch-menu){pointer-events:auto}
+.ch-lado{display:flex;align-items:center;gap:4px}.ch-lado:last-child{justify-content:flex-end}
+.ch-volta{display:none}
+.ch-ver{display:inline-flex;align-items:center;height:34px;padding:0 15px;border:1px solid var(--line-strong);border-radius:var(--r-chip);background:var(--bg-elev);color:var(--text);font-size:var(--t-apoio);font-weight:500;white-space:nowrap;transition:background var(--dur-botao) var(--ease-botao)}
+.ch-ver:hover{background:var(--bg-elev-2)}
 .ch-tit-w{position:relative;min-width:0}
-.ch-tit{display:inline-flex;align-items:center;gap:5px;max-width:min(60vw,520px);height:36px;padding:0 8px 0 10px;border-radius:10px;font-size:15px;font-weight:500;color:#18181B;transition:background .15s}
-.ch-tit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch-tit .ic{width:16px;height:16px;flex:none;color:#A1A1AA}
-.ch-tit:hover,.ch-tit[aria-expanded=true]{background:#F4F4F5}
-.ch-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:280px;padding:6px;border:1px solid #E4E4E7;border-radius:14px;background:#fff;box-shadow:0 12px 32px -8px rgba(16,24,40,.18),0 2px 6px rgba(16,24,40,.06);animation:ch-abre .16s cubic-bezier(.22,1,.36,1)}
-.ch-menu[hidden]{display:none}
+.ch-tit{display:flex;align-items:center;gap:var(--s-2);max-width:min(46vw,420px);height:38px;padding:0 13px 0 8px;border:1px solid var(--line-strong);border-radius:var(--r-chip);background:var(--bg-elev);box-shadow:0 8px 24px -10px rgba(0,0,0,.6);color:var(--text-forte);font-size:var(--t-corpo);font-weight:500;transition:background var(--dur-botao) var(--ease-botao)}
+.ch-tit .ag-av{width:24px;height:24px}.ch-tit>span:first-child:not(.ag-av){padding-left:6px}
+.ch-tit #ch-tit-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-tit .ic{width:14px;height:14px;flex:none;color:var(--text-3)}
+.ch-tit:hover,.ch-tit[aria-expanded=true]{background:var(--bg-elev-2)}
+.ch-menu{position:absolute;top:calc(100% + 6px);left:50%;z-index:40;width:260px;margin-left:-130px;padding:6px;border-radius:var(--r-card);background:var(--bg-modal);box-shadow:0 14px 34px -12px rgba(0,0,0,.6);animation:ch-abre .16s var(--ease-entrada)}
 @keyframes ch-abre{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-.ch-menu p{margin:0;padding:8px 10px 4px;font-size:11.5px;font-weight:500;color:#A1A1AA}.ch-menu p[hidden]{display:none}
-.ch-menu hr{height:1px;margin:6px 4px;border:0;background:#F0F0F2}
-.ch-menu a,.ch-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border-radius:9px;font-size:13.5px;color:#18181B;text-align:left}
-.ch-menu a:hover,.ch-menu button:hover,.ch-menu a:focus-visible,.ch-menu button:focus-visible{background:#F4F4F5;outline:0}
-.ch-menu .ic{width:17px;height:17px;flex:none;color:#71717A}
+.ch-menu p{margin:0;padding:8px 10px 4px;font-size:12px;font-weight:500;color:var(--text-3)}
+.ch-menu hr{height:0;margin:3px;border:0}
+.ch-menu a,.ch-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border-radius:var(--r-botao);font-size:var(--t-apoio);color:var(--text);text-align:left}
+.ch-menu a:hover,.ch-menu button:hover,.ch-menu a:focus-visible,.ch-menu button:focus-visible{background:var(--bg-elev-2);outline:0}
+.ch-menu .ic{width:17px;height:17px;flex:none;color:var(--text-3)}
 .ch-menu span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-menu .ch-perigo,.ch-menu .ch-perigo .ic{color:#DC2626}
-.ch-novo{margin-left:auto}
 .ch-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.ch-lista{display:flex;flex-direction:column;gap:30px;max-width:768px;margin:0 auto;padding:24px 24px 36px}
-.ch-msg{animation:ch-entra .32s cubic-bezier(.22,1,.36,1)}
-@keyframes ch-entra{from{opacity:0;transform:translateY(6px)}}
-.ch-eu{display:flex;justify-content:flex-end}
-.ch-bolha{max-width:min(78%,560px);padding:10px 17px;border-radius:22px;background:#0A84FF;color:#fff;font-size:15.5px;line-height:23px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ch-md{font-size:15.5px;line-height:26px;color:#1F1F23;overflow-wrap:anywhere}
+.ch-lista{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s-2);max-width:calc(var(--coluna) + 2*var(--s-5));min-height:100%;margin:0 auto;padding:92px var(--s-5) var(--s-5)}
+/* Descrição no fundo: só enquanto a conversa está vazia */
+.ch-inicio{display:none;position:absolute;inset:60px 0 88px;place-content:center;justify-items:center;gap:var(--s-2);padding:0 var(--s-5);text-align:center;pointer-events:none}
+.ch-lista:empty+.ch-inicio{display:grid}
+.ch-inicio h2{max-width:100%;margin:0;color:var(--text-forte);font-size:22px;font-weight:600;line-height:28px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.ch-inicio p{max-width:340px;margin:0;color:var(--text-2);font-size:var(--t-corpo);line-height:22px;text-wrap:balance}
+.ch-hora{margin:0;color:var(--fala-hora);font-size:13px;line-height:18px;text-align:center;padding:var(--s-5) 0 var(--s-4)}.ch-hora:first-child{padding-top:0}
+.ch-eu{display:flex;justify-content:flex-end}.ch-eu:not(:first-child){margin-top:var(--s-3)}.ch-eu+.ch-ia{margin-top:var(--s-3)}
+.ch-bolha,.ch-md{border:1px solid var(--fala-linha);border-radius:18px;background-origin:border-box;color:var(--fala-texto);font-size:var(--t-corpo);line-height:22px;overflow-wrap:anywhere}
+.ch-bolha{max-width:73%;padding:7px 12px;background:var(--fala-pessoa) border-box;color:var(--fala-pessoa-texto,var(--fala-texto));white-space:pre-wrap}
+.ch-ia{display:flex;align-items:flex-end;gap:var(--s-2)}
+.ch-md{min-width:0;max-width:73%;padding:7px 12px;background-image:var(--fala-agente)}
 .ch-md>:first-child{margin-top:0}.ch-md>:last-child{margin-bottom:0}
-.ch-md p{margin:0 0 14px}
-.ch-md h3,.ch-md h4,.ch-md h5{margin:24px 0 8px;font-size:17px;font-weight:600;line-height:26px;color:#0F0F12}.ch-md h4,.ch-md h5{font-size:16px}
-.ch-md ul,.ch-md ol{margin:0 0 14px;padding-left:24px}.ch-md li{margin:5px 0;padding-left:2px}.ch-md li>ul,.ch-md li>ol{margin:5px 0 0}
-.ch-md strong{font-weight:600;color:#0F0F12}
-.ch-md code{padding:1px 5px;border-radius:5px;background:#F4F4F5;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
-.ch-md pre{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#F7F7F8;overflow:auto}.ch-md pre code{padding:0;background:none}
-.ch-md blockquote{margin:0 0 14px;padding:2px 0 2px 14px;border-left:3px solid #E4E4E7;color:#52525B}
-.ch-md hr{height:1px;margin:22px 0;border:0;background:#EDEDED}
-.ch-md a{color:#0A6FE0;text-decoration:underline;text-underline-offset:3px}
-.ch-md table{display:block;max-width:100%;overflow-x:auto;margin:0 0 14px;border-collapse:collapse;font-size:14.5px;line-height:22px}
-.ch-md th,.ch-md td{padding:7px 11px;border:1px solid #E4E4E7;text-align:left;vertical-align:top}.ch-md th{background:#FAFAFA;font-weight:600}
-.ch-acoes{display:flex;gap:2px;margin:10px 0 0 -7px}
-.ch-acoes button{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#71717A;transition:background .15s,color .15s}
-.ch-acoes button:hover{background:#F4F4F5;color:#18181B}
-.ch-acoes button[hidden]{display:none}
-.ch-acoes .ic{width:17px;height:17px}
-.ch-acoes [aria-pressed=true]{color:#0A84FF}
+.ch-md p{margin:0 0 8px}
+.ch-md h3,.ch-md h4,.ch-md h5{margin:20px 0 6px;font-size:16px;font-weight:600;line-height:24px;color:var(--text-forte)}
+.ch-md ul,.ch-md ol{margin:0 0 12px;padding-left:22px}.ch-md li{margin:4px 0;padding-left:2px}.ch-md li>ul,.ch-md li>ol{margin:4px 0 0}
+.ch-md strong{font-weight:600;color:var(--text-forte)}
+.ch-md code{padding:1px 6px;border-radius:5px;background:var(--bg-elev-2);color:var(--text-2);font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ch-md pre{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--bg-fundo);overflow:auto}.ch-md pre code{padding:0;background:none}
+.ch-md blockquote{margin:0 0 12px;padding:8px 14px;border-radius:10px;background:var(--bg-elev-2);color:var(--text-2)}
+.ch-md hr{height:0;margin:10px 0;border:0}
+.ch-md a{color:var(--azul-ceu);text-decoration:underline;text-underline-offset:3px}
+.ch-md table{display:block;max-width:100%;overflow-x:auto;margin:0 0 12px;border-spacing:0;font-size:14.5px;line-height:22px}
+.ch-md th,.ch-md td{padding:7px 11px;text-align:left;vertical-align:top}.ch-md th{font-weight:600}.ch-md tbody tr:nth-child(odd) td{background:var(--bg-elev-2)}
+.ch-acoes{display:flex;flex:none;opacity:0;transition:opacity var(--dur-botao) var(--ease-botao)}
+.ch-ia:is(:hover,:focus-within) .ch-acoes{opacity:1}
+.ch-acoes button{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-botao);color:var(--text-3);transition:background var(--dur-botao),color var(--dur-botao)}
+.ch-acoes button:hover{background:var(--bg-elev-2);color:var(--text-forte)}
+.ch-acoes .ic{width:16px;height:16px}
+.ch-acoes [aria-pressed=true]{color:var(--azul)}
 .ch-ia:not(:last-child) .ch-refaz,.respondendo .ch-refaz{display:none}
-.ch-ponto{display:inline-block;width:13px;height:13px;margin-top:6px;border-radius:50%;background:#18181B;animation:ch-pulsa 1.1s ease-in-out infinite}
-@keyframes ch-pulsa{50%{transform:scale(.62);opacity:.55}}
-.ch-erro{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:11px 14px;border:1px solid #FECACA;border-radius:12px;background:#FEF2F2;color:#B91C1C;font-size:14px;line-height:20px}
-.ch-erro button{font-weight:500;color:#991B1B;text-decoration:underline;text-underline-offset:3px}
-.ch-pe{flex:none;padding:0 24px 18px;background:#fff}
-.ch-nota{max-width:768px;margin:0 auto 10px;font-size:12px;line-height:16px;color:#A1A1AA;text-align:center}
-.ch-caixa{display:flex;align-items:flex-end;gap:4px;max-width:768px;margin:0 auto;padding:8px;border:1px solid #E4E4E7;border-radius:28px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px -14px rgba(16,24,40,.12);transition:border-color .2s,box-shadow .2s}
-.ch-caixa:focus-within{border-color:#D4D4D8;box-shadow:0 1px 2px rgba(16,24,40,.05),0 14px 36px -14px rgba(16,24,40,.16)}
-.ch-caixa textarea{flex:1;min-width:0;height:40px;max-height:200px;padding:9px 6px;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:22px;color:#18181B}
-.ch-caixa textarea::placeholder{color:#A1A1AA}
-.ch-bt{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;color:#52525B;transition:background .15s,color .15s}
-.ch-bt:hover{background:#F4F4F5;color:#18181B}
-.ch-bt .ic{width:21px;height:21px}
-.ch-mic[hidden]{display:none}
+.ch-pontos{display:flex;align-items:center;gap:5px;height:24px}
+.ch-pontos i{width:7px;height:7px;border-radius:50%;background:var(--text-2);animation:ch-pulsa 1.2s ease-in-out infinite}.ch-pontos i:nth-child(2){animation-delay:.15s}.ch-pontos i:nth-child(3){animation-delay:.3s}
+@keyframes ch-pulsa{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.ch-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-5);text-align:center;color:var(--text-2)}.ch-vazio[hidden]{display:none}
+.ch-vazio svg{width:110px;height:110px}.ch-vazio .corpo{fill:var(--bg-elev-2)}
+.ch-vazio h1{margin:var(--s-3) 0 0;color:var(--text-forte);font-size:20px;font-weight:500;letter-spacing:-.015em}.ch-vazio p{margin:0;font-size:var(--t-corpo)}
+.ch-vazio a{display:inline-flex;align-items:center;height:40px;margin-top:var(--s-3);padding:0 20px;border-radius:var(--r-chip);background:var(--grad-acento);color:#fff;font-size:var(--t-apoio);font-weight:600}
+.ch-erro{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:var(--s-3);padding:11px 16px;border-radius:var(--r-card);background:#FEF2F2;color:#B91C1C;font-size:14px;line-height:20px}
+.ch-erro button{font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ch-pe{flex:none;padding:0 var(--s-5) var(--s-4)}
+.ch-caixa{display:flex;align-items:flex-end;gap:4px;max-width:var(--coluna);margin:0 auto;padding:6px;border:1px solid var(--line-strong);border-radius:26px;background:var(--bg-elev)}
+.ch-caixa textarea{flex:1;min-width:0;height:38px;max-height:200px;padding:8px 6px;border:0;outline:0;resize:none;background:none;font-size:var(--t-corpo);line-height:22px;color:var(--text-forte)}
+.ch-caixa textarea::placeholder{color:var(--text-3);opacity:1}
+.ch-bt,.ch-env{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;transition:background var(--dur-botao),color var(--dur-botao),opacity var(--dur-botao)}
+.ch-bt{background:var(--bg-elev-2);color:var(--text-2)}.ch-bt:hover{background:var(--line-strong);color:var(--text-forte)}
+.ch-bt .ic{width:19px;height:19px}
 .ch-mic[aria-pressed=true]{background:#FEE2E2;color:#DC2626}
-.ch-env{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#0A84FF;color:#fff;transition:background .2s,color .2s,transform .15s}
-.ch-env svg{width:20px;height:20px}
-.ch-env:hover:not(:disabled){background:#0070E0}
-.ch-env:active:not(:disabled){transform:scale(.94)}
-.ch-env:disabled{background:#F4F4F5;color:#A1A1AA;cursor:default}
+.ch-env{background:var(--cor-ag,var(--text-forte));color:var(--sobre-ag,var(--bg))}.ch-env svg{width:19px;height:19px}
+.ch-env:hover:not(:disabled){opacity:.88}
+.ch-env:disabled{opacity:.5;cursor:default}
 .ch-env .i-parar,.respondendo .ch-env .i-sobe{display:none}.respondendo .ch-env .i-parar{display:block}
-.respondendo .ch-env,.respondendo .ch-env:hover:not(:disabled){background:#18181B}
-@media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:16px 16px 28px}.ch-pe{padding:0 10px 10px}.ch-bolha{max-width:86%}.ch-cab{padding:0 8px}}
-@media (prefers-reduced-motion:reduce){.ch-msg,.ch-menu{animation:none}.ch-ponto{animation-duration:2.4s}}
+.ch :is(.ch-ver,.ch-tit,.ch-bt,.ch-env,.ch-acoes button):focus-visible{outline:none;box-shadow:var(--anel-foco)}
+@media (min-width:801px){.ch #ch-ver-menu{display:none}}
+@media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha,.ch-md{max-width:88%}.ch-cab{padding:0 var(--s-2)}
+  .ch-volta{display:grid}.ch-ver{display:none}.ch-ia{flex-direction:column;align-items:flex-start;gap:2px}.ch-ia:not(:last-child) .ch-acoes{display:none}.ch-ia:last-child .ch-acoes{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-pontos i{animation:none;opacity:.7}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
 `;
 
   const js = `
 <script>
 (function(){
 var md=${md.toString()};
-(${cliente.toString()})(${J(cfg)});
+var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
+(${L.menuAgente.toString()})(C);
+(${trocaConversas.toString()})(C,F,${conversa.toString()});
 })();
 </script>`;
 

@@ -36,6 +36,10 @@ const routes = {
   '/painel/calendario': require('./api/painel'),
   '/painel/videos': require('./api/painel'),
   '/painel/contas': require('./api/painel'),
+  '/painel/novo': require('./api/painel'),
+  '/painel/metricas': require('./api/painel'),
+  '/painel/conteudos': require('./api/painel'),
+  '/painel/planos': require('./api/painel'),
   '/painel/chat': require('./api/painel'),
   '/api/chat': require('./api/chat'),
   '/api/tiktok': require('./api/tiktok'),
@@ -68,12 +72,17 @@ function staticFile(pathname) {
   return null;
 }
 
-function serve(res, file, status = 200) {
+function serve(req, res, file, status = 200) {
   const type = TYPES[path.extname(file).toLowerCase()] || SPECIAL_TYPES[path.basename(file)] || 'application/octet-stream';
-  res.writeHead(status, { 'content-type': type });
+  // Como na Vercel: fontes ficam guardadas no navegador; o resto só baixa de novo se mudou
+  const { mtimeMs, size } = fs.statSync(file), etag = `"${Math.round(mtimeMs)}-${size}"`;
+  const headers = { 'content-type': type, etag, 'cache-control': type.startsWith('font/') ? 'public, max-age=2592000' : 'no-cache' };
+  if (status === 200 && req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+  res.writeHead(status, headers);
   fs.createReadStream(file).pipe(res);
 }
 
+let previa = {}; // dados da conta de mentira das páginas /painel-previa
 async function handle(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
   if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
@@ -99,23 +108,29 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
-  // /painel-noturno: a mesma prévia na versão noturna (tema escuro salvo para testes)
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true });
+  // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
+  if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
+    const m = require('./agentes').mudaAgentes(previa, await auth.readBody(req)) || { st: 400, corpo: {} };
+    if (m.dados) previa = m.dados;
+    res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify(m.corpo));
+  }
   // Leitura do perfil do TikTok na prévia (sem login)
   if (pathname === '/api/tiktok-previa') return require('./tiktok').perfil(req, res, { previa: true });
-  if (/^\/painel-(previa|noturno)(\/(agentes|videos|contas|chat|configuracoes|calendario))?$/.test(pathname)) {
-    const pagina = ({ configuracoes: 'config' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'inicio';
-    const noturno = pathname.startsWith('/painel-noturno');
+  if (/^\/painel-previa(\/(novo|metricas|conteudos|planos|agentes|videos|contas|chat|configuracoes|calendario))?$/.test(pathname)) {
+    const pagina = ({ configuracoes: 'config', conteudos: 'postados' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'novo';
+    if (pagina === 'agentes' && require('./agentes').vaiParaConversa(previa, new URL(req.url, 'http://x').searchParams)) return auth.redirect(res, '/painel-previa/chat?agentes=1');
     // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
-    const dados = pagina === 'contas' ? { plano: { escolhido: 'pro', status: 'ativo' }, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } } : undefined;
+    const dados = { ...previa, ...(pagina === 'contas' && { plano: { escolhido: 'pro', status: 'ativo' }, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } }) };
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: noturno ? '/painel-noturno' : '/painel-previa', pagina, dados, tema: noturno ? 'noturno' : undefined }));
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina, dados }));
   }
   const file = staticFile(pathname);
-  if (file) return serve(res, file);
+  if (file) return serve(req, res, file);
   console.log('404:', req.url);
-  serve(res, path.join(ROOT, '404.html'), 404);
+  serve(req, res, path.join(ROOT, '404.html'), 404);
 }
 
 http.createServer((req, res) => {

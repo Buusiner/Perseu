@@ -17,7 +17,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
     .map((c) => ({ rede: c.rede, handle: String(c.handle).replace(/^@+/, '').slice(0, 40) }));
   const pl = plano || {};
   const vagas = !pl.escolhido ? 1 : pl.escolhido === 'basic' ? Math.max(1, parseInt(pl.basicContas, 10) || 1) : VAGAS[pl.escolhido] || 2;
-  const nomePlano = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Ultra', agency: 'Agency' }[pl.escolhido] || '';
+  const nomePlano = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Business', agency: 'Agency' }[pl.escolhido] || '';
   const agentes = (Array.isArray(ags) ? ags : []).map((a) => ({ id: String(a.id), nome: String(a.nome || 'Agente'), cor: /^#[0-9a-f]{3,8}$/i.test(a.cor || '') ? a.cor : '#8B5CF6' }));
 
   const svg = (d, w) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -31,7 +31,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
   const check = svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 2);
   const pontos = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg>';
 
-  const tiktokLogo = '<svg class="ic marca-tt" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.7 -.7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55" transform="translate(.7 .7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#111"/></svg>';
+  const tiktokLogo = '<svg class="ic marca-tt" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.7 -.7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55" transform="translate(.7 .7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fff"/></svg>';
   const logoDe = (r) => (r === 'tiktok' ? tiktokLogo : icl(r));
   const REDES = {
     tiktok: { nome: 'TikTok', site: 'tiktok.com', url: 'https://www.tiktok.com', txt: 'Publique os vídeos dos seus agentes nas contas do TikTok da sua marca e acompanhe tudo pelo painel.' },
@@ -111,7 +111,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
           </div>
           <div class="ct-r-acoes">
             <span class="ct-vagas" id="ct-vagas"></span>
-            <a class="ct-pilula" href="/comecar" target="_top">${icl('mais')}Vagas</a>
+            <a class="ct-pilula" href="${base}/planos" target="_top">${icl('mais')}Vagas</a>
             <button type="button" class="ct-bt escuro" id="ct-add">${icl('mais')}<span>Adicionar conta</span></button>
             <span class="ct-mais-w"><button type="button" class="ct-mais" id="ct-r-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções da rede">${pontos}</button></span>
           </div>
@@ -122,29 +122,29 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
           <div id="ct-linhas" role="rowgroup"></div>
         </div>
         <div id="ct-livres"></div>
-        <a class="ct-mais-vagas" href="/comecar" target="_top"><span>${icl('mais')}</span>Mais vagas</a>
+        <a class="ct-mais-vagas" href="${base}/planos" target="_top"><span>${icl('mais')}</span>Mais vagas</a>
       </section>
     </div>
     <p class="ct-toast" id="ct-toast" role="status" aria-live="polite"></p>`;
 
   const css = `
 /* Modal de excluir conta: visual escuro da landing */
-.ct-rm{border:0;padding:0;background:none;max-width:none;max-height:none;color:#D8D7D7;font-family:Inter,system-ui,sans-serif;color-scheme:dark}
+.ct-rm{border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--text);font-family:Inter,system-ui,sans-serif;color-scheme:dark}
 .ct-rm::backdrop{background:rgba(10,10,10,.6);backdrop-filter:blur(6px)}
 .ct-rm[open] .ct-rm-caixa{animation:ct-rm-entra .34s cubic-bezier(.22,.8,.24,1) both}
 @keyframes ct-rm-entra{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.ct-rm-caixa{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 24px 22px;border-radius:20px;background:radial-gradient(90% 55% at 50% 0,rgba(239,68,68,.12),transparent 70%),#1C1C1B;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
-.ct-rm-av{width:56px;height:56px;margin-bottom:16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(165deg,#3A7AEC,#4E9CF6);color:#fff;font-size:22px;font-weight:600;box-shadow:0 0 0 4px #1C1C1B,0 0 0 5px rgba(239,68,68,.35)}
-.ct-rm-av.foto{background:#2B2B2B}.ct-rm-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.ct-rm b{font-size:17px;font-weight:600;color:#F4F4F4;letter-spacing:-.01em;word-break:break-word}
-.ct-rm p{margin:8px 0 0;color:#B9B6B6;font-size:13.5px;line-height:1.5}
-.ct-rm small{display:block;margin-top:6px;color:#999595;font-size:12.5px;line-height:1.45}.ct-rm small:empty{display:none}
+.ct-rm-caixa{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 24px 22px;border-radius:20px;background:radial-gradient(90% 55% at 50% 0,rgba(239,68,68,.12),transparent 70%),var(--bg);border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
+.ct-rm-av{width:56px;height:56px;margin-bottom:16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(165deg,var(--azul-fundo),var(--azul));color:#fff;font-size:22px;font-weight:600;box-shadow:0 0 0 4px var(--bg),0 0 0 5px rgba(239,68,68,.35)}
+.ct-rm-av.foto{background:var(--bg-elev-2)}.ct-rm-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ct-rm b{font-size:17px;font-weight:600;color:var(--text-forte);letter-spacing:-.01em;word-break:break-word}
+.ct-rm p{margin:8px 0 0;color:var(--text-2);font-size:13.5px;line-height:1.5}
+.ct-rm small{display:block;margin-top:6px;color:var(--text-3);font-size:12.5px;line-height:1.45}.ct-rm small:empty{display:none}
 .ct-rm-bts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:22px}
 .ct-rm-bts button{height:42px;border-radius:10px;border:0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .2s cubic-bezier(.22,.8,.24,1),filter .2s,color .2s}
-.ct-rm-nao{background:linear-gradient(180deg,rgba(39,39,39,.22),rgba(104,104,104,.22));color:#D8D7D7;box-shadow:0 4px 5px rgba(22,22,22,.35),0 1px 2px rgba(22,22,22,.5)}
+.ct-rm-nao{background:linear-gradient(180deg,rgba(39,39,39,.22),rgba(104,104,104,.22));color:var(--text);box-shadow:0 4px 5px rgba(22,22,22,.35),0 1px 2px rgba(22,22,22,.5)}
 .ct-rm-sim{background:linear-gradient(165deg,#DC2626,#EF4444);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 3px rgba(127,29,29,.35),0 8px 16px -6px rgba(220,38,38,.45)}
 .ct-rm-bts button:hover{transform:translateY(-1px);filter:brightness(1.08);color:#fff}
-.ct-rm-bts button:focus-visible{outline:2px solid #B0E2FD;outline-offset:2px}
+.ct-rm-bts button:focus-visible{outline:2px solid var(--azul-gelo);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ct-rm *{animation:none!important;transition:none!important}}
 .ct{position:relative;flex:1;min-width:0;padding:40px 48px 64px;color:#111827}
 .ct .ic{flex:none}
@@ -325,7 +325,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   var REDES={tiktok:'TikTok',instagram:'Instagram'},rede=null,filtro='todas',pop=null,novas={},addAberto=false,buscando={},API_TT=PREVIA?'/api/tiktok-previa':'/api/tiktok';
   function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
-  function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k===KC)dispatchEvent(new Event('perseu:passos'));}
   var tt;function toast(t){var el=$('#ct-toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},4500);}
   function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
   function chave(r,u){return r+':'+limpo(u);}
@@ -385,12 +385,12 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
       else h+='<button type="button" class="ct-livre" data-livre><span class="ct-mais-ic">'+IC.mais+'</span><span>Conectar conta</span><small>vaga livre</small></button>';}
     $('#ct-livres').innerHTML=h;
     $('.ct-mais-vagas').classList.toggle('destaque',!L);
-    var nav=document.getElementById('nav-contas-n');if(nav)nav.textContent=todas;novas={};}
+    novas={};}
 
-  function pinta(){fecha();var nav=document.getElementById('nav-contas-n');if(nav)nav.textContent=contas().length;if(rede)pintaRede();else pintaInteg();}
+  function pinta(){fecha();if(rede)pintaRede();else pintaInteg();}
 
   // Navegação entre as duas telas (#tiktok, #instagram)
-  // A troca de tela usa a mesma transição das páginas do painel (o conteúdo sai para cima e entra subindo),
+  // A troca de tela usa a mesma transição das páginas do painel (painel-transicoes.js),
   // e o logo da rede viaja do cartão até o título.
   function troca(){var h=location.hash.replace('#','');rede=REDES[h]?h:null;addAberto=false;
     $('#ct-integ').hidden=!!rede;$('#ct-rede').hidden=!rede;

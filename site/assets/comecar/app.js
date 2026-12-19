@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- Ícones ---------- */
-  var SIMB = '<img class="pm" src="/assets/perseu-simbolo-azul.png" alt="">';
+  var SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
   var SIMB_COR = SIMB;
   var I = {
     apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.9-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></svg>',
@@ -26,6 +26,7 @@
     pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
     casa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+    divide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6L5 7M12 14l7-7M5 12V7h5M19 12V7h-5"/></svg>',
     enviar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
     escudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -34,11 +35,11 @@
   };
   var REDE = {
     instagram: '<svg viewBox="0 0 24 24"><defs><linearGradient id="gi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdc468"/><stop offset=".45" stop-color="#df4996"/><stop offset="1" stop-color="#6c48d8"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5" fill="url(#gi)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24" fill="#111"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>',
-    x: '<svg viewBox="0 0 24 24" fill="#111"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zM16.7 19.2h1.7L7.4 4.7H5.6z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zM16.7 19.2h1.7L7.4 4.7H5.6z"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="#25d366"/><path d="M9 7.5c.3 0 .5 0 .7.5l.8 1.9c.1.3 0 .5-.1.7l-.6.7c.6 1.2 1.7 2.3 2.9 2.9l.7-.6c.2-.2.5-.2.7-.1l1.9.8c.4.2.5.4.5.7 0 .9-.9 2-2 2-3.3 0-7-3.7-7-7 0-1.1 1.1-2 2-2z" fill="#fff"/></svg>',
     facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1877f2"/><path d="M13.3 21.9V14.4h2.5l.4-2.9h-2.9V9.6c0-.8.3-1.4 1.4-1.4h1.6V5.6a20 20 0 0 0-2.3-.1c-2.3 0-3.8 1.4-3.8 3.9v2.1H7.7v2.9h2.5v7.5z" fill="#fff"/></svg>',
-    threads: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.9" stroke-linecap="round"><path d="M16.5 11.2C16 8.6 14.3 7.4 12 7.4c-2.6 0-4.2 1.8-4.2 4.6 0 3 1.8 4.7 4.5 4.7 2.2 0 3.8-1.3 3.8-3.3 0-2.4-2.6-3-5-2.6-1.7.3-2.6 1.2-2.4 2.3.2 1.1 1.3 1.6 2.6 1.5 2.4-.2 3.3-2 3.3-4.6"/><path d="M19 7.5C17.6 4.6 15.2 3 12 3 6.9 3 4 6.6 4 12s2.9 9 8 9c3.8 0 6.4-1.9 7.4-4.8"/></svg>',
+    threads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M16.5 11.2C16 8.6 14.3 7.4 12 7.4c-2.6 0-4.2 1.8-4.2 4.6 0 3 1.8 4.7 4.5 4.7 2.2 0 3.8-1.3 3.8-3.3 0-2.4-2.6-3-5-2.6-1.7.3-2.6 1.2-2.4 2.3.2 1.1 1.3 1.6 2.6 1.5 2.4-.2 3.3-2 3.3-4.6"/><path d="M19 7.5C17.6 4.6 15.2 3 12 3 6.9 3 4 6.6 4 12s2.9 9 8 9c3.8 0 6.4-1.9 7.4-4.8"/></svg>',
     youtube: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="#ff0033"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg>',
     linkedin: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#0a66c2"/><path d="M7.5 10v7M7.5 7v.1M11 17v-4.2c0-1.6 1-2.8 2.5-2.8S16 11 16 12.6V17M11 10v7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
     pinterest: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e60023"/><path d="M12.4 6.3c-3.4 0-5.2 2.3-5.2 4.3 0 1.2.4 2.2 1.4 2.6.2.1.3 0 .4-.2l.2-.6c0-.2 0-.3-.1-.4-.3-.4-.5-.9-.5-1.5 0-1.9 1.4-3.6 3.7-3.6 2 0 3.1 1.2 3.1 2.9 0 2.2-1 4-2.4 4-.8 0-1.4-.7-1.2-1.5.2-1 .7-2 .7-2.7 0-.6-.3-1.1-1-1.1-.8 0-1.5.9-1.5 2 0 .7.3 1.2.3 1.2l-1 4.2c-.3 1.3 0 2.8 0 3 0 .1.1.1.2 0 .1-.1 1.2-1.5 1.5-2.7l.6-2.2c.3.6 1.1 1.1 2 1.1 2.7 0 4.5-2.4 4.5-5.7 0-2.5-2.1-4.8-5.3-4.8z" fill="#fff"/></svg>',
@@ -171,7 +172,7 @@
     var o = function (id, ic, t) { return '<button class="opcao' + (D.origem === id ? ' sel' : '') + '" data-a="origem" data-v="' + id + '">' + ic + '<span>' + t + '</span></button>'; };
     return titulo('Como você conheceu o Perseu?', 'Uma pergunta rápida, para sabermos onde contar dele.') +
       '<div class="opcoes">' + o('instagram', REDE.instagram, 'Instagram') + o('x', REDE.x, 'X (Twitter)') + o('whatsapp', REDE.whatsapp, 'Grupo de WhatsApp') +
-      o('amigo', I.amigos, 'Um amigo indicou') + o('outro', '<span style="width:20px;display:grid;place-items:center;color:#52525b">' + I.pontos + '</span>', 'Outro') + '</div>' +
+      o('amigo', I.amigos, 'Um amigo indicou') + o('outro', '<span style="width:20px;display:grid;place-items:center;color:var(--text-3)">' + I.pontos + '</span>', 'Outro') + '</div>' +
       (D.origem === 'outro' ? '<div class="campo-extra surge"><input class="input" data-campo="origemOutro" placeholder="Onde foi?" value="' + esc(D.origemOutro) + '"></div>' : '') +
       acoes({ rotulo: D.origem ? 'Continuar' : 'Pular por agora' });
   };
@@ -203,10 +204,10 @@
             '<div><b>' + esc(m.nome) + '</b>' + (m.frase ? '<p>' + esc(m.frase) + '</p>' : '') +
             '<small>' + I.check + 'Lido do link' + (m.cores.length ? '<span class="pontos">' + m.cores.slice(0, 5).map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</span>' : '') + '</small></div>' +
             '<button class="chip-bt" data-a="trocar-link">Trocar link</button></div>'
-        : '<div class="m-link"><div class="m-link-campo"><span class="ic">' + I.globo + '</span><input class="input" id="m-link" data-campo="marca.link" placeholder="Link do seu app" value="' + esc(m.link) + '" autocomplete="off" spellcheck="false">' +
+        : '<div class="m-link"><div class="m-link-campo"><span class="ic">' + I.globo + '</span><input class="input" id="m-link" data-campo="marca.link" placeholder="Link do site" aria-label="Link do site" value="' + esc(m.link) + '" autocomplete="off" spellcheck="false">' +
             '<button data-a="ler-link" id="bt-ler"' + (m.link.trim() ? '' : ' disabled') + '>Preencher</button></div>' +
             '<div class="m-fontes" id="dica-link"><span>Funciona com</span><i>' + I.apple + 'App Store</i><i>' + I.play + 'Google Play</i><i>' + I.globo + 'Site</i></div></div>';
-      return titulo('Cole o link do seu app.', 'O Perseu pega o nome, a logo e as cores para a Lia usar nos posts.') + caixa +
+      return titulo('Cole o link do seu site.', 'O Perseu pega o nome, a logo e as cores para a Lia usar nos posts.') + caixa +
         acoes({ desabilitado: !nomeMarca(), extra: opcao(D._linkOk && m.nome ? 'Ajustar à mão' : 'Preencher à mão') });
     }
     var cores = m.cores.map(function (c, i) { return '<label class="cor" style="background:' + esc(c) + '" title="Trocar a cor"><input type="color" data-cor="' + i + '" value="' + esc(c) + '"><span class="x" data-a="tira-cor" data-v="' + i + '">×</span></label>'; }).join('');
@@ -223,36 +224,72 @@
       acoes({ desabilitado: !nomeMarca(), extra: opcao('Usar o link') });
   };
 
-  // Passo 5: a Lia monta a semana de posts da marca, um por um, ao vivo
-  P[5] = function () {
-    var nome = nomeMarca() || 'seu app', n = esc(nome), c = corMarca();
-    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : esc(nome.charAt(0).toUpperCase());
-    var posts = [
-      ['Seg', 'Vídeo UGC', 'tiktok', 'Eu não sabia que dava para fazer isso com ' + n],
-      ['Ter', 'Reels', 'instagram', 'Testei ' + n + ' por uma semana'],
-      ['Qua', 'Vídeo UGC', 'tiktok', n + ' em 15 segundos'],
-      ['Qui', 'Story', 'instagram', 'Respondendo: ' + n + ' vale a pena?'],
-      ['Sex', 'Vídeo UGC', 'tiktok', 'O que mudou na minha rotina com ' + n],
+  // Passo 5: a Lia divide a semana em tarefas, e a árvore se completa ao vivo (animarSemana)
+  var POSTS = [
+    ['Seg', 'Vídeo UGC', 'tiktok', function (n) { return 'Eu não sabia que dava para fazer isso com ' + n; }],
+    ['Ter', 'Reels', 'instagram', function (n) { return 'Testei ' + n + ' por uma semana'; }],
+    ['Qua', 'Vídeo UGC', 'tiktok', function (n) { return n + ' em 15 segundos'; }],
+    ['Qui', 'Story', 'instagram', function (n) { return 'Respondendo: ' + n + ' vale a pena?'; }],
+    ['Sex', 'Vídeo UGC', 'tiktok', function (n) { return 'O que mudou na minha rotina com ' + n; }],
+  ];
+  function tarefasDaSemana() {
+    var m = D.marca, nCores = m.cores.length;
+    var itens = ['nome'].concat(m.logo ? ['logo'] : [], nCores ? [nCores + (nCores > 1 ? ' cores' : ' cor')] : []);
+    var marca = itens.length > 1 ? itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1] : itens[0];
+    return [
+      ['Planejar a semana', '3 posts no TikTok e 2 no Instagram', 'TikTok: seg, qua e sex. Instagram: ter e qui.'],
+      ['Escrever os roteiros', '5 roteiros em tom ' + esc((m.tom.length ? m.tom : ['próximo']).join(' e ')), '3 vídeos UGC, 1 Reels e 1 Story.'],
+      ['Aplicar a sua marca', 'Com ' + marca + ' do seu app', m.frase ? 'O que os posts explicam: ' + esc(m.frase) : 'Você pode mudar a marca depois, no painel.'],
     ];
-    var linhas = posts.map(function (p, i) {
-      return '<li class="sp" style="--d:' + (i * 0.09) + 's"><span class="sp-dia">' + p[0] + '</span>' +
-        '<span class="sp-capa" style="--c:' + esc(c) + '"><i></i></span>' +
-        '<span class="sp-txt"><b>' + p[3] + '</b><small>' + REDE[p[2]].replace('<svg', '<svg width="11" height="11"') + p[1] + '</small></span>' +
-        '<span class="sp-st"><i class="giro"></i><em>Criando</em></span></li>';
+  }
+  P[5] = function () {
+    var nome = nomeMarca() || 'seu app', n = esc(nome), ini = esc(nome.charAt(0).toUpperCase());
+    // O logo lido do site; sem ele (ou se não carregar), a inicial na cor da marca
+    var inicial = '<span class="lia-logo" style="background:' + esc(corMarca()) + '">' + ini + '</span>';
+    var logo = D.marca.logo ? '<img class="lia-logo" src="' + esc(D.marca.logo) + '" alt="" onerror="this.nextElementSibling.hidden=false;this.remove()">' + inicial.replace('<span', '<span hidden') : inicial;
+    var sinal = '<span class="lia-sinal">' + SIMB + I.check + '</span>';
+    var tarefas = tarefasDaSemana().map(function (t, i) {
+      return '<li class="lia-tarefa"><button class="lia-linha" data-a="abre-tarefa" aria-expanded="false" aria-controls="lia-det' + i + '">' + sinal + '<b>' + t[0] + '</b><span class="lia-conta">0 de 5</span>' + I.chev + '</button>' +
+        '<p class="lia-detalhe" id="lia-det' + i + '" hidden>' + t[2] + '</p>' +
+        '<p class="lia-linha lia-resultado">' + sinal + '<span>' + t[1] + '</span></p></li>';
+    }).join('');
+    var posts = POSTS.map(function (p) {
+      return '<li class="lia-post"><small>' + p[0] + '</small><span>' + p[3](n) + '</span><i title="' + p[1] + '">' + REDE[p[2]] + '</i></li>';
     }).join('');
     return titulo('A Lia já está criando os posts de ' + n + '.', 'Ela planeja e faz os posts da semana. Você só aprova.') +
-      '<div class="semana"><header><span class="sm-logo" style="background:' + esc(c) + '">' + logo + '</span><div><b>Semana 1 · ' + n + '</b><small>5 posts no TikTok e no Instagram</small></div>' +
-        '<span class="sm-lia"><i>L</i>Lia</span></header><ul>' + linhas + '</ul>' +
-        '<footer id="sm-pe"><span class="giro"></span>A Lia está criando os posts…</footer></div>' +
+      '<div class="lia" id="lia"><header>' + logo + '<div><b>Semana 1 · ' + n + '</b><small>Lia · 3 tarefas em paralelo</small></div></header>' +
+        '<div class="lia-ramo"><p class="lia-linha"><i class="lia-ponto"></i>5 posts para divulgar ' + n + '</p>' +
+        '<p class="lia-linha lia-divide">' + I.divide + 'Dividido em 3 tarefas</p><ul>' + tarefas + '</ul></div>' +
+        '<div class="lia-final"><p class="lia-linha">' + sinal + '<b>Semana pronta para você aprovar</b></p><ol>' + posts + '</ol></div>' +
+        '<p class="lia-linha lia-agora" role="status">' + SIMB + '<span id="lia-agora">Planejando a semana…</span></p></div>' +
       acoes();
   };
+  function animarSemana() {
+    var lia = $('#lia'), final = $('.lia-final', lia), fim = 0;
+    var parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var em = function (ms, fn) { if (parado) fn(); else setTimeout(function () { if (document.body.contains(lia)) fn(); }, ms); };
+    $$('.lia-tarefa', lia).forEach(function (li, i) {
+      var inicio = 500 + i * 250, porPost = 300 + i * 110;
+      em(inicio, function () { li.classList.add('agora'); });
+      POSTS.forEach(function (_, k) { em(inicio + (k + 1) * porPost, function () { $('.lia-conta', li).textContent = (k + 1) + ' de 5'; }); });
+      fim = inicio + 5 * porPost + 150;
+      em(fim, function () { li.classList.add('ok'); });
+    });
+    var diz = function (txt) { return function () { $('#lia-agora', lia).textContent = txt; }; };
+    em(1500, diz('Escrevendo os roteiros…'));
+    em(2500, diz('Aplicando a sua marca…'));
+    em(fim + 250, diz('Montando a semana…'));
+    em(fim + 250, function () { final.classList.add('agora'); });
+    $$('.lia-post', lia).forEach(function (li, i) { em(fim + 450 + i * 160, function () { li.classList.add('ok'); }); });
+    em(fim + 1350, function () { lia.classList.add('pronta'); final.classList.add('ok'); diz('Pronto. Você aprova antes de publicar.')(); });
+  }
 
   P[6] = function () {
     var aba = D._aba6 || 'comentarios', n = esc(nomeMarca() || 'Perseu'), ini = esc((nomeMarca() || 'P').charAt(0).toUpperCase()), c = corMarca();
     var tela = aba === 'comentarios'
       ? '<div class="cel-cab"><span>‹</span><span class="t">Comentários</span>' + I.enviar + '</div><div class="cel-corpo"><div class="coment"><span class="av">A</span><div><b>ana.lima</b><small>2 min</small><p>quero o link!</p><span class="resp">Responder</span></div></div>' +
         '<div class="resposta" id="resp6"><span class="digitando"><i></i><i></i><i></i></span></div></div>'
-      : '<div class="cel-cab"><span>‹</span><span class="av" style="width:24px;height:24px">C</span><div style="flex:1;line-height:1.2"><b style="font-weight:500;font-size:13px">caio.m</b><br><small style="color:#a1a1aa;font-size:10.5px">Ativo agora</small></div></div><div class="cel-corpo" id="dm6"><div class="balao dele">quanto custa?</div></div>';
+      : '<div class="cel-cab"><span>‹</span><span class="av" style="width:24px;height:24px">C</span><div style="flex:1;line-height:1.2"><b style="font-weight:500;font-size:13px">caio.m</b><br><small style="color:var(--text-3);font-size:10.5px">Ativo agora</small></div></div><div class="cel-corpo" id="dm6"><div class="balao dele">quanto custa?</div></div>';
     D._resp6 = '<div class="coment surge"><span class="av" style="background:' + c + ';color:#fff">' + ini + '</span><div><b>' + n + '</b><small>agora</small><p>Te mandei no direct, Ana!</p><span class="tag-dm">Link enviado na DM</span></div></div>';
     D._dm6 = '<div class="balao meu">Não tenho o valor do ' + n + ' aqui, vou chamar alguém do time pra te responder certinho, tá?</div>';
     return titulo('E o Perseu responde seus comentários e DMs.', 'Com a sua marca, na hora, inclusive de madrugada.') +
@@ -348,12 +385,12 @@
     var H = D.hosted, s = D.sub;
     if (s === 1) {
       var n = H.qtd, figuras = '';
-      var tons = ['#3f3f46', '#a16207', '#57534e', '#78716c', '#1e3a8a', '#6b7280', '#713f12'];
+      var tons = ['#8f8f98', '#c99a4b', '#a8a29e', '#8d8580', '#5f83d6', '#9ca3af', '#b98a5e'];
       for (var i = 0; i < Math.min(n, 9); i++) {
         var alto = i % 2 === 0, cor = tons[i % tons.length], h = alto ? 110 : 82;
         figuras += '<svg class="pessoa" width="' + (alto ? 34 : 26) + '" height="' + h + '" viewBox="0 0 34 110" preserveAspectRatio="xMidYMax meet" style="animation-delay:' + (i * 0.05) + 's"><circle cx="17" cy="11" r="8" fill="#8d6e63"/><rect x="5" y="22" width="24" height="40" rx="9" fill="' + cor + '"/><rect x="8" y="58" width="8" height="46" rx="4" fill="#57534e"/><rect x="18" y="58" width="8" height="46" rx="4" fill="#57534e"/><rect x="6" y="104" width="10" height="5" rx="2" fill="#18181b"/><rect x="18" y="104" width="10" height="5" rx="2" fill="#18181b"/></svg>';
       }
-      if (n > 9) figuras += '<span style="align-self:center;margin-left:8px;color:#71717a;font-size:13px">+' + (n - 9) + '</span>';
+      if (n > 9) figuras += '<span style="align-self:center;margin-left:8px;color:var(--text-3);font-size:13px">+' + (n - 9) + '</span>';
       var marcas = '';
       for (var j = 1; j <= 26; j++) marcas += '<i class="' + (j <= Math.round(n / 50 * 26) ? 'on' : '') + '"></i>';
       var pct = (n - 1) / 49 * 100;
@@ -392,7 +429,7 @@
       if (!H.contas.length || H.contas.length !== H.qtd) { distribuir(); gerarContas(); }
       var ROT = { uso: 'em uso', conferir: 'a conferir', livre: 'livre' };
       var tb = H.contas.map(function (c, i) {
-        return '<tr><td class="rede-ic">' + REDE[c.rede] + '</td><td><span class="handle" contenteditable="true" spellcheck="false" data-conta="' + i + '" data-f="handle">@' + esc(c.handle) + '</span><span class="nm" contenteditable="true" data-conta="' + i + '" data-f="nome">' + esc(c.nome) + '</span></td><td style="color:#52525b;white-space:nowrap">' + esc(c.perfil) + '</td><td><span class="bio" contenteditable="true" data-conta="' + i + '" data-f="bio" title="' + esc(c.bio) + '">' + esc(c.bio) + '</span></td><td><span class="estado ' + c.estado + '">' + ROT[c.estado] + '</span></td></tr>';
+        return '<tr><td class="rede-ic">' + REDE[c.rede] + '</td><td><span class="handle" contenteditable="true" spellcheck="false" data-conta="' + i + '" data-f="handle">@' + esc(c.handle) + '</span><span class="nm" contenteditable="true" data-conta="' + i + '" data-f="nome">' + esc(c.nome) + '</span></td><td style="color:var(--text-3);white-space:nowrap">' + esc(c.perfil) + '</td><td><span class="bio" contenteditable="true" data-conta="' + i + '" data-f="bio" title="' + esc(c.bio) + '">' + esc(c.bio) + '</span></td><td><span class="estado ' + c.estado + '">' + ROT[c.estado] + '</span></td></tr>';
       }).join('');
       return titulo('Revise as suas contas.') + subProg() + '<p class="texto-sub">Clique no @, no nome ou na bio para mudar. Ou peça à IA embaixo.</p>' +
         '<div class="tabela"><table><thead><tr><th></th><th>CONTA</th><th>PERFIL</th><th>BIO</th><th>ESTADO DO @</th></tr></thead><tbody>' + tb + '</tbody></table></div>' +
@@ -403,7 +440,7 @@
     }
     // s === 5
     var bon = ''; for (var b = 0; b < Math.min(H.qtd, 12); b++) bon += I.pessoa;
-    var lin = H.contas.map(function (c) { return '<tr><td class="rede-ic">' + REDE[c.rede] + '</td><td style="font-weight:500">@' + esc(c.handle) + '</td><td style="color:#71717a">' + esc(c.nome) + '</td></tr>'; }).join('');
+    var lin = H.contas.map(function (c) { return '<tr><td class="rede-ic">' + REDE[c.rede] + '</td><td style="font-weight:500">@' + esc(c.handle) + '</td><td style="color:var(--text-3)">' + esc(c.nome) + '</td></tr>'; }).join('');
     var redesTxt = Object.keys(porRede()).map(function (r) { return r === 'tiktok' ? 'TikTok' : 'Instagram'; }).join(' e ');
     return titulo('Confira o pedido.', H.qtd + ' contas, ' + redesTxt + '.') + subProg() + '<p class="texto-sub">A equipe cria as contas desta lista.</p>' +
       '<div class="pedido-card"><h3>' + H.qtd + ' contas Perseu Hosted</h3><p class="sub">' + resumoRedes().replace(' e ', ' · ').replace(/ no /g, ' no ') + '</p><div class="bonecos">' + bon + '</div>' +
@@ -413,30 +450,40 @@
   };
 
   /* ----- Passo 11: planos ----- */
+  // Ícones dos planos: a logo do Perseu com 3, 6 e 9 ramos acesos; o Business tem a caneta-tinteiro
+  function logoPerseu(acesos) {
+    var ramos = ['', ''];
+    for (var i = 0; i < 9; i++) ramos[i < acesos ? 1 : 0] += '<path d="M9.07 11.38C8.95 11.01 8.33 10.05 8.38 9.17C8.42 8.28 8.75 7.04 9.36 6.06C9.96 5.08 10.9 3.95 12 3.3C13.1 2.65 15.31 2.36 15.97 2.17" transform="rotate(' + i * 40 + ' 12 12)"/>';
+    return '<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g opacity=".32">' + ramos[0] + '</g>' + ramos[1] + '</g><circle cx="12" cy="12" r="3.9"/>';
+  }
+  var ICONE_PLANO = {
+    basic: logoPerseu(3),
+    pro: logoPerseu(6),
+    plus: logoPerseu(9),
+    ultra: '<g transform="rotate(45 12 12)"><path d="M12-3.2h-.8A2.7 2.7 0 0 0 8.5-.5v12.3H12z"/><path d="M12-3.2h.8A2.7 2.7 0 0 1 15.5-.5v12.3H12z" opacity=".6"/><rect x="8.5" y="12.7" width="7" height="1.8" rx=".5"/><path fill-rule="evenodd" d="M9.3 15.4h5.4l1.5 3.5c-.6 3.2-2.1 5.9-4.2 8.3-2.1-2.4-3.6-5.1-4.2-8.3zM12 18.1a1.25 1.25 0 0 0-.4 2.43V25.5h.8v-4.97A1.25 1.25 0 0 0 12 18.1z"/></g>',
+  };
   var PLANOS = [
-    { id: 'basic', nome: 'Basic', preco: 27, por: 'por conta, por mês', cor: '#ef4470', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5z"/><path d="M12 14.5C12 11 9.8 9 5.5 9c0 3.8 2.2 5.5 6.5 5.5z"/></svg>', fundo: 'linear-gradient(160deg,#9fb3c8,#5f7590)', contas: 'você escolhe' },
-    { id: 'pro', nome: 'Pro', preco: 249, por: 'por mês', cor: '#f59e0b', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 5 13.5h6.5L10.5 21 19 10.5h-6.5z"/></svg>', fundo: 'linear-gradient(160deg,#5aa2f2,#0F4DBC)', contas: '2', reco: true },
-    { id: 'plus', nome: 'Plus', preco: 449, por: 'por mês', cor: '#f97316', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></svg>', fundo: 'linear-gradient(160deg,#a7a4f7,#5b55d6)', contas: '4' },
-    { id: 'ultra', nome: 'Ultra', preco: 899, por: 'por mês', cor: '#475569', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5c2.5-1 4.5-1 5-.5s.5 2.5-.5 5l-5.5 5.5-4-4z"/><path d="m9.5 10.5-3-.5-2.5 2.5 3.5 1M13.5 14.5l.5 3-2.5 2.5-1-3.5"/><path d="M6.5 17.5c-1 1-1.5 2.5-1.5 2.5s1.5-.5 2.5-1.5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>', fundo: 'linear-gradient(160deg,#4b5872,#0f1530)', contas: '8' },
+    { id: 'basic', nome: 'Basic', preco: 27, por: 'por conta, por mês', contas: 'você escolhe' },
+    { id: 'pro', nome: 'Pro', preco: 249, por: 'por mês', contas: '2', reco: true },
+    { id: 'plus', nome: 'Plus', preco: 449, por: 'por mês', contas: '4' },
+    { id: 'ultra', nome: 'Business', preco: 899, por: 'por mês', contas: '8' },
   ];
+  // Os mesmos limites aparecem nos cartões de painel-planos.js: mudou aqui, muda lá
   var LIN = [
-    ['CONTAS'],
+    ['PUBLICAÇÃO DE POSTS'],
     ['Contas incluídas', ['você escolhe', '2', '4', '8']],
-    ['O QUE O AGENTE FAZ POR VOCÊ'],
-    ['Modo automático: planeja a semana e publica sozinho', [0, 1, 1, 1]],
-    ['Agentes e automações', [0, 'sem limite', 'sem limite', 'sem limite']],
-    ['Créditos por mês incluídos (o que limita o uso)', ['só avulso', '600', '950', '1.950']],
-    ['Imagens geradas por mês', [0, '75', '150', '300']],
-    ['Análise do app', [0, 'toda semana', 'toda semana', 'toda semana']],
-    ['Pesquisas de tendência por mês', [0, '2', '4', '8']],
-    ['Conversas: resposta automática 24 h e fluxos de DM', [0, 1, 1, 1]],
-    ['Conversas: sugestões de resposta da IA', ['1 crédito por pedido', '500 pedidos por mês', '500 pedidos por mês', '500 pedidos por mês']],
-    ['CRIAÇÃO'],
-    ['Carrosséis por mês (estimativa)', ['—', 'cerca de 130', 'cerca de 200', 'cerca de 420']],
-    ['Custo por carrossel (preço do mês ÷ carrosséis)', ['—', 'cerca de R$ 1,92', 'cerca de R$ 2,25', 'cerca de R$ 2,14']],
-    ['EM TODOS'],
-    ['Todas as redes, calendário, métricas, MCP e acervo', [1, 1, 1, 1]],
-    ['Perseu Hosted, à parte (R$ 59 por conta)', ['à parte', 'à parte', 'à parte', 'à parte']],
+    ['Vídeos por dia', ['1', 'até 5', 'até 10', 'até 15']],
+    ['O mesmo vídeo em várias contas', [1, 1, 1, 1]],
+    ['Agendamento no calendário', [1, 1, 1, 1]],
+    ['AGENTES E AUTOMAÇÕES'],
+    ['Agentes', ['1', '3', '6', 'sem limite']],
+    ['Chat com os agentes', [1, 1, 1, 1]],
+    ['Postagem automática', [0, 1, 1, 1]],
+    ['RESPOSTAS AUTOMÁTICAS'],
+    ['Responder comentários', [0, 1, 1, 1]],
+    ['Responder DMs', [0, 1, 1, 1]],
+    ['ACOMPANHAMENTO'],
+    ['Métricas dos vídeos do TikTok', [1, 1, 1, 1]],
   ];
   function precoPlano(p) { var v = p.preco * (p.id === 'basic' ? D.plano.basicContas : 1); return D.plano.ciclo === 'anual' ? v * 10 : v; }
   P[11] = function () {
@@ -444,7 +491,7 @@
     var cab = '<tr><th></th>' + PLANOS.map(function (p) {
       var s = p.id === sel;
       var v = D.plano.ciclo === 'anual' ? Math.round(p.preco * 10 / 12) : p.preco;
-      return '<th class="' + (s ? 'sel' : '') + '">' + (p.reco ? '<span class="reco">Recomendado</span>' : '<span class="reco" style="visibility:hidden">.</span>') + '<span class="pl-ic" style="background:' + p.fundo + '">' + p.ic + '</span><div class="pl-nome">' + p.nome + '</div><div class="pl-preco">' + brl(v) + '</div><div class="pl-por">' + p.por + '</div><button class="escolher' + (s ? ' on' : '') + '" data-a="plano" data-v="' + p.id + '">' + (s ? 'Escolhido' : 'Escolher') + '</button></th>';
+      return '<th class="' + (s ? 'sel' : '') + '">' + (p.reco ? '<span class="reco">Recomendado</span>' : '<span class="reco" style="visibility:hidden">.</span>') + '<span class="pl-ic pl-' + p.id + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + ICONE_PLANO[p.id] + '</svg></span><div class="pl-nome">' + p.nome + '</div><div class="pl-preco">' + brl(v) + '</div><div class="pl-por">' + p.por + '</div><button class="escolher' + (s ? ' on' : '') + '" data-a="plano" data-v="' + p.id + '">' + (s ? 'Escolhido' : 'Escolher') + '</button></th>';
     }).join('') + '</tr>';
     var corpo = LIN.map(function (l) {
       if (!l[1]) return '<tr class="secao"><td colspan="5">' + l[0] + '</td></tr>';
@@ -454,8 +501,8 @@
       }).join('') + '</tr>';
     }).join('');
     return '<div class="planos-pg"><button class="voltar-topo" data-a="voltar">' + I.voltar.replace('<svg', '<svg width="14" height="14"') + 'Voltar</button>' +
-      '<h1><em>Escolha como o Perseu continua.</em> Ele cria, agenda e publica por você.</h1>' +
-      '<div class="tab-planos"><div class="intro"><h2>Escolha o seu plano</h2><p>Preço por mês; no anual, 2 meses grátis. O Basic é por conta.<br>Carrosséis e custo por carrossel: estimativa.</p></div>' +
+      '<h1><em>Escolha como o Perseu continua.</em> Ele agenda, publica e responde por você.</h1>' +
+      '<div class="tab-planos"><div class="intro"><h2>Escolha o seu plano</h2><p>Preço por mês; no anual, 2 meses grátis. O Basic é por conta.<br>A publicação e as respostas começam quando a conexão da sua conta for liberada.</p></div>' +
       '<table class="tp"><colgroup><col class="c0"><col><col><col><col></colgroup><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></div></div>';
   };
 
@@ -543,7 +590,7 @@
     if (INI.acessoLivre) {
       var contasL = p.id === 'basic' ? D.plano.basicContas + ' conta' + (D.plano.basicContas > 1 ? 's' : '') : p.contas + ' contas incluídas';
       var htmlLivre = '<div class="pedido" id="pedido"><header><small>SEU PLANO</small><span class="gratis">Grátis por enquanto</span></header>' +
-        '<div class="linha-ped"><span>Plano ' + p.nome + '<small>' + contasL + '</small></span><b><s style="color:#a1a1aa;font-weight:400;margin-right:6px">' + brl(p.preco * (p.id === 'basic' ? D.plano.basicContas : 1)) + '</s>R$ 0 por mês</b></div>' +
+        '<div class="linha-ped"><span>Plano ' + p.nome + '<small>' + contasL + '</small></span><b><s style="color:var(--text-3);font-weight:400;margin-right:6px">' + brl(p.preco * (p.id === 'basic' ? D.plano.basicContas : 1)) + '</s>R$ 0 por mês</b></div>' +
         (p.id === 'basic' ? '<div class="mini-cont" style="justify-content:flex-start;margin-top:8px"><button data-a="basic" data-v="-1">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1">+</button></div>' : '') +
         '<p class="letras" style="margin-top:14px">No lançamento, todos os planos estão liberados de graça. Avisamos antes de qualquer cobrança.</p>' +
         '<button class="bt largo" data-a="liberar">Começar com o ' + p.nome + '</button></div>';
@@ -602,13 +649,7 @@
 
   // Comportamentos que dependem do DOM do passo
   function depois() {
-    if (passo === 5) {
-      // Cada post fica pronto em sequência; no fim, a semana inteira espera a sua aprovação
-      $$('.sp').forEach(function (li, i) {
-        setTimeout(function () { if (!document.body.contains(li)) return; li.classList.add('ok'); $('.sp-st', li).innerHTML = I.check + '<em>Pronto</em>'; }, 900 + i * 650);
-      });
-      setTimeout(function () { var pe = $('#sm-pe'); if (pe) { pe.classList.add('ok'); pe.innerHTML = I.check + '5 posts prontos. Você aprova no Início, antes de qualquer publicação.'; } }, 900 + 5 * 650);
-    }
+    if (passo === 5) animarSemana();
     if (passo === 6) {
       if ((D._aba6 || 'comentarios') === 'comentarios') setTimeout(function () { var r = $('#resp6'); if (r) r.innerHTML = D._resp6; }, 1300);
       else setTimeout(function () { var d = $('#dm6'); if (d) d.insertAdjacentHTML('beforeend', D._dm6); }, 900);
@@ -633,7 +674,7 @@
   }
   function addEmail() {
     var i = $('#email8'), v = i.value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#erro8').textContent = 'Esse e-mail não parece certo.'; $('#erro8').style.color = '#dc2626'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#erro8').textContent = 'Esse e-mail não parece certo.'; $('#erro8').style.color = 'var(--erro)'; return; }
     if (D.time.indexOf(v) < 0 && D.time.length < 20) D.time.push(v);
     redesenharPasso(); $('#email8').focus(); salvarDepois();
   }
@@ -675,6 +716,7 @@
       case 'ler-link': lerLink(b); break;
       case 'modo4': D._manual = v === 'manual'; redesenharPasso(); salvarDepois(); setTimeout(function () { var f = $(D._manual ? '#m-nome' : '#m-link'); f && f.focus(); }, 50); break;
       case 'trocar-link': D._linkOk = false; D.marca.link = ''; redesenharPasso(); salvarDepois(); setTimeout(function () { var l = $('#m-link'); l && l.focus(); }, 50); break;
+      case 'abre-tarefa': var det = b.nextElementSibling; det.hidden = !det.hidden; b.setAttribute('aria-expanded', String(!det.hidden)); break;
       case 'aba6': D._aba6 = v; redesenharPasso(); break;
       case 'ativar6':
         var ab = D._aba6 || 'comentarios';
@@ -778,7 +820,7 @@
   function lerLink(b) {
     if (b.classList.contains('carregando')) return;
     var link = (D.marca.link || '').trim(), dica = $('#dica-link');
-    if (!/^https?:\/\//i.test(link)) { if (link) { link = 'https://' + link; D.marca.link = link; $('[data-campo="marca.link"]').value = link; } else { dica.innerHTML = '<span class="erro">Cole o link do app primeiro.</span>'; return; } }
+    if (!/^https?:\/\//i.test(link)) { if (link) { link = 'https://' + link; D.marca.link = link; $('[data-campo="marca.link"]').value = link; } else { dica.innerHTML = '<span class="erro">Cole o link do site primeiro.</span>'; return; } }
     dica.innerHTML = '<span class="lendo">Lendo o link, leva alguns segundos…</span>';
     b.classList.add('carregando');
     fetch('/api/ler-link?url=' + encodeURIComponent(link)).then(function (r) { return r.json(); }).then(function (j) {
