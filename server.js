@@ -83,6 +83,34 @@ function serve(req, res, file, status = 200) {
 }
 
 let previa = {}; // dados da conta de mentira das páginas /painel-previa
+const arquivosPrevia = new Map(); // vídeos e capas da prévia: id → { tipo, corpo }
+async function videosPrevia(req, res, q) {
+  const V = require('./videos'), lista = previa.videos || [];
+  const sj = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  const id = q.get('ver') || q.get('capa') || q.get('put');
+  if (req.method === 'PUT' && V.okId(id)) {
+    const partes = [];
+    for await (const p of req) partes.push(p);
+    arquivosPrevia.set(id, { tipo: req.headers['content-type'], corpo: Buffer.concat(partes) });
+    return sj(200, {});
+  }
+  if (req.method === 'GET') {
+    if (!id) return sj(200, { videos: lista });
+    const a = arquivosPrevia.get(q.has('capa') ? id + '-capa' : id);
+    if (!a) return sj(404, {});
+    res.writeHead(200, { 'content-type': a.tipo, 'content-length': a.corpo.length });
+    return res.end(a.corpo);
+  }
+  const b = await auth.readBody(req, 4e5);
+  if (b.envio && V.okId(b.envio.id)) return sj(200, { video: '/api/videos-previa?put=' + b.envio.id, capa: b.envio.capaTipo ? '/api/videos-previa?put=' + b.envio.id + '-capa' : '' });
+  if (Array.isArray(b.salva)) { previa = { ...previa, videos: V.junta(lista, b.salva) }; return sj(200, { ok: true }); }
+  if (Array.isArray(b.apaga)) {
+    b.apaga.forEach((i) => { arquivosPrevia.delete(i); arquivosPrevia.delete(i + '-capa'); });
+    previa = { ...previa, videos: lista.filter((v) => !b.apaga.includes(v.id)) };
+    return sj(200, { ok: true });
+  }
+  sj(400, {});
+}
 async function handle(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
   if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
@@ -110,6 +138,8 @@ async function handle(req, res) {
   }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true });
+  // Vídeos da prévia: a mesma API de videos.js, com os arquivos na memória do servidor.
+  if (pathname === '/api/videos-previa') return videosPrevia(req, res, new URL(req.url, 'http://x').searchParams);
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
   if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
     const b = await auth.readBody(req);

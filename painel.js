@@ -6,6 +6,7 @@ const { css: cssTransicoes, cabeca: cabecaTransicoes, script: scriptTransicoes }
 const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
 const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
+const { script: scriptNuvem } = require('./painel-nuvem');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
@@ -564,7 +565,7 @@ function paginaCalendario({ base, email, pedidas, ws }) {
       function db(){return new Promise(function(ok,falha){if(!window.indexedDB)return falha(new Error('sem indexedDB'));var r=indexedDB.open('perseu-videos',1);
         r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){falha(r.error);};});}
       function loja(modo,fn){return db().then(function(d){return new Promise(function(ok,falha){var t=d.transaction('videos',modo),q=fn(t.objectStore('videos'));t.oncomplete=function(){ok(q&&q.result);if(modo==='readwrite')dispatchEvent(new Event('perseu:passos'));};t.onerror=t.onabort=function(){falha(t.error);};});});}
-      function guarda(l){return loja('readwrite',function(o){var q;l.forEach(function(v){q=o.put(v)});return q;});}
+      function guarda(l){return loja('readwrite',function(o){var q;l.forEach(function(v){q=o.put(v)});return q;}).then(function(r){perseuNuvem.salva(l);return r;});}
 
       // Contas de destino: as mesmas da aba Contas (adicionadas + pedidas à equipe Perseu)
       function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
@@ -789,13 +790,14 @@ function paginaCalendario({ base, email, pedidas, ws }) {
         poe([v],t,P&&escolhidos.indexOf(v.id)>-1?emDeP():null);});
 
       // Lê os vídeos; ?agendar=id1,id2 (vindo da aba Vídeos) já deixa esses vídeos escolhidos
-      function carrega(r){return loja('readonly',function(o){return o.getAll()}).then(function(l){vids=(l||[]).filter(function(v){return v.dono===DONO&&v.arquivo});})
+      function carrega(r){return loja('readonly',function(o){return o.getAll()}).then(function(l){vids=(l||[]).filter(function(v){return v.dono===DONO&&(v.arquivo||v.remoto)});})
         .catch(function(){vids=[];toast('Este navegador bloqueou o armazenamento local. Não dá para ler seus vídeos aqui.');})
         .then(function(){lido=true;escolhidos=escolhidos.filter(porId);pinta(r?true:false);if(P)pintaPainel();var qa=new URLSearchParams(location.search).get('agendar');
           if(qa){history.replaceState(null,'',location.pathname);var ids=qa.split(',').filter(porId);if(ids.length){abreLado();escolhe(ids,true);}}});}
       pinta(true);carrega(true);
       // Volta para esta aba depois de enviar vídeos em outra: relê
       document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')carrega();});
+      addEventListener('perseu:videos',function(){carrega();});
     })();
     </script>`;
 }
@@ -1118,8 +1120,8 @@ ${centro === 'subir' ? `
   function db(){return new Promise(function(ok,falha){if(!window.indexedDB)return falha(new Error('sem indexedDB'));var r=indexedDB.open('perseu-videos',1);
     r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){falha(r.error);};});}
   function loja(modo,fn){return db().then(function(d){return new Promise(function(ok,falha){var t=d.transaction('videos',modo),q=fn(t.objectStore('videos'));t.oncomplete=function(){ok(q&&q.result);if(modo==='readwrite')dispatchEvent(new Event('perseu:passos'));};t.onerror=t.onabort=function(){falha(t.error);};});});}
-  function guarda(v){return loja('readwrite',function(o){return o.put(v)});}
-  function url(v){return urls[v.id]||(urls[v.id]=URL.createObjectURL(v.arquivo));}
+  function guarda(v){return loja('readwrite',function(o){return o.put(v)}).then(function(r){perseuNuvem.salva([v]);return r;});}
+  function url(v){return urls[v.id]||(urls[v.id]=v.arquivo?URL.createObjectURL(v.arquivo):perseuNuvem.url(v));}
   // Uma linha: marcar, hora grande, nome e detalhes, etiquetas, capa e o botão de fixar.
   // Publicação: se já foi ao ar, quando, e o agente que publicou (a carinha dele, como em Agentes).
   function agPorId(id){return AGS.filter(function(a){return a.id===id})[0];}
@@ -1215,17 +1217,18 @@ ${centro === 'subir' ? `
     if(abre&&(forca||ladoSel!==sel)){pintaCel();$('#vx-lado-c').scrollTop=0;}
     lado.classList.add('modo-cel');ladoSel=sel;}
   function pinta(forca){pintaLado(forca);pintaLista();}
-  function carrega(){return loja('readonly',function(o){return o.getAll()}).then(function(l){lido=true;vids=(l||[]).filter(function(v){return v.dono===DONO&&v.arquivo});pinta(true);fazCapas();})
+  function carrega(){return loja('readonly',function(o){return o.getAll()}).then(function(l){lido=true;vids=(l||[]).filter(function(v){return v.dono===DONO&&(v.arquivo||v.remoto)});pinta(true);fazCapas();})
     .catch(function(){lido=true;vids=[];pinta(true);toast('Este navegador bloqueou o armazenamento local. Os vídeos não vão ficar salvos.');});}
   function abre(id,toca){if(sel===id&&!toca)return fecha();sel=id;pinta();if(toca){var pl=$('.vx-player',lado);if(pl){var pr=pl.play();if(pr&&pr.catch)pr.catch(function(){});}}}
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
-  function abreTikTok(v){if(!window.PerseuTikTok)return;window.PerseuTikTok.abre({arquivo:v.arquivo,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
-    v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});}
+  function abreTikTok(v){if(!window.PerseuTikTok)return;if(!v.arquivo)toast('Baixando o vídeo da sua conta…');
+    perseuNuvem.arquivo(v).then(function(arq){window.PerseuTikTok.abre({arquivo:arq,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
+    v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});},function(){toast('Não deu para baixar o vídeo agora. Tente de novo.');});}
   function fixa(v,on){v.fixado=on;guarda(v).then(function(){pintaLista();toast(v.fixado?'Vídeo fixado no topo.':'Vídeo desafixado.');});}
   function apaga(ids){return loja('readwrite',function(o){var q;ids.forEach(function(id){q=o.delete(id)});return q;}).then(function(){
     ids.forEach(function(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id];}if(capas[id]){URL.revokeObjectURL(capas[id]);delete capas[id];}delete marc[id];if(sel===id)sel=null;});
-    vids=vids.filter(function(x){return ids.indexOf(x.id)<0});pinta(true);});}
+    vids=vids.filter(function(x){return ids.indexOf(x.id)<0});pinta(true);perseuNuvem.apaga(ids);});}
   // Confirmação de remover: modal próprio (no lugar do confirm do navegador). Resolve true só no "Remover".
   function confirmaRemover(l){return new Promise(function(ok){
     var d=document.getElementById('vx-rm');
@@ -1299,13 +1302,13 @@ ${centro === 'subir' ? `
     v.onseeked=function(){try{var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return fim(null);var k=Math.min(1,720/Math.min(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
       x.drawImage(v,0,0,c.width,c.height);ar=h/w;c.toBlob(function(b){fim(b)},'image/jpeg',0.88);}catch(e){fim(null)}};
     v.onerror=function(){fim(null)};v.src=u;});}
-  function fazCapas(){var falta=vids.filter(function(v){return !v.semCapa&&(!v.capa||(v.capaV||0)<2)});(function prox(){var v=falta.shift();if(!v)return;
+  function fazCapas(){var falta=vids.filter(function(v){return v.arquivo&&!v.semCapa&&(!v.capa||(v.capaV||0)<2)});(function prox(){var v=falta.shift();if(!v)return;
     le(v.arquivo).then(function(r){if(r.capa){v.capa=r.capa;v.capaV=2;if(capas[v.id]){URL.revokeObjectURL(capas[v.id]);delete capas[v.id];}}else v.semCapa=1;if(r.ar)v.ar=r.ar;if(!v.duracao&&r.duracao)v.duracao=r.duracao;return guarda(v);}).then(function(){pintaLista();prox();},prox);})();}
   function envia(arqs){var fs=Array.prototype.slice.call(arqs||[]),ok=fs.filter(function(f){return String(f.type).indexOf('video')===0&&f.size<=MAX}),fora=fs.length-ok.length;
     if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 500 MB.':'Esse arquivo não é um vídeo ou passa de 500 MB.');return;}
     toast('Enviando '+ok.length+(ok.length>1?' vídeos…':' vídeo…'));novos={};var base=Date.now(),feitos=[];
     Promise.all(ok.map(function(f,i){return le(f).then(function(r){var v={id:'v'+(base+i).toString(36),dono:DONO,arquivo:f,nome:f.name,tamanho:f.size,duracao:r.duracao,criado:base+i};if(r.capa){v.capa=r.capa;v.capaV=2;}if(r.ar)v.ar=r.ar;
-      return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);});});}))
+      return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);perseuNuvem.sobe(v);});});}))
     .then(function(){filtro='todos';busca='';$('#vid-busca').value='';pinta(true);
       toast((feitos.length>1?feitos.length+' vídeos enviados.':'Vídeo enviado.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
@@ -1319,7 +1322,7 @@ ${centro === 'subir' ? `
   addEventListener('dragleave',function(e){if(!temArq(e))return;arrastando=Math.max(0,arrastando-1);if(!arrastando){solta.hidden=true;var d=upAberto();if(d)d.classList.remove('sobre');}});
   addEventListener('drop',function(e){if(!temArq(e))return;e.preventDefault();arrastando=0;solta.hidden=true;fechaUp();envia(e.dataTransfer.files);});
   try{var qB=new URLSearchParams(location.search).get('busca');if(qB){busca=qB.trim();$('#vid-busca').value=busca;}}catch(e){}
-  pinta(true);carrega();
+  pinta(true);carrega();addEventListener('perseu:videos',function(){carrega();});
 })();
 </script>`;
 
@@ -2151,7 +2154,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .topo-menu{animation:pop-entra .16s ease-out}
 ${cssLateral}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
-</style></head>
+</style><script>${scriptNuvem(email, base)}</script></head>
 <body>
 <div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${agentes || chatPag ? ' compacta' : ''}">
   ${lateral({

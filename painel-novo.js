@@ -289,10 +289,11 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
     r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};
     r.onerror=pinta;
     r.onsuccess=function(){var b=r.result,q=b.transaction('videos').objectStore('videos').getAll();
-      q.onsuccess=function(){vids=q.result.filter(function(v){return v&&v.dono===DONO&&v.arquivo});b.close();pinta();};
+      q.onsuccess=function(){vids=q.result.filter(function(v){return v&&v.dono===DONO&&(v.arquivo||v.remoto)});b.close();pinta();};
       q.onerror=function(){b.close();pinta();};};}
   $$('[data-aba]').forEach(function(b){b.onclick=function(){aba=b.dataset.aba;$$('[data-aba]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});pintaLista(dados());};});
   carrega();
+  addEventListener('perseu:videos',carrega);
   addEventListener('perseu:passos-prontos',pinta);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)carrega();});
   // Voltando pelo botão "voltar" do navegador, a página pode vir da memória: limpa a caixa e relê tudo.

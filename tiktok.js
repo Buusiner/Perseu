@@ -353,6 +353,6 @@ async function situacao(req, res) {
   sj(res, 200, { status: st, motivo: r.data.fail_reason || '' });
 }
 
-module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao };
+module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao, storage, BUCKET, MAX_VIDEO };
 
 
