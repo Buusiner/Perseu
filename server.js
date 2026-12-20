@@ -112,7 +112,9 @@ async function handle(req, res) {
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true });
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
   if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
-    const m = require('./agentes').mudaAgentes(previa, await auth.readBody(req)) || { st: 400, corpo: {} };
+    const b = await auth.readBody(req);
+    const m = typeof b.nome === 'string' ? { st: 200, corpo: { ok: true }, dados: auth.comNome(previa, b.nome) }
+      : require('./agentes').mudaAgentes(previa, b) || { st: 400, corpo: {} };
     if (m.dados) previa = m.dados;
     res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(m.corpo));

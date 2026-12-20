@@ -829,11 +829,18 @@ function paginaConfig({ nome, foto, email, ws, marca, plano, base }) {
       </section>
     </div>
     <script>
-    (function(){ // shortcut: o nome fica guardado neste navegador até o cadastro aceitar a troca
-      var K=${JSON.stringify('perseu:nome:' + String(email || '')).replace(/</g, '\\u003c')},i=document.getElementById('cfg-nome'),ok=document.querySelector('#cfg-nome-ok span');
-      try{i.value=localStorage.getItem(K)||i.value}catch(e){}
-      i.maxLength=40;
-      i.addEventListener('input',function(){var v=i.value.trim();try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K);ok.textContent=v?'Salvo neste navegador.':'Sem nome, a saudação usa o do seu cadastro.';}catch(e){ok.textContent='Não deu para salvar neste navegador.';}});
+    (function(){ // Nome e sobrenome ficam na conta (cadastro), então valem em qualquer navegador
+      var API=${JSON.stringify(base === '/painel' ? '/api/onboarding' : '/api/onboarding-previa')},K=${JSON.stringify('perseu:nome:' + String(email || '')).replace(/</g, '\\u003c')};
+      var i=document.getElementById('cfg-nome'),s=document.getElementById('cfg-sobrenome'),ok=document.querySelector('#cfg-nome-ok span'),t=0;
+      i.maxLength=s.maxLength=40;
+      function salva(){clearTimeout(t);t=setTimeout(function(){
+        fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:(i.value+' '+s.value).trim()})})
+          .then(function(r){if(!r.ok)throw 0;ok.textContent=i.value.trim()?'Salvo na sua conta.':'Sem nome, a saudação usa o do seu login.';try{localStorage.removeItem(K)}catch(e){}},
+            function(){ok.textContent='Não deu para salvar agora. Tente de novo.';});},600);}
+      i.addEventListener('input',salva);s.addEventListener('input',salva);
+      // Nome que versões antigas guardavam só neste navegador: vai para a conta
+      var antigo='';try{antigo=localStorage.getItem(K)||''}catch(e){}
+      if(antigo&&!i.value.trim()){i.value=antigo;salva();}
       if(location.hash==='#cfg-nome')i.focus();
     })();
     </script>`;
@@ -841,6 +848,8 @@ function paginaConfig({ nome, foto, email, ws, marca, plano, base }) {
 
 function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok }) {
   dados = dados || {};
+  // O nome escrito em Configurações vale mais que o do login (que, no login por e-mail, é só o e-mail)
+  if (dados.perfil && dados.perfil.nome) nome = dados.perfil.nome;
   const agentes = pagina === 'agentes';
   const videos = pagina === 'videos';
   const contasPag = pagina === 'contas';

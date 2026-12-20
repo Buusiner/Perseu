@@ -264,7 +264,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
 
   // A segunda linha fala sempre do próximo post: o que já tem data, o que passou da hora, o que falta agendar ou o primeiro
   function pintaTitulo(d){var h=new Date().getHours(),p=$('#ln-prox'),cal=BASE+'/calendario',v=d.proximos[0],a=d.atrasados[0],n=d.semData.length;
-    var oi=h<5||h>17?'Boa noite':h<12?'Bom dia':'Boa tarde',quem=PNOME;try{quem=(localStorage.getItem(KN)||PNOME).trim().split(/\\s+/)[0]}catch(e){}
+    var oi=h<5||h>17?'Boa noite':h<12?'Bom dia':'Boa tarde',quem=PNOME;try{quem=(PNOME||localStorage.getItem(KN)||'').trim().split(/\\s+/)[0]}catch(e){}
     if(quem)$('#ln-oi').textContent=oi+', '+quem.charAt(0).toUpperCase()+quem.slice(1)+'.';
     else $('#ln-oi').replaceChildren(oi+'. ',liga(BASE+'/configuracoes#cfg-nome','ln-nome','Adicionar seu nome'));
     var f=v?['Seu próximo post é ',nomeVideo(v),cal]:a?['Falta reagendar ',nomeVideo(a),cal]:n?['Falta agendar ',n===1?nomeVideo(d.semData[0]):n+' vídeos',cal]:

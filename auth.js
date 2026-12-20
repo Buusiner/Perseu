@@ -295,6 +295,13 @@ async function comecar(req, res) {
 const TERMOS_VERSAO = '2026-12-11';
 const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
 
+// O cadastro com o nome da pessoa trocado (vazio apaga e volta ao nome do login)
+function comNome(dados, nome) {
+  const perfil = { ...((dados && dados.perfil) || {}), nome: String(nome).replace(/\s+/g, ' ').trim().slice(0, 60) };
+  if (!perfil.nome) delete perfil.nome;
+  return { ...(dados || {}), perfil };
+}
+
 async function onboardingApi(req, res) {
   const cu = await currentUser(req);
   const json = (st, obj) => {
@@ -316,6 +323,13 @@ async function onboardingApi(req, res) {
     if (!m.dados) return json(m.st, m.corpo);
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: m.dados });
     return json(r.ok ? 200 : 503, { ok: r.ok, ...m.corpo });
+  }
+  // Nome da pessoa (Configurações), usado na saudação do Novo chat
+  if (typeof b.nome === 'string') {
+    const ob = await lerOnboarding(cu);
+    if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
+    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: comNome(ob.linha.dados, b.nome) });
+    return json(r.ok ? 200 : 503, { ok: r.ok });
   }
   // Exclui uma conta pedida à equipe Perseu na criação da conta (b.excluirConta = { rede, handle }).
   if (b.excluirConta) {
@@ -372,4 +386,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, cookieGravou };

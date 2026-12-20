@@ -76,7 +76,7 @@ async function api(req, res, { previa = false } = {}) {
     const ob = await lerOnboarding(cu);
     dados = (ob.ok && ob.linha && ob.linha.dados) || {};
     const m = cu.user.user_metadata || {};
-    nome = String(m.full_name || m.name || '').split(' ')[0];
+    nome = String((dados.perfil && dados.perfil.nome) || m.full_name || m.name || '').split(' ')[0];
   }
 
   const b = await readBody(req, 5e6);
