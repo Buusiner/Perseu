@@ -25,12 +25,15 @@ const TINTAS = '<defs>'
   + '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sombra"/><feMergeNode in="brilho"/></feMerge></filter>'
   + '<filter id="m-sombra" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx=".2" dy="1" stdDeviation="1" flood-color="#0a3f99" flood-opacity=".4"/></filter>'
   + '<filter id="m-relevo" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-.2" dy=".6" stdDeviation=".6" flood-color="#0a3f99" flood-opacity=".35"/></filter>'
+  + `<clipPath id="rc-perseu">${brancos}</clipPath>`
   + '</defs>';
-const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 72" data-alcance=".55" aria-hidden="true">${TINTAS}`
+// As tintas ficam uma vez só na página, num SVG sem tamanho mas desenhado: um degradê dentro de algo escondido
+// (a lista de conversas fechada, por exemplo) deixa de pintar todos os mascotes que apontam para ele.
+const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${TINTAS}</svg>`;
+const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 72" data-alcance=".55" aria-hidden="true">`
   + '<g class="m-corpo">'
   + `<g filter="url(#m-volume)"><path class="corpo" d="${CORPO}"/><path d="${CORPO}" fill="url(#m-luz)"/><path d="${CORPO}" fill="url(#m-topo)"/></g>`
   + `<g class="m-olhos"><g fill="url(#m-branco)" filter="url(#m-sombra)">${brancos}</g>`
-  + `<clipPath id="rc-perseu">${brancos}</clipPath>`
   + `<g clip-path="url(#rc-perseu)"><g class="olhos" filter="url(#m-relevo)">${OLHOS.map(([, , , x, y, r]) => `<circle class="pupila" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g></g>`
   + '<path class="boca" d="M51.6 57.4h3.8c0 1.7-.9 2.9-1.9 2.9s-1.9-1.2-1.9-2.9Z"/>'
   + '</g></svg>';
@@ -53,4 +56,4 @@ const css = `.mascote .corpo{fill:url(#m-pele)}.mascote .pupila{fill:url(#m-pupi
 @keyframes mascote-pula{0%{transform:scale(1,1)}25%{transform:translateY(-6%) scale(.96,1.05)}55%{transform:translateY(0) scale(1.05,.95)}100%{transform:scale(1,1)}}
 @media (prefers-reduced-motion:reduce){.mascote :is(.m-corpo,.m-olhos,.boca){animation:none;transition:none}}`;
 
-module.exports = { svg, avatar, css };
+module.exports = { svg, avatar, css, defs };

@@ -7,7 +7,7 @@ const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
 const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
 const { script: scriptNuvem } = require('./painel-nuvem');
-const { css: cssMascote } = require('./painel-mascote');
+const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
@@ -2156,7 +2156,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 ${cssLateral}${cssMascote}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
 </style><script>${scriptNuvem(email, base)}</script></head>
-<body>
+<body>${tintasMascote}
 <div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${agentes || chatPag ? ' compacta' : ''}">
   ${lateral({
     base, links: LINKS, ws, email, icl,

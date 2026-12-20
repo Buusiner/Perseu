@@ -10,7 +10,7 @@ const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'g
 const tentativas = () => { const m = modelos(), leve = m[m.length - 1]; return [[m[0], 15e3, 0], [leve, 15e3, 800], [m[0], 20e3, 2000], [leve, 15e3, 4000]]; };
 const MAX_MSGS = 30, MAX_TXT = 8000, MAX_TOTAL = 60000;
 
-function instrucoes({ dados, nome, agente, formato }) {
+function instrucoes({ dados, nome, agente, formato, videos }) {
   const marca = (dados && dados.marca) || {};
   const linhas = [
     agente
@@ -26,8 +26,26 @@ function instrucoes({ dados, nome, agente, formato }) {
   if (Array.isArray(marca.tom) && marca.tom.length) linhas.push(`Tom de voz da marca: ${marca.tom.join(', ')}.`);
   if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
   if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
+  if (videos.length) {
+    linhas.push('O usuário está falando destes vídeos da biblioteca dele no Perseu. Use estes dados para responder sobre eles (quando vão ao ar, se já saíram, a duração). Você não assiste ao vídeo: sabe só isto.');
+    videos.forEach((v) => linhas.push(`- ${sobreVideo(v)}`));
+  }
   return linhas.join('\n');
 }
+
+// Os vídeos citados vêm da página só como ids; os dados saem da lista da conta, não do que a página manda.
+const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function sobreVideo(v) {
+  const partes = [`"${String(v.titulo || v.nome || 'sem nome').slice(0, 120)}"`];
+  if (v.titulo && v.nome) partes.push(`arquivo ${String(v.nome).slice(0, 120)}`);
+  if (v.duracao > 0) partes.push(`${Math.round(v.duracao)} s`);
+  if (v.criado > 0) partes.push(`enviado em ${quando(v.criado)}`);
+  if (v.publicado > 0) partes.push(`publicado em ${quando(v.publicado)}`);
+  else if (v.agendado > 0) partes.push(`agendado para ${quando(v.agendado)}`);
+  else partes.push('ainda sem data para publicar');
+  return partes.join(', ');
+}
+const videosCitados = (ids, lista) => (Array.isArray(ids) && Array.isArray(lista) ? lista.filter((v) => v && ids.slice(0, 3).includes(v.id)) : []);
 
 // Imagens que o usuário manda: data URL em base64 (a página reduz antes). As mais recentes entram primeiro no limite.
 const IMAGEM = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -61,7 +79,7 @@ function conversa(lista) {
   return msgs.length && msgs[msgs.length - 1].role === 'user' ? msgs : null;
 }
 
-async function api(req, res, { previa = false } = {}) {
+async function api(req, res, { previa = false, videosPrevia = [] } = {}) {
   const json = (st, o) => { if (res.headersSent) return res.end(); res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (req.method !== 'POST') return json(405, { erro: 'Use POST' });
   const chave = (process.env.GEMINI_API_KEY || '').trim();
@@ -87,7 +105,7 @@ async function api(req, res, { previa = false } = {}) {
   if (!contents) return json(400, { erro: 'Mensagem vazia.' });
   const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
   const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: instrucoes({ dados, nome, agente: corta(b.agente), formato: corta(b.formato) }) }] },
+    systemInstruction: { parts: [{ text: instrucoes({ dados, nome, agente: corta(b.agente), formato: corta(b.formato), videos: videosCitados(b.videos, previa ? videosPrevia : dados.videos) }) }] },
     contents,
     generationConfig: { maxOutputTokens: 4096 },
   });

@@ -4,6 +4,7 @@
 // Ficam guardadas neste navegador (localStorage "perseu:chats:<email>"); a IA responde por /api/chat (chat.js).
 const L = require('./painel-chat-lista');
 const IMG = require('./painel-chat-imagens');
+const TOPO = require('./painel-chat-topo');
 const { dialogo } = require('./painel-excluir');
 
 const SVG = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -129,6 +130,7 @@ function conversa(C, F, raiz, id) {
     var pm = el('span'); pm.innerHTML = C.mascote; $('#ch-tit').insertBefore(pm.firstChild, $('#ch-tit').firstChild);
     quem = 'o Perseu';
   }
+  var topoIa = TOPO(C, $('#ch-tit')); topoIa.lembra(conv.videos);
   ta.placeholder = 'Mensagem para ' + quem; $('label[for=ch-txt]').textContent = 'Mensagem para ' + quem;
   if (agId) {
     $('#ch-inicio-tit').textContent = 'Converse com ' + ag.nome;
@@ -245,7 +247,7 @@ function conversa(C, F, raiz, id) {
     ctl = new AbortController(); ocupado(true);
     function pinta() { quadro = 0; c.innerHTML = md(m.t); desce(); }
     function termina(msgErro) {
-      cancelAnimationFrame(quadro); ctl = null; ocupado(false);
+      cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina();
       if (m.t.trim()) {
         w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
@@ -257,10 +259,13 @@ function conversa(C, F, raiz, id) {
       desce();
     }
     var sinal = ctl.signal;
-    paraEnviar().then(function (mensagens) {
+    // O topo mostra o que a IA faz e acha o vídeo citado; os ids vão junto para a IA saber de qual vídeo se fala.
+    var eu = conv.msgs.filter(function (x) { return x.p === 'u'; }).pop() || {};
+    Promise.all([paraEnviar(), topoIa.comeca(eu.t || '', !!(eu.imgs && eu.imgs.length), conv.videos)]).then(function (r) {
+      if (r[1].length) { conv.videos = r[1]; grava(conv); }
       return fetch(C.api, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: sinal,
-        body: JSON.stringify({ mensagens: mensagens, agente: conv.ag || '', formato: conv.f || '' }),
+        body: JSON.stringify({ mensagens: r[0], agente: conv.ag || '', formato: conv.f || '', videos: r[1] }),
       });
     }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { termina(j.erro); });
@@ -268,7 +273,7 @@ function conversa(C, F, raiz, id) {
       function le() {
         return rd.read().then(function (x) {
           if (x.done) { m.t += dec.decode(); return termina(); }
-          m.t += dec.decode(x.value, { stream: true });
+          m.t += dec.decode(x.value, { stream: true }); topoIa.escreve();
           if (!quadro) quadro = requestAnimationFrame(pinta);
           return le();
         });
@@ -475,6 +480,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
     base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
+    videos: base === '/painel' ? '/api/videos' : '/api/videos-previa',
     ic: { copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa, fechar: IC.fechar },
   };
 
@@ -603,13 +609,14 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 @media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha,.ch-md{max-width:88%}.ch-cab{padding:0 var(--s-2)}
   .ch-volta{display:grid}.ch-ver{display:none}.ch-ia{flex-direction:column;align-items:flex-start;gap:2px}.ch-ia:not(:last-child) .ch-acoes{display:none}.ch-ia:last-child .ch-acoes{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-pontos i{animation:none;opacity:.7}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
-`;
+${TOPO.css}`;
 
   const js = `
 <script>
 (function(){
 var md=${md.toString()};
 var IM=(${IMG.imagens.toString()})();
+var TOPO=${TOPO.topo.toString()};
 var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
 // Imagens que nenhuma conversa guardada usa mais saem do navegador
 IM.limpa(F.todas().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));
