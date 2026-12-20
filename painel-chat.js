@@ -174,7 +174,20 @@ function conversa(C, F, raiz, id) {
     if (m.t) w.appendChild(el('div', 'ch-bolha', m.t));
     lista.appendChild(w); return w;
   }
-  function poeIa(m) { poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
+  function poeIa(m) { poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
+  // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com o caminho para o calendário.
+  function feitos(l) {
+    var d = el('div', 'ch-feitos');
+    l.forEach(function (f) {
+      var a = el('a', 'ch-feito'); a.href = C.base + '/calendario'; a.target = '_top';
+      var quando = f.quando ? new Date(f.quando).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      a.appendChild(el('b', '', f.acao === 'tirou' ? 'Saiu do calendário' : f.acao === 'moveu' ? 'Novo horário' : 'Agendado'));
+      a.appendChild(el('span', '', f.nome + (quando ? ' · ' + quando : '')));
+      a.appendChild(el('small', '', 'Ver no calendário'));
+      d.appendChild(a);
+    });
+    return d;
+  }
 
   function escreve(t) { ta.value = t; ajusta(); ta.focus(); ta.setSelectionRange(t.length, t.length); }
 
@@ -246,10 +259,28 @@ function conversa(C, F, raiz, id) {
     c.setAttribute('aria-label', quem + ' está escrevendo'); c.innerHTML = '<span class="ch-pontos"><i></i><i></i><i></i></span>'; w.appendChild(c); lista.appendChild(w); entra(w); desce(true);
     ctl = new AbortController(); ocupado(true);
     function pinta() { quadro = 0; c.innerHTML = md(m.t); desce(); }
+    // O texto chega com os avisos do que o Perseu fez na agenda no meio, entre dois \u001e (chat.js).
+    var bruto = '';
+    function separa(fim) {
+      for (;;) {
+        var i = bruto.indexOf('\u001e');
+        if (i < 0) { m.t += bruto; bruto = ''; return; }
+        m.t += bruto.slice(0, i);
+        var j = bruto.indexOf('\u001e', i + 1);
+        if (j < 0) { bruto = fim ? '' : bruto.slice(i); return; }
+        var ev = null; try { ev = JSON.parse(bruto.slice(i + 1, j)); } catch (e) {}
+        bruto = bruto.slice(j + 1);
+        if (ev && ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
+      }
+    }
     function termina(msgErro) {
       cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina();
+      separa(true);
+      if (m.feitos && window.perseuNuvem && perseuNuvem.sincroniza) perseuNuvem.sincroniza();
       if (m.t.trim()) {
-        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); w.appendChild(acoes(m));
+        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t);
+        if (m.feitos) w.appendChild(feitos(m.feitos));
+        w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
         if (parou) { m.parou = true; grava(conv); }
       } else {
@@ -272,8 +303,8 @@ function conversa(C, F, raiz, id) {
       var rd = r.body.getReader(), dec = new TextDecoder();
       function le() {
         return rd.read().then(function (x) {
-          if (x.done) { m.t += dec.decode(); return termina(); }
-          m.t += dec.decode(x.value, { stream: true }); topoIa.escreve();
+          if (x.done) { bruto += dec.decode(); return termina(); }
+          bruto += dec.decode(x.value, { stream: true }); separa(false); if (m.t) topoIa.escreve();
           if (!quadro) quadro = requestAnimationFrame(pinta);
           return le();
         });
@@ -609,6 +640,12 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 @media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha,.ch-md{max-width:88%}.ch-cab{padding:0 var(--s-2)}
   .ch-volta{display:grid}.ch-ver{display:none}.ch-ia{flex-direction:column;align-items:flex-start;gap:2px}.ch-ia:not(:last-child) .ch-acoes{display:none}.ch-ia:last-child .ch-acoes{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-pontos i{animation:none;opacity:.7}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
+.ch-feitos{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-2);max-width:min(100%,420px)}
+.ch-feito{display:grid;grid-template-columns:1fr auto;column-gap:var(--s-3);align-items:center;padding:10px 14px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-elev);color:var(--text);text-decoration:none;transition:background var(--dur-botao) var(--ease-botao)}
+.ch-feito b{grid-column:1;font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+.ch-feito span{grid-column:1;font-size:14px;color:var(--text-forte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-feito small{grid-column:2;grid-row:1/3;font-size:13px;color:var(--text-2)}
+.ch-feito:hover{background:var(--bg-elev-2)}.ch-feito:focus-visible{outline:none;box-shadow:var(--anel-foco)}
 ${TOPO.css}`;
 
   const js = `

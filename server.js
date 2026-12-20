@@ -137,7 +137,7 @@ async function handle(req, res) {
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
-  if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos });
+  if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos || [], gravaPrevia: (videos) => { previa = { ...previa, videos }; } });
   // Vídeos da prévia: a mesma API de videos.js, com os arquivos na memória do servidor.
   if (pathname === '/api/videos-previa') return videosPrevia(req, res, new URL(req.url, 'http://x').searchParams);
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.

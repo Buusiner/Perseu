@@ -7,7 +7,7 @@ function topo(C, tit) {
   var capas = el('span', 'ch-tit-capas'), aviso = el('span', 'ch-tit-aviso');
   aviso.setAttribute('role', 'status'); tit.parentNode.appendChild(aviso);
   tit.insertBefore(capas, txt);
-  var lista = null;
+  var lista = null, segura = 0;
 
   // Os vídeos da conta (a mesma lista da página Vídeos).
   function videos() {
@@ -40,7 +40,7 @@ function topo(C, tit) {
     capas.replaceChildren.apply(capas, vs.map(capa));
     tit.classList.toggle('com-video', vs.length > 0);
   }
-  // estado: '' (parado), 'pensa', 'procura', 've', 'escreve'
+  // estado: '' (parado), 'pensa', 'procura', 've', 'agenda', 'escreve'
   function estado(e, texto) {
     tit.dataset.ia = e;
     txt.textContent = e ? texto : titulo;
@@ -71,7 +71,12 @@ function topo(C, tit) {
         return todos.map(function (v) { return v.id; });
       });
     },
-    escreve: function () { if (tit.dataset.ia !== 'escreve') estado('escreve', 'Escrevendo'); },
+    // O Perseu mexeu na agenda: o topo mostra por um instante antes de voltar a escrever.
+    agenda: function (ev) {
+      segura = Date.now() + 1400;
+      estado('agenda', (ev.acao === 'tirou' ? 'Tirando do calendário ' : 'Agendando ') + '“' + ev.nome + '”');
+    },
+    escreve: function () { if (tit.dataset.ia !== 'escreve' && Date.now() > segura) estado('escreve', 'Escrevendo'); },
     termina: function () { estado('', ''); },
     // Ao abrir uma conversa que já falou de vídeos, eles voltam para o topo.
     lembra: function (ids) {
@@ -90,6 +95,7 @@ const css = `.ch-tit-aviso{position:absolute;width:1px;height:1px;overflow:hidde
 .ch-tit[data-ia=pensa] .bicho .olhos{animation:ch-olho-pensa 1.8s ease-in-out infinite}
 .ch-tit[data-ia=procura] .bicho .olhos{animation:ch-olho-procura 1.1s ease-in-out infinite}
 .ch-tit[data-ia=ve] .bicho .olhos{animation:ch-olho-ve .5s ease-out both}
+.ch-tit[data-ia=agenda] .bicho .olhos{animation:ch-olho-ve .5s ease-out both}
 .ch-tit[data-ia=escreve] .bicho .olhos{animation:ch-olho-escreve .4s ease-out both}
 .ch-tit[data-ia=escreve] .bicho .boca{animation:ch-boca-fala .32s ease-in-out infinite alternate}
 .ch-tit[data-ia]:not([data-ia=""]) #ch-tit-txt{color:var(--text-2);background:linear-gradient(90deg,var(--text-3) 0%,var(--text-forte) 50%,var(--text-3) 100%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ch-brilho 1.6s linear infinite}

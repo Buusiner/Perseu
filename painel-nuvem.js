@@ -5,6 +5,7 @@
 //   window.perseuNuvem.apaga(ids)    vídeo excluído
 //   window.perseuNuvem.url(video)    endereço para tocar (o arquivo local ou o da conta)
 //   window.perseuNuvem.arquivo(v)    o arquivo do vídeo, baixado da conta se este navegador não tem
+//   window.perseuNuvem.sincroniza()  relê a conta (o Perseu mudou a agenda pelo chat)
 // Ao abrir a página, traz da conta o que falta aqui (só a capa; o vídeo baixa quando alguém toca ou publica),
 // sobe o que só existe aqui e avisa com o evento 'perseu:videos'.
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -123,7 +124,7 @@ function cliente(DONO, API, MAX) {
     }).catch(function () {});
   }
 
-  window.perseuNuvem = { salva: salva, sobe: sobe, apaga: apaga, url: url, arquivo: arquivo };
+  window.perseuNuvem = { salva: salva, sobe: sobe, apaga: apaga, url: url, arquivo: arquivo, sincroniza: sincroniza };
   if (document.readyState === 'complete') setTimeout(sincroniza, 300);
   else addEventListener('load', function () { setTimeout(sincroniza, 300); });
 }

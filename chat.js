@@ -1,7 +1,10 @@
 // POST /api/chat — conversa com o Perseu (Google Gemini). A resposta volta aos pedaços (texto puro),
-// para a página do chat ir mostrando enquanto o modelo escreve.
+// para a página do chat ir mostrando enquanto o modelo escreve. Quando o Perseu usa uma ferramenta (chat-acoes.js),
+// o resultado vai no meio do texto entre dois caracteres \u001e, como JSON: { acao, id, nome, quando }.
 // Variáveis: GEMINI_API_KEY (obrigatória) e GEMINI_MODEL (opcional; padrão gemini-3.5-flash).
-const { currentUser, readBody, lerOnboarding } = require('./auth');
+const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou } = require('./auth');
+const { instrucoes } = require('./chat-instrucoes');
+const ACOES = require('./chat-acoes');
 
 // Se o modelo principal estiver lotado ou fora do ar, tenta o mais leve.
 const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])];
@@ -9,43 +12,6 @@ const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'g
 // e, entre uma e outra, uma pausa que cresce (o Gemini lotado costuma voltar em poucos segundos)
 const tentativas = () => { const m = modelos(), leve = m[m.length - 1]; return [[m[0], 15e3, 0], [leve, 15e3, 800], [m[0], 20e3, 2000], [leve, 15e3, 4000]]; };
 const MAX_MSGS = 30, MAX_TXT = 8000, MAX_TOTAL = 60000;
-
-function instrucoes({ dados, nome, agente, formato, videos }) {
-  const marca = (dados && dados.marca) || {};
-  const linhas = [
-    agente
-      ? `Seu nome é ${agente}. Você é um agente de IA da equipe do usuário dentro da plataforma Perseu e conversa direto com ele. Apresente-se só como ${agente} e não assine as mensagens.`
-      : 'Você é o Perseu, o assistente da plataforma Perseu.',
-    'A plataforma cria e publica conteúdo para TikTok e Instagram com agentes de IA: posts, carrosséis, slideshows, legendas e a postagem automática dos vídeos do usuário, além de responder comentários e DMs.',
-    'Fale sempre em português do Brasil, num tom próximo e direto. Responda o que foi pedido sem enrolar; use listas e negrito só quando ajudarem a ler.',
-    'Quando pedirem um conteúdo (roteiro, legenda, ideias, carrossel), entregue o conteúdo pronto para usar, não só dicas.',
-    'Não diga que publicou, agendou ou alterou algo na conta do usuário: aqui você só conversa e escreve. Para publicar, o usuário envia os vídeos na página Vídeos e conecta as redes em Contas.',
-  ];
-  if (nome) linhas.push(`O nome do usuário é ${nome}.`);
-  if (marca.nome) linhas.push(`A marca dele se chama ${marca.nome}.`);
-  if (Array.isArray(marca.tom) && marca.tom.length) linhas.push(`Tom de voz da marca: ${marca.tom.join(', ')}.`);
-  if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
-  if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
-  if (videos.length) {
-    linhas.push('O usuário está falando destes vídeos da biblioteca dele no Perseu. Use estes dados para responder sobre eles (quando vão ao ar, se já saíram, a duração). Você não assiste ao vídeo: sabe só isto.');
-    videos.forEach((v) => linhas.push(`- ${sobreVideo(v)}`));
-  }
-  return linhas.join('\n');
-}
-
-// Os vídeos citados vêm da página só como ids; os dados saem da lista da conta, não do que a página manda.
-const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-function sobreVideo(v) {
-  const partes = [`"${String(v.titulo || v.nome || 'sem nome').slice(0, 120)}"`];
-  if (v.titulo && v.nome) partes.push(`arquivo ${String(v.nome).slice(0, 120)}`);
-  if (v.duracao > 0) partes.push(`${Math.round(v.duracao)} s`);
-  if (v.criado > 0) partes.push(`enviado em ${quando(v.criado)}`);
-  if (v.publicado > 0) partes.push(`publicado em ${quando(v.publicado)}`);
-  else if (v.agendado > 0) partes.push(`agendado para ${quando(v.agendado)}`);
-  else partes.push('ainda sem data para publicar');
-  return partes.join(', ');
-}
-const videosCitados = (ids, lista) => (Array.isArray(ids) && Array.isArray(lista) ? lista.filter((v) => v && ids.slice(0, 3).includes(v.id)) : []);
 
 // Imagens que o usuário manda: data URL em base64 (a página reduz antes). As mais recentes entram primeiro no limite.
 const IMAGEM = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -79,77 +45,46 @@ function conversa(lista) {
   return msgs.length && msgs[msgs.length - 1].role === 'user' ? msgs : null;
 }
 
-async function api(req, res, { previa = false, videosPrevia = [] } = {}) {
-  const json = (st, o) => { if (res.headersSent) return res.end(); res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-  if (req.method !== 'POST') return json(405, { erro: 'Use POST' });
-  const chave = (process.env.GEMINI_API_KEY || '').trim();
-  if (!chave) return json(503, { erro: 'A IA ainda não está configurada (falta a GEMINI_API_KEY).' });
 
-  // Só quem está logado conversa (a prévia local não tem login e usa uma marca de exemplo).
-  let dados = {}, nome = '', cookie;
-  if (previa) {
-    dados = { marca: { nome: 'Zemly', tom: ['próximo', 'divertido'] } };
-    nome = 'Felipe';
-  } else {
-    const cu = await currentUser(req);
-    if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
-    cookie = cu.cookie;
-    const ob = await lerOnboarding(cu);
-    dados = (ob.ok && ob.linha && ob.linha.dados) || {};
-    const m = cu.user.user_metadata || {};
-    nome = String((dados.perfil && dados.perfil.nome) || m.full_name || m.name || '').split(' ')[0];
-  }
-
-  const b = await readBody(req, 5e6);
-  const contents = conversa(b.mensagens);
-  if (!contents) return json(400, { erro: 'Mensagem vazia.' });
-  const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
-  const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: instrucoes({ dados, nome, agente: corta(b.agente), formato: corta(b.formato), videos: videosCitados(b.videos, previa ? videosPrevia : dados.videos) }) }] },
-    contents,
-    generationConfig: { maxOutputTokens: 4096 },
-  });
-
-  // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
-  const ctl = new AbortController();
-  res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
-
-  // O Gemini às vezes leva um minuto para começar a responder: quem demora perde a vez e o próximo modelo tenta.
-  let r, ultimoErro = '';
+// Pede ao Gemini, com as tentativas de tentativas(). Devolve a resposta aberta (para ler aos pedaços) ou { erro }.
+async function pedeGemini(chave, corpo, sinal) {
+  let ultimoErro = '';
   for (const [modelo, espera, pausa] of tentativas()) {
-    if (pausa && r === null) { await new Promise((ok) => setTimeout(ok, pausa)); if (ctl.signal.aborted) return res.end(); }
+    if (pausa && ultimoErro) { await new Promise((ok) => setTimeout(ok, pausa)); if (sinal.aborted) return { parou: true }; }
     const vez = new AbortController(), relogio = setTimeout(() => vez.abort(), espera);
+    let r;
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:streamGenerateContent?alt=sse`, {
-        method: 'POST', signal: AbortSignal.any([ctl.signal, vez.signal]),
+        method: 'POST', signal: AbortSignal.any([sinal, vez.signal]),
         headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
         body: corpo,
       });
     } catch (e) {
-      if (ctl.signal.aborted) return res.end();
-      ultimoErro = vez.signal.aborted ? `${modelo}: sem resposta em ${espera / 1000} s` : String(e && e.message || e); r = null; continue;
+      if (sinal.aborted) return { parou: true };
+      ultimoErro = vez.signal.aborted ? `${modelo}: sem resposta em ${espera / 1000} s` : String(e && e.message || e); continue;
     } finally { clearTimeout(relogio); }
-    if (r.ok) break;
+    if (r.ok) return { r };
     ultimoErro = `${modelo}: ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`;
     if (![404, 429, 500, 503].includes(r.status)) break;
-    r = null;
   }
-  if (!r || !r.ok) {
-    console.error('[chat] Gemini falhou:', ultimoErro);
-    const lotado = /\b(429|503)\b|sem resposta/.test(ultimoErro);
-    return json(502, { erro: lotado ? 'O Perseu está com muitos pedidos agora. Tente de novo em alguns segundos.' : 'Não consegui responder agora. Tente de novo.' });
-  }
+  console.error('[chat] Gemini falhou:', ultimoErro);
+  return { erro: ultimoErro };
+}
 
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...(cookie ? { 'set-cookie': cookie } : {}) });
-  // Lê o SSE do Gemini ("data: {...}" por evento) e repassa só o texto (sem as partes de raciocínio).
-  const dec = new TextDecoder();
+// Lê o SSE do Gemini ("data: {...}" por evento): o texto vai para a página na hora; as partes do modelo
+// (com as assinaturas de raciocínio) e os pedidos de ferramenta voltam para a próxima rodada.
+async function le(r, res, sinal) {
+  const dec = new TextDecoder(), partes = [], chamadas = [];
   let resto = '', escreveu = false, bloqueado = '';
   const evento = (linha) => {
     if (!linha.startsWith('data:')) return;
     let j; try { j = JSON.parse(linha.slice(5)); } catch { return; }
     const c = j.candidates && j.candidates[0];
     for (const p of (c && c.content && c.content.parts) || []) {
-      if (p.text && !p.thought) { res.write(p.text); escreveu = true; }
+      if (p.thought) { if (p.thoughtSignature) partes.push(p); continue; }
+      partes.push(p);
+      if (p.text) { res.write(p.text.replace(/\u001e/g, '')); escreveu = true; }
+      if (p.functionCall) chamadas.push(p.functionCall);
     }
     if (c && /SAFETY|PROHIBITED|BLOCKLIST/.test(c.finishReason || '')) bloqueado = c.finishReason;
     if (j.promptFeedback && j.promptFeedback.blockReason) bloqueado = j.promptFeedback.blockReason;
@@ -162,9 +97,92 @@ async function api(req, res, { previa = false, videosPrevia = [] } = {}) {
     }
     evento(resto.trim());
   } catch (e) {
-    if (!ctl.signal.aborted) console.error('[chat] resposta cortada:', e && e.message);
+    if (!sinal.aborted) console.error('[chat] resposta cortada:', e && e.message);
   }
-  if (!escreveu) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
+  return { partes, chamadas, escreveu, bloqueado };
+}
+
+const RODADAS = 4; // pedidos de ferramenta seguidos numa resposta, no máximo
+
+async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = null } = {}) {
+  const json = (st, o) => { if (res.headersSent) return res.end(); res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  if (req.method !== 'POST') return json(405, { erro: 'Use POST' });
+  const chave = (process.env.GEMINI_API_KEY || '').trim();
+  if (!chave) return json(503, { erro: 'A IA ainda não está configurada (falta a GEMINI_API_KEY).' });
+
+  // Só quem está logado conversa (a prévia local não tem login e usa uma marca de exemplo).
+  let dados = {}, nome = '', cu = null, passo = 1;
+  if (previa) {
+    dados = { marca: { nome: 'Zemly', tom: ['próximo', 'divertido'] }, videos: videosPrevia };
+    nome = 'Felipe';
+  } else {
+    cu = await currentUser(req);
+    if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
+    const ob = await lerOnboarding(cu);
+    dados = (ob.ok && ob.linha && ob.linha.dados) || {};
+    passo = (ob.ok && ob.linha && ob.linha.passo) || 1;
+    const m = cu.user.user_metadata || {};
+    nome = String((dados.perfil && dados.perfil.nome) || m.full_name || m.name || '').split(' ')[0];
+  }
+
+  const b = await readBody(req, 5e6);
+  const contents = conversa(b.mensagens);
+  if (!contents) return json(400, { erro: 'Mensagem vazia.' });
+  const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
+  const agente = corta(b.agente);
+  const citados = Array.isArray(b.videos) ? b.videos.slice(0, 3).map(String) : [];
+  // Só o Perseu mexe na agenda; os agentes da equipe só conversam.
+  const comFerramentas = !agente && (previa ? typeof gravaPrevia === 'function' : !!cu);
+  const sistema = { parts: [{ text: instrucoes({ dados, nome, agente, formato: corta(b.formato), citados }) }] };
+  const corpo = () => JSON.stringify({
+    systemInstruction: sistema, contents,
+    ...(comFerramentas ? { tools: ACOES.declaracoes } : {}),
+    // Raciocínio curto: conversa e agenda pedem resposta rápida, não um plano longo.
+    generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: 'low' } },
+  });
+
+  // A lista de vídeos é relida logo antes de gravar, para não desfazer o que mudou enquanto a IA pensava.
+  const conta = previa
+    ? { le: async () => videosPrevia.slice(), grava: async (l) => { videosPrevia = l; gravaPrevia(l); return true; } }
+    : {
+      le: async () => { const ob = await lerOnboarding(cu); dados = (ob.ok && ob.linha && ob.linha.dados) || dados; return Array.isArray(dados.videos) ? dados.videos : []; },
+      grava: async (l) => {
+        const r = await salvarOnboarding(cu, { passo, dados: { ...dados, videos: l } });
+        if (!r.ok) console.error('[chat] não consegui gravar a agenda:', r.status);
+        return r.ok;
+      },
+    };
+
+  // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
+  const ctl = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
+
+  // O Gemini às vezes leva um minuto para começar a responder: quem demora perde a vez e o próximo modelo tenta.
+  const primeira = await pedeGemini(chave, corpo(), ctl.signal);
+  if (primeira.parou) return res.end();
+  if (primeira.erro) {
+    const lotado = /\b(429|503)\b|sem resposta/.test(primeira.erro);
+    return json(502, { erro: lotado ? 'O Perseu está com muitos pedidos agora. Tente de novo em alguns segundos.' : 'Não consegui responder agora. Tente de novo.' });
+  }
+
+  // Quem pode mexer na agenda recebe o aviso de conta gravada: a próxima página relê a conta.
+  const cookies = [cu && cu.cookie, comFerramentas && !previa && cookieGravou(req)].filter(Boolean);
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...(cookies.length ? { 'set-cookie': cookies } : {}) });
+
+  let r = primeira.r, escreveu = false, bloqueado = '';
+  for (let rodada = 0; r; rodada++) {
+    const lido = await le(r, res, ctl.signal);
+    escreveu = escreveu || lido.escreveu; bloqueado = lido.bloqueado || bloqueado; r = null;
+    if (ctl.signal.aborted || !lido.chamadas.length || rodada >= RODADAS) break;
+    const feitas = await ACOES.executa(lido.chamadas, conta);
+    feitas.forEach((f) => { if (f.evento) res.write(`\u001e${JSON.stringify(f.evento)}\u001e`); });
+    contents.push({ role: 'model', parts: lido.partes });
+    contents.push({ role: 'user', parts: lido.chamadas.map((c, i) => ({ functionResponse: { name: c.name, ...(c.id ? { id: c.id } : {}), response: feitas[i].resposta } })) });
+    const prox = await pedeGemini(chave, corpo(), ctl.signal);
+    if (prox.r) r = prox.r;
+    else if (!prox.parou && feitas.some((f) => f.evento)) { res.write('Pronto, já está no calendário.'); escreveu = true; }
+  }
+  if (!escreveu && !ctl.signal.aborted) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
   res.end();
 }
 
