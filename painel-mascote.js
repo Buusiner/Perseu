@@ -34,8 +34,8 @@ const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 7
   + `<g clip-path="url(#rc-perseu)"><g class="olhos" filter="url(#m-relevo)">${OLHOS.map(([, , , x, y, r]) => `<circle class="pupila" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g></g>`
   + '<path class="boca" d="M51.6 57.4h3.8c0 1.7-.9 2.9-1.9 2.9s-1.9-1.2-1.9-2.9Z"/>'
   + '</g></svg>';
-// Avatar redondo como o dos agentes (.ag-av ou .pl-av), na cor do Perseu
-const avatar = (cls = 'ag-av') => `<span class="${cls}" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg()}</span>`;
+// Avatar no lugar do dos agentes (.ag-av ou .pl-av), na cor do Perseu e sem o círculo de fundo: o mascote aparece solto
+const avatar = (cls = 'ag-av') => `<span class="${cls} m-av" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg()}</span>`;
 // Corpo e pupila nos degradês acima; boca num azul mais fundo (a cor vem do style, pelo mesmo motivo).
 // Respira (o corpo estica e encolhe a partir da base), pisca de vez em quando e, com o mouse em cima, pula e abre a boca.
 // Na barra lateral os agentes olham para a direita, para o texto: o Perseu também, com a pupila no canto direito do olho.
@@ -43,6 +43,7 @@ const css = `.mascote .corpo{fill:url(#m-pele)}.mascote .pupila{fill:url(#m-pupi
 .mascote :is(.m-corpo,.m-olhos,.boca){transform-box:fill-box}
 .mascote .m-corpo{transform-origin:50% 100%;animation:mascote-respira 3.8s ease-in-out infinite}
 .mascote .m-olhos{transform-origin:50% 50%;animation:mascote-pisca 5.2s infinite}
+.pl-av.m-av,.ln .pl-av.m-av{background:none;box-shadow:none;overflow:visible}.pl-av.m-av .bicho,.ln .pl-av.m-av .bicho{width:100%;height:100%}
 .mascote .boca{transform-origin:50% 0;transition:transform .2s ease}
 :hover>.mascote .m-corpo,:hover>.ag-av>.mascote .m-corpo,:hover>.pl-av>.mascote .m-corpo{animation:mascote-pula .6s cubic-bezier(.3,1.6,.5,1)}
 :hover>.mascote .boca,:hover>.ag-av>.mascote .boca,:hover>.pl-av>.mascote .boca{transform:scale(1.25,1.6)}
