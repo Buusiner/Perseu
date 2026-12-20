@@ -1316,7 +1316,7 @@ ${centro === 'subir' ? `
 
   const FORMATOS = [['posts', 'Carrossel'], ['estudio', 'Slideshow'], ['magia', 'Vídeo UGC'], '-', ['pedido', 'Legenda'], ['conversas', 'Responder comentários']];
   // Novo chat: saudação, caixa de pedido e o que espera por você (painel-novo.js)
-  const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` })), ativo: (dados || {}).agenteAtivo, formatos: FORMATOS, nome, email, base }) : null;
+  const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` })), formatos: FORMATOS, nome, email, base }) : null;
   const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base, tiktok }) : null;
   // Métricas (painel-metricas.js)
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;

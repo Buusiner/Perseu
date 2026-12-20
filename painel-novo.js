@@ -1,4 +1,4 @@
-// Novo chat: saudação, caixa de pedido ao agente, lista do que precisa de atenção e o resumo do dia.
+// Novo chat: saudação, caixa de pedido ao Perseu (ou a um agente escolhido no menu), lista do que precisa de atenção e o resumo do dia.
 // Tudo o que aparece vem da conta: tarefas do cartão da lateral, vídeos guardados neste navegador e conversas.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -13,10 +13,10 @@ const IC = {
   aviao: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 15 21l-4.4-7.6L3 9z"/><path d="M6.5 17.5 3 21M9 20l-1.5 1.5M4 15l-1.5 1.5"/></svg>',
 };
 const ABAS = [['tudo', 'Tudo'], ['voce', 'Precisa de você'], ['rodando', 'Em andamento'], ['chat', 'Conversas']];
+// O chat principal é com o Perseu; os agentes da pessoa entram pelo menu da caixa.
+const PERSEU = { id: '', nome: 'Perseu', av: '<span class="pl-av"><img class="bicho" src="/landing/perseu-marca.png" alt=""></span>' };
 
-function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
-  const agentes = ags.length ? ags : [{ id: '', nome: 'Lia', av: '' }];
-  const ag0 = agentes.find((a) => a.id === ativo) || agentes[0];
+function paginaNovo({ icl, ags, formatos, nome, email, base }) {
   // O primeiro modo é a postagem automática dos seus vídeos. "Vídeo UGC" fica fora: ainda não criamos vídeos com IA.
   const FMT = [{ nome: 'Postagem automática', ic: IC.aviao }].concat(formatos.filter((f) => f !== '-' && f[1] !== 'Vídeo UGC').map(([ic, n]) => ({ nome: n, ic: icl(ic) })));
   const fmt0 = FMT[0];
@@ -30,10 +30,10 @@ function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
         <h1 class="ln-tit" id="ln-tit"><span id="ln-oi">Olá${pnome ? esc(', ' + pnome) : ''}.</span><span class="ln-chega" id="ln-prox"></span></h1>
         <div class="ln-bloco" id="ln-bloco">
           <form class="ln-caixa" id="ln-form" autocomplete="off">
-            <label class="sr" for="ln-txt">Pedido para o agente</label>
+            <label class="sr" for="ln-txt">Seu pedido</label>
             <textarea id="ln-txt" rows="2" maxlength="4000"></textarea>
             <div class="ln-barra">
-              <button class="ln-bt" type="button" data-menu="ag" title="Escolher o agente" aria-label="Escolher o agente" aria-haspopup="menu" aria-expanded="false"><img src="/landing/perseu-marca.png" alt=""></button>
+              <button class="ln-bt" type="button" id="ln-quem" data-menu="ag" title="Quem responde" aria-label="Quem responde: Perseu" aria-haspopup="menu" aria-expanded="false"><img src="/landing/perseu-marca.png" alt=""></button>
               <span class="ln-fmt" id="ln-fmt"></span>
               <button class="ln-bt ln-mic" type="button" id="ln-mic" title="Falar o pedido" aria-label="Falar o pedido" aria-pressed="false" hidden>${IC.mic}</button>
               <button class="ln-bt" type="button" data-menu="fmt" title="Vídeos e formatos" aria-label="Vídeos e formatos" aria-haspopup="menu" aria-expanded="false">${IC.ferramentas}</button>
@@ -41,8 +41,9 @@ function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
             </div>
           </form>
           <div class="ln-pop" id="ln-pop-ag" role="menu" hidden>
-            <p>Agente</p>
-            ${agentes.map((a) => `<button type="button" role="menuitemradio" data-ag="${esc(a.id)}" aria-checked="${a === ag0}">${a.av}<span>${esc(a.nome)}</span><i>${IC.check}</i></button>`).join('')}
+            <p>Quem responde</p>
+            <button type="button" role="menuitemradio" data-ag="" aria-checked="true">${PERSEU.av}<span>Perseu</span><i>${IC.check}</i></button>
+            ${ags.length ? `<hr><p>Seus agentes</p>${ags.map((a) => `<button type="button" role="menuitemradio" data-ag="${esc(a.id)}" aria-checked="false">${a.av}<span>${esc(a.nome)}</span><i>${IC.check}</i></button>`).join('')}` : ''}
             <hr><a role="menuitem" href="${base}/agentes?criar=1" target="_top">${IC.mais}<span>Novo agente</span></a>
           </div>
           <div class="ln-pop" id="ln-pop-fmt" role="menu" hidden>
@@ -164,32 +165,34 @@ function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
   var raiz=document.getElementById('boas-vindas');if(!raiz)return;
   var $=function(s){return raiz.querySelector(s)},$$=function(s){return Array.prototype.slice.call(raiz.querySelectorAll(s))};
   var DONO=${J(String(email || ''))},BASE=${J(base)},PNOME=${J(pnome)},KN='perseu:nome:'+${J(String(email || ''))},IC=${J({ check: IC.check, arquivo: IC.arquivo })};
-  var CH='perseu:pedidos:'+DONO,KA='perseu:ln-agente:'+DONO,KC='perseu:chats:'+DONO,KF='perseu:ln-feitas:'+DONO;
-  var AGS=${J(agentes.map((a) => ({ id: a.id, nome: a.nome, av: a.av })))};
-  var FMT0=${J(fmt0.nome)},fmt=FMT0,ag=${J(ag0.id)},ta=$('#ln-txt'),calma=matchMedia('(prefers-reduced-motion: reduce)');
+  var CH='perseu:pedidos:'+DONO,KC='perseu:chats:'+DONO,KF='perseu:ln-feitas:'+DONO;
+  var PERSEU=${J(PERSEU)},AGS=[PERSEU].concat(${J(ags.map((a) => ({ id: a.id, nome: a.nome, av: a.av })))});
+  var FMT0=${J(fmt0.nome)},fmt=FMT0,ag='',ta=$('#ln-txt'),calma=matchMedia('(prefers-reduced-motion: reduce)');
   function le(k){try{var l=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
   function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 
   // ---------- Caixa de pedido ----------
-  function agAtual(){return AGS.filter(function(a){return a.id===ag})[0]||AGS[0];}
-  function poeAg(id){ag=id;ta.placeholder='Peça qualquer coisa para '+agAtual().nome;
+  // Toda visita começa no Perseu; um agente escolhido no menu vale só para os pedidos desta visita.
+  function agAtual(){return AGS.filter(function(a){return a.id===ag})[0]||PERSEU;}
+  function poeAg(id){ag=id;var a=agAtual(),bt=$('#ln-quem');ta.placeholder=a.id?'Peça qualquer coisa para '+a.nome:'Peça qualquer coisa ao Perseu';
+    bt.innerHTML=a.id?a.av:'<img src="/landing/perseu-marca.png" alt="">';bt.setAttribute('aria-label','Quem responde: '+a.nome);
     $$('[data-ag]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.ag===id)});}
   function poeFmt(n){fmt=n;$('#ln-fmt').textContent=n===FMT0?'':n;
     $$('[data-fmt]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.fmt===n)});}
-  var lembrado=null;try{lembrado=localStorage.getItem(KA)}catch(e){}
-  poeAg(AGS.some(function(a){return a.id===lembrado})?lembrado:ag);
+  poeAg('');
   function ajusta(){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
   ta.addEventListener('input',ajusta);
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia();}});
   $('#ln-form').addEventListener('submit',function(e){e.preventDefault();envia();});
   var tOk;function avisa(t){var ok=$('#ln-ok');ok.textContent=t;ok.classList.add('on');clearTimeout(tOk);tOk=setTimeout(function(){ok.classList.remove('on')},4200);}
-  // Enviar abre a página do chat: a conversa nasce aqui (guardada neste navegador) e o chat pede a resposta ao Perseu.
+  // Enviar abre a página do chat: a conversa nasce aqui (guardada neste navegador) e o chat pede a resposta.
+  // Conversa com ag vazio é com o Perseu: a página do chat e a lateral mostram a marca dele.
   // O pedido também entra na lista de pedidos (a mesma do pipeline).
   var indo=false;
   function envia(){var t=ta.value.trim();if(!t)return ta.focus();if(indo)return;
     var a=agAtual(),em=Date.now(),id=em.toString(36)+Math.random().toString(36).slice(2,7),tt=t.replace(/\\s+/g,' ');
     grava(CH,le(CH).concat({t:t,f:fmt,ag:a.nome,em:em}).slice(-50));
-    if(!grava(KC,le(KC).concat({id:id,titulo:tt.length>60?tt.slice(0,57).replace(/\\s+\\S*$/,'')+'…':tt,ag:a.nome,f:fmt,msgs:[{p:'u',t:t}],em:em}).filter(function(c,i,l){return String(c.id).indexOf('ag-')===0||i>=l.length-40})))
+    if(!grava(KC,le(KC).concat({id:id,titulo:tt.length>60?tt.slice(0,57).replace(/\\s+\\S*$/,'')+'…':tt,ag:a.id?a.nome:'',f:fmt,msgs:[{p:'u',t:t}],em:em}).filter(function(c,i,l){return String(c.id).indexOf('ag-')===0||i>=l.length-40})))
       return avisa('Não consegui abrir a conversa: o navegador está sem espaço.');
     indo=true;location.href=BASE+'/chat?c='+encodeURIComponent(id);}
   // Quem abre um chat novo quer escrever: o cursor já fica na caixa (no celular não, para o teclado não subir sozinho)
@@ -205,7 +208,7 @@ function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
     (pop.querySelector('[aria-checked=true]')||pop.querySelector('a,button')).focus();}
   $$('[data-menu]').forEach(function(b){b.onclick=function(e){e.stopPropagation();if(aberto&&aberto.bt===b)fecha();else abre(b);};});
   $$('[data-fmt]').forEach(function(b){b.onclick=function(){poeFmt(b.dataset.fmt);fecha();ta.focus();}});
-  $$('[data-ag]').forEach(function(b){b.onclick=function(){poeAg(b.dataset.ag);try{localStorage.setItem(KA,b.dataset.ag)}catch(e){}pinta();fecha();ta.focus();}});
+  $$('[data-ag]').forEach(function(b){b.onclick=function(){poeAg(b.dataset.ag);fecha();ta.focus();}});
   document.addEventListener('click',function(e){if(aberto&&!aberto.pop.contains(e.target))fecha();});
   raiz.addEventListener('keydown',function(e){if(!aberto)return;var it=Array.prototype.slice.call(aberto.pop.querySelectorAll('a,button'));
     if(e.key==='Escape'){var b=aberto.bt;fecha();b.focus();}
@@ -231,9 +234,9 @@ function paginaNovo({ icl, ags, ativo, formatos, nome, email, base }) {
   function capa(v){return v.capa?(capas[v.id]||(capas[v.id]=URL.createObjectURL(v.capa))):'';}
   // As tarefas do cartão "Primeiros passos" que ainda faltam
   function tarefas(){return Array.prototype.map.call(document.querySelectorAll('#lado-passos li:not(.feito)'),function(li){var a=li.querySelector('a');
-    return {id:li.dataset.passo,t:a.textContent.trim(),sub:a.title,href:a.getAttribute('href'),g:'voce',av:agAtual().av};});}
-  function video(v,atraso){return {id:v.id,t:nomeVideo(v),sub:atraso?'Era para '+quando(v.agendado)+' e não foi publicado.':'Agendado para '+quando(v.agendado)+'.',href:BASE+'/calendario',g:atraso?'voce':'rodando',av:agAtual().av,video:v};}
-  function conversa(c,feitas){var m=c.msgs[c.msgs.length-1],a=AGS.filter(function(x){return x.nome===c.ag})[0]||AGS[0];
+    return {id:li.dataset.passo,t:a.textContent.trim(),sub:a.title,href:a.getAttribute('href'),g:'voce',av:PERSEU.av};});}
+  function video(v,atraso){return {id:v.id,t:nomeVideo(v),sub:atraso?'Era para '+quando(v.agendado)+' e não foi publicado.':'Agendado para '+quando(v.agendado)+'.',href:BASE+'/calendario',g:atraso?'voce':'rodando',av:PERSEU.av,video:v};}
+  function conversa(c,feitas){var m=c.msgs[c.msgs.length-1],a=c.ag&&AGS.filter(function(x){return x.id&&x.nome===c.ag})[0]||PERSEU;
     return {id:c.id,t:c.titulo||'Conversa',sub:String(m.t||'').replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').slice(0,160),href:BASE+'/chat?c='+encodeURIComponent(c.id),g:'chat',av:a.av,feita:feitas.indexOf(c.id)>-1};}
 
   function dados(){var agora=Date.now(),feitas=le(KF),marcados=vids.filter(function(v){return v.agendado&&!v.publicado}).sort(function(a,b){return a.agendado-b.agendado});
