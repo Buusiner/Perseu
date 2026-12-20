@@ -6,26 +6,36 @@ const CORPO = 'M20 36C19.3 31 21.8 28.2 25 28.3C27.3 28.4 29.4 30.4 31.6 34.4L32
 // bastante do centro para continuar de lado mesmo no ícone de 30px; centrada, o olho vira um anel.
 const OLHOS = [[44.5, 51.2, 7.6, 42.2, 52.8, 4.9], [60.5, 47.8, 7.9, 58.2, 49.4, 5.1]];
 const brancos = OLHOS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
-// Acabamento liso, como a figura: um azul que clareia para baixo, uma luz suave no pé, olhos e pupilas com um leve
-// volume (claro em cima, mais fundo embaixo) e uma sombra macia sob os olhos. As cores ficam aqui, nos atributos do SVG,
-// porque o tema escuro reescreve as cores do CSS.
+// Acabamento em camadas, como a figura de pelúcia, sem textura: um azul vivo que clareia para baixo, uma luz grande no
+// canto de baixo à esquerda, uma sombra leve no alto à direita e uma borda interna (escura embaixo, clara em cima) que dá
+// volume à forma. Olhos com o branco macio e a pupila em relevo, com sombra sobre o branco.
+// As cores ficam aqui, nos atributos do SVG, porque o tema escuro reescreve as cores do CSS.
 const TINTAS = '<defs>'
-  + '<linearGradient id="m-pele" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#2b7be0"/><stop offset=".55" stop-color="#3489e6"/><stop offset="1" stop-color="#4f9eef"/></linearGradient>'
-  + '<radialGradient id="m-luz" cx=".28" cy=".8" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-  + '<radialGradient id="m-branco" cx=".4" cy=".32" r=".75"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#dfe8f6"/></radialGradient>'
-  + '<radialGradient id="m-pupila" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3487e6"/><stop offset="1" stop-color="#1c66cf"/></radialGradient>'
-  + '<filter id="m-sombra" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx=".3" dy=".9" stdDeviation=".9" flood-color="#0d3f8f" flood-opacity=".35"/></filter>'
+  + '<linearGradient id="m-pele" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#1b76e8"/><stop offset=".5" stop-color="#2789f0"/><stop offset="1" stop-color="#3d9ef4"/></linearGradient>'
+  + '<radialGradient id="m-luz" cx=".22" cy=".86" r=".62"><stop offset="0" stop-color="#86c8fb" stop-opacity=".75"/><stop offset=".55" stop-color="#6db7f8" stop-opacity=".3"/><stop offset="1" stop-color="#6db7f8" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="m-topo" cx=".86" cy=".12" r=".6"><stop offset="0" stop-color="#0c4cc0" stop-opacity=".4"/><stop offset="1" stop-color="#0c4cc0" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="m-branco" cx=".42" cy=".34" r=".72"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#e2eaf6"/></radialGradient>'
+  + '<radialGradient id="m-pupila" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#3092f4"/><stop offset=".7" stop-color="#1f7ce8"/><stop offset="1" stop-color="#176ad6"/></radialGradient>'
+  + '<filter id="m-volume" x="-5%" y="-5%" width="110%" height="110%">'
+  + '<feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="borrado"/>'
+  + '<feOffset in="borrado" dx="-1.6" dy="-2.2" result="acima"/><feComposite in="SourceAlpha" in2="acima" operator="out" result="baixo"/>'
+  + '<feFlood flood-color="#0a43a8" flood-opacity=".5"/><feComposite in2="baixo" operator="in" result="sombra"/>'
+  + '<feOffset in="borrado" dx="1.4" dy="1.8" result="abaixo"/><feComposite in="SourceAlpha" in2="abaixo" operator="out" result="cima"/>'
+  + '<feFlood flood-color="#9fd3ff" flood-opacity=".45"/><feComposite in2="cima" operator="in" result="brilho"/>'
+  + '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sombra"/><feMergeNode in="brilho"/></feMerge></filter>'
+  + '<filter id="m-sombra" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx=".2" dy="1" stdDeviation="1" flood-color="#0a3f99" flood-opacity=".4"/></filter>'
+  + '<filter id="m-relevo" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-.2" dy=".6" stdDeviation=".6" flood-color="#0a3f99" flood-opacity=".35"/></filter>'
   + '</defs>';
 const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 72" data-alcance=".55" aria-hidden="true">${TINTAS}`
   + '<g class="m-corpo">'
-  + `<path class="corpo" d="${CORPO}"/><path d="${CORPO}" fill="url(#m-luz)"/>`
+  + `<g filter="url(#m-volume)"><path class="corpo" d="${CORPO}"/><path d="${CORPO}" fill="url(#m-luz)"/><path d="${CORPO}" fill="url(#m-topo)"/></g>`
   + `<g class="m-olhos"><g fill="url(#m-branco)" filter="url(#m-sombra)">${brancos}</g>`
   + `<clipPath id="rc-perseu">${brancos}</clipPath>`
-  + `<g clip-path="url(#rc-perseu)"><g class="olhos">${OLHOS.map(([, , , x, y, r]) => `<circle class="pupila" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g></g>`
+  + `<g clip-path="url(#rc-perseu)"><g class="olhos" filter="url(#m-relevo)">${OLHOS.map(([, , , x, y, r]) => `<circle class="pupila" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g></g>`
   + '<path class="boca" d="M51.6 57.4h3.8c0 1.7-.9 2.9-1.9 2.9s-1.9-1.2-1.9-2.9Z"/>'
   + '</g></svg>';
 // Avatar redondo como o dos agentes (.ag-av ou .pl-av), na cor do Perseu
-const avatar = (cls = 'ag-av') => `<span class="${cls}" style="--cor:#2b7be0;--olho:#fff;--contorno:none;--boca:#123f8c">${svg()}</span>`;
+const avatar = (cls = 'ag-av') => `<span class="${cls}" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg()}</span>`;
 // Corpo e pupila nos degradês acima; boca num azul mais fundo (a cor vem do style, pelo mesmo motivo).
 // Respira (o corpo estica e encolhe a partir da base), pisca de vez em quando e, com o mouse em cima, pula e abre a boca.
 // Na barra lateral os agentes olham para cima e para a direita; o Perseu continua com o olhar dele (a pupila já está de lado).
