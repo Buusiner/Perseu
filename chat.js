@@ -26,15 +26,35 @@ function instrucoes({ dados, nome, agente, formato }) {
   return linhas.join('\n');
 }
 
-// Mensagens vindas da página: [{ p: 'u' | 'm', t: 'texto' }]. Limpa, corta e garante que começa e termina no usuário.
+// Imagens que o usuário manda: data URL em base64 (a página reduz antes). As mais recentes entram primeiro no limite.
+const IMAGEM = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
+const MAX_IMGS = 4, MAX_IMGS_TOTAL = 3.5e6;
+const imagensDe = (m) => (m.p === 'u' && Array.isArray(m.imgs) ? m.imgs.slice(0, MAX_IMGS).map((u) => IMAGEM.exec(String(u))).filter(Boolean) : []);
+const tamanho = (m) => m.parts.reduce((s, p) => s + (p.text ? p.text.length : 0), 0);
+
+// Mensagens vindas da página: [{ p: 'u' | 'm', t: 'texto', imgs?: ['data:image/...'] }].
+// Limpa, corta e garante que começa e termina no usuário.
 function conversa(lista) {
+  let orcamento = MAX_IMGS_TOTAL;
   let msgs = (Array.isArray(lista) ? lista : [])
-    .filter((m) => m && (m.p === 'u' || m.p === 'm') && typeof m.t === 'string' && m.t.trim())
+    .filter((m) => m && (m.p === 'u' || m.p === 'm') && typeof m.t === 'string' && (m.t.trim() || imagensDe(m).length))
     .slice(-MAX_MSGS)
-    .map((m) => ({ role: m.p === 'u' ? 'user' : 'model', parts: [{ text: m.t.slice(0, MAX_TXT) }] }));
+    .reverse()
+    .map((m) => {
+      const parts = [];
+      for (const [, mimeType, data] of imagensDe(m)) {
+        if (data.length > orcamento) break;
+        orcamento -= data.length;
+        parts.push({ inlineData: { mimeType, data } });
+      }
+      if (m.t.trim()) parts.push({ text: m.t.slice(0, MAX_TXT) });
+      return { role: m.p === 'u' ? 'user' : 'model', parts };
+    })
+    .filter((m) => m.parts.length)
+    .reverse();
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
-  let total = msgs.reduce((s, m) => s + m.parts[0].text.length, 0);
-  while (msgs.length > 1 && total > MAX_TOTAL) { total -= msgs.shift().parts[0].text.length; while (msgs.length && msgs[0].role !== 'user') total -= msgs.shift().parts[0].text.length; }
+  let total = msgs.reduce((s, m) => s + tamanho(m), 0);
+  while (msgs.length > 1 && total > MAX_TOTAL) { total -= tamanho(msgs.shift()); while (msgs.length && msgs[0].role !== 'user') total -= tamanho(msgs.shift()); }
   return msgs.length && msgs[msgs.length - 1].role === 'user' ? msgs : null;
 }
 
@@ -59,7 +79,7 @@ async function api(req, res, { previa = false } = {}) {
     nome = String(m.full_name || m.name || '').split(' ')[0];
   }
 
-  const b = await readBody(req);
+  const b = await readBody(req, 5e6);
   const contents = conversa(b.mensagens);
   if (!contents) return json(400, { erro: 'Mensagem vazia.' });
   const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');

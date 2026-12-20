@@ -112,12 +112,13 @@ async function lerConta(req) {
   return { cu, ob, tiktok };
 }
 
-async function readBody(req) {
+// limite: tamanho máximo do corpo, em caracteres (o chat com imagens pede mais que o padrão)
+async function readBody(req, limite = 1e5) {
   if (req.body && typeof req.body === 'object') return req.body; // já interpretado pela Vercel
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return {}; } }
   return new Promise((resolve) => {
     let d = '';
-    req.on('data', (c) => { d += c; if (d.length > 1e5) req.destroy(); });
+    req.on('data', (c) => { d += c; if (d.length > limite) { resolve({}); req.destroy(); } });
     req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { resolve({}); } });
   });
 }

@@ -237,7 +237,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
     return {id:li.dataset.passo,t:a.textContent.trim(),sub:a.title,href:a.getAttribute('href'),g:'voce',av:PERSEU.av};});}
   function video(v,atraso){return {id:v.id,t:nomeVideo(v),sub:atraso?'Era para '+quando(v.agendado)+' e não foi publicado.':'Agendado para '+quando(v.agendado)+'.',href:BASE+'/calendario',g:atraso?'voce':'rodando',av:PERSEU.av,video:v};}
   function conversa(c,feitas){var m=c.msgs[c.msgs.length-1],a=c.ag&&AGS.filter(function(x){return x.id&&x.nome===c.ag})[0]||PERSEU;
-    return {id:c.id,t:c.titulo||'Conversa',sub:String(m.t||'').replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').slice(0,160),href:BASE+'/chat?c='+encodeURIComponent(c.id),g:'chat',av:a.av,feita:feitas.indexOf(c.id)>-1};}
+    return {id:c.id,t:c.titulo||'Conversa',sub:String(m.t||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').slice(0,160),href:BASE+'/chat?c='+encodeURIComponent(c.id),g:'chat',av:a.av,feita:feitas.indexOf(c.id)>-1};}
 
   function dados(){var agora=Date.now(),feitas=le(KF),marcados=vids.filter(function(v){return v.agendado&&!v.publicado}).sort(function(a,b){return a.agendado-b.agendado});
     return {tarefas:tarefas(),atrasados:marcados.filter(function(v){return v.agendado<=agora}),proximos:marcados.filter(function(v){return v.agendado>agora}),

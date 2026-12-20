@@ -3,6 +3,7 @@
 // "ag-<id do agente>" é a conversa fixa de cada agente; as outras nascem na caixa do Novo chat. &t=<texto> já preenche a caixa.
 // Ficam guardadas neste navegador (localStorage "perseu:chats:<email>"); a IA responde por /api/chat (chat.js).
 const L = require('./painel-chat-lista');
+const IMG = require('./painel-chat-imagens');
 const { dialogo } = require('./painel-excluir');
 
 const SVG = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -23,6 +24,7 @@ const IC = {
   volta: SVG('<path d="m14.5 6-6 6 6 6"/>'),
   pessoa: SVG('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.8-6 7.5-6s6.7 2.3 7.5 6"/>'),
   refazer: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
+  fechar: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
 
 // Markdown simples (o que o Gemini costuma mandar): títulos, listas (com um nível dentro), tabelas, código,
@@ -150,7 +152,26 @@ function conversa(C, F, raiz, id) {
   // Só o que chega agora entra com movimento; o histórico já aparece pronto.
   var calmo = matchMedia('(prefers-reduced-motion:reduce)');
   function entra(w) { if (!calmo.matches) w.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); }
-  function poeEu(m) { poeHora(m); var w = el('div', 'ch-msg ch-eu'); w.appendChild(el('div', 'ch-bolha', m.t)); lista.appendChild(w); return w; }
+  // Imagens de cada mensagem já lidas (ou recém-anexadas), para não reler o banco a cada resposta
+  var vistas = new WeakMap();
+  function urlsDe(m) {
+    if (vistas.has(m)) return Promise.resolve(vistas.get(m));
+    return IM.le(m.imgs).then(function (u) { vistas.set(m, u); return u; });
+  }
+  function poeEu(m) {
+    poeHora(m); var w = el('div', 'ch-msg ch-eu');
+    if (m.imgs && m.imgs.length) {
+      var fotos = el('div', 'ch-fotos'); w.appendChild(fotos);
+      urlsDe(m).then(function (us) {
+        us.forEach(function (u) {
+          if (!u) { fotos.appendChild(el('span', 'sumiu', 'Imagem indisponível')); return; }
+          var im = el('img'); im.src = u; im.alt = 'Imagem enviada'; im.onload = function () { desce(); }; fotos.appendChild(im);
+        });
+      });
+    }
+    if (m.t) w.appendChild(el('div', 'ch-bolha', m.t));
+    lista.appendChild(w); return w;
+  }
   function poeIa(m) { poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
 
   function escreve(t) { ta.value = t; ajusta(); ta.focus(); ta.setSelectionRange(t.length, t.length); }
@@ -193,6 +214,27 @@ function conversa(C, F, raiz, id) {
     b.onclick = function () { limpaErro(); pede(); }; erro.appendChild(b); lista.appendChild(erro); entra(erro); desce(true);
   }
 
+  // A conversa como vai para a IA: as imagens das últimas mensagens que têm imagem seguem junto,
+  // das mais novas para as mais antigas, até ORCAMENTO caracteres (a Vercel recusa pedidos acima de 4,5 MB).
+  // Nas que ficam de fora vai só um aviso no texto.
+  var ORCAMENTO = 3e6;
+  function paraEnviar() {
+    var com = conv.msgs.filter(function (m) { return m.p === 'u' && m.imgs && m.imgs.length; }).slice(-3);
+    return Promise.all(com.map(urlsDe)).then(function (urls) {
+      var resta = ORCAMENTO, cabem = new Map();
+      for (var k = com.length - 1; k >= 0; k--) {
+        var us = urls[k].filter(Boolean), soma = us.reduce(function (s, u) { return s + u.length; }, 0);
+        if (us.length && soma <= resta) { resta -= soma; cabem.set(com[k], us); }
+      }
+      return conv.msgs.map(function (m) {
+        var o = { p: m.p, t: m.t };
+        if (cabem.has(m)) o.imgs = cabem.get(m);
+        else if (m.imgs && m.imgs.length) o.t = (m.t ? m.t + '\n' : '') + '[imagem enviada antes]';
+        return o;
+      });
+    });
+  }
+
   // Pede a resposta: o texto chega aos pedaços e vai sendo mostrado.
   var ctl = null;
   function ocupado(v) { raiz.classList.toggle('respondendo', v); env.setAttribute('aria-label', v ? 'Parar resposta' : 'Enviar'); env.title = v ? 'Parar' : 'Enviar'; ajusta(); }
@@ -214,9 +256,12 @@ function conversa(C, F, raiz, id) {
       }
       desce();
     }
-    fetch(C.api, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ mensagens: conv.msgs, agente: conv.ag || '', formato: conv.f || '' }),
+    var sinal = ctl.signal;
+    paraEnviar().then(function (mensagens) {
+      return fetch(C.api, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: sinal,
+        body: JSON.stringify({ mensagens: mensagens, agente: conv.ag || '', formato: conv.f || '' }),
+      });
     }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { termina(j.erro); });
       var rd = r.body.getReader(), dec = new TextDecoder();
@@ -235,12 +280,53 @@ function conversa(C, F, raiz, id) {
     });
   }
 
+  // Imagens anexadas que ainda não foram enviadas: { url } ('' enquanto a imagem é reduzida)
+  var anexos = [], caixaAnexos = $('.ch-anexos'), escolhe = el('input');
+  escolhe.type = 'file'; escolhe.accept = 'image/*'; escolhe.multiple = true; escolhe.hidden = true; form.appendChild(escolhe);
+  function pintaAnexos(aviso) {
+    caixaAnexos.replaceChildren();
+    anexos.forEach(function (a, i) {
+      var d = el('div', 'ch-anexo');
+      if (a.url) { var im = el('img'); im.src = a.url; im.alt = 'Imagem ' + (i + 1); d.appendChild(im); }
+      var x = bt('fechar', 'Remover imagem ' + (i + 1));
+      x.onclick = function () { anexos.splice(anexos.indexOf(a), 1); pintaAnexos(); ta.focus(); };
+      d.appendChild(x); caixaAnexos.appendChild(d);
+    });
+    if (aviso) caixaAnexos.appendChild(el('p', 'ch-anexo-aviso', aviso));
+    caixaAnexos.hidden = !anexos.length && !aviso; ajusta();
+  }
+  function anexa(arquivos) {
+    var fs = Array.prototype.filter.call(arquivos || [], IM.ehImagem), cabe = IM.MAX - anexos.length;
+    if (!fs.length) return;
+    fs.slice(0, Math.max(0, cabe)).forEach(function (f) {
+      var a = { url: '' }; anexos.push(a);
+      IM.reduz(f).then(function (u) { a.url = u; pintaAnexos(); }, function () { anexos.splice(anexos.indexOf(a), 1); pintaAnexos('Não consegui abrir essa imagem.'); });
+    });
+    pintaAnexos(fs.length > cabe ? 'Até ' + IM.MAX + ' imagens por mensagem.' : '');
+  }
+  $('.ch-mais').onclick = function () { escolhe.click(); };
+  escolhe.onchange = function () { anexa(escolhe.files); escolhe.value = ''; };
+  ta.addEventListener('paste', function (e) {
+    var fs = e.clipboardData ? Array.prototype.filter.call(e.clipboardData.files, IM.ehImagem) : [];
+    if (fs.length) { e.preventDefault(); anexa(fs); }
+  });
+  function comArquivo(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') > -1; }
+  form.addEventListener('dragover', function (e) { if (comArquivo(e)) { e.preventDefault(); form.classList.add('solta'); } });
+  form.addEventListener('dragleave', function (e) { if (!form.contains(e.relatedTarget)) form.classList.remove('solta'); });
+  form.addEventListener('drop', function (e) { form.classList.remove('solta'); if (comArquivo(e)) { e.preventDefault(); anexa(e.dataTransfer.files); } });
+
   // Caixa de mensagem
-  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; env.disabled = !ctl && !ta.value.trim(); }
+  function prontos() { return anexos.length && anexos.every(function (a) { return a.url; }); }
+  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; env.disabled = !ctl && (!anexos.length ? !ta.value.trim() : !prontos()); }
   function manda() {
-    var t = ta.value.trim(); if (!t || ctl) return;
-    var m = { p: 'u', t: t, em: Date.now() }; conv.msgs.push(m); grava(conv); entra(poeEu(m));
-    ta.value = ''; ajusta(); pede();
+    var t = ta.value.trim(); if (ctl || (!t && !anexos.length) || (anexos.length && !prontos())) return;
+    var m = { p: 'u', t: t, em: Date.now() }, urls = anexos.map(function (a) { return a.url; });
+    ta.value = ''; anexos = []; pintaAnexos();
+    function segue() { conv.msgs.push(m); grava(conv); entra(poeEu(m)); pede(); }
+    if (!urls.length) return segue();
+    vistas.set(m, urls);
+    // Se o navegador não conseguir guardar, a imagem vai agora mesmo assim; só não fica no histórico
+    IM.guarda(urls).then(function (ids) { m.imgs = ids; segue(); }, function () { m.imgs = urls.map(function () { return ''; }); segue(); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); if (ctl) { ctl.abort(); return; } manda(); });
   ta.addEventListener('input', ajusta);
@@ -285,6 +371,7 @@ function conversa(C, F, raiz, id) {
     if (!confirm((agId ? 'Limpar a conversa com ' + ag.nome : 'Apagar esta conversa') + '? As mensagens somem deste navegador e não dá para recuperar.')) return;
     if (ctl) ctl.abort();
     try { F.salva(todas().filter(function (x) { return x.id !== conv.id; })); } catch (e) {}
+    IM.apaga(conv.msgs.reduce(function (l, m) { return l.concat(m.imgs || []); }, []));
     location.href = C.base + '/chat' + (agId ? '?c=' + encodeURIComponent(id) : '');
   };
 
@@ -387,7 +474,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
     base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
-    ic: { copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa },
+    ic: { copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa, fechar: IC.fechar },
   };
 
   const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
@@ -418,7 +505,8 @@ function paginaChat({ email, base, ags, chats, corpo }) {
       </div>
       <div class="ch-pe">
         <form class="ch-caixa" id="ch-form" autocomplete="off">
-          <a class="ch-bt" href="${base}/videos" target="_top" title="Adicionar vídeos" aria-label="Adicionar vídeos">${IC.mais}</a>
+          <div class="ch-anexos" hidden></div>
+          <button class="ch-bt ch-mais" type="button" title="Adicionar imagens" aria-label="Adicionar imagens">${IC.mais}</button>
           <label class="ch-sr" for="ch-txt">Mensagem para o Perseu</label>
           <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
           <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
@@ -428,7 +516,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
     </section>
     </div>${dialogo({ lixo: IC.lixo, email, base })}`;
 
-  const css = `${L.css}
+  const css = `${L.css}${IMG.css}
 /* Conversa com o agente: coluna central, o nome flutuando no topo (as falas somem por trás dele) e a caixa presa no pé */
 .app.chat .principal{overflow:hidden}.app.moldura.chat,.app.chat :is(.lado,.lado-topo){background:var(--bg-lista)}
 .ch{--coluna:680px;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -520,7 +608,10 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 <script>
 (function(){
 var md=${md.toString()};
+var IM=(${IMG.imagens.toString()})();
 var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
+// Imagens que nenhuma conversa guardada usa mais saem do navegador
+IM.limpa(F.todas().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));
 (${L.menuAgente.toString()})(C);
 (${trocaConversas.toString()})(C,F,${conversa.toString()});
 })();
