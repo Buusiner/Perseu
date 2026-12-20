@@ -14,7 +14,8 @@ const IC = {
 };
 const ABAS = [['tudo', 'Tudo'], ['voce', 'Precisa de você'], ['rodando', 'Em andamento'], ['chat', 'Conversas']];
 // O chat principal é com o Perseu; os agentes da pessoa entram pelo menu da caixa.
-const PERSEU = { id: '', nome: 'Perseu', av: '<span class="pl-av"><img class="bicho" src="/landing/perseu-marca.png" alt=""></span>' };
+const MASCOTE = require('./painel-mascote');
+const PERSEU = { id: '', nome: 'Perseu', av: MASCOTE.avatar('pl-av') };
 
 function paginaNovo({ icl, ags, formatos, nome, email, base }) {
   // O primeiro modo é a postagem automática dos seus vídeos. "Vídeo UGC" fica fora: ainda não criamos vídeos com IA.
@@ -33,7 +34,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
             <label class="sr" for="ln-txt">Seu pedido</label>
             <textarea id="ln-txt" rows="2" maxlength="4000"></textarea>
             <div class="ln-barra">
-              <button class="ln-bt" type="button" id="ln-quem" data-menu="ag" title="Quem responde" aria-label="Quem responde: Perseu" aria-haspopup="menu" aria-expanded="false"><img src="/landing/perseu-marca.png" alt=""></button>
+              <button class="ln-bt" type="button" id="ln-quem" data-menu="ag" title="Quem responde" aria-label="Quem responde: Perseu" aria-haspopup="menu" aria-expanded="false">${PERSEU.av}</button>
               <span class="ln-fmt" id="ln-fmt"></span>
               <button class="ln-bt ln-mic" type="button" id="ln-mic" title="Falar o pedido" aria-label="Falar o pedido" aria-pressed="false" hidden>${IC.mic}</button>
               <button class="ln-bt" type="button" data-menu="fmt" title="Vídeos e formatos" aria-label="Vídeos e formatos" aria-haspopup="menu" aria-expanded="false">${IC.ferramentas}</button>
@@ -175,7 +176,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
   // Toda visita começa no Perseu; um agente escolhido no menu vale só para os pedidos desta visita.
   function agAtual(){return AGS.filter(function(a){return a.id===ag})[0]||PERSEU;}
   function poeAg(id){ag=id;var a=agAtual(),bt=$('#ln-quem');ta.placeholder=a.id?'Peça qualquer coisa para '+a.nome:'Peça qualquer coisa ao Perseu';
-    bt.innerHTML=a.id?a.av:'<img src="/landing/perseu-marca.png" alt="">';bt.setAttribute('aria-label','Quem responde: '+a.nome);
+    bt.innerHTML=a.av;bt.setAttribute('aria-label','Quem responde: '+a.nome);
     $$('[data-ag]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.ag===id)});}
   function poeFmt(n){fmt=n;$('#ln-fmt').textContent=n===FMT0?'':n;
     $$('[data-fmt]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.fmt===n)});}

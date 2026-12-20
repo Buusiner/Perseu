@@ -126,7 +126,7 @@ function conversa(C, F, raiz, id) {
     raiz.style.setProperty('--cor-ag', fig.style.getPropertyValue('--cor')); raiz.style.setProperty('--sobre-ag', fig.style.getPropertyValue('--olho'));
   } else {
     // Conversa sem agente: é o chat principal, com o Perseu
-    var pm = el('img', 'ag-av ch-pm'); pm.src = '/landing/perseu-marca.png'; pm.alt = ''; $('#ch-tit').insertBefore(pm, $('#ch-tit').firstChild);
+    var pm = el('span'); pm.innerHTML = C.mascote; $('#ch-tit').insertBefore(pm.firstChild, $('#ch-tit').firstChild);
     quem = 'o Perseu';
   }
   ta.placeholder = 'Mensagem para ' + quem; $('label[for=ch-txt]').textContent = 'Mensagem para ' + quem;
@@ -470,6 +470,7 @@ function trocaConversas(C, F, conversa) {
 function paginaChat({ email, base, ags, chats, corpo }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const cfg = {
+    mascote: require('./painel-mascote').avatar(),
     chave: 'perseu:chats:' + String(email || ''),
     base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
@@ -531,7 +532,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-ver:hover{background:var(--bg-elev-2)}
 .ch-tit-w{position:relative;min-width:0}
 .ch-tit{display:flex;align-items:center;gap:var(--s-2);max-width:min(46vw,420px);height:38px;padding:0 13px 0 8px;border:1px solid var(--line-strong);border-radius:var(--r-chip);background:var(--bg-elev);box-shadow:0 8px 24px -10px rgba(0,0,0,.6);color:var(--text-forte);font-size:var(--t-corpo);font-weight:500;transition:background var(--dur-botao) var(--ease-botao)}
-.ch-tit .ag-av{width:24px;height:24px}.ch-tit .ch-pm{padding:3px;object-fit:contain}.ch-tit>span:first-child:not(.ag-av){padding-left:6px}
+.ch-tit .ag-av{width:24px;height:24px}.ch-tit>span:first-child:not(.ag-av){padding-left:6px}
 .ch-tit #ch-tit-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-tit .ic{width:14px;height:14px;flex:none;color:var(--text-3)}
 .ch-tit:hover,.ch-tit[aria-expanded=true]{background:var(--bg-elev-2)}

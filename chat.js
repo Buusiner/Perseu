@@ -5,6 +5,9 @@ const { currentUser, readBody, lerOnboarding } = require('./auth');
 
 // Se o modelo principal estiver lotado ou fora do ar, tenta o mais leve.
 const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])];
+// Cada tentativa: modelo e quanto esperar o começo da resposta (a última espera mais)
+// e, entre uma e outra, uma pausa que cresce (o Gemini lotado costuma voltar em poucos segundos)
+const tentativas = () => { const m = modelos(), leve = m[m.length - 1]; return [[m[0], 15e3, 0], [leve, 15e3, 800], [m[0], 20e3, 2000], [leve, 15e3, 4000]]; };
 const MAX_MSGS = 30, MAX_TXT = 8000, MAX_TOTAL = 60000;
 
 function instrucoes({ dados, nome, agente, formato }) {
@@ -93,18 +96,21 @@ async function api(req, res, { previa = false } = {}) {
   const ctl = new AbortController();
   res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
 
+  // O Gemini às vezes leva um minuto para começar a responder: quem demora perde a vez e o próximo modelo tenta.
   let r, ultimoErro = '';
-  for (const modelo of modelos()) {
+  for (const [modelo, espera, pausa] of tentativas()) {
+    if (pausa && r === null) { await new Promise((ok) => setTimeout(ok, pausa)); if (ctl.signal.aborted) return res.end(); }
+    const vez = new AbortController(), relogio = setTimeout(() => vez.abort(), espera);
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:streamGenerateContent?alt=sse`, {
-        method: 'POST', signal: ctl.signal,
+        method: 'POST', signal: AbortSignal.any([ctl.signal, vez.signal]),
         headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
         body: corpo,
       });
     } catch (e) {
       if (ctl.signal.aborted) return res.end();
-      ultimoErro = String(e && e.message || e); r = null; continue;
-    }
+      ultimoErro = vez.signal.aborted ? `${modelo}: sem resposta em ${espera / 1000} s` : String(e && e.message || e); r = null; continue;
+    } finally { clearTimeout(relogio); }
     if (r.ok) break;
     ultimoErro = `${modelo}: ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`;
     if (![404, 429, 500, 503].includes(r.status)) break;
@@ -112,7 +118,7 @@ async function api(req, res, { previa = false } = {}) {
   }
   if (!r || !r.ok) {
     console.error('[chat] Gemini falhou:', ultimoErro);
-    const lotado = /\b(429|503)\b/.test(ultimoErro);
+    const lotado = /\b(429|503)\b|sem resposta/.test(ultimoErro);
     return json(502, { erro: lotado ? 'O Perseu está com muitos pedidos agora. Tente de novo em alguns segundos.' : 'Não consegui responder agora. Tente de novo.' });
   }
 

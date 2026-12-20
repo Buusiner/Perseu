@@ -1,6 +1,7 @@
 // Barra lateral do painel. Medidas tiradas da referência (lateral de 275px):
 // itens de 30px a cada 32px, texto em 14px, rótulos em 12px, ícones de 16px e azulejos de 18px.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const MASCOTE = require('./painel-mascote');
 
 const brilho = (x, y, r) => {
   const a = +(r * 0.1).toFixed(2);
@@ -92,7 +93,7 @@ const css = `
 .rot-chat{display:flex;align-items:center;justify-content:space-between;padding-right:4px}.rot-chat a{border-radius:6px}.rot-chat a:hover{color:var(--text-forte)}
 .rot-mais{display:grid;place-items:center;width:24px;height:24px;margin:-3px 0}.rot-mais .ic{width:14px;height:14px}.rot-mais:hover{background:var(--bg-elev-2)}
 .lado-conversas{display:flex;flex-direction:column;gap:2px}
-.nav.conversa{height:50px}.conversa>.ag-av{width:34px;height:34px;margin-left:-2px;overflow:visible}.conversa .sem-agente{border-radius:50%;background:var(--bg-elev-2)}.sem-agente img{width:60%;height:60%;object-fit:contain}
+.nav.conversa{height:50px}.conversa>.ag-av{width:34px;height:34px;margin-left:-2px;overflow:visible}
 .conversa-txt{flex:1;display:flex;flex-direction:column}.conversa-txt :is(b,small){overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500;line-height:19px}
 /* Os personagens olham para a direita, de cabeça inclinada */
 .conversa .bicho{transform:rotate(-8deg)}.conversa .olhos{transform:translate(7px,-6px)}
@@ -144,7 +145,7 @@ const secaoChats = ({ base, links, agentes, comParados = false }) => `
     const linha = `<a class="nav conversa" data-agente="${esc(a.id)}" href="${base}/chat?c=ag-${esc(a.id)}" target="_top">${a.av}<span class="conversa-txt"><b>${esc(a.nome)}</b><small></small></span></a>`;
     return comParados ? `<div class="conversa-linha">${linha}<button class="conversa-mais" type="button" popovertarget="cl-menu" data-id="${esc(a.id)}" data-nome="${esc(a.nome)}" aria-haspopup="menu" aria-label="Opções de ${esc(a.nome)}">${ic('opcoes')}</button></div>` : linha;
   }).join('')}</div>
-      <template id="lado-sem-agente"><span class="ag-av sem-agente"><img src="/landing/perseu-marca.png" alt=""></span></template>
+      <template id="lado-sem-agente">${MASCOTE.avatar()}</template>
     </div>`;
 
 // Desenho, nome e o começo da última mensagem de cada conversa. Roda no navegador, porque elas
