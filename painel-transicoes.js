@@ -52,12 +52,13 @@ const script = `
 (function(){
   var raiz=document.documentElement,corpo=document.querySelector('.lado-corpo'),ROLAGEM='perseu:lado-rolagem',SUAVE='cubic-bezier(.22,1,.36,1)';
   var calmo=matchMedia('(prefers-reduced-motion:reduce)');
-  function desliza(de,para){
-    if(calmo.matches||!de||!para||de===para)return;
+  function desliza(de,para,dur){
+    if(calmo.matches||!de||!para||de===para)return false;
     var a=de.getBoundingClientRect(),b=para.getBoundingClientRect();
-    if(!a.width||!b.width)return;
+    if(!a.width||!b.width)return false;
     para.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',width:a.width+'px'},{transform:'none',width:b.width+'px'}],
-      {duration:300,easing:SUAVE,pseudoElement:'::before'});
+      {duration:dur||300,easing:SUAVE,pseudoElement:'::before'});
+    return true;
   }
 
   // Abas de dentro das páginas
@@ -73,15 +74,24 @@ const script = `
       .observe(g,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});
   });
 
-  // Menu: o destaque vai para a opção no clique, sem esperar a página chegar
-  var inicial=document.querySelector('.nav.ativo');
+  // Menu: o destaque vai para a opção no clique, sem esperar a página chegar.
+  // Quando a página nova começa a chegar, o navegador congela a atual até ela aparecer: se o destaque ainda
+  // estivesse andando, pararia no meio. Por isso, no menu, a troca de página só começa quando ele termina
+  // de deslizar (MENU ms); enquanto isso o navegador já vai buscando a página nova.
+  var inicial=document.querySelector('.nav.ativo'),MENU=200,indo=0;
   function itens(){return Array.prototype.slice.call(document.querySelectorAll('.lado a.nav'));}
   function marca(item){
     var de=document.querySelector('.nav.ativo');
-    if(de===item)return;
+    if(de===item)return false;
     if(de)de.classList.remove('ativo');
     if(item)item.classList.add('ativo');
-    desliza(de,item);
+    return desliza(de,item,MENU);
+  }
+  function busca(url){
+    if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')))return;
+    var s=document.createElement('script');s.type='speculationrules';
+    s.textContent=JSON.stringify({prefetch:[{source:'list',urls:[url],eagerness:'immediate'}]});
+    document.head.appendChild(s);
   }
   addEventListener('click',function(e){
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -90,11 +100,13 @@ const script = `
     var destino=a.pathname+a.search;
     if(destino===location.pathname+location.search)return;
     var item=itens().filter(function(i){return !i.hash&&i.getAttribute('href')!=='#'&&i.pathname+i.search===destino})[0];
-    if(item)marca(item);
-    raiz.classList.add('saindo');
+    raiz.classList.add('saindo');clearTimeout(indo);
+    if(!(item&&marca(item)&&a.closest('.lado')))return;
+    e.preventDefault();busca(a.href);
+    indo=setTimeout(function(){(a.target==='_top'?top:window).location.href=a.href;},MENU);
   });
   // Voltar no navegador pode trazer a página como ela estava no clique
-  addEventListener('pageshow',function(e){if(e.persisted){raiz.classList.remove('saindo');marca(inicial);}});
+  addEventListener('pageshow',function(e){if(e.persisted){clearTimeout(indo);raiz.classList.remove('saindo');marca(inicial);}});
 
   // A rolagem da lateral continua onde estava
   try{corpo.scrollTop=+sessionStorage.getItem(ROLAGEM)||0}catch(e){}
