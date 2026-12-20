@@ -38,7 +38,7 @@ const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 7
 const avatar = (cls = 'ag-av') => `<span class="${cls}" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg()}</span>`;
 // Corpo e pupila nos degradês acima; boca num azul mais fundo (a cor vem do style, pelo mesmo motivo).
 // Respira (o corpo estica e encolhe a partir da base), pisca de vez em quando e, com o mouse em cima, pula e abre a boca.
-// Na barra lateral os agentes olham para cima e para a direita; o Perseu continua com o olhar dele (a pupila já está de lado).
+// Na barra lateral os agentes olham para a direita, para o texto: o Perseu também, com a pupila no canto direito do olho.
 const css = `.mascote .corpo{fill:url(#m-pele)}.mascote .pupila{fill:url(#m-pupila)}.mascote .boca{fill:var(--boca)}
 .mascote :is(.m-corpo,.m-olhos,.boca){transform-box:fill-box}
 .mascote .m-corpo{transform-origin:50% 100%;animation:mascote-respira 3.8s ease-in-out infinite}
@@ -46,7 +46,7 @@ const css = `.mascote .corpo{fill:url(#m-pele)}.mascote .pupila{fill:url(#m-pupi
 .mascote .boca{transform-origin:50% 0;transition:transform .2s ease}
 :hover>.mascote .m-corpo,:hover>.ag-av>.mascote .m-corpo,:hover>.pl-av>.mascote .m-corpo{animation:mascote-pula .6s cubic-bezier(.3,1.6,.5,1)}
 :hover>.mascote .boca,:hover>.ag-av>.mascote .boca,:hover>.pl-av>.mascote .boca{transform:scale(1.25,1.6)}
-.conversa .mascote .olhos{transform:none}
+.conversa .mascote .olhos{transform:translate(4.4px,-1.4px)}
 @keyframes mascote-respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
 @keyframes mascote-pisca{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
 @keyframes mascote-pula{0%{transform:scale(1,1)}25%{transform:translateY(-6%) scale(.96,1.05)}55%{transform:translateY(0) scale(1.05,.95)}100%{transform:scale(1,1)}}
