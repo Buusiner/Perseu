@@ -1,5 +1,6 @@
 // O que o Perseu está fazendo durante a resposta (/painel/chat): a logo girando enquanto ele pensa, a frase e os
-// passos (feito, em andamento, por fazer, com erro) e, embaixo, a linha de status com o tempo correndo.
+// passos (feito, em andamento, por fazer, com erro), embaixo a linha de status com o tempo correndo e, no fim,
+// quanto tempo a resposta levou.
 // Tudo vem dos avisos de chat.js ({ tipo: 'plano' } e { tipo: 'passo' }): a página só desenha o que aconteceu.
 // passos() roda no navegador (vai para a página com toString): recebe el() de painel-chat-lista.js e o
 // matchMedia de prefers-reduced-motion.
@@ -40,14 +41,21 @@ function passos(el, calmo) {
     caixa.appendChild(ol); fora.appendChild(caixa);
     return { el: fora, ol: ol };
   }
-  var tempo = function (ms) { var s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+  var tempo = function (ms, minimo) { var s = Math.max(minimo || 0, Math.floor(ms / 1000)); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+  function logo() { var l = el('span', 'ch-logo'); l.setAttribute('aria-hidden', 'true'); return l; }
 
   return {
-    // Enquanto nada chegou: só a logo girando, e o leitor de tela ouve quem está pensando.
+    // Enquanto nada chegou: a logo dá voltas com ondas saindo dela, e o leitor de tela ouve quem está pensando.
     pensando: function (quem) {
-      var p = el('div', 'ch-pensa'); p.setAttribute('role', 'status');
-      var logo = el('span', 'ch-logo'); logo.setAttribute('aria-hidden', 'true');
-      p.append(logo, el('span', 'ch-so-leitor', quem.charAt(0).toUpperCase() + quem.slice(1) + ' está pensando'));
+      var p = el('div', 'ch-pensa'), giro = el('span', 'ch-pensa-logo');
+      p.setAttribute('role', 'status'); giro.appendChild(logo());
+      p.append(giro, el('span', 'ch-so-leitor', quem.charAt(0).toUpperCase() + quem.slice(1) + ' está pensando'));
+      return p;
+    },
+    // Acima da resposta pronta: quanto ela levou. Com passos, o tempo todo; sem, até a primeira palavra chegar.
+    levou: function (m) {
+      var p = el('p', 'ch-levou');
+      p.append(logo(), el('span', '', (m.plano ? 'Trabalhou por ' : 'Pensou por ') + tempo(m.levou, 1)));
       return p;
     },
     // De uma resposta guardada: { frase, passos: [{ texto, estado, detalhe? }] }
@@ -63,9 +71,8 @@ function passos(el, calmo) {
       // A linha de status diz o passo em andamento; o tempo fica fora do que o leitor de tela anuncia.
       function linhaStatus() {
         status = el('p', 'ch-status'); status.setAttribute('role', 'status');
-        var logo = el('span', 'ch-logo'); logo.setAttribute('aria-hidden', 'true');
         txt = el('span'); quanto = el('span', 'ch-status-tempo'); quanto.setAttribute('aria-hidden', 'true');
-        status.append(logo, txt, quanto); w.appendChild(status);
+        status.append(logo(), txt, quanto); w.appendChild(status);
         contaTempo(); rel = setInterval(contaTempo, 1000);
       }
       function agora() {
@@ -130,12 +137,20 @@ const css = `
 .ch-passo[data-estado=fazendo] svg{animation:ch-gira .9s linear infinite}
 .ch-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ch-logo{display:block;flex:none;width:22px;height:22px;background:var(--azul);-webkit-mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;animation:ch-logo 1.6s cubic-bezier(.45,0,.55,1) infinite}
-.ch-pensa{display:flex;align-items:center;height:24px}
+.ch-pensa{display:flex;align-items:center;height:32px}
+.ch-pensa-logo{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:calc(-1 * var(--s-1))}
+.ch-pensa-logo::before,.ch-pensa-logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--azul);opacity:0;animation:ch-onda 2.4s cubic-bezier(.22,1,.36,1) infinite}
+.ch-pensa-logo::after{animation-delay:1.2s}
+.ch-pensa .ch-logo{position:relative;animation:ch-redemoinho 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.ch-levou{display:flex;align-items:center;gap:var(--s-2);margin:0;color:var(--text-3);font-size:var(--t-apoio);line-height:20px}
+.ch-levou .ch-logo{width:16px;height:16px;background:var(--text-3);animation:none}
 .ch-status{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-1) 0 0;color:var(--text-2);font-size:var(--t-apoio);line-height:20px}
 .ch-status .ch-logo{width:16px;height:16px}
 .ch-status-tempo{color:var(--text-3);font-variant-numeric:tabular-nums}.ch-status-tempo::before{content:"·";margin-right:var(--s-2)}
 @keyframes ch-gira{to{transform:rotate(360deg)}}
+@keyframes ch-onda{0%{opacity:.3;transform:scale(.4)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes ch-redemoinho{0%{transform:rotate(0) scale(.88)}45%{transform:rotate(320deg) scale(1.08)}60%{transform:rotate(352deg) scale(.96)}75%,100%{transform:rotate(360deg) scale(.88)}}
 @keyframes ch-logo{0%{transform:rotate(0) scale(.82);opacity:.75}50%{transform:rotate(180deg) scale(1);opacity:1}100%{transform:rotate(360deg) scale(.82);opacity:.75}}
-@media (prefers-reduced-motion:reduce){.ch-passo svg,.ch-logo{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.ch-passo svg,.ch-logo,.ch-pensa-logo::before,.ch-pensa-logo::after{animation:none!important}}`;
 
 module.exports = { passos, css };

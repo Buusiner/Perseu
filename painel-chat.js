@@ -179,6 +179,7 @@ function conversa(C, F, raiz, id) {
   }
   function poeIa(m) {
     poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
+    if (m.levou) w.appendChild(ps.levou(m));
     if (m.plano) w.appendChild(ps.guardado(m.plano));
     w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
   // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com o caminho para o calendário.
@@ -263,7 +264,7 @@ function conversa(C, F, raiz, id) {
   function ocupado(v) { raiz.classList.toggle('respondendo', v); env.setAttribute('aria-label', v ? 'Parar resposta' : 'Enviar'); env.title = v ? 'Parar' : 'Enviar'; ajusta(); }
   function pede() {
     limpaErro();
-    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false, vivo = ps.aoVivo(w, Date.now()), pensa = ps.pensando(quem);
+    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false, inicio = Date.now(), levou = null, comPlano = false, vivo = ps.aoVivo(w, inicio), pensa = ps.pensando(quem);
     c.hidden = true; w.append(pensa, c); lista.appendChild(w); entra(w); desce(true);
     ctl = new AbortController(); ocupado(true);
     function pinta() { quadro = 0; if (!m.t) return; pensa.remove(); c.hidden = false; c.innerHTML = md(m.t); desce(); }
@@ -281,11 +282,17 @@ function conversa(C, F, raiz, id) {
         var ev = null; try { ev = JSON.parse(bruto.slice(i + 1, j)); } catch (e) {}
         bruto = bruto.slice(j + 1);
         if (!ev) continue;
-        if (ev.tipo === 'plano') { pensa.remove(); vivo.plano(ev); desce(); }
+        if (ev.tipo === 'plano') { pensa.remove(); comPlano = true; vivo.plano(ev); desce(); }
         else if (ev.tipo === 'passo') vivo.passo(ev);
         else if (ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
       }
     }
+    // Quanto a resposta levou, acima dela: sem passos, aparece com a primeira palavra; com passos, no fim (conta tudo).
+    function marcaTempo(fim) {
+      if (levou) levou.remove();
+      m.levou = fim - inicio; levou = ps.levou(m); w.insertBefore(levou, w.firstChild);
+    }
+    function pensou() { if (!levou && !comPlano) marcaTempo(Date.now()); }
     function termina(msgErro) {
       cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina(); pensa.remove();
       separa(true);
@@ -294,6 +301,7 @@ function conversa(C, F, raiz, id) {
       // Com o cartão, a resposta fica mesmo sem texto: ele mostra o que já foi feito na agenda.
       if (m.t.trim() || m.plano) {
         w.classList.remove('ch-esperando'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
+        if (m.t.trim() && comPlano) marcaTempo(m.em);
         if (m.feitos) w.appendChild(feitos(m.feitos));
         w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
@@ -317,7 +325,7 @@ function conversa(C, F, raiz, id) {
       function le() {
         return rd.read().then(function (x) {
           if (x.done) { bruto += dec.decode(); return termina(); }
-          bruto += dec.decode(x.value, { stream: true }); separa(false); if (m.t) topoIa.escreve();
+          bruto += dec.decode(x.value, { stream: true }); separa(false); if (m.t) { topoIa.escreve(); pensou(); }
           if (!quadro) quadro = requestAnimationFrame(pinta);
           return le();
         });
