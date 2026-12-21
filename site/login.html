@@ -22,10 +22,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
 <link rel="stylesheet" href="/landing/landing.css?v=4">
-<link rel="stylesheet" href="/landing/login.css?v=3">
+<link rel="stylesheet" href="/landing/login.css?v=5">
 <script src="/assets/login.js?v=4" defer></script>
+<script src="/assets/login-cena.js?v=2" defer></script>
 <script src="/assets/visita.js" defer></script>
-<script src="/landing/pontilhado.js?v=3" type="module"></script>
 </head>
 <body class="ps lp">
 <div class="login">
@@ -64,18 +64,39 @@
 
   <aside class="lp-moldura login-lado" aria-hidden="true">
     <div class="lp-quadro">
-      <canvas class="pontilhado" data-semente="21"></canvas>
       <div class="login-lado-texto">
         <p class="ps-selo">Lia + Téo</p>
         <p class="login-lado-titulo">Posts que <span class="lp-pontos">parecem de gente</span>.</p>
         <p class="ps-corpo">A Lia cria e publica os posts. O Téo responde comentários e DMs no tom da sua marca.</p>
       </div>
       <div class="login-lado-cena">
-        <div class="lp-janela lp-pedido">
-          <p>Cria um post para o meu app e publica no TikTok e no Instagram</p>
-          <div class="lp-pedido-base"><span class="lp-mais">+</span><span class="ps-btn-icone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></span></div>
+        <div class="cena">
+          <section class="cena-chat">
+            <p class="cena-topo">Chat</p>
+            <div class="cena-falas">
+              <p class="cena-voce" data-em="0.4">Agenda os vídeos da semana dos meus 3 apps</p>
+              <div class="cena-vez">
+                <p class="cena-fala" data-em="1.4" data-ate="2.6"><span class="cena-avatar">L</span><span class="cena-digita"><i></i><i></i><i></i></span></p>
+                <div class="cena-fala" data-em="2.6"><span class="cena-avatar">L</span><p><b>Lia</b>Criei 6 vídeos, 2 de cada app, e agendei na semana.<span class="cena-capas"><i class="cena-video--a"></i><i class="cena-video--b"></i><i class="cena-video--c"></i></span></p></div>
+              </div>
+              <div class="cena-vez">
+                <p class="cena-fala" data-em="6.6" data-ate="7.8"><span class="cena-avatar cena-avatar--teo">T</span><span class="cena-digita"><i></i><i></i><i></i></span></p>
+                <p class="cena-fala" data-em="7.8"><span class="cena-avatar cena-avatar--teo">T</span><span><b>Téo</b>Respondi os comentários de ontem no tom de cada app.</span></p>
+              </div>
+            </div>
+          </section>
+          <section class="cena-semana">
+            <p class="cena-topo">Esta semana<span class="cena-total" data-em="5.8">6 agendados</span></p>
+            <div class="cena-dias">
+                <div><span class="cena-dia">Seg</span><span class="cena-video cena-video--a" data-em="3.2"><b>Treino</b>19:00</span></div>
+                <div><span class="cena-dia">Ter</span><span class="cena-video cena-video--b" data-em="3.6"><b>Finanças</b>12:30</span></div>
+                <div><span class="cena-dia">Qua</span><span class="cena-video cena-video--c" data-em="4.0"><b>Receitas</b>18:00</span><span class="cena-video cena-video--a" data-em="5.2"><b>Treino</b>21:00</span></div>
+                <div><span class="cena-dia">Qui</span><span class="cena-video cena-video--b" data-em="4.4"><b>Finanças</b>12:30</span></div>
+                <div><span class="cena-dia">Sex</span><span class="cena-video cena-video--c" data-em="4.8"><b>Receitas</b>18:00</span></div>
+            </div>
+            <p class="cena-apps"><span class="cena-app cena-video--a">App de treino</span><span class="cena-app cena-video--b">App de finanças</span><span class="cena-app cena-video--c">App de receitas</span></p>
+          </section>
         </div>
-        <span class="lp-autor"><svg class="cursor" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.2v10.6a.5.5 0 0 0 .86.35l2.7-2.84 1.86 4.13a.5.5 0 0 0 .66.25l1.3-.6a.5.5 0 0 0 .24-.66L8.77 9.3h3.83a.5.5 0 0 0 .35-.86L3.85 1.85A.5.5 0 0 0 3 2.2z"/></svg><span>Você</span></span>
       </div>
     </div>
   </aside>

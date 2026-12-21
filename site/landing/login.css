@@ -1,5 +1,5 @@
 /* Página de login (site/login.html) no visual da landing. Usa só os tokens de perseu-system.css
-   e as peças de landing.css (marca, quadro pontilhado, janela, cursor). */
+   e as peças de landing.css (marca, quadro, texto pontilhado). */
 
 .login {
   display: grid;
@@ -99,7 +99,7 @@
 .login-pe .ps-link { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .login-pe .ps-link:hover { color: var(--text-forte); }
 
-/* Lado direito: o quadro pontilhado com o pedido, como na landing */
+/* Lado direito: o quadro escuro com a cena do chat e da semana */
 .login-lado { display: none; }
 
 @media (min-width: 1024px) {
@@ -114,6 +114,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    background: radial-gradient(70% 45% at 55% 78%, color-mix(in srgb, var(--azul-fundo) 22%, transparent), transparent), var(--bg-lista);
   }
   .login-lado-texto {
     position: relative;
@@ -131,21 +132,99 @@
     text-wrap: balance;
   }
   .login-lado-texto .ps-corpo { margin: 0; color: var(--text-forte); }
-  .login-lado .lp-quadro::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 30%, transparent 58%);
-  }
   .login-lado-cena {
     position: relative;
     z-index: 1;
-    display: grid;
-    place-content: center;
-    justify-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 1;
-    padding-bottom: var(--s-7);
+    padding: var(--s-5) 0 var(--s-6);
   }
-  .login-lado-cena > * { grid-area: 1 / 1; }
-  .login-lado-cena .lp-autor { justify-self: end; align-self: end; transform: translate(45%, 70%); }
 }
+
+/* Cena do quadro: uma janela do Perseu com o chat e a semana. Cada peça com data-em aparece nesse
+   segundo do ciclo (login-cena.js). Sem JS ou com movimento reduzido, fica o estado final. */
+.cena {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  width: min(640px, calc(100% - 2 * var(--s-6)));
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--sombra-neutra);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-forte);
+}
+.cena p { margin: 0; }
+.cena section { display: flex; flex-direction: column; padding: var(--s-4); }
+.cena-semana { border-left: 1px solid var(--line-strong); background: var(--bg-fundo); }
+.cena-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--s-4) !important;
+  font-weight: 500;
+}
+.cena-total { font-size: 12px; font-weight: 400; color: var(--azul-ceu); }
+
+.cena-falas { display: grid; gap: var(--s-4); }
+.cena-voce {
+  justify-self: end;
+  max-width: 88%;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--fala-pessoa);
+}
+.cena-vez { display: grid; }
+.cena-vez > * { grid-area: 1 / 1; }
+.cena-fala { display: flex; align-items: flex-start; gap: var(--s-2); color: var(--text); }
+.cena-fala b { display: block; margin-bottom: 2px; font-weight: 500; color: var(--text-forte); }
+.cena-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--grad-acento);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-forte);
+}
+.cena-avatar--teo { background: var(--bg-elev-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cena-digita { display: flex; gap: var(--s-1); padding-top: 10px; }
+.cena-digita i { width: 5px; height: 5px; border-radius: 50%; background: var(--text-2); }
+[data-ate] { opacity: 0; }
+.cena-capas { display: flex; gap: 6px; margin-top: var(--s-2); }
+.cena-capas i { width: 30px; height: 48px; border-radius: 6px; background: var(--cor-app); }
+
+.cena-dias { display: grid; flex: 1; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.cena-dias > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-botao);
+  background: var(--fala-linha);
+}
+.cena-dia { padding: 2px var(--s-1) var(--s-1); font-size: 11px; color: var(--text-3); }
+.cena-video {
+  display: grid;
+  padding: var(--s-1) 6px;
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  box-shadow: inset 2px 0 0 var(--cor-app);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.cena-video b { font-weight: 500; color: var(--text-forte); }
+.cena-video--a { --cor-app: var(--azul); }
+.cena-video--b { --cor-app: var(--azul-gelo); }
+.cena-video--c { --cor-app: var(--azul-ceu); }
+.cena-apps { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3) !important; font-size: 11px; color: var(--text-2); }
+.cena-app { display: inline-flex; align-items: center; gap: 6px; }
+.cena-app::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cor-app); }
