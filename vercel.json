@@ -6,6 +6,13 @@
   "outputDirectory": "site",
   "cleanUrls": true,
   "trailingSlash": false,
+  "schedules": {
+    "tiktok-agendados": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/auth/tiktok-agendados",
+      "requestMethod": "GET"
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",
