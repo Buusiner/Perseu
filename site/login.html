@@ -22,9 +22,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
 <link rel="stylesheet" href="/landing/landing.css?v=4">
-<link rel="stylesheet" href="/landing/login.css?v=5">
+<link rel="stylesheet" href="/landing/login.css?v=6">
 <script src="/assets/login.js?v=4" defer></script>
 <script src="/assets/login-cena.js?v=2" defer></script>
+<script src="/landing/halftone.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
 </head>
 <body class="ps lp">
@@ -64,6 +65,8 @@
 
   <aside class="lp-moldura login-lado" aria-hidden="true">
     <div class="lp-quadro">
+      <halftone-field class="login-ceu" mask="circulo" origin="100% 100%" radius=".85" density="14" dot-color="--azul" intensity=".92" base-color="--azul-gelo" base-size="2"></halftone-field>
+      <halftone-field class="login-ceu" mask="circulo" origin="100% 0%" radius=".4" density="14" dot-color="--azul" intensity=".92"></halftone-field>
       <div class="login-lado-texto">
         <p class="ps-selo">Lia + Téo</p>
         <p class="login-lado-titulo">Posts que <span class="lp-pontos">parecem de gente</span>.</p>

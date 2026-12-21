@@ -5,7 +5,7 @@
    Atributos (todos opcionais):
      density         espaçamento da grade em px (padrão 16)
      density-mobile  espaçamento abaixo de 640px de largura (padrão 12)
-     dot-color       cor dos pontos (padrão #fff)
+     dot-color       cor dos pontos (padrão #fff); aceita o nome de um token, como --azul
      background      fundo do elemento, qualquer valor CSS (ex.: um degradê)
      mask            nuvem | onda | circulo | faixa (padrão nuvem)
      intensity       tamanho máximo do ponto, de 0 a 1 do espaço da grade (padrão .9)
@@ -87,6 +87,12 @@
 
     attributeChangedCallback() { if (this.canvas) { this.aplicaFundo(); this.tam = null; this.desenha(); } }
 
+    // Cor de um atributo; um nome de token (--azul) vira o valor dele, porque o canvas não lê var().
+    cor(nome) {
+      var v = this.getAttribute(nome);
+      return v && v.indexOf('--') === 0 ? getComputedStyle(this).getPropertyValue(v).trim() : v;
+    }
+
     aplicaFundo() { var f = this.getAttribute('background'); if (f) this.style.background = f; }
 
     desenha() {
@@ -113,8 +119,8 @@
         raio: num(this, 'radius', 0.75)
       };
       var mascara = MASCARAS[this.getAttribute('mask')] || MASCARAS.nuvem;
-      var corBase = this.getAttribute('base-color'), rBase = num(this, 'base-size', 2) / 2;
-      var cor = this.getAttribute('dot-color') || '#fff';
+      var corBase = this.cor('base-color'), rBase = num(this, 'base-size', 2) / 2;
+      var cor = this.cor('dot-color') || '#fff';
 
       // Grade centrada no elemento, para as bordas ficarem iguais dos dois lados
       var x0 = ((w % passo) + passo) / 2, y0 = ((h % passo) + passo) / 2;

@@ -99,7 +99,7 @@
 .login-pe .ps-link { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .login-pe .ps-link:hover { color: var(--text-forte); }
 
-/* Lado direito: o quadro escuro com a cena do chat e da semana */
+/* Lado direito: o quadro claro com o céu em pontos da landing e a cena do chat e da semana */
 .login-lado { display: none; }
 
 @media (min-width: 1024px) {
@@ -114,7 +114,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: radial-gradient(70% 45% at 55% 78%, color-mix(in srgb, var(--azul-fundo) 22%, transparent), transparent), var(--bg-lista);
+    background: var(--text-forte);
   }
   .login-lado-texto {
     position: relative;
@@ -122,16 +122,19 @@
     max-width: 560px;
     padding: var(--s-7) var(--s-7) 0;
   }
-  .login-lado-texto .ps-selo { margin: 0; background: var(--bg-elev-2); color: var(--text); }
+  .login-ceu { position: absolute; inset: 0; display: block; pointer-events: none; }
+  .login-ceu canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .login-lado-texto .ps-selo { margin: 0; background: var(--bg); color: var(--text-forte); }
   .login-lado-titulo {
     margin: var(--s-4) 0 var(--s-3);
     font-size: var(--t-titulo);
     line-height: var(--t-titulo-lh);
     letter-spacing: var(--t-titulo-ls);
-    color: var(--text-forte);
+    color: var(--bg);
     text-wrap: balance;
   }
-  .login-lado-texto .ps-corpo { margin: 0; color: var(--text-forte); }
+  .login-lado-titulo .lp-pontos { background-image: radial-gradient(circle, var(--bg) 0.9px, transparent 1.15px); }
+  .login-lado-texto .ps-corpo { margin: 0; color: var(--bg-elev-2); }
   .login-lado-cena {
     position: relative;
     z-index: 1;
