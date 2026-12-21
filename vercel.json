@@ -36,6 +36,10 @@
       "destination": "/api/auth/tiktok-callback"
     },
     {
+      "source": "/api/videos",
+      "destination": "/api/auth/videos"
+    },
+    {
       "source": "/admin",
       "destination": "/api/admin"
     },
