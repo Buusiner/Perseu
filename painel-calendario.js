@@ -155,7 +155,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         for(var i=0;i<24;i++)h+='<span>'+p2(i)+':00</span>';h+='</div>';
         ds.forEach(function(d){var k=chave(d),o=IDX[k]||{h:{}};h+='<div class="cal-g-col'+(igual(d,sel)?' sel':'')+'" data-d="'+k+'">';
           for(var i=0;i<24;i++){var l=o.h[i],fim=new Date(d);fim.setHours(i+1);var foi=fim.getTime()<=agora;
-            h+='<div class="cal-h'+(l?' com':'')+(foi?' foi':'')+'" data-t="'+k+'|'+i+'"'+(foi?'':' title="Agendar às '+p2(i)+':00"')+'>'+(l?bloco(l):'')+(foi?'':'<span class="cal-h-mais" aria-hidden="true">'+IC.mais+'</span>')+'</div>';}
+            h+='<div class="cal-h'+(l?' com':'')+(foi?' foi':'')+'" data-t="'+k+'|'+i+'"'+' title="'+(foi?'Esse horário já passou':'Agendar às '+p2(i)+':00')+'"'+'>'+(l?bloco(l):'')+(foi?'':'<span class="cal-h-mais" aria-hidden="true">'+IC.mais+'</span>')+'</div>';}
           h+='</div>';});
         h+='<div class="cal-g-fim" aria-hidden="true"></div>';
         return h+'</div></div>';}
@@ -542,7 +542,9 @@ const css = `
 .cal-g-col,.cal-g-fim{position:relative;min-width:0;border-left:1px solid var(--line)}
 .cal-h{position:relative;height:var(--hh);border-top:1px solid var(--line);transition:background var(--dur-botao) var(--ease-botao)}
 .cal-h:first-child{border-top:0}
-.cal-h:not(.foi){cursor:pointer}.cal-h:not(.foi):hover{background:var(--line)}
+.cal-h:not(.foi){cursor:pointer}
+/* Horário que já passou: listrado e sem o +, porque não dá para agendar no passado */
+.cal-h.foi{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--line) 7px 8px);cursor:not-allowed}.cal-h:not(.foi):hover{background:var(--line)}
 .cal-h-mais{position:absolute;inset:0;display:grid;place-items:center;margin:auto;width:32px;height:32px;border-radius:50%;background:var(--bg-elev-2);color:var(--text-forte);opacity:0;transform:scale(.85);transition:opacity var(--dur-botao) var(--ease-botao),transform var(--dur-botao) var(--ease-botao)}
 .cal-h:hover .cal-h-mais{opacity:1;transform:none}
 .cal-h.com .cal-h-mais,.arrastando .cal-h-mais,.cal.armado .cal-h-mais{display:none}
