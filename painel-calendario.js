@@ -1,7 +1,7 @@
 // Página Calendário e publicação, no desenho de agenda: barra com o caminho e a busca, o título com os filtros
 // e um cartão com a folhinha do dia, as ferramentas, o mini calendário com seus vídeos à esquerda e a agenda à direita.
 
-const FILTROS = [['todos', 'Todos'], ['agendados', 'Agendados'], ['publicados', 'Publicados'], ['passou', 'Horário passou']];
+const FILTROS = [['todos', 'Todos'], ['agendados', 'Agendados'], ['publicados', 'Publicados'], ['passou', 'Falharam']];
 const VISOES = [['dia', 'Visão diária'], ['semana', 'Visão semanal'], ['mes', 'Visão mensal'], ['ano', 'Visão anual']];
 
 // Agendar: selecionar um ou vários vídeos na lista, escolher data e hora (iguais ou uma para cada) e as contas;
@@ -130,22 +130,24 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         Object.keys(IDX).forEach(function(k){Object.keys(IDX[k].h).forEach(function(h){IDX[k].h[h].sort(function(a,b){return quandoDe(a)-quandoDe(b)})})});}
       function doDia(k){var o=IDX[k],l=[];if(!o)return l;Object.keys(o.h).forEach(function(h){l=l.concat(o.h[h])});return l.sort(function(a,b){return quandoDe(a)-quandoDe(b)});}
 
-      // Um horário com vídeos vira um cartão: a faixa de cor diz a situação (agendado, publicado ou o horário passou),
-      // com o nome, a hora e as capas redondas embaixo
+      // Um horário com vídeos vira um cartão com a capa do vídeo e a situação: verde publicado,
+      // cinza aguardando e vermelho quando o horário passou sem publicar
       function stDe(v){return v.publicado?'pub':quandoDe(v)<=Date.now()?'passou':'ag';}
+      var ST={pub:'Publicado',ag:'Aguardando',passou:'Falhou'};
       function marca(v){return (novos[v.id]?' novo':'')+(escolhidos.indexOf(v.id)>-1?' on':'');}
-      function dica(v){var st=stDe(v);return escH(titulo(v))+' · '+hhmm(quandoDe(v))+(st==='pub'?' · publicado':st==='passou'?' · o horário passou':'');}
-      function capaPost(v){return '<button type="button" class="cal-p cal-ev-capa'+marca(v)+'" draggable="'+!v.publicado+'" data-p="'+v.id+'" title="'+dica(v)+'" aria-label="'+escH(titulo(v))+', '+hhmm(quandoDe(v))+'">'+img(v)+'</button>';}
+      function dica(v){var st=stDe(v);return escH(titulo(v))+' · '+hhmm(quandoDe(v))+' · '+ST[st].toLowerCase();}
+      function capaPost(v){return '<button type="button" class="cal-p cal-ev-capa '+stDe(v)+marca(v)+'" draggable="'+!v.publicado+'" data-p="'+v.id+'" title="'+dica(v)+'" aria-label="'+escH(titulo(v))+', '+hhmm(quandoDe(v))+'">'+img(v)+'</button>';}
       // Vídeo sozinho num horário e ainda não publicado: botões para mudar o horário e tirar do calendário
       function acoes(v){var t=escH(titulo(v));return '<span class="cal-ev-acoes"><button type="button" data-cal-muda="'+v.id+'" title="Mudar horário" aria-label="Mudar o horário de '+t+'">'+IC.relogio+'</button>'+
         '<button type="button" class="tira" data-cal-tira="'+v.id+'" title="Tirar do horário" aria-label="Tirar '+t+' do horário">'+IC.fechar+'</button></span>';}
       function bloco(l){var v=l[0],t=quandoDe(v),st=stDe(v),h='<div class="cal-ev '+st+'">';
         if(l.length===1){var rede=((v.publicado?v.publicadoEm:v.agendadoEm)||[]).filter(function(c){return c&&c.rede})[0];
-          return h+'<button type="button" class="cal-p cal-ev-bt'+marca(v)+'" draggable="'+!v.publicado+'" data-p="'+v.id+'" title="'+dica(v)+'"><b>'+escH(titulo(v))+'</b>'+
-            '<span class="cal-ev-h">'+hhmm(t)+(st==='pub'?' · Publicado':st==='passou'?' · Passou':'')+'</span>'+
-            '<span class="cal-ev-pe"><i class="cal-ev-img">'+img(v)+'</i><em>'+IC[(rede&&rede.rede)||'tiktok']+escH(rotContas(v))+'</em></span></button>'+(v.publicado?'':acoes(v))+'</div>';}
+          return h+'<button type="button" class="cal-p cal-ev-bt'+marca(v)+'" draggable="'+!v.publicado+'" data-p="'+v.id+'" title="'+dica(v)+'">'+
+            '<span class="cal-ev-fundo">'+img(v)+'</span><span class="cal-ev-st"><i></i>'+ST[st]+'</span>'+
+            '<span class="cal-ev-txt"><b>'+escH(titulo(v))+'</b><span class="cal-ev-h">'+hhmm(t)+'</span>'+
+            '<em class="cal-ev-conta">'+IC[(rede&&rede.rede)||'tiktok']+escH(rotContas(v))+'</em></span></button>'+(v.publicado?'':acoes(v))+'</div>';}
         var m=l.slice(0,4),r=l.length-m.length,ult=quandoDe(l[l.length-1]);
-        return h+'<div class="cal-ev-bt"><b>'+l.length+' vídeos</b><span class="cal-ev-h">'+hhmm(t)+(ult!==t?' – '+hhmm(ult):'')+'</span>'+
+        return h+'<div class="cal-ev-bt cal-ev-varios"><b>'+l.length+' vídeos</b><span class="cal-ev-h">'+hhmm(t)+(ult!==t?' – '+hhmm(ult):'')+'</span>'+
           '<span class="cal-ev-pe">'+m.map(capaPost).join('')+(r>0?'<em>+'+r+'</em>':'')+'</span></div></div>';}
       // Dia e Semana: os dias no topo (o escolhido em destaque) e uma linha por hora
       function grade(ds){var agora=Date.now(),n=ds.length>1?7:1,h='<div class="cal-g" style="--n:'+ds.length+'"><div class="cal-g-cab">'+
@@ -552,26 +554,49 @@ const css = `
 .cal-h.alvo,.cal-cel.alvo{background:var(--acento-bg);box-shadow:inset 0 0 0 1.5px var(--azul)}
 .cal.armado .cal-h:not(.foi){cursor:copy}.cal.armado .cal-h:not(.foi):hover{background:var(--acento-bg)}
 
-/* Cartão de um horário: faixa azul agendado, verde publicado, cinza quando o horário passou */
-.cal-ev{--ev:var(--azul);container-type:inline-size;position:absolute;inset:4px 5px;z-index:1;display:flex;border:1px solid var(--line-strong);border-top:3px solid var(--ev);border-radius:var(--r-selo);background:var(--bg);box-shadow:var(--sombra-neutra);overflow:hidden;transition:border-color var(--dur-botao) var(--ease-botao)}
-.cal-ev.pub{--ev:var(--verde)}.cal-ev.passou{--ev:var(--text-3)}
-.cal-ev:has(.cal-ev-bt.on){border-color:var(--azul);border-top-color:var(--ev)}
-.cal-ev-bt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:var(--s-2) 10px;border:0;background:none;text-align:left}
+/* Cartão de um horário: a capa do vídeo ocupa o cartão; a etiqueta diz a situação
+   (verde publicado, cinza aguardando, vermelho quando falhou) */
+.cal-ev{--ev:var(--text-2);container-type:inline-size;position:absolute;inset:4px 5px;z-index:1;display:flex;border:1px solid var(--line-strong);border-radius:var(--r-selo);background:var(--bg-elev-2);box-shadow:var(--sombra-neutra);overflow:hidden;transition:border-color var(--dur-botao) var(--ease-botao)}
+.cal-ev.pub{--ev:var(--verde)}.cal-ev.passou{--ev:#DC2626}
+.cal-ev.pub,.cal-ev.passou{border-color:color-mix(in srgb,var(--ev) 45%,transparent)}
+.cal-ev:has(.cal-ev-bt.on){border-color:var(--azul)}
+.cal-ev-bt{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:0;border:0;background:none;text-align:left;overflow:hidden}
 button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
-.cal-ev-bt.on{background:var(--acento-bg)}
 .cal-ev-bt:focus-visible{box-shadow:inset var(--anel-foco)}
-.cal-ev-bt>*{flex:none;max-width:100%}
-.cal-ev-bt>b{display:-webkit-box;overflow:hidden;color:var(--text-forte);font-size:13px;font-weight:600;line-height:17px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;hyphens:auto}
-.cal-ev-h{color:var(--ev);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.cal-ev-fundo{position:absolute;inset:0}
+.cal-ev-fundo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--dur-card) var(--ease-entrada)}
+.cal-ev-bt:hover .cal-ev-fundo img{transform:scale(1.04)}
+.cal-ev-bt.on .cal-ev-fundo{opacity:.7}
+.cal-ev-st{position:absolute;top:5px;left:5px;z-index:1;display:flex;align-items:center;gap:5px;max-width:calc(100% - 10px);padding:2px 6px 2px 5px;border-radius:999px;background:var(--bg);color:var(--text-forte);font-size:10.5px;font-weight:600;line-height:16px;white-space:nowrap;transition:opacity var(--dur-botao) var(--ease-botao)}
+.cal-ev-st>i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ev)}
+.cal-ev:has(.cal-ev-acoes):hover .cal-ev-st,.cal-ev:has(.cal-ev-acoes:focus-within) .cal-ev-st{opacity:0}
+.cal-ev-txt{position:relative;display:flex;flex-direction:column;gap:1px;padding:22px 7px 7px;background:linear-gradient(to bottom,transparent,var(--bg) 60%)}
+.cal-ev-txt>*{max-width:100%}
+.cal-ev-bt b{display:-webkit-box;overflow:hidden;color:var(--text-forte);font-size:12px;font-weight:600;line-height:15px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word;hyphens:auto}
+.cal-ev-h{color:var(--text-2);font-size:11.5px;line-height:15px;font-variant-numeric:tabular-nums}
+.cal-ev-conta{display:none;align-items:center;gap:4px;min-width:0;overflow:hidden;color:var(--text-2);font-size:11.5px;font-style:normal;white-space:nowrap;text-overflow:ellipsis}
+.cal .cal-ev-conta .ic{flex:none;width:12px;height:12px}
+/* Cartão largo (visão diária): a capa inteira em pé à esquerda e o texto ao lado */
+@container (min-width:220px){
+  .cal-ev-bt{flex-direction:row;justify-content:flex-start}
+  .cal-ev-fundo{position:relative;inset:auto;flex:none;height:100%;aspect-ratio:9/16}
+  .cal-ev-txt{flex:1;min-width:0;justify-content:center;gap:2px;padding:var(--s-2) var(--s-3);background:none}
+  .cal-ev-bt b{font-size:13.5px;line-height:18px}
+  .cal-ev-st{left:auto;right:var(--s-2);top:var(--s-2)}
+  .cal-ev-conta{display:flex}
+}
+@container (max-width:78px){.cal-ev-st{padding:4px;font-size:0;gap:0}}
+/* Vários vídeos no mesmo horário: as capas redondas com um anel da cor da situação de cada um */
+.cal-ev-varios{justify-content:flex-start;gap:2px;padding:var(--s-2) 8px}
 .cal-ev-pe{display:flex;align-items:center;gap:6px;min-width:0;margin-top:auto;padding-top:var(--s-1)}
-.cal-ev-pe>em{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;color:var(--text-2);font-size:12px;font-style:normal;white-space:nowrap;text-overflow:ellipsis}
-.cal .cal-ev-pe .ic{flex:none;width:12px;height:12px}
-.cal-ev-img,.cal-ev-capa{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--bg-elev-2)}
-.cal-ev-capa{position:relative;padding:0;border:0;box-shadow:0 0 0 2px var(--bg);cursor:grab;transition:transform var(--dur-botao) var(--ease-botao)}
-.cal-ev-capa+.cal-ev-capa{margin-left:-14px}
+.cal-ev-pe>em{color:var(--text-2);font-size:12px;font-style:normal}
+.cal-ev-capa{--ev:var(--text-2);position:relative;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:50%;overflow:hidden;background:var(--bg-elev-2);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ev);cursor:grab;transition:transform var(--dur-botao) var(--ease-botao)}
+.cal-ev-capa.pub{--ev:var(--verde)}.cal-ev-capa.passou{--ev:#DC2626}
+.cal-ev-capa+.cal-ev-capa{margin-left:-10px}
 .cal-ev-capa:hover,.cal-ev-capa:focus-visible{z-index:1;transform:translateY(-2px)}
 .cal-ev-capa.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--azul)}
-.cal-ev.pub .cal-ev-capa{cursor:pointer}
+.cal-ev-capa.pub{cursor:pointer}
+.cal-ev-capa img{width:100%;height:100%;object-fit:cover}
 .cal-p.arrasta{opacity:.4}
 .cal-ev-bt.novo,.cal-ev-capa.novo{animation:cal-novo var(--dur-card) var(--ease-entrada) both}
 .cal-ev-acoes{position:absolute;top:6px;right:6px;z-index:2;display:flex;gap:var(--s-1);opacity:0;transition:opacity var(--dur-botao) var(--ease-botao)}
@@ -580,7 +605,6 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 .cal-ev-acoes button:hover{color:var(--text-forte)}.cal-ev-acoes button.tira:hover{color:#DC2626}
 .cal .cal-ev-acoes .ic{width:14px;height:14px}
 @media (hover:none){.cal-ev-acoes{opacity:1}}
-@container (max-width:120px){.cal-ev-pe>em{display:none}}
 /* Linha com a hora, depois de escolher o vídeo: verde onde dá para publicar, cinza no que já passou; segue o mouse de 5 em 5 minutos */
 .cal-fant{--fant:var(--verde);position:absolute;left:0;right:0;z-index:5;height:0;pointer-events:none}
 .cal-fant::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--fant);opacity:.35}
@@ -655,7 +679,7 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 }
 @media (max-width:800px){.cal-cartao{flex:none;height:calc(100dvh - 140px);min-height:540px}}
 @media (max-width:640px){.cal-busca{flex:1;width:auto}.cal-titulo h1{font-size:24px;line-height:32px}.cal-novo{justify-content:center;width:40px;padding:0}.cal-novo span{display:none}.cal-nav [data-hoje]{padding:0 var(--s-3)}.cal-bt-ic{display:none}.cal-visao select{padding:0 32px 0 10px;font-size:13px}.cal-visao .ic{right:10px}}
-@media (prefers-reduced-motion:reduce){.cal-modal[open],.cal-aviso,.cal-ag.entra,.cal-fila.pisca,.cal-ev-bt.novo,.cal-ev-capa.novo{animation:none}.cal *{transition:none}}
+@media (prefers-reduced-motion:reduce){.cal-modal[open],.cal-aviso,.cal-ag.entra,.cal-fila.pisca,.cal-ev-bt.novo,.cal-ev-capa.novo{animation:none}.cal *{transition:none}.cal-ev-bt:hover .cal-ev-fundo img{transform:none}}
 `;
 
 module.exports = { pagina, css };
