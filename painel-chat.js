@@ -643,16 +643,18 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-erro{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:var(--s-3);padding:11px 16px;border-radius:var(--r-card);background:#FEF2F2;color:#B91C1C;font-size:14px;line-height:20px}
 .ch-erro button{font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .ch-pe{flex:none;padding:0 var(--s-5) var(--s-4)}
-.ch-caixa{display:flex;align-items:flex-end;gap:4px;max-width:var(--coluna);margin:0 auto;padding:6px;border:1px solid var(--line-strong);border-radius:26px;background:var(--bg-elev)}
-.ch-caixa textarea{flex:1;min-width:0;height:38px;max-height:200px;padding:8px 6px;border:0;outline:0;resize:none;background:none;font-size:var(--t-corpo);line-height:22px;color:var(--text-forte)}
+/* A caixa em duas linhas: o texto em cima; embaixo, anexar à esquerda e falar e enviar à direita */
+.ch-caixa{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"anexos anexos anexos anexos" "txt txt txt txt" "mais . mic env";align-items:center;column-gap:var(--s-1);max-width:var(--coluna);margin:0 auto;padding:var(--s-3) var(--s-2) var(--s-2);border:1px solid var(--line-strong);border-radius:var(--r-moldura);background:var(--bg-elev);box-shadow:var(--sombra-neutra)}
+.ch-caixa [hidden]{display:none}.ch-anexos{grid-area:anexos}.ch-mais{grid-area:mais}.ch-mic{grid-area:mic}.ch-env{grid-area:env}
+.ch-caixa textarea{grid-area:txt;min-width:0;height:38px;max-height:200px;margin-bottom:var(--s-2);padding:var(--s-1) var(--s-2);border:0;outline:0;resize:none;background:none;font-size:var(--t-corpo);line-height:24px;color:var(--text-forte)}
 .ch-caixa textarea::placeholder{color:var(--text-3);opacity:1}
-.ch-bt,.ch-env{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;transition:background var(--dur-botao),color var(--dur-botao),opacity var(--dur-botao)}
-.ch-bt{background:var(--bg-elev-2);color:var(--text-2)}.ch-bt:hover{background:var(--line-strong);color:var(--text-forte)}
-.ch-bt .ic{width:19px;height:19px}
+.ch-bt,.ch-env{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;transition:background var(--dur-botao),color var(--dur-botao),opacity var(--dur-botao)}
+.ch-bt{color:var(--text-forte)}.ch-bt:hover{background:var(--bg-elev-2)}
+.ch-bt .ic{width:21px;height:21px}
 .ch-mic[aria-pressed=true]{background:#FEE2E2;color:#DC2626}
-.ch-env{background:var(--cor-ag,var(--text-forte));color:var(--sobre-ag,var(--bg))}.ch-env svg{width:19px;height:19px}
+.ch-env{background:var(--cor-ag,var(--azul-fundo));color:var(--sobre-ag,var(--text-forte))}.ch-env svg{width:19px;height:19px}
 .ch-env:hover:not(:disabled){opacity:.88}
-.ch-env:disabled{opacity:.5;cursor:default}
+.ch-env:disabled{cursor:default}.ch-env:disabled svg{opacity:.6}
 .ch-env .i-parar,.respondendo .ch-env .i-sobe{display:none}.respondendo .ch-env .i-parar{display:block}
 .ch :is(.ch-ver,.ch-tit,.ch-bt,.ch-env,.ch-acoes button):focus-visible{outline:none;box-shadow:var(--anel-foco)}
 @media (min-width:801px){.ch #ch-ver-menu{display:none}}
