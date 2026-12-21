@@ -8,6 +8,7 @@ const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
 const { script: scriptNuvem } = require('./painel-nuvem');
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
+const CALENDARIO = require('./painel-calendario');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
@@ -481,327 +482,6 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
     })();
     </script>`;
   return html;
-}
-
-// Calendário e publicação: à esquerda o mini calendário, a busca e a lista dos vídeos enviados, e embaixo o
-// agendamento (sem janela por cima); à direita a visão Dia/Semana/Mês/Ano.
-// Agendar: selecionar um ou vários vídeos na lista, escolher data e hora (iguais ou uma para cada) e as contas;
-// ou arrastar um vídeo da lista (ou do calendário) para um horário.
-// O agendamento fica no próprio vídeo (IndexedDB 'perseu-videos', copiado na conta por painel-nuvem.js): v.agendado em ms
-// e v.agendadoEm = [{rede,user}], vazio = todas as contas. Quem publica no horário é o job de publicacao.js, que usa as
-// escolhas do TikTok em v.publicar e grava o resultado no vídeo, como descrito em painel-avisos.js.
-// shortcut: o agendamento daqui ainda não pede as escolhas do TikTok (v.publicar); sem elas o vídeo não sai sozinho.
-function paginaCalendario({ base, email, pedidas, ws }) {
-  const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-  const ped = (Array.isArray(pedidas) ? pedidas : []).map((p) => ({ rede: String((p && p.rede) || ''), handle: String((p && p.handle) || '') }));
-  const ok = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const mira = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5l13 6.2-5.6 1.7-1.9 5.6z"/><path d="M13 12l5 5" stroke-linecap="round"/></svg>';
-  const IC = { ok, mira, mais: icl('mais'), tiktok: icl('tiktok'), instagram: icl('instagram'), fechar: icl('fechar'), relogio: icl('relogio') };
-  return `
-    <div class="cal" id="cal">
-      <aside class="cal-lado" aria-label="Seus vídeos e agendamento">
-        <button type="button" class="cal-lado-x" data-lado-x aria-label="Fechar a lateral">${icl('fechar')}</button>
-        <div class="cal-mini">
-          <div class="cal-mini-topo"><b data-mini-mes></b><span class="cal-ano" data-mini-ano></span>
-            <button type="button" data-mini="-1" aria-label="Mês anterior">${icl('seta')}</button><button type="button" data-mini="1" aria-label="Próximo mês">${icl('seta')}</button></div>
-          <div class="cal-mini-grade" data-mini-grade></div>
-        </div>
-        <section class="cal-vids">
-          <p class="cal-rot">Seus vídeos<em data-vids-n></em></p>
-          <label class="cal-busca">${icl('busca')}<input type="search" data-busca placeholder="Buscar pelo nome" autocomplete="off" aria-label="Buscar vídeo pelo nome"></label>
-          <div class="cal-fila" data-fila-l role="listbox" aria-multiselectable="true" aria-label="Vídeos enviados"></div>
-        </section>
-        <section class="cal-ag" data-painel aria-label="Agendar" hidden></section>
-      </aside>
-      <section class="cal-meio">
-        <div class="cal-barra">
-          <button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Calendário')}
-          <div class="cal-vis" role="tablist">${[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([v, t]) => `<button type="button" role="tab" data-vis="${v}">${t}</button>`).join('')}</div>
-          <button type="button" class="cal-novo" data-agendar>${icl('mais')}<span>Agendar</span></button>
-        </div>
-        <div class="cal-topo"><h1 data-titulo></h1><p class="cal-aviso" data-aviso role="status" hidden></p>
-          <div class="cal-nav"><button type="button" data-passo="-1" aria-label="Anterior">${icl('seta')}</button><button type="button" data-hoje>Hoje</button><button type="button" data-passo="1" aria-label="Próximo">${icl('seta')}</button></div></div>
-        <div class="cal-corpo" data-corpo></div>
-      </section>
-    </div>
-    <p class="vid-toast" id="cal-toast" role="status" aria-live="polite"></p>
-    <script>
-    (function(){
-      var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-      var raiz=$('#cal');if(!raiz)return;var painel=$('[data-painel]',raiz),fila=$('[data-fila-l]',raiz),busca=$('[data-busca]',raiz);
-      var DONO=${J(String(email || ''))},PEDIDAS=${J(ped)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')};
-      var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-      var DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],INI=['S','T','Q','Q','S','S','D'];
-      var hoje=new Date();hoje.setHours(0,0,0,0);
-      var sel=new Date(hoje),vis='semana',mini=new Date(hoje.getFullYear(),hoje.getMonth(),1),dias=[];
-      var vids=[],lido=false,capas={},IDX={},novos={},arr=null,q='';
-      // Agendamento na lateral: vídeos selecionados (escolhidos) e o que está nos campos (P)
-      var escolhidos=[],P=null;
-      var cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)};
-      var igual=function(a,b){return a.getTime()===b.getTime()};
-      var soma=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
-      var seg=function(d){return soma(d,-((d.getDay()+6)%7))};
-      var chave=function(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-      function de(k){var p=k.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
-      function p2(n){return (n<10?'0':'')+n;}
-      function hhmm(t){var d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes());}
-      function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-      function ms(data,hora){var a=String(data||'').split('-'),b=String(hora||'').split(':');if(a.length<3||b.length<2)return NaN;return new Date(+a[0],a[1]-1,+a[2],+b[0],+b[1]).getTime();}
-      function meia(t){var d=new Date(t);d.setHours(0,0,0,0);return d;}
-      // "hoje às 09:00", "amanhã às 09:00", "seg, 15 dez às 09:00"
-      function diaTxt(t){var n=Math.round((meia(t)-hoje)/864e5),d=new Date(t);return n===0?'hoje':n===1?'amanhã':DIA[d.getDay()].toLowerCase()+', '+d.getDate()+' '+MESC[d.getMonth()];}
-      function quandoTxt(t){return diaTxt(t)+' às '+hhmm(t);}
-      function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-      function semAcento(s){return String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
-      function semExt(n){n=String(n||'');var i=n.lastIndexOf('.');return i>0&&n.length-i<=6?n.slice(0,i):n;}
-      function titulo(v){return v.titulo||semExt(v.nome).trim()||'Vídeo sem nome';}
-      function tempo(s){s=Math.round(s||0);var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
-      function capaUrl(v){return v.capa?(capas[v.id]||(capas[v.id]=URL.createObjectURL(v.capa))):'';}
-      function img(v){var u=capaUrl(v);return u?'<img src="'+u+'" alt="" draggable="false" loading="lazy">':'';}
-      function porId(id){return vids.filter(function(v){return v.id===id})[0];}
-      var tt;function toast(t,rot,fn){var el=$('#cal-toast');el.textContent=t;el.classList.toggle('com-acao',!!rot);
-        if(rot){var b=document.createElement('button');b.type='button';b.className='vid-toast-bt';b.textContent=rot;b.addEventListener('click',function(){clearTimeout(tt);el.classList.remove('on');fn();});el.appendChild(b);}
-        el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},rot?7000:4200);}
-
-      // Vídeos guardados neste navegador (os mesmos da aba Vídeos)
-      function db(){return new Promise(function(ok,falha){if(!window.indexedDB)return falha(new Error('sem indexedDB'));var r=indexedDB.open('perseu-videos',1);
-        r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){falha(r.error);};});}
-      function loja(modo,fn){return db().then(function(d){return new Promise(function(ok,falha){var t=d.transaction('videos',modo),q=fn(t.objectStore('videos'));t.oncomplete=function(){ok(q&&q.result);if(modo==='readwrite')dispatchEvent(new Event('perseu:passos'));};t.onerror=t.onabort=function(){falha(t.error);};});});}
-      function guarda(l){return loja('readwrite',function(o){var q;l.forEach(function(v){q=o.put(v)});return q;}).then(function(r){perseuNuvem.salva(l);return r;});}
-
-      // Contas de destino: as mesmas da aba Contas (adicionadas + pedidas à equipe Perseu)
-      function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
-      function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
-      function chaveC(c){return c.rede+':'+limpo(c.user);}
-      function contas(){var vistas={},l=[],X=le('perseu:contas-excluidas:'+DONO,[]);
-        PEDIDAS.forEach(function(p){var c={rede:p.rede,user:limpo(p.handle)},k=chaveC(c);if(!c.user||vistas[k]||X.indexOf(k)>-1)return;vistas[k]=1;l.push(c);});
-        le('perseu:contas-destino:'+DONO,[]).forEach(function(c){if(!c||(c.rede!=='tiktok'&&c.rede!=='instagram'))return;var x={rede:c.rede,user:limpo(c.user),foto:c.perfil&&c.perfil.foto||''},k=chaveC(x);if(!x.user||vistas[k])return;vistas[k]=1;l.push(x);});
-        return l;}
-      var CORES=['#64748B','#7C3AED','#0EA5E9','#F43F5E','#10B981','#F59E0B','#6366F1'];
-      function contaAv(c){var u=limpo(c.user),h=0;for(var i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;
-        return '<span class="cal-cav" style="--c:'+CORES[h%CORES.length]+'">'+(c.foto?'<img src="'+escH(c.foto)+'" alt="">':escH((u.charAt(0)||'?').toUpperCase()))+'</span>';}
-      function quandoDe(v){return v.agendado||(typeof v.publicado==='number'?v.publicado:0);}
-      function rotContas(v){var l=(v.publicado?v.publicadoEm:v.agendadoEm)||[];l=l.filter(function(c){return c&&c.user});
-        if(!l.length){var t=contas();return t.length===1?'@'+t[0].user:t.length?t.length+' contas':'Todas as contas';}return l.length===1?'@'+limpo(l[0].user):l.length+' contas';}
-
-      // Índice: dia -> hora -> vídeos naquele horário
-      function indexa(){IDX={};vids.forEach(function(v){var t=quandoDe(v);if(!t)return;var d=new Date(t),k=chave(d),h=d.getHours(),o=IDX[k]||(IDX[k]={n:0,h:{}});o.n++;(o.h[h]||(o.h[h]=[])).push(v);});
-        Object.keys(IDX).forEach(function(k){Object.keys(IDX[k].h).forEach(function(h){IDX[k].h[h].sort(function(a,b){return quandoDe(a)-quandoDe(b)})})});}
-      function doDia(k){var o=IDX[k],l=[];if(!o)return l;Object.keys(o.h).forEach(function(h){l=l.concat(o.h[h])});return l.sort(function(a,b){return quandoDe(a)-quandoDe(b)});}
-
-      // Um horário com vídeos: as capas lado a lado (encostadas), a conta e a hora embaixo
-      function capaPost(v){var t=quandoDe(v),st=v.publicado?' pub':t<Date.now()?' passou':'';
-        return '<button type="button" class="cal-p'+st+(novos[v.id]?' novo':'')+(escolhidos.indexOf(v.id)>-1?' on':'')+'" draggable="'+(v.publicado?'false':'true')+'" data-p="'+v.id+'" title="'+escH(titulo(v))+' · '+hhmm(t)+(v.publicado?' · publicado':st?' · o horário passou':'')+'" aria-label="'+escH(titulo(v))+', '+hhmm(t)+'">'+img(v)+(v.publicado?'<i class="cal-p-ok">'+IC.ok+'</i>':'')+'</button>';}
-      // Vídeo sozinho num horário e ainda não publicado: botões para mudar o horário e tirar do calendário
-      function acoes(v){var t=escH(titulo(v));return '<span class="cal-ps-acoes"><button type="button" data-cal-muda="'+v.id+'" title="Mudar horário" aria-label="Mudar o horário de '+t+'">'+IC.relogio+'</button>'+
-        '<button type="button" class="tira" data-cal-tira="'+v.id+'" title="Tirar do horário" aria-label="Tirar '+t+' do horário">'+IC.fechar+'</button></span>';}
-      function bloco(l){var m=l.slice(0,3),r=l.length-m.length,v=l[0],rede=((v.publicado?v.publicadoEm:v.agendadoEm)||[]).filter(function(c){return c&&c.rede})[0];
-        return '<div class="cal-ps">'+(l.length===1&&!v.publicado?acoes(v):'')+'<div class="cal-ps-fila">'+m.map(capaPost).join('')+(r>0?'<span class="cal-ps-mais">+'+r+'</span>':'')+'</div>'+
-          '<div class="cal-ps-t"><b>'+hhmm(quandoDe(v))+'</b><span class="cal-ps-c">'+(l.length>1?'<em>'+l.length+' vídeos</em>':IC[(rede&&rede.rede)||'tiktok']+'<em>'+escH(rotContas(v))+'</em>')+'</span></div></div>';}
-      // Dia e Semana: uma linha por hora, como numa agenda
-      function grade(ds){var agora=Date.now(),h='<div class="cal-g" style="--n:'+ds.length+'"><div class="cal-g-cab"><span></span>';
-        ds.forEach(function(d){h+='<div class="cal-cab'+(igual(d,hoje)?' hoje':'')+(igual(d,sel)?' sel':'')+'"><span>'+DIA[d.getDay()]+'</span><b>'+d.getDate()+'</b></div>';});
-        h+='</div><div class="cal-g-corpo"><div class="cal-g-horas" aria-hidden="true">';for(var i=0;i<24;i++)h+='<span>'+p2(i)+':00</span>';h+='</div>';
-        ds.forEach(function(d){var k=chave(d),o=IDX[k]||{h:{}};h+='<div class="cal-g-col'+(igual(d,hoje)?' hoje':'')+'" data-d="'+k+'">';
-          for(var i=0;i<24;i++){var l=o.h[i],fim=new Date(d);fim.setHours(i+1);var foi=fim.getTime()<=agora;
-            h+='<div class="cal-h'+(l?' com':'')+(foi?' foi':'')+'" data-t="'+k+'|'+i+'"'+(foi?'':' title="Agendar às '+p2(i)+':00"')+'>'+(l?bloco(l):'')+(foi?'':'<span class="cal-h-mais" aria-hidden="true">'+IC.mais+'</span>')+'</div>';}
-          if(igual(d,hoje)){var a=new Date();h+='<i class="cal-agora" style="top:calc(var(--hh) * '+(a.getHours()+a.getMinutes()/60).toFixed(3)+')"></i>';}
-          h+='</div>';});
-        return h+'</div></div>';}
-      function celPosts(k){var l=doDia(k);if(!l.length)return '';var m=l.slice(0,3),r=l.length-m.length;
-        return '<span class="cal-cel-ps">'+m.map(function(v){return '<span class="cal-mp'+(v.publicado?' pub':'')+'">'+img(v)+'</span>'}).join('')+(r>0?'<em>+'+r+'</em>':'')+'</span>';}
-      function mesHtml(ano,m,cls){var p=new Date(ano,m,1),i=seg(p),h='',grande=cls==='cal-cel';(grande?['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']:INI).forEach(function(l){h+='<span class="cal-ds">'+l+'</span>'});
-        for(var k=0;k<42;k++){var d=soma(i,k),c=chave(d);h+='<button type="button" class="'+cls+(d.getMonth()!==m?' fora':'')+(igual(d,hoje)?' hoje':'')+(igual(d,sel)?' sel':'')+(!grande&&IDX[c]?' tem':'')+'" data-d="'+c+'">'+(grande?'<span class="cal-cel-n">'+d.getDate()+'</span>'+celPosts(c):d.getDate())+'</button>';}return h;}
-      // Rola Dia/Semana até a primeira hora com vídeo (ou agora, ou 8h)
-      function rola(h){var c=$('[data-corpo]'),cel=$('.cal-h',c);if(!cel)return;
-        if(h==null){h=24;dias.forEach(function(d){var o=IDX[chave(d)];if(o)Object.keys(o.h).forEach(function(x){h=Math.min(h,+x)})});
-          if(h===24)h=dias.some(function(d){return igual(d,hoje)})?Math.max(0,new Date().getHours()-1):8;}
-        c.scrollTop=Math.max(0,(h-.25)*cel.offsetHeight);}
-      function pinta(r){
-        indexa();
-        $$('[data-vis]').forEach(function(b){var on=b.dataset.vis===vis;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-        $('[data-titulo]').textContent=vis==='ano'?sel.getFullYear():vis==='dia'?DIA[sel.getDay()]+', '+sel.getDate()+' de '+MES[sel.getMonth()]:cap(MES[sel.getMonth()])+' '+sel.getFullYear();
-        var c=$('[data-corpo]'),topo=c.scrollTop,h='';c.className='cal-corpo v-'+vis;dias=[];
-        if(vis==='semana'){var i=seg(sel);for(var k=0;k<7;k++)dias.push(soma(i,k));h=grade(dias);}
-        else if(vis==='dia'){dias=[sel];h=grade(dias);}
-        else if(vis==='mes')h=mesHtml(sel.getFullYear(),sel.getMonth(),'cal-cel');
-        else for(var m=0;m<12;m++)h+='<div class="cal-ano-mes" data-m="'+m+'"><p>'+cap(MES[m])+'</p><div class="cal-mini-grade">'+mesHtml(sel.getFullYear(),m,'cal-md')+'</div></div>';
-        c.innerHTML=h;if(r===false)c.scrollTop=topo;else if(vis==='dia'||vis==='semana')rola(r===true?null:r);else c.scrollTop=0;
-        $('[data-mini-mes]').textContent=cap(MES[mini.getMonth()]);$('[data-mini-ano]').textContent=mini.getFullYear();
-        $('[data-mini-grade]').innerHTML=mesHtml(mini.getFullYear(),mini.getMonth(),'cal-md');
-        pintaFila();pintaAviso();
-      }
-      function vai(d,r){sel=d;mini=new Date(d.getFullYear(),d.getMonth(),1);pinta(r==null?true:r);}
-      function marcaNovos(ids){novos={};ids.forEach(function(id){novos[id]=1});setTimeout(function(){novos={};$$('.cal-p.novo').forEach(function(x){x.classList.remove('novo')});},2400);}
-
-      // ---------- Lateral: busca e lista dos vídeos enviados ----------
-      // Ordem: sem data primeiro (os mais novos em cima), depois os agendados (pelo horário), por último os publicados.
-      function ordem(a,b){var pa=a.publicado?2:a.agendado?1:0,pb=b.publicado?2:b.agendado?1:0;if(pa!==pb)return pa-pb;return pa===1?a.agendado-b.agendado:pa===2?quandoDe(b)-quandoDe(a):b.criado-a.criado;}
-      function estado(v){if(v.publicado)return '<small>Publicado'+(typeof v.publicado==='number'?' '+diaTxt(v.publicado):'')+'</small>';
-        if(v.agendado)return '<small class="ag">'+cap(quandoTxt(v.agendado))+'</small>';return '<small>'+tempo(v.duracao)+' · Sem data</small>';}
-      function pintaFila(){var l=vids.slice().sort(ordem),sd=vids.filter(function(v){return !v.agendado&&!v.publicado}).length,qq=semAcento(q);
-        $('[data-vids-n]').textContent=vids.length?(sd?sd+' sem data':vids.length):'';
-        if(!lido){fila.innerHTML='';return;}
-        if(!vids.length){fila.innerHTML='<p class="cal-nada">Nenhum vídeo ainda. <a href="'+VIDEOS+'">Envie em Vídeos</a> e agende aqui.</p>';busca.disabled=true;return;}
-        busca.disabled=false;if(qq)l=l.filter(function(v){return semAcento(titulo(v)+' '+v.nome).indexOf(qq)>-1});
-        if(!l.length){fila.innerHTML='<p class="cal-nada">Nenhum vídeo com esse nome.</p>';return;}
-        fila.innerHTML=l.map(function(v){var on=escolhidos.indexOf(v.id)>-1;
-          return '<button type="button" class="cal-fi'+(on?' on':'')+(v.publicado?' pub':'')+'" role="option" aria-selected="'+on+'" draggable="'+(v.publicado?'false':'true')+'" data-fila="'+v.id+'"><span class="cal-fi-capa">'+img(v)+'</span><span class="cal-fi-t"><b>'+escH(titulo(v))+'</b>'+estado(v)+'</span><i class="cal-fi-ck" aria-hidden="true">'+IC.ok+'</i></button>';}).join('');}
-      busca.addEventListener('input',function(){q=this.value.trim();pintaFila();});
-      busca.addEventListener('keydown',function(e){if(e.key==='Escape'&&this.value){e.stopPropagation();this.value='';q='';pintaFila();}});
-
-      // ---------- Lateral: agendamento (embaixo da lista) ----------
-      function padrao(data,hora){var d=data?de(data):(sel<hoje?new Date(hoje):new Date(sel)),h=hora;
-        if(h==null){if(igual(d,hoje)){var a=new Date();a.setMinutes(0,0,0);a.setHours(a.getHours()+1);if(a.getHours()===0){d=soma(d,1);h='09:00';}else h=p2(a.getHours())+':00';}else h='09:00';}
-        return {data:iso(d),hora:h};}
-      function novoP(data,hora){var p=padrao(data,hora);return {modo:'mesmo',data:p.data,hora:p.hora,cada:{},contas:[],erro:'',slot:!!data};}
-      function lista(){return escolhidos.map(porId).filter(Boolean);}
-      function editando(){var l=lista();return l.length===1&&l[0].agendado&&!l[0].publicado?l[0]:null;}
-      // Ao escolher um vídeo já agendado sozinho, os campos mostram o horário e as contas dele
-      function carregaDe(v){var tem={};contas().forEach(function(c){tem[chaveC(c)]=1});P.data=iso(new Date(v.agendado));P.hora=hhmm(v.agendado);P.contas=(v.agendadoEm||[]).map(chaveC).filter(function(k){return tem[k]});}
-      function preencheCada(){escolhidos.forEach(function(id){if(P.cada[id])return;var v=porId(id);P.cada[id]=v&&v.agendado&&v.agendado>Date.now()?{data:iso(new Date(v.agendado)),hora:hhmm(v.agendado)}:{data:P.data,hora:P.hora};});}
-      function escolhe(ids,soEsses){
-        if(soEsses){escolhidos=ids.slice();P=null;}else ids.forEach(function(id){var i=escolhidos.indexOf(id);if(i>-1)escolhidos.splice(i,1);else escolhidos.push(id);});
-        if(!escolhidos.length)P=null;else{if(!P)P=novoP();var e=editando();if(e)carregaDe(e);P.erro='';if(P.modo==='cada')preencheCada();}
-        pintaFila();pintaPainel();$$('.cal-p').forEach(function(b){b.classList.toggle('on',escolhidos.indexOf(b.dataset.p)>-1)});}
-      function fecha(){escolhidos=[];P=null;tiraFant();pintaFila();pintaPainel();$$('.cal-p.on').forEach(function(b){b.classList.remove('on')});}
-      function chips(){var cs=contas(),todas=!P.contas.length;
-        return '<p class="cal-ag-rot">Publicar em</p><div class="cal-ag-chips"><button type="button" class="cal-ag-chip todas'+(todas?' on':'')+'" data-p-conta="*" aria-pressed="'+todas+'">Todas'+(cs.length?'<em>'+cs.length+'</em>':'')+'</button>'+
-          cs.map(function(c){var on=P.contas.indexOf(chaveC(c))>-1;return '<button type="button" class="cal-ag-chip'+(on?' on':'')+'" data-p-conta="'+escH(chaveC(c))+'" aria-pressed="'+on+'">'+contaAv(c)+'@'+escH(c.user)+'</button>';}).join('')+'</div>'+
-          (cs.length?'':'<p class="cal-ag-dica">Nenhuma conta conectada ainda. O vídeo sai nas contas que você <a href="'+CONTAS+'">conectar</a>.</p>');}
-      function campos(){var hj=iso(hoje);return '<div class="cal-ag-q"><label class="cal-ag-campo"><span>Data</span><input type="date" data-p-data min="'+hj+'" value="'+P.data+'"></label><label class="cal-ag-campo"><span>Hora</span><input type="time" data-p-hora value="'+P.hora+'"></label></div>';}
-      // Com vídeo escolhido, o calendário vira o lugar de soltar: aviso em cima e a linha com a hora no ponteiro
-      function pintaAviso(){var l=lista(),av=$('[data-aviso]'),e=editando();raiz.classList.toggle('armado',!!l.length);
-        if(!l.length){av.hidden=true;return;}av.hidden=false;
-        var nome=l.length>1?l.length+' vídeos':'“'+titulo(l[0])+'”',onde=vis==='mes'||vis==='ano'?'Clique num dia e depois no horário':vis==='dia'?'Clique no horário de '+diaTxt(sel.getTime()):'Clique no horário';
-        av.innerHTML='<span>'+escH(onde+(e?' para mover ':' para agendar ')+nome)+'</span><button type="button" data-aviso-x>Cancelar <kbd>esc</kbd></button>';}
-      function pintaPainel(){var aberto=!!P;pintaAviso();if(painel.hidden===aberto){painel.hidden=!aberto;if(aberto){painel.classList.remove('entra');void painel.offsetWidth;painel.classList.add('entra');}}raiz.classList.toggle('com-ag',aberto);if(!aberto){painel.innerHTML='';return;}
-        var l=lista(),n=l.length,e=editando(),cada=P.modo==='cada'&&n>1,hj=iso(hoje),h='',form=e||P.digitar;
-        h+='<div class="cal-ag-topo"><b>'+(e?'Editar agendamento':n>1?n+' vídeos escolhidos':'Vídeo escolhido')+'</b><button type="button" class="cal-ag-x" data-p-fecha aria-label="Cancelar">'+IC.fechar+'</button></div>';
-        if(n===1)h+='<div class="cal-ag-um"><span class="cal-ag-capa">'+img(l[0])+'</span><span><b>'+escH(titulo(l[0]))+'</b><small>'+(e?cap(quandoTxt(e.agendado)):tempo(l[0].duracao)+(l[0].publicado?' · já publicado':' · sem data'))+'</small></span></div>';
-        else if(!cada||!form)h+='<div class="cal-ag-tira">'+l.map(function(v){return '<span title="'+escH(titulo(v))+'">'+img(v)+'</span>'}).join('')+'</div>';
-        h+='<p class="cal-ag-passo"><i>'+IC.mira+'</i>'+(e?'Clique em outro horário ou arraste para mudar.':'Clique num horário do calendário ou arraste '+(n>1?'um deles':'o vídeo')+' até ele.')+'</p>';
-        if(form){
-          if(n>1)h+='<div class="cal-ag-modo" role="tablist" aria-label="Horário"><button type="button" role="tab" data-p-modo="mesmo" class="'+(cada?'':'on')+'" aria-selected="'+!cada+'">Mesmo horário</button><button type="button" role="tab" data-p-modo="cada" class="'+(cada?'on':'')+'" aria-selected="'+cada+'">Um para cada</button></div>';
-          if(cada)h+='<div class="cal-ag-lista">'+l.map(function(v){var o=P.cada[v.id];return '<div class="cal-ag-item"><span class="cal-ag-capa">'+img(v)+'</span><b>'+escH(titulo(v))+'</b>'+
-              '<input type="date" data-p-cd="'+v.id+'" min="'+hj+'" value="'+o.data+'" aria-label="Data de '+escH(titulo(v))+'"><input type="time" data-p-ch="'+v.id+'" value="'+o.hora+'" aria-label="Hora de '+escH(titulo(v))+'"></div>';}).join('')+'</div>';
-          else h+=campos();
-        }
-        h+=chips()+'<p class="cal-ag-erro" data-p-erro role="alert">'+escH(P.erro)+'</p>';
-        h+=form?'<div class="cal-ag-pe">'+(e?'<button type="button" class="cal-ag-sec" data-p-tira>Tirar do calendário</button>':'')+'<button type="button" class="cal-ag-pri" data-p-ok>'+(e?'Salvar':n>1?'Agendar '+n+' vídeos':'Agendar')+'</button></div>'
-          :'<button type="button" class="cal-ag-digita" data-p-digita>'+IC.relogio+'Digitar data e hora</button>';
-        painel.innerHTML=h;}
-      function erro(t){P.erro=t;var el=$('[data-p-erro]',painel);if(el)el.textContent=t;}
-      function emDeP(){var cs=contas();return P.contas.map(function(k){return cs.filter(function(c){return chaveC(c)===k})[0]}).filter(Boolean).map(function(c){return {rede:c.rede,user:c.user}});}
-      // Põe os vídeos num horário (clique no calendário ou soltar). em: contas escolhidas; null mantém as de cada vídeo.
-      function poe(l,t,em){l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
-        if(t.getTime()<=Date.now())return toast('Esse horário já passou. Escolha um horário no futuro.');
-        var movido=l.length===1&&!!l[0].agendado;if(movido&&l[0].agendado===t.getTime())return fecha();
-        l.forEach(function(v){v.agendado=t.getTime();if(em)v.agendadoEm=em;else if(!v.agendadoEm)v.agendadoEm=[];});
-        guarda(l).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(l.map(function(v){return v.id}));pinta(false);pintaPainel();
-          toast(l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
-          function(){toast('Não deu para salvar. Tente de novo.');});}
-      function salva(){var l=lista(),cada=P.modo==='cada'&&l.length>1;if(!l.length)return;
-        var ts=l.map(function(v){var o=cada?P.cada[v.id]:P;return ms(o.data,o.hora);});
-        if(ts.some(isNaN))return erro('Escolha a data e a hora.');
-        if(ts.some(function(t){return t<=Date.now()}))return erro(cada?'Um dos horários já passou. Escolha horários no futuro.':'Esse horário já passou. Escolha um horário no futuro.');
-        var em=emDeP(),edita=!!editando(),mesmo=ts.every(function(t){return t===ts[0]}),pri=Math.min.apply(null,ts);
-        l.forEach(function(v,i){v.agendado=ts[i];v.agendadoEm=em;});
-        guarda(l).then(function(){escolhidos=[];P=null;pintaPainel();marcaNovos(l.map(function(v){return v.id}));if(vis==='ano')vis='semana';vai(meia(pri),new Date(pri).getHours());
-          toast(edita||l.length===1?'Agendado para '+quandoTxt(ts[0])+'.':mesmo?l.length+' vídeos agendados para '+quandoTxt(ts[0])+'.':l.length+' vídeos agendados.');},
-          function(){erro('Não deu para salvar. Tente de novo.');});}
-      function desagenda(){tiraDoHorario(editando());}
-      function tiraDoHorario(v){if(!v||v.publicado||!v.agendado)return;var antes={a:v.agendado,em:v.agendadoEm};delete v.agendado;delete v.agendadoEm;
-        guarda([v]).then(function(){if(escolhidos.indexOf(v.id)>-1){escolhidos=[];P=null;tiraFant();pintaFila();pintaPainel();}pinta(false);
-          toast('“'+titulo(v)+'” saiu do horário.','Desfazer',function(){v.agendado=antes.a;v.agendadoEm=antes.em;
-            guarda([v]).then(function(){marcaNovos([v.id]);pinta(false);toast('Voltou para '+quandoTxt(v.agendado)+'.');},function(){toast('Não deu para desfazer. Tente de novo.');});});},
-          function(){v.agendado=antes.a;v.agendadoEm=antes.em;toast('Não deu para salvar. Tente de novo.');});}
-      painel.addEventListener('click',function(e){var b=e.target.closest('button'),k;if(!b||!P)return;
-        if(b.hasAttribute('data-p-fecha'))fecha();
-        else if(b.hasAttribute('data-p-digita')){P.digitar=true;var e1=editando();if(!e1){var pd=padrao();P.data=pd.data;P.hora=pd.hora;}if(P.modo==='cada')preencheCada();pintaPainel();var i=$('[data-p-data]',painel);if(i)i.focus();}
-        else if(b.dataset.pModo){P.modo=b.dataset.pModo;if(P.modo==='cada')preencheCada();P.erro='';pintaPainel();}
-        else if((k=b.dataset.pConta)){if(k==='*')P.contas=[];else{var j=P.contas.indexOf(k);if(j>-1)P.contas.splice(j,1);else P.contas.push(k);if(P.contas.length>=contas().length)P.contas=[];}pintaPainel();}
-        else if(b.hasAttribute('data-p-tira'))desagenda();
-        else if(b.hasAttribute('data-p-ok'))salva();});
-      painel.addEventListener('input',function(e){var i=e.target,d=i.dataset;if(!P)return;
-        if('pData' in d)P.data=i.value;else if('pHora' in d)P.hora=i.value;else if(d.pCd)P.cada[d.pCd].data=i.value;else if(d.pCh)P.cada[d.pCh].hora=i.value;
-        if(P.erro)erro('');});
-      painel.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();salva();}});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P&&!e.defaultPrevented)fecha();
-        // ← e → andam um dia (em Dia e Semana), fora de campos de texto
-        var a=document.activeElement;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(vis==='dia'||vis==='semana')&&!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))){e.preventDefault();vai(soma(sel,e.key==='ArrowLeft'?-1:1),false);}});
-
-      // ---------- Hora exata pela posição: cada hora tem 12 faixas de 5 minutos ----------
-      var fant=document.createElement('div');fant.className='cal-fant';fant.setAttribute('aria-hidden','true');fant.innerHTML='<b></b>';
-      function horaDoPonto(cel,y){var p=cel.dataset.t.split('|'),r=cel.getBoundingClientRect(),m=Math.floor(Math.max(0,Math.min(.999,(y-r.top)/r.height))*12)*5,t=de(p[0]);t.setHours(+p[1],m,0,0);return t;}
-      function mostraFant(cel,y){var t=horaDoPonto(cel,y);if(fant.parentNode!==cel)cel.appendChild(fant);fant.style.top=(t.getMinutes()/60*100)+'%';
-        fant.firstChild.textContent=hhmm(t);fant.classList.toggle('nao',t.getTime()<=Date.now());return t;}
-      function tiraFant(){if(fant.parentNode)fant.parentNode.removeChild(fant);}
-      var corpo=$('[data-corpo]');
-      corpo.addEventListener('mousemove',function(e){if(!escolhidos.length||arr)return;var c=e.target.closest('.cal-h:not(.foi)');if(!c||e.target.closest('.cal-p'))return tiraFant();mostraFant(c,e.clientY);});
-      corpo.addEventListener('mouseleave',function(){if(!arr)tiraFant();});
-
-      // ---------- Cliques ----------
-      function abreLado(){raiz.classList.add('lado-on');}
-      function pisca(el){el.classList.remove('pisca');void el.offsetWidth;el.classList.add('pisca');}
-      raiz.addEventListener('click',function(e){var b=e.target.closest('button'),v;
-        if(b&&b.hasAttribute('data-lado-x'))return raiz.classList.remove('lado-on');
-        if(b&&b.hasAttribute('data-aviso-x'))return fecha();
-        if(b&&b.dataset.calTira)return tiraDoHorario(porId(b.dataset.calTira));
-        if(b&&b.dataset.calMuda){var vm=porId(b.dataset.calMuda);if(!vm)return;escolhe([vm.id],true);if(P){P.digitar=true;pintaPainel();}
-          var ih=$('[data-p-hora]',painel);if(ih)ih.focus();return;}
-        if(b&&b.hasAttribute('data-agendar')){abreLado();busca.focus();pisca(fila);return;}
-        // Clique escolhe só esse vídeo; no círculo (ou com ⌘/Ctrl/Shift) junta com os já escolhidos
-        if(b&&b.dataset.fila){var id=b.dataset.fila,junta=e.metaKey||e.ctrlKey||e.shiftKey||!!e.target.closest('.cal-fi-ck');
-          if(junta)escolhe([id]);else if(escolhidos.length===1&&escolhidos[0]===id)fecha();else escolhe([id],true);
-          v=porId(id);if(!junta&&v&&v.agendado&&escolhidos[0]===id)vai(meia(v.agendado),new Date(v.agendado).getHours());
-          if(window.matchMedia('(max-width:900px)').matches&&escolhidos.length)raiz.classList.remove('lado-on');return;}
-        if(b&&b.dataset.p){if(!(v=porId(b.dataset.p)))return;if(v.publicado)return toast('“'+titulo(v)+'” foi publicado '+quandoTxt(quandoDe(v))+'.');
-          if(escolhidos.length===1&&escolhidos[0]===v.id)return fecha();
-          escolhe([v.id],true);var it=$('[data-fila="'+v.id+'"]',fila);if(it)it.scrollIntoView({block:'nearest'});return;}
-        var h=e.target.closest('.cal-h');
-        if(h&&!b){if(h.classList.contains('foi'))return;
-          if(!escolhidos.length){toast('Primeiro clique num vídeo da lista, depois no horário.');abreLado();pisca(fila);busca.focus();return;}
-          return poe(lista(),horaDoPonto(h,e.clientY),emDeP());}
-        if(!b)return;
-        if(b.dataset.vis){vis=b.dataset.vis;pinta(true);pintaAviso();}
-        else if(b.dataset.passo){var n=+b.dataset.passo,d2=new Date(sel);
-          if(vis==='dia'||vis==='semana')d2=soma(d2,n);else if(vis==='mes')d2=new Date(d2.getFullYear(),d2.getMonth()+n,1);else d2=new Date(d2.getFullYear()+n,0,1);vai(d2,vis==='semana'?false:null);}
-        else if(b.hasAttribute('data-hoje'))vai(new Date(hoje));
-        else if(b.dataset.mini){mini=new Date(mini.getFullYear(),mini.getMonth()+(+b.dataset.mini),1);pinta(false);}
-        else if(b.dataset.d){var d3=de(b.dataset.d),cel=b.closest('.cal-ano-mes'),noMini=!!b.closest('[data-mini-grade]');
-          if(escolhidos.length){vis='dia';if(P){P.data=iso(d3);if(P.modo==='cada')escolhidos.forEach(function(id){if(P.cada[id])P.cada[id].data=P.data});}
-            if(d3<hoje)toast('Esse dia já passou. Escolha um dia de hoje em diante.');}
-          else if(cel&&vis==='ano'&&!noMini){vis='mes';}else if(vis==='mes'&&b.classList.contains('cal-cel'))vis='dia';
-          vai(d3);pintaPainel();}
-      });
-
-      // ---------- Arrastar: da lista ou de um horário para outro, na hora exata em que soltar ----------
-      function alvo(e){return e.target.closest&&e.target.closest('.cal-h:not(.foi),.cal-cel');}
-      function limpaAlvo(){$$('.alvo',raiz).forEach(function(x){x.classList.remove('alvo')});}
-      raiz.addEventListener('dragstart',function(e){var b=e.target.closest&&e.target.closest('[data-p],[data-fila]');if(!b)return;arr=b.dataset.p||b.dataset.fila;
-        try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',arr);}catch(x){}b.classList.add('arrasta');raiz.classList.add('arrastando');});
-      raiz.addEventListener('dragend',function(){arr=null;limpaAlvo();tiraFant();raiz.classList.remove('arrastando');$$('.arrasta',raiz).forEach(function(x){x.classList.remove('arrasta')});});
-      raiz.addEventListener('dragover',function(e){var a=arr&&alvo(e);if(!a)return;e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}
-        if(!a.classList.contains('alvo')){limpaAlvo();a.classList.add('alvo');}if(a.dataset.t)mostraFant(a,e.clientY);else tiraFant();});
-      raiz.addEventListener('dragleave',function(e){var a=alvo(e);if(a&&!a.contains(e.relatedTarget)){a.classList.remove('alvo');if(fant.parentNode===a)tiraFant();}});
-      raiz.addEventListener('drop',function(e){var a=arr&&alvo(e),v=arr&&porId(arr);if(!a||!v)return;e.preventDefault();limpaAlvo();
-        var antes=v.agendado?new Date(v.agendado):null,t;
-        if(a.dataset.t)t=horaDoPonto(a,e.clientY);
-        else{t=de(a.dataset.d);if(antes)t.setHours(antes.getHours(),antes.getMinutes(),0,0);else t.setHours(9,0,0,0);}
-        poe([v],t,P&&escolhidos.indexOf(v.id)>-1?emDeP():null);});
-
-      // Lê os vídeos; ?agendar=id1,id2 (vindo da aba Vídeos) já deixa esses vídeos escolhidos
-      function carrega(r){return loja('readonly',function(o){return o.getAll()}).then(function(l){vids=(l||[]).filter(function(v){return v.dono===DONO&&(v.arquivo||v.remoto)});})
-        .catch(function(){vids=[];toast('Este navegador bloqueou o armazenamento local. Não dá para ler seus vídeos aqui.');})
-        .then(function(){lido=true;escolhidos=escolhidos.filter(porId);pinta(r?true:false);if(P)pintaPainel();var qa=new URLSearchParams(location.search).get('agendar');
-          if(qa){history.replaceState(null,'',location.pathname);var ids=qa.split(',').filter(porId);if(ids.length){abreLado();escolhe(ids,true);}}});}
-      pinta(true);carrega(true);
-      // Volta para esta aba depois de enviar vídeos em outra: relê
-      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')carrega();});
-      addEventListener('perseu:videos',function(){carrega();});
-    })();
-    </script>`;
 }
 
 // Configurações: perfil + seus dados. Só mostra o que a conta tem de verdade; o resto fica vazio.
@@ -1398,9 +1078,6 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .mg-barra>.mg{flex:1}.mg-barra #bt-mostrar{margin:0 2px 0 -6px}
 .vx-barra{height:56px;padding:0 16px 0 18px}.vx-barra .mg{flex:1}
 .ct>.ct-lado{display:none}
-.cal-barra .mg{position:absolute;left:18px;top:50%;margin-top:-2px;transform:translateY(-50%)}.sem-lado .cal-barra .mg{left:52px}
-@media (max-width:1500px){.cal-barra .mg .mg-item,.cal-barra .mg .mg-item+.mg-sep{display:none}}
-@media (max-width:900px){.cal-barra .mg{display:none}}
 .app.moldura .principal{margin:10px 10px 10px 0;border-radius:18px}
 .app.moldura.sem-lado .principal{margin-left:10px}
 .app.moldura.anima-lado .principal{transition:margin .38s cubic-bezier(.22,1,.36,1)}
@@ -1659,16 +1336,6 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .vid-toast.com-acao{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px}.vid-toast.com-acao.on{pointer-events:auto}
 .vid-toast-bt{flex:none;height:28px;padding:0 11px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#ffff;font:inherit;font-weight:500;cursor:pointer;transition:background .15s}
 .vid-toast-bt:hover{background:rgba(255,255,255,.22)}
-.cal-ps{position:relative}
-.cal-ps-acoes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:4px;opacity:0;transition:opacity .15s}
-.cal-h:hover .cal-ps-acoes,.cal-ps-acoes:focus-within{opacity:1}
-.cal-ps-acoes button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid #E5E7EB;border-radius:8px;background:#fff;color:#4B5563;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:color .15s,background .15s,border-color .15s}
-.cal-ps-acoes button .ic{width:14px;height:14px}
-.cal-ps-acoes button:hover{color:#111827;border-color:#D1D5DB}
-.cal-ps-acoes button.tira:hover{color:#DC2626;background:#FEF2F2;border-color:#FECACA}
-.cal-ps-acoes button:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
-.cal-h.com .cal-h-mais{display:none}
-@media (hover:none){.cal-ps-acoes{opacity:1}}
 @media (max-width:1000px){.vid,.vid.com-lado{grid-template-columns:minmax(0,1fr)}.vx-lado{transform:translateX(32px)}.vx-lado{position:fixed;top:8px;right:8px;bottom:8px;z-index:70;width:min(440px,calc(100vw - 16px));height:auto;margin:0;box-shadow:0 20px 50px rgba(16,24,40,.18)}}@media (max-width:640px){.vx-lado{top:0;right:0;bottom:0;width:100vw;border-radius:0}}
 @media (max-width:640px){.vx-barra{height:56px;padding:0 12px 0 8px}.vx-h1{font-size:23px}.vx-rola{padding:14px 12px 16px}.vx-busca{height:42px;padding:0 13px}.vx-abas{flex-wrap:nowrap;overflow-x:auto;margin:12px -12px 16px;padding:0 12px;scrollbar-width:none}.vx-abas::-webkit-scrollbar{display:none}.vx-card{border-radius:13px}}
 .bv{flex:1;display:flex;flex-direction:column;min-height:100%}
@@ -1706,174 +1373,6 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .cfg-campo input:focus{border-color:#c7cbd3;box-shadow:0 0 0 3px rgba(17,24,39,.05)}.cfg-campo input::placeholder{color:#9CA3AF}
 .cfg-campo input[readonly]{background:#F5F6F8;color:#6B7280}
 .cfg-dica{display:flex;align-items:center;gap:6px;margin:-8px 0 18px;font-size:12.5px;color:#9CA3AF}.cfg-dica:last-child{margin-bottom:0}
-.principal:has(.cal){background:#fff;overflow:hidden}.principal:has(.cal) .trilha{border-bottom-color:#EEF0F2}
-.cal{flex:1;min-height:0;display:grid;grid-template-columns:288px minmax(0,1fr)}.cal button{font:inherit;cursor:pointer}
-.cal .ic{width:16px;height:16px}
-.cal-lado{position:relative;min-height:0;border-right:1px solid #EEF0F2;padding:16px 16px 0;overflow:hidden;display:flex;flex-direction:column;gap:16px;background:#FCFCFD}
-.cal-contas{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;border:1px solid #E9EAED;background:#fff;color:#111827;font-size:13.5px;font-weight:500}
-.cal-contas i{width:8px;height:8px;border-radius:50%;background:#9CA3AF}.cal-contas span{flex:1;text-align:left}.cal-contas em{font-style:normal;color:#9CA3AF;font-weight:400}.cal-contas .ic{transform:rotate(90deg);color:#9CA3AF}
-.cal-mini-topo{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cal-mini-topo b{font-size:14px;font-weight:500;color:#111827}
-.cal-ano{font-size:12.5px;color:#374151;background:#F1F2F5;border-radius:999px;padding:2px 10px}
-.cal-mini-topo button{width:26px;height:26px;border:0;border-radius:8px;background:none;color:#6B7280;display:grid;place-items:center}.cal-mini-topo button:hover{background:#F1F2F5}
-.cal-mini-topo button:first-of-type{margin-left:auto}.cal-mini-topo button:first-of-type .ic,.cal-nav button:first-child .ic{transform:rotate(180deg)}
-.cal-mini-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;justify-items:center}
-.cal-ds{font-size:10.5px;color:#9CA3AF;padding:4px 0}
-.cal-md{width:30px;height:30px;border:0;border-radius:50%;background:none;font-size:13px;color:#111827}.cal-md:hover{background:#F5F6F8}
-.cal-md.fora{color:#C4C7CE}.cal-md.sel,.cal-md.sel.hoje{background:#1D5CF5;color:#fff;font-weight:600}.cal-md.sel:hover{background:#174FDB}
-.cal-bloco{border-top:1px solid #EEF0F2;padding-top:16px}
-.cal-rot{margin:0 0 10px;font-size:13px;color:#6B7280;display:flex;align-items:center;justify-content:space-between}
-.cal-nada{margin:0;padding:12px 14px;border-radius:12px;background:#F5F6F8;font-size:12.5px;line-height:1.45;color:#9CA3AF}
-.cal-vistos summary{list-style:none;cursor:pointer;margin:0}.cal-vistos summary::-webkit-details-marker{display:none}
-.cal-vistos summary .ic{transform:rotate(90deg);transition:transform .2s}.cal-vistos[open] summary{margin-bottom:10px}.cal-vistos[open] summary .ic{transform:rotate(-90deg)}
-.cal-meio{display:flex;flex-direction:column;min-width:0;min-height:0}
-.cal-barra{position:relative;display:flex;justify-content:center;padding:14px 16px 2px}
-.cal-vis{display:flex;gap:2px;padding:3px;border:1px solid #E9EAED;border-radius:999px;background:#fff}
-.cal-vis button{border:0;background:none;padding:7px 20px;border-radius:999px;font-size:14px;color:#6B7280;transition:background .15s,color .15s}
-.cal-vis button:hover{color:#111827}.cal-vis button.on{background:#F1F2F5;color:#111827;font-weight:500}
-.cal-novo{position:absolute;right:16px;top:14px;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border:0;border-radius:999px;background:#1D5CF5;color:#fff;font-size:14px;font-weight:500;transition:background .15s}.cal-novo:hover{background:#174FDB}
-.cal-topo{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 14px}
-.cal-topo h1{margin:0;font-size:20px;font-weight:500;color:#111827;letter-spacing:-.01em}
-.cal-nav{display:flex;gap:8px}.cal-nav button{height:34px;min-width:34px;border:0;border-radius:999px;background:#F5F6F8;color:#374151;display:grid;place-items:center;font-size:14px;padding:0}
-.cal-nav [data-hoje]{padding:0 14px}.cal-nav button:hover{background:#ECEDF0}
-.cal-corpo{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;border-top:1px solid #EEF0F2}
-.cal-corpo.v-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.cal-col{min-width:0;border-right:1px solid #EEF0F2;padding:16px 12px;min-height:100%}.cal-col:last-child{border-right:0}.cal-col.unica{flex:1}
-.cal-barra #bt-mostrar{position:absolute;left:12px;top:16px;margin:0}
-.cal-cab{display:flex;align-items:center;justify-content:space-between}.cal-cab span{font-size:13.5px;font-weight:500;color:#374151}
-.cal-cab b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#F5F6F8;font-size:16px;font-weight:500;color:#111827}
-.cal-col.hoje .cal-cab b{background:#FEE2E2;color:#DC2626}
-.cal-corpo.v-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:32px;grid-auto-rows:minmax(84px,1fr)}
-.v-mes .cal-ds{display:flex;align-items:center;padding:0 10px;font-size:12px;border-bottom:1px solid #EEF0F2}
-.cal-cel{border:0;border-right:1px solid #EEF0F2;border-bottom:1px solid #EEF0F2;background:none;text-align:left;vertical-align:top;padding:8px 10px;font-size:13px;color:#374151;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;overflow:hidden}
-.cal-cel:nth-child(7n){border-right:0}.cal-cel:hover{background:#FAFAFB}.cal-cel.fora{color:#C4C7CE}.cal-cel.hoje{color:#DC2626;font-weight:600}.cal-cel.sel{background:#F5F8FF}.cal-cel.sel .cal-cel-n{display:inline-grid;place-items:center;min-width:26px;height:26px;margin:-3px 0 0 -7px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#1D5CF5;color:#fff;font-weight:600}
-.cal-corpo.v-ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;padding:20px;align-content:start}
-.cal-ano-mes p{margin:0 0 8px;font-size:14px;font-weight:600;color:#111827}.cal-ano-mes .cal-md.fora{visibility:hidden}
-.cal-cab.hoje b{background:none;color:#DC2626;font-weight:600}.cal-cab.sel b{background:#1D5CF5;color:#fff;font-weight:600}
-.cal-rot em{font-style:normal;color:#9CA3AF}
-.cal-nada a{color:#374151;text-decoration:underline;text-underline-offset:2px}
-.cal-vids{flex:1;min-height:96px;display:flex;flex-direction:column;border-top:1px solid #EEF0F2;padding-top:16px}
-.cal-vids .cal-rot{margin-bottom:10px}
-.cal-busca{flex:none;display:flex;align-items:center;gap:8px;height:38px;margin-bottom:8px;padding:0 12px;border:1px solid #E9EAED;border-radius:12px;background:#fff;color:#9CA3AF;cursor:text;transition:border-color .15s,box-shadow .15s}
-.cal-busca:focus-within{border-color:#1D5CF5;box-shadow:0 0 0 3px rgba(29,92,245,.12)}
-.cal-busca input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:13.5px;color:#111827}.cal-busca input::placeholder{color:#9CA3AF}
-.cal-busca input::-webkit-search-cancel-button{cursor:pointer}
-.cal-fila{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;margin:0 -8px;padding:2px 8px 14px;overflow:auto;scrollbar-width:thin}
-.cal-fila.pisca{animation:cal-pisca .9s ease}
-@keyframes cal-pisca{30%{background:#EEF3FF}}
-.cal-fi{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px 6px 6px;border:0;border-radius:12px;background:none;text-align:left;cursor:grab;transition:background .15s}
-.cal-fi:hover{background:#F1F2F5}.cal-fi.on{background:#EEF3FF}.cal-fi.pub{cursor:pointer}.cal-fi.arrasta{opacity:.4}
-.cal-fi:focus-visible{outline:2px solid #1D5CF5;outline-offset:-2px}
-.cal-fi-capa{flex:none;width:30px;height:53px;border-radius:7px;overflow:hidden;background:#E5E7EB;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
-.cal-fi-capa img,.cal-p img,.cal-mp img,.cal-ag img{width:100%;height:100%;object-fit:cover;display:block}
-.cal-fi-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
-.cal-fi-t b{font-size:13px;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-fi-t small{font-size:12px;color:#9CA3AF;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-fi-t small.ag{color:#1D5CF5}
-.cal-fi-ck{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #D1D5DB;color:transparent;opacity:0;transition:opacity .15s,background .15s}
-.cal-fi:hover .cal-fi-ck,.cal-fi:focus-visible .cal-fi-ck,.cal-fi.on .cal-fi-ck{opacity:1}
-.cal-fi.on .cal-fi-ck{background:#1D5CF5;box-shadow:none;color:#fff}.cal .cal-fi-ck .ic{width:12px;height:12px}
-.cal-p.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1D5CF5}
-.cal-corpo.v-dia,.cal-corpo.v-semana{display:block}
-.cal-g{--hh:112px;--ph:72px}.v-dia .cal-g{--hh:164px;--ph:108px}
-.cal-g-cab,.cal-g-corpo{display:grid;grid-template-columns:56px repeat(var(--n),minmax(0,1fr))}
-.cal-g-cab{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid #EEF0F2}
-.cal-g-cab .cal-cab{min-width:0;padding:12px 12px 12px 14px;border-left:1px solid #EEF0F2}
-.v-dia .cal-g-cab .cal-cab{justify-content:flex-start;gap:12px}
-.cal-g-horas span{display:block;box-sizing:border-box;height:var(--hh);padding:8px 10px 0 0;text-align:right;font-size:11.5px;color:#9CA3AF;font-variant-numeric:tabular-nums}
-.cal-g-col{position:relative;min-width:0;border-left:1px solid #EEF0F2}
-.cal-h{position:relative;box-sizing:border-box;height:var(--hh);padding:8px;border-top:1px solid #F3F4F6;transition:background .15s}
-.cal-h:first-child{border-top:0}.cal-h:not(.foi){cursor:pointer}.cal-h:not(.foi):hover{background:#FAFAFB}
-.cal-h.foi{background:#FCFCFD}
-.cal-h-mais{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#9CA3AF;opacity:0;transition:opacity .15s}
-.cal-h:hover .cal-h-mais{opacity:1}.cal .cal-h-mais .ic{width:14px;height:14px}
-.cal-h.alvo,.cal-cel.alvo{background:#EEF3FF;box-shadow:inset 0 0 0 1.5px #1D5CF5}
-.arrastando .cal-h-mais{display:none}
-.cal-ps{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cal-ps-fila{display:flex;align-items:center;min-width:0}
-.cal-p{position:relative;flex:none;height:var(--ph);aspect-ratio:9/16;padding:0;border:0;border-radius:9px;overflow:hidden;background:#E5E7EB;box-shadow:0 0 0 2px #fff,0 6px 14px -8px rgba(15,23,42,.45);cursor:grab;transition:transform .2s cubic-bezier(.22,.8,.24,1)}
-.cal-p+.cal-p{margin-left:calc(var(--ph) * -.2)}
-.cal-p:hover,.cal-p:focus-visible{transform:translateY(-3px);z-index:2;outline:none}
-.cal-p.pub{cursor:pointer}.cal-p.arrasta{opacity:.35}
-.cal-p.passou::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#EF4444;box-shadow:0 0 0 1.5px #fff}
-.cal-p-ok{position:absolute;right:4px;bottom:4px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#1D5CF5;color:#fff}
-.cal .cal-p-ok .ic{width:10px;height:10px}
-.cal-p.novo{animation:cal-novo .5s cubic-bezier(.22,.8,.24,1) both}
-@keyframes cal-novo{from{opacity:0;transform:scale(.8)}}
-.cal-ps-mais{flex:none;margin-left:6px;font-size:12px;font-weight:500;color:#6B7280}
-.cal-ps-t{display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;line-height:16px}
-.cal-ps-c{display:flex;align-items:center;gap:4px;min-width:0}
-.cal-ps-c em{font-style:normal;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal .cal-ps-c .ic{flex:none;width:12px;height:12px;color:#111827}
-.cal-ps-t b{flex:none;font-weight:400;color:#9CA3AF;font-variant-numeric:tabular-nums}
-.v-dia .cal-ps-t{font-size:12.5px}
-.cal-agora{position:absolute;left:0;right:0;z-index:3;height:0;border-top:1.5px solid #EF4444;pointer-events:none}
-.cal-agora::before{content:'';position:absolute;left:-4px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:#EF4444}
-.cal-cel-n{line-height:20px}
-.cal-cel-ps{display:flex;align-items:center;min-width:0}
-.cal-mp{flex:none;width:22px;height:39px;border-radius:5px;overflow:hidden;background:#E5E7EB;box-shadow:0 0 0 1.5px #fff}
-.cal-mp+.cal-mp{margin-left:-6px}
-.cal-cel-ps em{margin-left:6px;font-style:normal;font-size:11.5px;color:#6B7280}
-.cal-ag{flex:none;max-height:64%;margin:0 -16px;padding:16px 16px 18px;overflow:auto;border-top:1px solid #EEF0F2;background:#fff;box-shadow:0 -14px 28px -22px rgba(15,23,42,.35);scrollbar-width:thin}
-.cal-ag[hidden]{display:none}.cal-ag.entra{animation:cal-ag .32s cubic-bezier(.22,.8,.24,1) both}.cal-ag.pisca{animation:cal-pisca .9s ease}
-@keyframes cal-ag{from{opacity:0;transform:translateY(16px)}}
-.cal-ag-topo{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.cal-ag-topo b{flex:1;font-size:14.5px;font-weight:600;color:#111827;letter-spacing:-.005em}
-.cal-ag-x{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#9CA3AF;display:grid;place-items:center;transition:background .15s,color .15s}
-.cal-ag-x:hover{background:#F3F4F6;color:#111827}
-.cal-ag-modo{display:flex;gap:2px;margin-bottom:12px;padding:3px;border-radius:10px;background:#F3F4F6}
-.cal-ag-modo button{flex:1;border:0;background:none;padding:6px 8px;border-radius:8px;font-size:12.5px;color:#6B7280;transition:background .15s,color .15s}
-.cal-ag-modo button:hover{color:#111827}.cal-ag-modo button.on{background:#fff;color:#111827;font-weight:500;box-shadow:0 1px 2px rgba(15,23,42,.1)}
-.cal-ag-capa{flex:none;display:block;aspect-ratio:9/16;border-radius:7px;overflow:hidden;background:#EEF0F2}
-.cal-ag-um{display:flex;align-items:center;gap:10px;margin-bottom:12px}.cal-ag-um .cal-ag-capa{width:34px}
-.cal-ag-um>span:last-child{min-width:0}
-.cal-ag-um b{display:block;font-size:13px;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-ag-um small{display:block;margin-top:2px;font-size:12px;color:#9CA3AF}
-.cal-ag-tira{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
-.cal-ag-tira span{flex:none;width:30px;aspect-ratio:9/16;border-radius:6px;overflow:hidden;background:#EEF0F2}
-.cal-ag-q{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;margin-bottom:14px}
-.cal-ag-campo span{display:block;margin-bottom:5px;font-size:12px;font-weight:500;color:#6B7280}
-.cal-ag input[type=date],.cal-ag input[type=time]{box-sizing:border-box;width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid #E5E7EB;border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#111827;outline:none;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
-.cal-ag input[type=date]:focus,.cal-ag input[type=time]:focus{border-color:#1D5CF5;box-shadow:0 0 0 3px rgba(29,92,245,.12)}
-.cal-ag-lista{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
-.cal-ag-item{display:grid;grid-template-columns:26px minmax(0,1fr) 88px;align-items:center;gap:6px 8px}
-.cal-ag-item .cal-ag-capa{grid-row:1/3;width:26px;border-radius:5px}
-.cal-ag-item b{grid-column:2/4;font-size:12.5px;font-weight:500;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-ag .cal-ag-item input{height:34px;padding:0 8px;font-size:12.5px}
-.cal-ag-rot{margin:0 0 8px;font-size:12px;font-weight:500;color:#6B7280}
-.cal-ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.cal-ag-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 10px 0 4px;border:1px solid #E5E7EB;border-radius:999px;background:#fff;font-size:12.5px;color:#374151;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
-.cal-ag-chip:hover{border-color:#D1D5DB}.cal-ag-chip.todas{padding-left:10px}.cal-ag-chip em{font-style:normal;color:#9CA3AF}
-.cal-ag-chip.on{border-color:#1D5CF5;background:#F3F7FF;color:#1D5CF5}.cal-ag-chip.on em{color:#1D5CF5}
-.cal-cav{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--c);color:#fff;font-size:10.5px;font-weight:600}
-.cal-ag-dica{margin:-4px 0 12px;font-size:12.5px;line-height:1.45;color:#9CA3AF}.cal-ag-dica a{color:#374151;text-decoration:underline;text-underline-offset:2px}
-.cal-ag-erro{margin:-4px 0 12px;font-size:12.5px;line-height:1.4;color:#DC2626}.cal-ag-erro:empty{display:none}
-.cal-ag-pe{display:flex;align-items:center;gap:6px}
-.cal-ag-pri{flex:1;height:38px;border:0;border-radius:999px;background:#1D5CF5;color:#fff;font-size:13.5px;font-weight:500;transition:background .15s}
-.cal-ag-pri:hover{background:#174FDB}.cal-ag-pri:disabled{background:#C9D6F8;cursor:default}
-.cal-ag-sec{flex:none;height:38px;padding:0 12px;border:0;border-radius:999px;background:none;color:#DC2626;font-size:13px;transition:background .15s}.cal-ag-sec:hover{background:#FEF2F2}
-.cal-lado-x{display:none}
-.cal-topo{gap:16px}.cal-topo h1{flex:none;white-space:nowrap}.cal-nav{flex:none}
-.cal-aviso{display:flex;align-items:center;gap:10px;min-width:0;margin:0 auto;padding:4px 4px 4px 14px;border-radius:999px;background:#EEF3FF;color:#1D5CF5;font-size:13px;font-weight:500;animation:cal-ag .3s cubic-bezier(.22,.8,.24,1) both}
-.cal-aviso[hidden]{display:none}.cal-aviso span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-aviso button{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:500}
-.cal-aviso button:hover{color:#111827}.cal-aviso kbd{font:inherit;font-size:11px;color:#9CA3AF}
-.cal.armado .cal-h:not(.foi){cursor:copy}.cal.armado .cal-h-mais{display:none}
-.cal.armado .cal-h:not(.foi):hover{background:#F7F9FF}
-.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;border-top:2px solid #1D5CF5;pointer-events:none}
-.cal-fant::before{content:'';position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#1D5CF5}
-.cal-fant b{position:absolute;right:6px;top:-12px;padding:2px 7px;border-radius:6px;background:#1D5CF5;color:#fff;font-size:11.5px;font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant.nao{border-top-color:#EF4444}.cal-fant.nao::before,.cal-fant.nao b{background:#EF4444}
-.cal-ag-passo{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#F3F7FF;color:#1D4ED8;font-size:12.5px;line-height:1.45}
-.cal-ag-passo i{flex:none;display:grid;margin-top:1px}.cal .cal-ag-passo .ic{width:15px;height:15px}
-.cal-ag-digita{display:inline-flex;align-items:center;gap:6px;height:32px;margin-left:-8px;padding:0 10px;border:0;border-radius:9px;background:none;color:#6B7280;font-size:12.5px;transition:background .15s,color .15s}
-.cal-ag-digita:hover{background:#F3F4F6;color:#111827}.cal .cal-ag-digita .ic{width:15px;height:15px}
-@media (max-width:1100px){.cal-aviso span{max-width:240px}}
-@media (max-width:900px){.cal.lado-on .cal-lado{display:flex;position:fixed;top:0;bottom:0;left:0;z-index:80;width:min(320px,88vw);box-shadow:0 0 0 100vmax rgba(15,23,42,.28)}
-  .cal.lado-on .cal-lado-x{display:grid;position:absolute;top:12px;right:12px;z-index:2;width:30px;height:30px;border:0;border-radius:9px;background:#F1F2F5;color:#374151;place-items:center}
-  .cal.lado-on .cal-mini-topo{padding-right:40px}}
-@media (max-width:640px){.cal-novo{width:38px;padding:0;justify-content:center}.cal-novo span{display:none}}
-@media (prefers-reduced-motion:reduce){.cal-ag.entra,.cal-ag.pisca,.cal-fila.pisca,.cal-p.novo{animation:none}}
-@media (max-width:900px){.cal{grid-template-columns:1fr}.cal-lado{display:none}}
 @media (max-width:640px){.cfg-duas{grid-template-columns:1fr;gap:0}.cfg-perfil{flex-wrap:wrap}}
 .inicio .ic{width:16px;height:16px}
 .pl-cab h1{margin:0;font-size:22px;font-weight:600;line-height:30px;color:#111827;letter-spacing:-.01em}
@@ -2154,7 +1653,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .voltar:hover{color:var(--txt);border-color:var(--txt3);transform:translateX(-2px)}.voltar svg{width:18px;height:18px}
 
 .topo-menu{animation:pop-entra .16s ease-out}
-${cssLateral}${cssMascote}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
+${cssLateral}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
 </style><script>${scriptNuvem(email, base)}</script></head>
 <body>${tintasMascote}
@@ -2176,7 +1675,7 @@ ${cssLateral}${cssMascote}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.cs
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? paginaCalendario({ base, email, pedidas: contasPedidas, ws }) : config ? paginaConfig({ nome, foto, email, ws, marca, plano: NOMES_PLANO[plano.escolhido], base }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
+    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas }) : config ? paginaConfig({ nome, foto, email, ws, marca, plano: NOMES_PLANO[plano.escolhido], base }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
@@ -2247,7 +1746,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
     $('#bt-acoes').onclick=abreBusca;
     bL.addEventListener('keydown',function(e){if(e.key==='Escape'){bL.value='';filtraLado();bL.blur();}
       else if(e.key==='Enter'){e.preventDefault();var l=filtraLado(),q=bL.value.trim();if(!q)return;if(l.length)l[0].click();else location.href=${JSON.stringify(base + '/videos')}+'?busca='+encodeURIComponent(q);}});
-    document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')&&!document.getElementById('vid-busca')){e.preventDefault();abreBusca();}});}
+    document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')&&!document.querySelector('#vid-busca,#cal-busca')){e.preventDefault();abreBusca();}});}
 ${scriptChats(email, base)}
 ${scriptOlhar}
   // Menus que abrem num clique (o do projeto na lateral e o de mais opções): fecham ao clicar fora ou no Esc
