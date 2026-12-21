@@ -596,7 +596,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-menu span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-menu .ch-perigo,.ch-menu .ch-perigo .ic{color:#DC2626}
 .ch-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.ch-lista{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s-2);max-width:calc(var(--coluna) + 2*var(--s-5));min-height:100%;margin:0 auto;padding:92px var(--s-5) var(--s-5)}
+.ch-lista{display:flex;flex-direction:column;justify-content:flex-start;gap:var(--s-2);max-width:calc(var(--coluna) + 2*var(--s-5));min-height:100%;margin:0 auto;padding:92px var(--s-5) var(--s-5)}
 /* Descrição no fundo: só enquanto a conversa está vazia */
 .ch-inicio{display:none;position:absolute;inset:60px 0 88px;place-content:center;justify-items:center;gap:var(--s-2);padding:0 var(--s-5);text-align:center;pointer-events:none}
 .ch-lista:empty+.ch-inicio{display:grid}
