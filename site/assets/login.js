@@ -4,7 +4,8 @@
   if (!f) return;
   var email = document.getElementById('email'), senha = document.getElementById('senha');
   var erro = document.getElementById('erro'), botao = document.getElementById('botao'), troca = document.getElementById('troca');
-  var titulo = document.getElementById('titulo'), sub = document.getElementById('sub'), ver = f.querySelector('.ver');
+  var titulo = document.getElementById('titulo').children, sub = document.getElementById('sub'), ver = f.querySelector('.ver');
+  var abre = document.getElementById('abre'), google = document.getElementById('google');
   var q = new URLSearchParams(location.search);
   var criar = /criar|cadastro/.test(location.search);
   var AVISOS = { google: 'Não deu para entrar com o Google. Tente de novo.', sessao: 'A sessão expirou. Entre de novo.' };
@@ -25,11 +26,23 @@
     senha.autocomplete = criar ? 'new-password' : 'current-password';
     botao.textContent = criar ? 'Criar conta' : 'Entrar';
     troca.textContent = criar ? 'Já tenho conta: entrar' : 'Não tenho conta: criar agora';
-    titulo.textContent = criar ? 'Criar conta no Perseu' : 'Entrar no Perseu';
-    sub.textContent = criar ? 'Escolha um e-mail e uma senha de pelo menos 6 caracteres.' : 'Entre com o seu e-mail e a sua senha.';
+    titulo[0].textContent = criar ? 'Comece agora.' : 'Que bom te ver.';
+    titulo[1].textContent = criar ? 'Crie sua conta no Perseu.' : 'Entre no Perseu.';
+    sub.textContent = criar ? 'Use o Google ou escolha um e-mail e uma senha de pelo menos 6 caracteres.' : 'Entre com o Google ou com o seu e-mail e a sua senha.';
     document.title = (criar ? 'Criar conta' : 'Entrar') + ' — Perseu';
     mostrarErro('');
   }
+  // O formulário de e-mail fica fechado atrás do botão secundário; o Google passa a secundário quando ele abre.
+  function abrirEmail(foco) {
+    f.hidden = false;
+    abre.hidden = true;
+    google.classList.replace('ps-btn--primario', 'ps-btn--secundario');
+    if (foco) email.focus();
+  }
+  abre.addEventListener('click', function () {
+    try { localStorage.setItem('perseu-login', 'email'); } catch (e) {}
+    abrirEmail(true);
+  });
   troca.addEventListener('click', function () { criar = !criar; modo(); email.focus(); });
   ver.addEventListener('click', function () {
     var mostra = senha.type === 'password';
@@ -38,8 +51,11 @@
     ver.setAttribute('aria-pressed', String(mostra));
   });
   // Leva o destino (?de=) também para o login do Google.
-  if (q.get('de')) document.getElementById('google').href = '/api/auth/google?de=' + encodeURIComponent(q.get('de'));
+  if (q.get('de')) google.href = '/api/auth/google?de=' + encodeURIComponent(q.get('de'));
   modo();
+  var lembra = false;
+  try { lembra = localStorage.getItem('perseu-login') === 'email'; } catch (e) {}
+  if (criar || lembra) abrirEmail(false);
   if (AVISOS[q.get('erro')]) mostrarErro(AVISOS[q.get('erro')]);
 
   // Quem já está logado não precisa entrar de novo.
