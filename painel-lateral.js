@@ -159,7 +159,7 @@ const scriptChats = (email, base) => `
     function ve(c){if(!atual||document.hidden||vistos[atual]>=(c?c.em||1:1))return;vistos[atual]=Date.now();try{localStorage.setItem(KV,JSON.stringify(vistos))}catch(e){}}
     function ponto(a,id,c){var i=a.querySelector('.por-ver'),novo=id!==atual&&(c?c.msgs[c.msgs.length-1].p==='m'&&c.em>vistos[id]:!vistos[id]);
       if(i)i.remove();if(novo){i=document.createElement('i');i.className='por-ver';i.setAttribute('role','img');i.setAttribute('aria-label','Não vista');a.appendChild(i);}}
-    function ultima(c){var m=c.msgs[c.msgs.length-1];return (m.p==='u'?'Você: ':'')+String(m.t||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_>|]/g,'').replace(/\\s+/g,' ').trim().slice(0,80);}
+    function ultima(c){var m=c.msgs[c.msgs.length-1];return (m.p==='u'?'Você: ':'')+String(m.t||(m.plano&&m.plano.frase)||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_>|]/g,'').replace(/\\s+/g,' ').trim().slice(0,80);}
     // O desenho do agente usa ids de recorte: cada cópia na página precisa dos seus.
     function desenho(ag){copias++;return ag?ag.querySelector('.ag-av').outerHTML.replace(/(<(?:svg|g)[^>]*?) style="[^"]*"/g,'$1').replace(/(id="|url\\(#)([\\w-]+)/g,'$1$2-h'+copias):semAgente;}
     // Linha que não mudou continua a mesma na página: só o destaque e o ponto se atualizam

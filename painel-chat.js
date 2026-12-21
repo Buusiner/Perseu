@@ -5,6 +5,7 @@
 const L = require('./painel-chat-lista');
 const IMG = require('./painel-chat-imagens');
 const TOPO = require('./painel-chat-topo');
+const PASSOS = require('./painel-chat-passos');
 const { dialogo } = require('./painel-excluir');
 
 const SVG = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -153,6 +154,7 @@ function conversa(C, F, raiz, id) {
   }
   // Só o que chega agora entra com movimento; o histórico já aparece pronto.
   var calmo = matchMedia('(prefers-reduced-motion:reduce)');
+  var ps = PASSOS(el, calmo);
   function entra(w) { if (!calmo.matches) w.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); }
   // Imagens de cada mensagem já lidas (ou recém-anexadas), para não reler o banco a cada resposta
   var vistas = new WeakMap();
@@ -174,7 +176,10 @@ function conversa(C, F, raiz, id) {
     if (m.t) w.appendChild(el('div', 'ch-bolha', m.t));
     lista.appendChild(w); return w;
   }
-  function poeIa(m) { poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
+  function poeIa(m) {
+    poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
+    if (m.plano) w.appendChild(ps.guardado(m.plano));
+    w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
   // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com o caminho para o calendário.
   function feitos(l) {
     var d = el('div', 'ch-feitos');
@@ -217,6 +222,8 @@ function conversa(C, F, raiz, id) {
       if (ctl || conv.msgs[conv.msgs.length - 1] !== m) return;
       conv.msgs.pop(); grava(conv); a.parentNode.remove(); pede();
     };
+    // Parada antes do texto, a resposta só tem o cartão dos passos: nada para copiar nem ouvir.
+    if (!m.t.trim()) cp.hidden = ou.hidden = true;
     [cp, b1, b2, ou, rf].forEach(function (b) { a.appendChild(b); });
     return a;
   }
@@ -255,11 +262,13 @@ function conversa(C, F, raiz, id) {
   function ocupado(v) { raiz.classList.toggle('respondendo', v); env.setAttribute('aria-label', v ? 'Parar resposta' : 'Enviar'); env.title = v ? 'Parar' : 'Enviar'; ajusta(); }
   function pede() {
     limpaErro();
-    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false;
+    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false, vivo = ps.aoVivo(w, Date.now());
     c.setAttribute('aria-label', quem + ' está escrevendo'); c.innerHTML = '<span class="ch-pontos"><i></i><i></i><i></i></span>'; w.appendChild(c); lista.appendChild(w); entra(w); desce(true);
     ctl = new AbortController(); ocupado(true);
-    function pinta() { quadro = 0; c.innerHTML = md(m.t); desce(); }
-    // O texto chega com os avisos do que o Perseu fez na agenda no meio, entre dois \u001e (chat.js).
+    function pinta() { quadro = 0; if (!m.t) return; c.hidden = false; c.innerHTML = md(m.t); desce(); }
+    // O texto chega com os avisos do Perseu no meio, entre dois \u001e (chat.js): o plano e cada passo vão para o
+    // cartão (painel-chat-passos.js); o que mudou na agenda, para o topo e os cartões do calendário.
+    // Com o cartão na tela, o balão dos pontinhos sai até o texto chegar.
     var bruto = '';
     function separa(fim) {
       for (;;) {
@@ -270,23 +279,26 @@ function conversa(C, F, raiz, id) {
         if (j < 0) { bruto = fim ? '' : bruto.slice(i); return; }
         var ev = null; try { ev = JSON.parse(bruto.slice(i + 1, j)); } catch (e) {}
         bruto = bruto.slice(j + 1);
-        if (ev && ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
+        if (!ev) continue;
+        if (ev.tipo === 'plano') { vivo.plano(ev); c.hidden = !m.t; desce(); }
+        else if (ev.tipo === 'passo') vivo.passo(ev);
+        else if (ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
       }
     }
     function termina(msgErro) {
       cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina();
       separa(true);
+      var plano = vivo.fim(); if (plano) m.plano = plano;
       if (m.feitos && window.perseuNuvem && perseuNuvem.sincroniza) perseuNuvem.sincroniza();
-      if (m.t.trim()) {
-        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t);
+      // Com o cartão, a resposta fica mesmo sem texto: ele mostra o que já foi feito na agenda.
+      if (m.t.trim() || m.plano) {
+        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
         if (m.feitos) w.appendChild(feitos(m.feitos));
         w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
         if (parou) { m.parou = true; grava(conv); }
-      } else {
-        w.remove();
-        if (!parou) mostraErro(msgErro || 'Não consegui responder agora. Tente de novo.');
-      }
+      } else w.remove();
+      if (!m.t.trim() && !parou) mostraErro(msgErro || 'Não consegui responder agora. Tente de novo.');
       desce();
     }
     var sinal = ctl.signal;
@@ -611,7 +623,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-ia:is(:hover,:focus-within) .ch-acoes{opacity:1}
 .ch-acoes button{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-botao);color:var(--text-3);transition:background var(--dur-botao),color var(--dur-botao)}
 .ch-acoes button:hover{background:var(--bg-elev-2);color:var(--text-forte)}
-.ch-acoes .ic{width:16px;height:16px}
+.ch-acoes .ic{width:16px;height:16px}.ch-acoes [hidden]{display:none}
 .ch-acoes [aria-pressed=true]{color:var(--azul)}
 .ch-ia:not(:last-child) .ch-refaz,.respondendo .ch-refaz{display:none}
 .ch-pontos{display:flex;align-items:center;gap:5px;height:24px}
@@ -646,7 +658,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-feito span{grid-column:1;font-size:14px;color:var(--text-forte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-feito small{grid-column:2;grid-row:1/3;font-size:13px;color:var(--text-2)}
 .ch-feito:hover{background:var(--bg-elev-2)}.ch-feito:focus-visible{outline:none;box-shadow:var(--anel-foco)}
-${TOPO.css}`;
+${TOPO.css}${PASSOS.css}`;
 
   const js = `
 <script>
@@ -654,6 +666,7 @@ ${TOPO.css}`;
 var md=${md.toString()};
 var IM=(${IMG.imagens.toString()})();
 var TOPO=${TOPO.topo.toString()};
+var PASSOS=${PASSOS.passos.toString()};
 var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
 // Imagens que nenhuma conversa guardada usa mais saem do navegador
 IM.limpa(F.todas().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));

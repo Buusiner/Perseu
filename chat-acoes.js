@@ -1,6 +1,6 @@
 // As ferramentas do Perseu no chat: agendar um vídeo (ou mudar o horário) e tirar do horário.
 // O Gemini pede a ferramenta; chat.js chama executa(), que confere tudo e grava na lista de vídeos da conta.
-// A página fica sabendo pelo evento que chat.js manda no meio do texto.
+// A página fica sabendo pelos eventos que chat.js manda no meio do texto: o plano(), cada passo de executa() e o que mudou.
 
 const { escolhas, noAr } = require('./publicacao');
 
@@ -40,10 +40,33 @@ function horario(texto) {
 }
 
 const nomeDe = (v) => String(v.titulo || v.nome || 'vídeo').replace(/\.(mp4|mov|webm)$/i, '');
+const BRT = { timeZone: 'America/Sao_Paulo' };
+const quandoTxt = (t) => `${new Date(t).toLocaleDateString('pt-BR', { ...BRT, weekday: 'short', day: '2-digit', month: '2-digit' })} às ${new Date(t).toLocaleTimeString('pt-BR', { ...BRT, hour: '2-digit', minute: '2-digit' })}`;
+const doPedido = (c, lista) => lista.find((x) => x && x.id === String((c.args || {}).video_id || ''));
+
+// Um passo na página: o que vai fazer (texto) e, na linha de baixo, o que está fazendo (agora).
+// Antes de ler a lista da conta (v vazio), o vídeo ainda não tem nome.
+function descreve(c, v) {
+  const nome = v ? `“${nomeDe(v)}”` : 'o vídeo';
+  if (c.name === 'tirar_do_horario') return { texto: `Tirar ${nome} do calendário`, agora: `Tirando ${nome} do calendário` };
+  const t = horario((c.args || {}).data_hora), para = Number.isFinite(t) ? ` para ${quandoTxt(t)}` : '';
+  return v && v.agendado > 0
+    ? { texto: `Mudar ${nome}${para}`, agora: `Mudando ${nome} de horário` }
+    : { texto: `Agendar ${nome}${para}`, agora: `Agendando ${nome}` };
+}
+
+// O que a página mostra assim que o Gemini pede as ferramentas: uma frase e os passos, todos ainda por fazer.
+function plano(chamadas) {
+  const n = chamadas.length, tira = chamadas.filter((c) => c.name === 'tirar_do_horario').length;
+  const frase = !tira ? (n === 1 ? 'Vou colocar o vídeo no seu calendário.' : `Vou agendar ${n} vídeos no seu calendário.`)
+    : tira === n ? (n === 1 ? 'Vou tirar o vídeo do calendário.' : `Vou tirar ${n} vídeos do calendário.`)
+      : 'Vou mexer no seu calendário.';
+  return { frase, passos: [{ id: 'agenda', texto: 'Abrir sua agenda', agora: 'Abrindo sua agenda' }, ...chamadas.map((c, i) => ({ id: `c${i}`, ...descreve(c) }))] };
+}
 
 // Aplica o pedido numa cópia da lista. Devolve { lista, resposta para o Gemini, evento para a página }.
 function aplica(chamada, lista) {
-  const a = chamada.args || {}, v = lista.find((x) => x && x.id === String(a.video_id || ''));
+  const a = chamada.args || {}, v = doPedido(chamada, lista);
   if (!v) return { resposta: { ok: false, erro: 'Não existe vídeo com esse id na conta.' } };
   if (v.publicado) return { resposta: { ok: false, erro: 'Esse vídeo já foi publicado.' } };
   if (typeof v.publicando === 'number') return { resposta: { ok: false, erro: 'Esse vídeo está sendo enviado ao TikTok agora.' } };
@@ -78,18 +101,23 @@ function aplica(chamada, lista) {
 }
 
 // Executa as chamadas de uma vez: lê a lista da conta, aplica em ordem e grava uma vez só.
-// le() devolve a lista atual; grava(lista) devolve true se gravou.
-async function executa(chamadas, { le, grava }) {
+// le() devolve a lista atual; grava(lista) devolve true se gravou. avisa(id, estado, extra) conta cada passo do plano()
+// quando ele começa ('fazendo') e quando termina ('feito' ou 'erro', com o detalhe); um pedido só fica feito depois de gravado.
+async function executa(chamadas, { le, grava }, avisa = () => {}) {
+  avisa('agenda', 'fazendo');
   let lista = await le();
-  const feitas = chamadas.map((c) => {
+  avisa('agenda', 'feito');
+  const feitas = chamadas.map((c, i) => {
+    avisa(`c${i}`, 'fazendo', descreve(c, doPedido(c, lista)));
     const r = aplica(c, lista);
     if (r.lista) lista = r.lista;
+    else avisa(`c${i}`, 'erro', { detalhe: r.resposta.erro });
     return r;
   });
-  if (feitas.some((r) => r.lista) && !(await grava(lista))) {
-    return feitas.map((r) => ({ resposta: r.lista ? { ok: false, erro: 'Não consegui salvar na conta agora. Tente de novo.' } : r.resposta }));
-  }
+  const salvou = !feitas.some((r) => r.lista) || await grava(lista);
+  feitas.forEach((r, i) => { if (r.lista) avisa(`c${i}`, salvou ? 'feito' : 'erro', salvou ? {} : { detalhe: 'Não consegui salvar na conta agora.' }); });
+  if (!salvou) return feitas.map((r) => ({ resposta: r.lista ? { ok: false, erro: 'Não consegui salvar na conta agora. Tente de novo.' } : r.resposta }));
   return feitas.map((r) => ({ resposta: r.resposta, evento: r.evento }));
 }
 
-module.exports = { declaracoes, executa };
+module.exports = { declaracoes, plano, executa };

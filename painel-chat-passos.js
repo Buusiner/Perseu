@@ -1,0 +1,134 @@
+// O que o Perseu está fazendo durante a resposta (/painel/chat): um cartão com a frase e os passos
+// (feito, em andamento, por fazer, com erro) e, embaixo, a linha de status com o tempo correndo.
+// Tudo vem dos avisos de chat.js ({ tipo: 'plano' } e { tipo: 'passo' }): a página só desenha o que aconteceu.
+// passos() roda no navegador (vai para a página com toString): recebe el() de painel-chat-lista.js e o
+// matchMedia de prefers-reduced-motion.
+function passos(el, calmo) {
+  var ICONE = {
+    feito: '<circle cx="10" cy="10" r="8.5" class="pp-cheio"/><path d="m6.4 10.3 2.4 2.4 4.8-5.1" class="pp-marca"/>',
+    fazendo: '<circle cx="10" cy="10" r="7.5" class="pp-trilho"/><path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5" class="pp-arco"/>',
+    espera: '<circle cx="10" cy="10" r="7.5" class="pp-traco"/>',
+    erro: '<circle cx="10" cy="10" r="7.5" class="pp-borda"/><path d="M10 6.2v4.6M10 13.6v.2" class="pp-alerta"/>',
+  };
+  ICONE.parou = ICONE.espera;
+  var LEITOR = { feito: 'feito', fazendo: 'em andamento', espera: 'por fazer', erro: 'não deu certo', parou: 'parou antes de terminar' };
+  var mexe = function (n, q) { if (!calmo.matches) n.animate(q, { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }); };
+
+  function pinta(li, p, anima) {
+    var ic = li.firstChild, tx = ic.nextSibling;
+    li.dataset.estado = p.estado;
+    ic.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">' + ICONE[p.estado] + '</svg>';
+    tx.firstChild.textContent = p.texto;
+    tx.lastChild.textContent = ' (' + LEITOR[p.estado] + ')';
+    var dt = li.querySelector('.ch-passo-det');
+    if (p.detalhe && !dt) li.appendChild(dt = el('span', 'ch-passo-det'));
+    if (dt) dt.textContent = p.detalhe || '';
+    if (anima) mexe(ic, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }]);
+  }
+  function linha(p) {
+    var li = el('li', 'ch-passo'), tx = el('span', 'ch-passo-tx');
+    tx.append(el('span'), el('span', 'ch-so-leitor'));
+    li.append(el('span', 'ch-passo-ic'), tx);
+    pinta(li, p);
+    return li;
+  }
+  // O cartão ocupa a linha inteira da mensagem; o balão do texto e as ações ficam embaixo.
+  function cartao(frase) {
+    var fora = el('div', 'ch-plano'), caixa = el('div', 'ch-plano-caixa'), ol = el('ol', 'ch-passos');
+    ol.setAttribute('aria-label', 'Passos');
+    if (frase) caixa.appendChild(el('p', 'ch-plano-frase', frase));
+    caixa.appendChild(ol); fora.appendChild(caixa);
+    return { el: fora, ol: ol };
+  }
+  var tempo = function (ms) { var s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+
+  return {
+    // De uma resposta guardada: { frase, passos: [{ texto, estado, detalhe? }] }
+    guardado: function (plano) {
+      var c = cartao(plano.frase);
+      plano.passos.forEach(function (p) { c.ol.appendChild(linha(p)); });
+      return c.el;
+    },
+    // Durante a resposta: w é a mensagem e inicio, quando o pedido saiu (o tempo conta dali).
+    aoVivo: function (w, inicio) {
+      var dados = null, itens = {}, c = null, status = null, txt = null, rel = 0, quanto = null;
+      function contaTempo() { quanto.textContent = tempo(Date.now() - inicio); }
+      // A linha de status diz o passo em andamento; o tempo fica fora do que o leitor de tela anuncia.
+      function linhaStatus() {
+        status = el('p', 'ch-status'); status.setAttribute('role', 'status');
+        var pts = el('span', 'ch-status-pontos'); pts.setAttribute('aria-hidden', 'true'); pts.append(el('i'), el('i'), el('i'));
+        txt = el('span'); quanto = el('span', 'ch-status-tempo'); quanto.setAttribute('aria-hidden', 'true');
+        status.append(pts, txt, quanto); w.appendChild(status);
+        contaTempo(); rel = setInterval(contaTempo, 1000);
+      }
+      function agora() {
+        var p = dados.passos.filter(function (x) { return x.estado === 'fazendo'; })[0];
+        var t = (p ? p.agora : 'Pensando') + '…';
+        if (txt.textContent !== t) txt.textContent = t;
+      }
+      return {
+        plano: function (ev) {
+          if (!c) {
+            dados = { frase: ev.frase, passos: [] }; c = cartao(ev.frase);
+            w.insertBefore(c.el, w.firstChild); mexe(c.el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]);
+            linhaStatus();
+          }
+          (ev.passos || []).forEach(function (p) {
+            var d = { id: p.id, texto: p.texto, agora: p.agora, estado: 'espera' };
+            dados.passos.push(d); c.ol.appendChild(itens[p.id] = linha(d));
+          });
+          agora();
+        },
+        passo: function (ev) {
+          var d = dados && dados.passos.filter(function (x) { return x.id === ev.id; })[0];
+          if (!d || !LEITOR[ev.estado]) return;
+          d.estado = ev.estado;
+          ['texto', 'agora', 'detalhe'].forEach(function (k) { if (ev[k]) d[k] = ev[k]; });
+          pinta(itens[d.id], d, true); agora();
+        },
+        // A resposta acabou: a linha de status sai e o que ficou sem terminar é marcado. Devolve o cartão para guardar.
+        fim: function () {
+          clearInterval(rel); if (status) status.remove();
+          if (!dados) return null;
+          return {
+            frase: dados.frase,
+            passos: dados.passos.map(function (d) {
+              if (d.estado === 'fazendo' || d.estado === 'espera') { d.estado = 'parou'; pinta(itens[d.id], d); }
+              return { texto: d.texto, estado: d.estado, detalhe: d.detalhe };
+            }),
+          };
+        },
+      };
+    },
+  };
+}
+
+// Feito em azul e cheio; em andamento, um arco que gira; por fazer, tracejado. O texto apaga um tom quando o passo termina.
+const css = `
+.ch-ia{flex-wrap:wrap}.ch-ia>[hidden]{display:none}
+.ch-plano,.ch-status{flex:0 0 100%;min-width:0}
+.ch-plano-caixa{max-width:min(100%,460px);padding:var(--s-3) var(--s-4) var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-elev)}
+.ch-plano-frase{margin:0 0 var(--s-2);color:var(--text-forte);font-size:var(--t-corpo);line-height:22px;overflow-wrap:anywhere}
+.ch-passos{display:flex;flex-direction:column;gap:var(--s-1);margin:0;padding:0;list-style:none}
+.ch-passo{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:start;font-size:var(--t-apoio);line-height:20px;color:var(--text-3)}
+.ch-passo-ic{display:block;width:20px;height:20px}.ch-passo-ic svg{display:block;width:20px;height:20px}
+.ch-passo-tx{overflow-wrap:anywhere}
+.ch-passo-det{grid-column:2;color:var(--text-2);font-size:13px;line-height:18px}
+.ch-passo[data-estado=feito]{color:var(--text-2)}
+.ch-passo:is([data-estado=fazendo],[data-estado=erro]){color:var(--text-forte)}
+.pp-cheio{fill:var(--azul)}.pp-marca{stroke:var(--bg-elev);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-trilho{stroke:var(--line-strong);stroke-width:1.8}.pp-arco{stroke:var(--azul);stroke-width:1.8;stroke-linecap:round}
+.pp-traco{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:2.2 2.5}
+.pp-borda{stroke:var(--text-2);stroke-width:1.6}.pp-alerta{stroke:var(--text-forte);stroke-width:2;stroke-linecap:round}
+.ch-passo[data-estado=fazendo] svg{animation:ch-gira .9s linear infinite}
+.ch-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ch-status{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-1) 0 0;padding-left:var(--s-1);color:var(--text-2);font-size:var(--t-apoio);line-height:20px}
+.ch-status-pontos{display:flex;gap:3px}
+.ch-status-pontos i{width:5px;height:5px;border-radius:50%;background:var(--azul);animation:ch-onda 1.2s ease-in-out infinite}
+.ch-status-pontos i:nth-child(2){animation-delay:.15s}.ch-status-pontos i:nth-child(3){animation-delay:.3s}
+.ch-status-tempo{color:var(--text-3);font-variant-numeric:tabular-nums}.ch-status-tempo::before{content:"·";margin-right:var(--s-2)}
+@keyframes ch-gira{to{transform:rotate(360deg)}}
+@keyframes ch-onda{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.ch-passo svg,.ch-status-pontos i{animation:none!important}.ch-status-pontos i{opacity:.7}}`;
+
+module.exports = { passos, css };

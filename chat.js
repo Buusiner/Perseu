@@ -1,6 +1,9 @@
 // POST /api/chat — conversa com o Perseu (Google Gemini). A resposta volta aos pedaços (texto puro),
 // para a página do chat ir mostrando enquanto o modelo escreve. Quando o Perseu usa uma ferramenta (chat-acoes.js),
-// o resultado vai no meio do texto entre dois caracteres \u001e, como JSON: { acao, id, nome, quando }.
+// os avisos vão no meio do texto entre dois caracteres \u001e, como JSON, na hora em que acontecem:
+//   { tipo: 'plano', frase, passos: [{ id, texto, agora }] }  o Gemini pediu as ferramentas (ids únicos na resposta toda)
+//   { tipo: 'passo', id, estado: 'fazendo' | 'feito' | 'erro', texto?, agora?, detalhe? }  um passo começou ou terminou
+//   { acao, id, nome, quando }  o que mudou na agenda
 // Variáveis: GEMINI_API_KEY (obrigatória) e GEMINI_MODEL (opcional; padrão gemini-3.5-flash).
 const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou } = require('./auth');
 const { instrucoes } = require('./chat-instrucoes');
@@ -169,18 +172,29 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   const cookies = [cu && cu.cookie, comFerramentas && !previa && cookieGravou(req)].filter(Boolean);
   res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...(cookies.length ? { 'set-cookie': cookies } : {}) });
 
-  let r = primeira.r, escreveu = false, bloqueado = '';
+  const avisa = (o) => res.write(`\u001e${JSON.stringify(o)}\u001e`);
+  let r = primeira.r, escreveu = false, bloqueado = '', respondendo = '';
   for (let rodada = 0; r; rodada++) {
     const lido = await le(r, res, ctl.signal);
     escreveu = escreveu || lido.escreveu; bloqueado = lido.bloqueado || bloqueado; r = null;
-    if (ctl.signal.aborted || !lido.chamadas.length || rodada >= RODADAS) break;
-    const feitas = await ACOES.executa(lido.chamadas, conta);
-    feitas.forEach((f) => { if (f.evento) res.write(`\u001e${JSON.stringify(f.evento)}\u001e`); });
+    if (ctl.signal.aborted) break;
+    const segue = lido.chamadas.length > 0 && rodada < RODADAS;
+    // O passo de responder fica feito quando o Gemini termina; se ele pediu outra ferramenta, só viu o resultado.
+    if (respondendo) avisa({ tipo: 'passo', id: respondendo, estado: 'feito', ...(segue ? { texto: 'Ver o resultado' } : {}) });
+    if (!segue) break;
+    const pid = (id) => `${rodada}-${id}`, plano = ACOES.plano(lido.chamadas);
+    respondendo = pid('resposta');
+    avisa({ tipo: 'plano', frase: plano.frase, passos: [...plano.passos, { id: 'resposta', texto: 'Ver o resultado e responder', agora: 'Escrevendo a resposta' }].map((p) => ({ ...p, id: pid(p.id) })) });
+    const feitas = await ACOES.executa(lido.chamadas, conta, (id, estado, extra) => avisa({ tipo: 'passo', id: pid(id), estado, ...extra }));
+    feitas.forEach((f) => { if (f.evento) avisa(f.evento); });
     contents.push({ role: 'model', parts: lido.partes });
     contents.push({ role: 'user', parts: lido.chamadas.map((c, i) => ({ functionResponse: { name: c.name, ...(c.id ? { id: c.id } : {}), response: feitas[i].resposta } })) });
+    avisa({ tipo: 'passo', id: respondendo, estado: 'fazendo' });
     const prox = await pedeGemini(chave, corpo(), ctl.signal);
-    if (prox.r) r = prox.r;
-    else if (!prox.parou && feitas.some((f) => f.evento)) { res.write('Pronto, já está no calendário.'); escreveu = true; }
+    if (prox.r) { r = prox.r; continue; }
+    if (prox.parou) break;
+    avisa({ tipo: 'passo', id: respondendo, estado: 'erro', detalhe: 'A IA não respondeu agora.' });
+    if (feitas.some((f) => f.evento)) { res.write('Pronto, já está no calendário.'); escreveu = true; }
   }
   if (!escreveu && !ctl.signal.aborted) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
   res.end();
