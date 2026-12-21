@@ -1,4 +1,4 @@
-/* Página de login (site/login.html): cartão no centro sobre telas do Perseu desfocadas.
+/* Página de login (site/login.html): cartão no centro sobre capturas das telas do Perseu, desfocadas.
    Usa só os tokens de perseu-system.css. */
 
 body { margin: 0; }
@@ -8,157 +8,107 @@ body { margin: 0; }
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: var(--s-7) var(--s-4);
+  padding: var(--s-7) var(--s-3);
   overflow: hidden;
   background: var(--bg-lista);
 }
 
-/* Fundo: telas do painel, do chat e do calendário, só de enfeite */
+/* Fundo: métricas, calendário e chat do Perseu, só de enfeite */
 .login-fundo {
   position: absolute;
   inset: 0;
   pointer-events: none;
   animation: login-fundo var(--dur-cena) var(--ease-cena) both;
 }
-.login-fundo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg-lista) 85%, transparent), transparent);
-}
 @keyframes login-fundo { from { opacity: 0; } }
 
 .tela {
   position: absolute;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
+  display: block;
+  height: auto;
   border-radius: var(--r-moldura);
-  background: var(--bg-elev);
-  opacity: 0.75;
-  filter: blur(10px);
+  filter: blur(4px);
 }
-.tela i { display: block; border-radius: var(--r-chip); background: var(--line-strong); }
-
-.tela-topo {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  height: 36px;
-  padding: 0 var(--s-4);
-  border-bottom: 1px solid var(--line);
-}
-.tela-topo i { width: 8px; height: 8px; }
-
-.tela-chat { top: -6%; left: -3%; width: clamp(280px, 34vw, 560px); height: 48%; }
-.tela-corpo { display: flex; flex-direction: column; gap: var(--s-3); height: calc(100% - 36px); padding: var(--s-5); }
-.fala { width: 70%; height: 44px; border-radius: var(--r-card); }
-.fala.curta { width: 45%; }
-.fala-pessoa { align-self: flex-end; background: var(--fala-pessoa); }
-.fala-agente { background: var(--fala-agente); border: 1px solid var(--fala-linha); }
-.tela-caixa { position: relative; height: 64px; margin-top: auto; border-radius: var(--r-card); background: var(--bg-elev-2); }
-.tela-caixa b { position: absolute; right: var(--s-3); bottom: var(--s-3); width: 28px; height: 28px; border-radius: 50%; background: var(--grad-acento); }
-
-.tela-calendario { top: 5%; right: -5%; width: clamp(300px, 36vw, 600px); height: 36%; }
-.tela-grade {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--s-2);
-  height: calc(100% - 36px);
-  padding: var(--s-4);
-}
-.tela-grade span { border-radius: var(--r-botao); background: var(--bg-elev-2); }
-.tela-grade .cheio { background: var(--grad-acento-soft); box-shadow: inset 3px 0 0 var(--azul); }
-
-.tela-painel {
-  bottom: -12%;
-  left: 7%;
-  display: grid;
-  grid-template-columns: 28% 1fr;
-  width: clamp(320px, 32vw, 540px);
-  height: 46%;
-}
-.tela-lado { padding: var(--s-4); border-right: 1px solid var(--line); background: var(--bg-fundo); }
-.tela-lado i { height: 12px; margin-bottom: var(--s-3); }
-.tela-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); padding: var(--s-4); }
-.tela-cartoes span { border-radius: var(--r-card); background: var(--bg-elev-2); }
-.tela-cartoes span:first-child { background: var(--grad-acento); }
-
-.tela-post { bottom: 8%; right: 7%; width: clamp(180px, 17vw, 260px); height: 54%; padding: var(--s-3); }
-.tela-capa { display: block; height: 76%; border-radius: var(--r-card); background: var(--grad-logo); }
-.tela-post i { height: 12px; margin-top: var(--s-3); }
-.tela-post i.curta { width: 60%; }
+.tela-metricas { left: -1vw; top: -4vw; width: 33vw; }
+.tela-arte { left: 59vw; top: -10vw; width: 40vw; }
+.tela-celular { left: 71vw; top: 25vh; width: 14.5vw; }
+.tela-calendario { left: 74.5vw; top: 46vh; width: 42vw; }
+.tela-celular-metricas { left: 11vw; top: 54vh; width: 15vw; }
+.tela-pedido { left: 21vw; top: 77vh; width: 22vw; }
 
 /* Cartão */
 .login-cartao {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 440px;
+  max-width: 380px;
   padding: var(--s-6);
   border: 1px solid var(--line);
   border-radius: var(--r-moldura);
   background: var(--bg-elev);
   box-shadow: var(--sombra-neutra);
 }
+.login-cartao [hidden] { display: none; }
 
-.login-topo { display: flex; align-items: center; justify-content: space-between; }
 .login-voltar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: calc(-1 * var(--s-2));
+  width: 36px;
+  height: 36px;
+  margin: calc(-1 * var(--s-2)) 0 0 calc(-1 * var(--s-2));
+  padding: 0;
+  border: 0;
   border-radius: var(--r-botao);
+  background: none;
   color: var(--text-2);
+  cursor: pointer;
   transition: color var(--dur-botao) var(--ease-botao), background-color var(--dur-botao) var(--ease-botao);
 }
 .login-voltar:hover { color: var(--text-forte); background: var(--line); }
-.login-voltar svg { width: 20px; height: 20px; }
-.login-marca { width: 28px; height: 28px; }
+.login-voltar svg { width: 22px; height: 22px; }
 
-.login-cartao header { margin-top: var(--s-6); }
 .login-titulo {
-  margin: 0;
-  font-size: calc(var(--t-titulo) * 0.8);
+  margin: var(--s-5) 0 0;
+  font-size: calc(var(--t-titulo) * 0.82);
   font-weight: 400;
   line-height: var(--t-titulo-lh);
   letter-spacing: var(--t-titulo-ls);
   color: var(--text-forte);
 }
 .login-titulo span { display: block; }
-.login-sub { margin: var(--s-3) 0 0; font-size: var(--t-corpo); line-height: var(--t-corpo-lh); color: var(--text-2); }
+.login-sub { margin: var(--s-4) 0 0; font-size: var(--t-corpo); line-height: 1.7; color: var(--text-2); }
 
 .login-erro { margin: var(--s-4) 0 0; font-size: var(--t-apoio); color: var(--azul-ceu); }
 .login-erro:empty { display: none; }
 
-.login-acoes { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-6); }
-.login-acoes .ps-btn { width: 100%; }
-.login-acoes .ps-btn--secundario {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-.login-acoes .ps-btn--secundario:hover { background-color: var(--line); }
-.login-abre[hidden] { display: none; }
+.login-acoes { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-7); }
+.login-acoes .ps-btn { width: 100%; border-radius: var(--r-card); }
 .login-g {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--text-forte);
 }
-.login-acoes .login-g svg { width: 15px; height: 15px; }
+.login-acoes .login-g svg { width: 14px; height: 14px; }
+.login-contorno {
+  color: var(--text);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.login-contorno:hover { color: var(--text-forte); background: var(--line); }
 
-.login-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-5); }
-.login-form[hidden] { display: none; }
-.login-form:not([hidden]) { animation: ps-entrada var(--dur-card) var(--ease-entrada) both; }
+.login-form { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-6); }
+.login-acoes,
+.login-form { animation: ps-entrada var(--dur-card) var(--ease-entrada) both; }
 .login-form .ps-campo { height: 44px; }
 .login-form .ps-campo[aria-invalid="true"] { border-color: var(--azul-ceu); }
 .login-form .ps-campo:-webkit-autofill {
   -webkit-text-fill-color: var(--text);
   box-shadow: 0 0 0 100px var(--bg-elev-2) inset;
 }
-.login-form .ps-btn { width: 100%; margin-top: var(--s-1); }
+.login-form .ps-btn { width: 100%; margin-top: var(--s-1); border-radius: var(--r-card); }
 
 .login-senha { position: relative; }
 .login-senha .ps-campo { padding-right: 84px; }
@@ -191,7 +141,7 @@ body { margin: 0; }
 }
 .login-troca:hover { color: var(--text-forte); }
 
-.login-pe { margin: var(--s-6) 0 0; font-size: var(--t-rotulo); line-height: 1.5; text-align: center; color: var(--text-3); }
+.login-pe { margin: var(--s-5) 0 0; font-size: var(--t-rotulo); line-height: 1.6; text-align: center; color: var(--text-3); }
 .login-pe a { border-radius: var(--s-1); color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .login-pe a:hover { color: var(--text-forte); }
 
@@ -201,15 +151,15 @@ body { margin: 0; }
 .login-pe a:focus-visible { outline: 2px solid var(--azul-gelo); outline-offset: 2px; }
 
 @media (max-width: 640px) {
-  .login { padding: var(--s-5) var(--s-3); }
   .login-cartao { padding: var(--s-5); }
-  .login-cartao header { margin-top: var(--s-5); }
-  .login-acoes { margin-top: var(--s-5); }
-  .tela-chat { top: -4%; left: -30%; height: 36%; }
-  .tela-calendario { top: auto; bottom: -4%; right: -40%; height: 30%; }
-  .tela-painel, .tela-post { display: none; }
+  .login-acoes { margin-top: var(--s-6); }
+  .tela-metricas { left: -18vw; top: -14vw; width: 78vw; }
+  .tela-arte { left: 58vw; top: -2vw; width: 70vw; }
+  .tela-celular, .tela-celular-metricas { display: none; }
+  .tela-calendario { left: 42vw; top: auto; bottom: -16vw; width: 88vw; }
+  .tela-pedido { left: -12vw; top: auto; bottom: 4vw; width: 58vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-fundo, .login-form:not([hidden]) { animation: none; }
+  .login-fundo, .login-acoes, .login-form { animation: none; }
 }

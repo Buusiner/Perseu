@@ -1,13 +1,16 @@
 // Login com e-mail e senha (fase de testes). Página estática: site/login.html.
+// O cartão tem duas etapas: as opções (Google ou e-mail) e o formulário de e-mail.
 (function () {
   var f = document.getElementById('form');
   if (!f) return;
   var email = document.getElementById('email'), senha = document.getElementById('senha');
   var erro = document.getElementById('erro'), botao = document.getElementById('botao'), troca = document.getElementById('troca');
   var titulo = document.getElementById('titulo').children, sub = document.getElementById('sub'), ver = f.querySelector('.ver');
-  var abre = document.getElementById('abre'), google = document.getElementById('google');
+  var acoes = document.getElementById('acoes'), abre = document.getElementById('abre'), google = document.getElementById('google');
+  var inicio = document.getElementById('inicio'), volta = document.getElementById('volta');
   var q = new URLSearchParams(location.search);
   var criar = /criar|cadastro/.test(location.search);
+  var noForm = false;
   var AVISOS = { google: 'Não deu para entrar com o Google. Tente de novo.', sessao: 'A sessão expirou. Entre de novo.' };
 
   // Para onde ir depois de entrar: só endereços do próprio site.
@@ -22,27 +25,39 @@
     [email, senha].forEach(function (c) { c.removeAttribute('aria-invalid'); });
     if (campo) campo.setAttribute('aria-invalid', 'true');
   }
+
+  function subtitulo() {
+    if (noForm) return criar ? 'Escolha um e-mail e uma senha de pelo menos 6 caracteres.' : 'Use o seu e-mail e a sua senha.';
+    return criar ? 'Crie sua conta e conheça a Lia e o Téo.' : 'Entre para continuar com a Lia e o Téo.';
+  }
+
   function modo() {
+    var verbo = criar ? 'Criar conta' : 'Entrar';
     senha.autocomplete = criar ? 'new-password' : 'current-password';
-    botao.textContent = criar ? 'Criar conta' : 'Entrar';
+    botao.textContent = verbo;
     troca.textContent = criar ? 'Já tenho conta: entrar' : 'Não tenho conta: criar agora';
     titulo[0].textContent = criar ? 'Comece agora.' : 'Que bom te ver.';
-    titulo[1].textContent = criar ? 'Crie sua conta no Perseu.' : 'Entre no Perseu.';
-    sub.textContent = criar ? 'Use o Google ou escolha um e-mail e uma senha de pelo menos 6 caracteres.' : 'Entre com o Google ou com o seu e-mail e a sua senha.';
-    document.title = (criar ? 'Criar conta' : 'Entrar') + ' — Perseu';
+    titulo[1].textContent = criar ? 'Crie sua conta.' : 'Entre no Perseu.';
+    sub.textContent = subtitulo();
+    document.getElementById('google-texto').textContent = verbo + ' com o Google';
+    abre.textContent = verbo + ' com e-mail';
+    document.title = verbo + ' — Perseu';
     mostrarErro('');
   }
-  // O formulário de e-mail fica fechado atrás do botão secundário; o Google passa a secundário quando ele abre.
-  function abrirEmail(foco) {
-    f.hidden = false;
-    abre.hidden = true;
-    google.classList.replace('ps-btn--primario', 'ps-btn--secundario');
-    if (foco) email.focus();
+
+  function etapa(form) {
+    noForm = form;
+    f.hidden = !form;
+    volta.hidden = !form;
+    acoes.hidden = form;
+    inicio.hidden = form;
+    sub.textContent = subtitulo();
+    mostrarErro('');
+    (form ? email : abre).focus();
   }
-  abre.addEventListener('click', function () {
-    try { localStorage.setItem('perseu-login', 'email'); } catch (e) {}
-    abrirEmail(true);
-  });
+
+  abre.addEventListener('click', function () { etapa(true); });
+  volta.addEventListener('click', function () { etapa(false); });
   troca.addEventListener('click', function () { criar = !criar; modo(); email.focus(); });
   ver.addEventListener('click', function () {
     var mostra = senha.type === 'password';
@@ -53,9 +68,6 @@
   // Leva o destino (?de=) também para o login do Google.
   if (q.get('de')) google.href = '/api/auth/google?de=' + encodeURIComponent(q.get('de'));
   modo();
-  var lembra = false;
-  try { lembra = localStorage.getItem('perseu-login') === 'email'; } catch (e) {}
-  if (criar || lembra) abrirEmail(false);
   if (AVISOS[q.get('erro')]) mostrarErro(AVISOS[q.get('erro')]);
 
   // Quem já está logado não precisa entrar de novo.
