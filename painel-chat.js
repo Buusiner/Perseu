@@ -128,6 +128,7 @@ function conversa(C, F, raiz, id) {
     raiz.style.setProperty('--cor-ag', fig.style.getPropertyValue('--cor')); raiz.style.setProperty('--sobre-ag', fig.style.getPropertyValue('--olho'));
   } else {
     // Conversa sem agente: é o chat principal, com o Perseu
+    raiz.style.setProperty('--fala-pessoa', 'var(--bg-elev)');
     var pm = el('span'); pm.innerHTML = C.mascote; $('#ch-tit').insertBefore(pm.firstChild, $('#ch-tit').firstChild);
     quem = 'o Perseu';
   }
@@ -262,13 +263,13 @@ function conversa(C, F, raiz, id) {
   function ocupado(v) { raiz.classList.toggle('respondendo', v); env.setAttribute('aria-label', v ? 'Parar resposta' : 'Enviar'); env.title = v ? 'Parar' : 'Enviar'; ajusta(); }
   function pede() {
     limpaErro();
-    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false, vivo = ps.aoVivo(w, Date.now());
-    c.setAttribute('aria-label', quem + ' está escrevendo'); c.innerHTML = '<span class="ch-pontos"><i></i><i></i><i></i></span>'; w.appendChild(c); lista.appendChild(w); entra(w); desce(true);
+    var m = { p: 'm', t: '' }, w = el('div', 'ch-msg ch-ia ch-esperando'), c = el('div', 'ch-md'), quadro = 0, parou = false, vivo = ps.aoVivo(w, Date.now()), pensa = ps.pensando(quem);
+    c.hidden = true; w.append(pensa, c); lista.appendChild(w); entra(w); desce(true);
     ctl = new AbortController(); ocupado(true);
-    function pinta() { quadro = 0; if (!m.t) return; c.hidden = false; c.innerHTML = md(m.t); desce(); }
+    function pinta() { quadro = 0; if (!m.t) return; pensa.remove(); c.hidden = false; c.innerHTML = md(m.t); desce(); }
     // O texto chega com os avisos do Perseu no meio, entre dois \u001e (chat.js): o plano e cada passo vão para o
     // cartão (painel-chat-passos.js); o que mudou na agenda, para o topo e os cartões do calendário.
-    // Com o cartão na tela, o balão dos pontinhos sai até o texto chegar.
+    // Até chegar o texto ou o cartão, a logo do Perseu gira no lugar da resposta.
     var bruto = '';
     function separa(fim) {
       for (;;) {
@@ -280,19 +281,19 @@ function conversa(C, F, raiz, id) {
         var ev = null; try { ev = JSON.parse(bruto.slice(i + 1, j)); } catch (e) {}
         bruto = bruto.slice(j + 1);
         if (!ev) continue;
-        if (ev.tipo === 'plano') { vivo.plano(ev); c.hidden = !m.t; desce(); }
+        if (ev.tipo === 'plano') { pensa.remove(); vivo.plano(ev); desce(); }
         else if (ev.tipo === 'passo') vivo.passo(ev);
         else if (ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
       }
     }
     function termina(msgErro) {
-      cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina();
+      cancelAnimationFrame(quadro); ctl = null; ocupado(false); topoIa.termina(); pensa.remove();
       separa(true);
       var plano = vivo.fim(); if (plano) m.plano = plano;
       if (m.feitos && window.perseuNuvem && perseuNuvem.sincroniza) perseuNuvem.sincroniza();
       // Com o cartão, a resposta fica mesmo sem texto: ele mostra o que já foi feito na agenda.
       if (m.t.trim() || m.plano) {
-        w.classList.remove('ch-esperando'); c.removeAttribute('aria-label'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
+        w.classList.remove('ch-esperando'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
         if (m.feitos) w.appendChild(feitos(m.feitos));
         w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
@@ -602,11 +603,12 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-inicio h2{max-width:100%;margin:0;color:var(--text-forte);font-size:22px;font-weight:600;line-height:28px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .ch-inicio p{max-width:340px;margin:0;color:var(--text-2);font-size:var(--t-corpo);line-height:22px;text-wrap:balance}
 .ch-hora{margin:0;color:var(--fala-hora);font-size:13px;line-height:18px;text-align:center;padding:var(--s-5) 0 var(--s-4)}.ch-hora:first-child{padding-top:0}
-.ch-eu{display:flex;justify-content:flex-end}.ch-eu:not(:first-child){margin-top:var(--s-3)}.ch-eu+.ch-ia{margin-top:var(--s-3)}
-.ch-bolha,.ch-md{border:1px solid var(--fala-linha);border-radius:18px;background-origin:border-box;color:var(--fala-texto);font-size:var(--t-corpo);line-height:22px;overflow-wrap:anywhere}
-.ch-bolha{max-width:73%;padding:7px 12px;background:var(--fala-pessoa) border-box;color:var(--fala-pessoa-texto,var(--fala-texto));white-space:pre-wrap}
-.ch-ia{display:flex;align-items:flex-end;gap:var(--s-2)}
-.ch-md{min-width:0;max-width:73%;padding:7px 12px;background-image:var(--fala-agente)}
+.ch-eu{display:flex;justify-content:flex-end}.ch-eu:not(:first-child){margin-top:var(--s-6)}.ch-eu+.ch-ia{margin-top:var(--s-4)}
+/* Sua mensagem num balão discreto à direita; a resposta solta, sem moldura, na largura da coluna */
+.ch-bolha,.ch-md{color:var(--fala-texto);font-size:var(--t-corpo);line-height:24px;overflow-wrap:anywhere}
+.ch-bolha{max-width:80%;padding:var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--fala-pessoa);color:var(--fala-pessoa-texto,var(--fala-texto));white-space:pre-wrap}
+.ch-ia{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2)}
+.ch-md{min-width:0;max-width:100%}
 .ch-md>:first-child{margin-top:0}.ch-md>:last-child{margin-bottom:0}
 .ch-md p{margin:0 0 8px}
 .ch-md h3,.ch-md h4,.ch-md h5{margin:20px 0 6px;font-size:16px;font-weight:600;line-height:24px;color:var(--text-forte)}
@@ -619,16 +621,13 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-md a{color:var(--azul-ceu);text-decoration:underline;text-underline-offset:3px}
 .ch-md table{display:block;max-width:100%;overflow-x:auto;margin:0 0 12px;border-spacing:0;font-size:14.5px;line-height:22px}
 .ch-md th,.ch-md td{padding:7px 11px;text-align:left;vertical-align:top}.ch-md th{font-weight:600}.ch-md tbody tr:nth-child(odd) td{background:var(--bg-elev-2)}
-.ch-acoes{display:flex;flex:none;opacity:0;transition:opacity var(--dur-botao) var(--ease-botao)}
-.ch-ia:is(:hover,:focus-within) .ch-acoes{opacity:1}
+.ch-acoes{display:flex;flex:none;margin-left:calc(-1 * var(--s-2));opacity:0;transition:opacity var(--dur-botao) var(--ease-botao)}
+.ch-ia:is(:hover,:focus-within,:last-child) .ch-acoes{opacity:1}
 .ch-acoes button{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-botao);color:var(--text-3);transition:background var(--dur-botao),color var(--dur-botao)}
 .ch-acoes button:hover{background:var(--bg-elev-2);color:var(--text-forte)}
 .ch-acoes .ic{width:16px;height:16px}.ch-acoes [hidden]{display:none}
 .ch-acoes [aria-pressed=true]{color:var(--azul)}
 .ch-ia:not(:last-child) .ch-refaz,.respondendo .ch-refaz{display:none}
-.ch-pontos{display:flex;align-items:center;gap:5px;height:24px}
-.ch-pontos i{width:7px;height:7px;border-radius:50%;background:var(--text-2);animation:ch-pulsa 1.2s ease-in-out infinite}.ch-pontos i:nth-child(2){animation-delay:.15s}.ch-pontos i:nth-child(3){animation-delay:.3s}
-@keyframes ch-pulsa{0%,60%,100%{opacity:.3}30%{opacity:1}}
 .ch-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-5);text-align:center;color:var(--text-2)}.ch-vazio[hidden]{display:none}
 .ch-vazio svg{width:110px;height:110px}.ch-vazio .corpo{fill:var(--bg-elev-2)}
 .ch-vazio h1{margin:var(--s-3) 0 0;color:var(--text-forte);font-size:20px;font-weight:500;letter-spacing:-.015em}.ch-vazio p{margin:0;font-size:var(--t-corpo)}
@@ -649,9 +648,9 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 .ch-env .i-parar,.respondendo .ch-env .i-sobe{display:none}.respondendo .ch-env .i-parar{display:block}
 .ch :is(.ch-ver,.ch-tit,.ch-bt,.ch-env,.ch-acoes button):focus-visible{outline:none;box-shadow:var(--anel-foco)}
 @media (min-width:801px){.ch #ch-ver-menu{display:none}}
-@media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha,.ch-md{max-width:88%}.ch-cab{padding:0 var(--s-2)}
-  .ch-volta{display:grid}.ch-ver{display:none}.ch-ia{flex-direction:column;align-items:flex-start;gap:2px}.ch-ia:not(:last-child) .ch-acoes{display:none}.ch-ia:last-child .ch-acoes{opacity:1}}
-@media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-pontos i{animation:none;opacity:.7}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
+@media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha{max-width:88%}.ch-cab{padding:0 var(--s-2)}
+  .ch-volta{display:grid}.ch-ver{display:none}.ch-ia:not(:last-child) .ch-acoes{display:none}}
+@media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
 .ch-feitos{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-2);max-width:min(100%,420px)}
 .ch-feito{display:grid;grid-template-columns:1fr auto;column-gap:var(--s-3);align-items:center;padding:10px 14px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-elev);color:var(--text);text-decoration:none;transition:background var(--dur-botao) var(--ease-botao)}
 .ch-feito b{grid-column:1;font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}

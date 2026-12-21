@@ -1,5 +1,5 @@
-// O que o Perseu está fazendo durante a resposta (/painel/chat): um cartão com a frase e os passos
-// (feito, em andamento, por fazer, com erro) e, embaixo, a linha de status com o tempo correndo.
+// O que o Perseu está fazendo durante a resposta (/painel/chat): a logo girando enquanto ele pensa, a frase e os
+// passos (feito, em andamento, por fazer, com erro) e, embaixo, a linha de status com o tempo correndo.
 // Tudo vem dos avisos de chat.js ({ tipo: 'plano' } e { tipo: 'passo' }): a página só desenha o que aconteceu.
 // passos() roda no navegador (vai para a página com toString): recebe el() de painel-chat-lista.js e o
 // matchMedia de prefers-reduced-motion.
@@ -32,7 +32,7 @@ function passos(el, calmo) {
     pinta(li, p);
     return li;
   }
-  // O cartão ocupa a linha inteira da mensagem; o balão do texto e as ações ficam embaixo.
+  // A frase e a lista ficam soltas, sem moldura, acima do texto da resposta.
   function cartao(frase) {
     var fora = el('div', 'ch-plano'), caixa = el('div', 'ch-plano-caixa'), ol = el('ol', 'ch-passos');
     ol.setAttribute('aria-label', 'Passos');
@@ -43,6 +43,13 @@ function passos(el, calmo) {
   var tempo = function (ms) { var s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
 
   return {
+    // Enquanto nada chegou: só a logo girando, e o leitor de tela ouve quem está pensando.
+    pensando: function (quem) {
+      var p = el('div', 'ch-pensa'); p.setAttribute('role', 'status');
+      var logo = el('span', 'ch-logo'); logo.setAttribute('aria-hidden', 'true');
+      p.append(logo, el('span', 'ch-so-leitor', quem.charAt(0).toUpperCase() + quem.slice(1) + ' está pensando'));
+      return p;
+    },
     // De uma resposta guardada: { frase, passos: [{ texto, estado, detalhe? }] }
     guardado: function (plano) {
       var c = cartao(plano.frase);
@@ -56,9 +63,9 @@ function passos(el, calmo) {
       // A linha de status diz o passo em andamento; o tempo fica fora do que o leitor de tela anuncia.
       function linhaStatus() {
         status = el('p', 'ch-status'); status.setAttribute('role', 'status');
-        var pts = el('span', 'ch-status-pontos'); pts.setAttribute('aria-hidden', 'true'); pts.append(el('i'), el('i'), el('i'));
+        var logo = el('span', 'ch-logo'); logo.setAttribute('aria-hidden', 'true');
         txt = el('span'); quanto = el('span', 'ch-status-tempo'); quanto.setAttribute('aria-hidden', 'true');
-        status.append(pts, txt, quanto); w.appendChild(status);
+        status.append(logo, txt, quanto); w.appendChild(status);
         contaTempo(); rel = setInterval(contaTempo, 1000);
       }
       function agora() {
@@ -104,31 +111,31 @@ function passos(el, calmo) {
 }
 
 // Feito em azul e cheio; em andamento, um arco que gira; por fazer, tracejado. O texto apaga um tom quando o passo termina.
+// A logo do Perseu (o redemoinho) gira e respira enquanto ele pensa, na cor de acento.
 const css = `
-.ch-ia{flex-wrap:wrap}.ch-ia>[hidden]{display:none}
-.ch-plano,.ch-status{flex:0 0 100%;min-width:0}
-.ch-plano-caixa{max-width:min(100%,460px);padding:var(--s-3) var(--s-4) var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-elev)}
-.ch-plano-frase{margin:0 0 var(--s-2);color:var(--text-forte);font-size:var(--t-corpo);line-height:22px;overflow-wrap:anywhere}
+.ch-ia>[hidden]{display:none}
+.ch-plano,.ch-status{align-self:stretch;min-width:0}
+.ch-plano-frase{margin:0 0 var(--s-2);color:var(--fala-texto);font-size:var(--t-corpo);line-height:24px;overflow-wrap:anywhere}
 .ch-passos{display:flex;flex-direction:column;gap:var(--s-1);margin:0;padding:0;list-style:none}
-.ch-passo{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:start;font-size:var(--t-apoio);line-height:20px;color:var(--text-3)}
+.ch-passo{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:var(--s-2);align-items:start;font-size:var(--t-apoio);line-height:20px;color:var(--text-3)}
 .ch-passo-ic{display:block;width:20px;height:20px}.ch-passo-ic svg{display:block;width:20px;height:20px}
 .ch-passo-tx{overflow-wrap:anywhere}
 .ch-passo-det{grid-column:2;color:var(--text-2);font-size:13px;line-height:18px}
 .ch-passo[data-estado=feito]{color:var(--text-2)}
 .ch-passo:is([data-estado=fazendo],[data-estado=erro]){color:var(--text-forte)}
-.pp-cheio{fill:var(--azul)}.pp-marca{stroke:var(--bg-elev);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-cheio{fill:var(--azul)}.pp-marca{stroke:var(--chat-fundo,var(--bg-fundo));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pp-trilho{stroke:var(--line-strong);stroke-width:1.8}.pp-arco{stroke:var(--azul);stroke-width:1.8;stroke-linecap:round}
 .pp-traco{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:2.2 2.5}
 .pp-borda{stroke:var(--text-2);stroke-width:1.6}.pp-alerta{stroke:var(--text-forte);stroke-width:2;stroke-linecap:round}
 .ch-passo[data-estado=fazendo] svg{animation:ch-gira .9s linear infinite}
 .ch-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ch-status{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-1) 0 0;padding-left:var(--s-1);color:var(--text-2);font-size:var(--t-apoio);line-height:20px}
-.ch-status-pontos{display:flex;gap:3px}
-.ch-status-pontos i{width:5px;height:5px;border-radius:50%;background:var(--azul);animation:ch-onda 1.2s ease-in-out infinite}
-.ch-status-pontos i:nth-child(2){animation-delay:.15s}.ch-status-pontos i:nth-child(3){animation-delay:.3s}
+.ch-logo{display:block;flex:none;width:22px;height:22px;background:var(--azul);-webkit-mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;animation:ch-logo 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.ch-pensa{display:flex;align-items:center;height:24px}
+.ch-status{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-1) 0 0;color:var(--text-2);font-size:var(--t-apoio);line-height:20px}
+.ch-status .ch-logo{width:16px;height:16px}
 .ch-status-tempo{color:var(--text-3);font-variant-numeric:tabular-nums}.ch-status-tempo::before{content:"·";margin-right:var(--s-2)}
 @keyframes ch-gira{to{transform:rotate(360deg)}}
-@keyframes ch-onda{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.ch-passo svg,.ch-status-pontos i{animation:none!important}.ch-status-pontos i{opacity:.7}}`;
+@keyframes ch-logo{0%{transform:rotate(0) scale(.82);opacity:.75}50%{transform:rotate(180deg) scale(1);opacity:1}100%{transform:rotate(360deg) scale(.82);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.ch-passo svg,.ch-logo{animation:none!important}}`;
 
 module.exports = { passos, css };
