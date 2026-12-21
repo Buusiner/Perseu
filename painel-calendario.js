@@ -55,6 +55,12 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         </div>
       </section>
     </div>
+    <dialog class="cal-modal" data-modal aria-labelledby="cal-modal-t">
+      <div class="cal-modal-topo"><div><h2 id="cal-modal-t">Escolha o vídeo</h2><p data-modal-sub></p></div>
+        <button type="button" class="cal-modal-x" data-modal-x aria-label="Fechar">${icl('fechar')}</button></div>
+      <label class="cal-busca cal-modal-busca">${icl('busca')}<input type="search" data-modal-busca placeholder="Buscar pelo nome" autocomplete="off" aria-label="Buscar vídeo pelo nome"></label>
+      <div class="cal-modal-grade" data-modal-grade></div>
+    </dialog>
     <p class="vid-toast" id="cal-toast" role="status" aria-live="polite"></p>
     <script>
     (function(){
@@ -275,7 +281,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         if('pData' in d)P.data=i.value;else if('pHora' in d)P.hora=i.value;else if(d.pCd)P.cada[d.pCd].data=i.value;else if(d.pCh)P.cada[d.pCh].hora=i.value;
         if(P.erro)erro('');});
       painel.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();salva();}});
-      document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();busca.focus();busca.select();return;}
+      document.addEventListener('keydown',function(e){if(modal.open)return;if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();busca.focus();busca.select();return;}
         if(e.key==='Escape'&&P&&!e.defaultPrevented)fecha();
         // ← e → andam um dia (em Dia e Semana), fora de campos de texto
         var a=document.activeElement;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(vis==='dia'||vis==='semana')&&!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))){e.preventDefault();vai(soma(sel,e.key==='ArrowLeft'?-1:1),false);}});
@@ -311,7 +317,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
           escolhe([v.id],true);var it=$('[data-fila="'+v.id+'"]',fila);if(it)it.scrollIntoView({block:'nearest'});return;}
         var h=e.target.closest('.cal-h');
         if(h&&!b){if(h.classList.contains('foi'))return;
-          if(!escolhidos.length){toast('Primeiro clique num vídeo da lista, depois no horário.');abreLado();pisca(fila);busca.focus();return;}
+          if(!escolhidos.length)return abreModal(h);
           return poe(lista(),horaDoPonto(h,e.clientY),emDeP());}
         if(!b)return;
         if(b.dataset.filtro){filtro=b.dataset.filtro;pinta(false);}
@@ -326,6 +332,25 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
           else if(cel&&vis==='ano'&&!noMini){vis='mes';}else if(vis==='mes'&&b.classList.contains('cal-cel'))vis='dia';
           vai(d3);pintaPainel();}
       });
+
+      // ---------- Modal: clicar num horário vazio sem vídeo escolhido abre os vídeos enviados para escolher ----------
+      // Depois da escolha, a linha com a hora aparece no horário clicado e um clique nela marca o minuto exato.
+      var modal=$('[data-modal]'),mGrade=$('[data-modal-grade]',modal),mBusca=$('[data-modal-busca]',modal),mCel=null;
+      function pintaModal(){var qq=semAcento(mBusca.value.trim()),l=vids.filter(function(v){return !v.publicado}).sort(ordem);
+        if(qq)l=l.filter(function(v){return semAcento(titulo(v)+' '+v.nome).indexOf(qq)>-1});
+        mBusca.disabled=!vids.length;
+        if(!vids.length)mGrade.innerHTML='<p class="cal-nada">Nenhum vídeo ainda. <a href="'+VIDEOS+'">Envie em Vídeos</a> e agende aqui.</p>';
+        else if(!l.length)mGrade.innerHTML='<p class="cal-nada">'+(qq?'Nenhum vídeo com esse nome.':'Todos os seus vídeos já foram publicados.')+'</p>';
+        else mGrade.innerHTML=l.map(function(v){return '<button type="button" class="cal-mv" data-mv="'+v.id+'"><span class="cal-mv-capa">'+img(v)+'<em>'+tempo(v.duracao)+'</em></span>'+
+          '<b>'+escH(titulo(v))+'</b><small'+(v.agendado?' class="ag">'+escH(cap(quandoTxt(v.agendado))):'>Sem data')+'</small></button>';}).join('');}
+      function abreModal(cel){var p=cel.dataset.t.split('|'),t=de(p[0]);t.setHours(+p[1]);mCel=cel;
+        $('[data-modal-sub]',modal).textContent=cap(diaTxt(t.getTime()))+', às '+p2(t.getHours())+':00. Depois é só escolher o minuto no calendário.';
+        mBusca.value='';pintaModal();modal.showModal();mBusca.focus();}
+      mBusca.addEventListener('input',pintaModal);
+      modal.addEventListener('click',function(e){var b=e.target.closest('button');
+        if(e.target===modal||(b&&b.hasAttribute('data-modal-x')))return modal.close();
+        if(!b||!b.dataset.mv)return;modal.close();escolhe([b.dataset.mv],true);
+        var cel=mCel&&$('[data-t="'+mCel.dataset.t+'"]',raiz);if(cel)mostraFant(cel,cel.getBoundingClientRect().top+1);});
 
       // ---------- Arrastar: da lista ou de um horário para outro, na hora exata em que soltar ----------
       function alvo(e){return e.target.closest&&e.target.closest('.cal-h:not(.foi),.cal-cel');}
@@ -518,10 +543,10 @@ const css = `
 .cal-h{position:relative;height:var(--hh);border-top:1px solid var(--line);transition:background var(--dur-botao) var(--ease-botao)}
 .cal-h:first-child{border-top:0}
 .cal-h:not(.foi){cursor:pointer}.cal-h:not(.foi):hover{background:var(--line)}
-.cal-h-mais{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-botao);color:var(--text-3);opacity:0;transition:opacity var(--dur-botao) var(--ease-botao)}
-.cal-h:hover .cal-h-mais{opacity:1}
+.cal-h-mais{position:absolute;inset:0;display:grid;place-items:center;margin:auto;width:32px;height:32px;border-radius:50%;background:var(--bg-elev-2);color:var(--text-forte);opacity:0;transform:scale(.85);transition:opacity var(--dur-botao) var(--ease-botao),transform var(--dur-botao) var(--ease-botao)}
+.cal-h:hover .cal-h-mais{opacity:1;transform:none}
 .cal-h.com .cal-h-mais,.arrastando .cal-h-mais,.cal.armado .cal-h-mais{display:none}
-.cal .cal-h-mais .ic{width:14px;height:14px}
+.cal .cal-h-mais .ic{width:18px;height:18px}
 .cal-h.alvo,.cal-cel.alvo{background:var(--acento-bg);box-shadow:inset 0 0 0 1.5px var(--azul)}
 .cal.armado .cal-h:not(.foi){cursor:copy}.cal.armado .cal-h:not(.foi):hover{background:var(--acento-bg)}
 
@@ -557,10 +582,9 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 .cal-agora{position:absolute;left:0;right:0;z-index:3;height:0;pointer-events:none}
 .cal-agora::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--text-forte)}
 .cal-agora b{position:absolute;top:-10px;left:var(--s-1);z-index:1;padding:1px 6px;border-radius:6px;background:var(--text-forte);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;border-top:2px solid var(--azul);pointer-events:none}
-.cal-fant::before{content:"";position:absolute;top:-5px;left:-4px;width:8px;height:8px;border-radius:50%;background:var(--azul)}
-.cal-fant b{position:absolute;top:-12px;right:6px;padding:2px 7px;border-radius:6px;background:var(--azul-fundo);color:var(--text-forte);font-size:11.5px;font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant.nao{border-top-color:#DC2626}.cal-fant.nao::before,.cal-fant.nao b{background:#DC2626}
+.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;border-top:2px solid var(--text-forte);pointer-events:none}
+.cal-fant b{position:absolute;top:-11px;left:var(--s-1);padding:1px 6px;border-radius:6px;background:var(--text-forte);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
+.cal-fant.nao{border-top-color:#DC2626}.cal-fant.nao b{background:#DC2626;color:var(--text-forte)}
 
 /* Mês e Ano */
 .cal-corpo.v-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:40px;grid-auto-rows:minmax(96px,1fr)}
@@ -579,6 +603,32 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 .cal-ano-mes p{margin:0 0 var(--s-2);color:var(--text-forte);font-size:14px;font-weight:600}
 .cal-ano-mes .cal-md{width:30px;height:30px;font-size:12px}
 .cal-ano-mes .cal-md.fora{visibility:hidden}
+
+/* Modal dos vídeos enviados, aberto pelo clique num horário vazio */
+.cal-modal{width:min(720px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 48px));padding:0;border:1px solid var(--line-strong);border-radius:var(--r-moldura);background:var(--bg-elev);color:var(--text);box-shadow:var(--sombra-neutra)}
+.cal-modal[open]{display:flex;flex-direction:column;animation:cal-sobe var(--dur-card) var(--ease-entrada) both}
+.cal-modal::backdrop{background:rgba(0,0,0,.6)}
+.cal-modal button{font:inherit;color:inherit;cursor:pointer}
+.cal-modal :is(button,a):focus-visible{outline:none;box-shadow:var(--anel-foco)}
+.cal-modal .ic{width:16px;height:16px}
+.cal-modal img{display:block;width:100%;height:100%;object-fit:cover}
+.cal-modal-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-3);padding:var(--s-5) var(--s-5) var(--s-4)}
+.cal-modal-topo h2{margin:0;color:var(--text-forte);font-size:18px;font-weight:600;line-height:26px;letter-spacing:-.01em}
+.cal-modal-topo p{margin:2px 0 0;color:var(--text-3);font-size:var(--t-apoio);line-height:20px}
+.cal-modal-x{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-botao);background:none;color:var(--text-3)}
+.cal-modal-x:hover{background:var(--bg-elev-2);color:var(--text-forte)}
+.cal-modal-busca{flex:none;width:auto;margin:0 var(--s-5) var(--s-3)}
+.cal-modal-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;gap:var(--s-4) var(--s-3);min-height:0;padding:var(--s-2) var(--s-5) var(--s-5);overflow:auto;scrollbar-width:thin}
+.cal-modal-grade .cal-nada{grid-column:1/-1}
+.cal-mv{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;background:none;text-align:left}
+.cal-mv-capa{position:relative;display:block;margin-bottom:var(--s-2);aspect-ratio:9/16;border-radius:var(--r-card);overflow:hidden;background:var(--bg-elev-2);transition:transform var(--dur-botao) var(--ease-botao),box-shadow var(--dur-botao) var(--ease-botao)}
+.cal-mv:hover .cal-mv-capa{transform:translateY(-2px);box-shadow:0 0 0 2px var(--azul)}
+.cal-modal .cal-mv:focus-visible{box-shadow:none}.cal-mv:focus-visible .cal-mv-capa{box-shadow:var(--anel-foco)}
+.cal-mv-capa em{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.6);color:var(--text-forte);font-size:11.5px;font-style:normal;line-height:18px;font-variant-numeric:tabular-nums}
+.cal-mv b{overflow:hidden;color:var(--text-forte);font-size:13px;font-weight:500;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
+.cal-mv small{overflow:hidden;color:var(--text-3);font-size:12px;line-height:16px;white-space:nowrap;text-overflow:ellipsis}
+.cal-mv small.ag{color:var(--azul)}
+@media (max-width:640px){.cal-modal{max-height:calc(100dvh - 32px)}.cal-modal-topo{padding:var(--s-4)}.cal-modal-busca{margin:0 var(--s-4) var(--s-3)}.cal-modal-grade{grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--s-2) var(--s-4) var(--s-4)}}
 
 @keyframes cal-sobe{from{opacity:0;transform:translateY(16px)}}
 @keyframes cal-pisca{30%{background:var(--acento-bg)}}
@@ -603,7 +653,7 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 }
 @media (max-width:800px){.cal-cartao{flex:none;height:calc(100dvh - 140px);min-height:540px}}
 @media (max-width:640px){.cal-busca{flex:1;width:auto}.cal-titulo h1{font-size:24px;line-height:32px}.cal-novo{justify-content:center;width:40px;padding:0}.cal-novo span{display:none}.cal-nav [data-hoje]{padding:0 var(--s-3)}.cal-bt-ic{display:none}.cal-visao select{padding:0 32px 0 10px;font-size:13px}.cal-visao .ic{right:10px}}
-@media (prefers-reduced-motion:reduce){.cal-aviso,.cal-ag.entra,.cal-fila.pisca,.cal-ev-bt.novo,.cal-ev-capa.novo{animation:none}.cal *{transition:none}}
+@media (prefers-reduced-motion:reduce){.cal-modal[open],.cal-aviso,.cal-ag.entra,.cal-fila.pisca,.cal-ev-bt.novo,.cal-ev-capa.novo{animation:none}.cal *{transition:none}}
 `;
 
 module.exports = { pagina, css };
