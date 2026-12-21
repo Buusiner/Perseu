@@ -291,7 +291,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
       // A linha atravessa a agenda inteira, com a hora à esquerda e o trecho forte na coluna do dia apontado
       function mostraFant(cel,y){var t=horaDoPonto(cel,y),col=cel.parentNode,g=col.parentNode;if(fant.parentNode!==g)g.appendChild(fant);
         fant.style.top=(cel.offsetTop+t.getMinutes()/60*cel.offsetHeight)+'px';fant.lastChild.style.left=col.offsetLeft+'px';fant.lastChild.style.width=col.offsetWidth+'px';
-        fant.firstChild.textContent=hhmm(t);fant.classList.toggle('nao',t.getTime()<=Date.now());return t;}
+        var nao=t.getTime()<=Date.now();fant.firstChild.textContent=hhmm(t)+(nao?' · já passou':'');fant.classList.toggle('nao',nao);return t;}
       function tiraFant(){if(fant.parentNode)fant.parentNode.removeChild(fant);}
       var corpo=$('[data-corpo]');
       corpo.addEventListener('mousemove',function(e){if(!escolhidos.length||arr)return;var c=e.target.closest('.cal-h:not(.foi)');if(!c||e.target.closest('.cal-p'))return tiraFant();mostraFant(c,e.clientY);});
@@ -581,12 +581,12 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 .cal .cal-ev-acoes .ic{width:14px;height:14px}
 @media (hover:none){.cal-ev-acoes{opacity:1}}
 @container (max-width:120px){.cal-ev-pe>em{display:none}}
-/* Linha com a hora, depois de escolher o vídeo: segue o mouse de 5 em 5 minutos; forte no dia apontado */
-.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;pointer-events:none}
-.cal-fant::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--text-forte);opacity:.3}
-.cal-fant i{position:absolute;top:-2px;height:4px;border-radius:2px;background:var(--text-forte)}
-.cal-fant b{position:absolute;top:-11px;left:var(--s-1);padding:1px 6px;border-radius:6px;background:var(--text-forte);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant.nao::after{border-top-color:#DC2626}.cal-fant.nao i,.cal-fant.nao b{background:#DC2626;color:var(--text-forte)}
+/* Linha com a hora, depois de escolher o vídeo: verde onde dá para publicar, cinza no que já passou; segue o mouse de 5 em 5 minutos */
+.cal-fant{--fant:var(--verde);position:absolute;left:0;right:0;z-index:5;height:0;pointer-events:none}
+.cal-fant::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--fant);opacity:.35}
+.cal-fant i{position:absolute;top:-2px;height:4px;border-radius:2px;background:var(--fant)}
+.cal-fant b{position:absolute;top:-11px;left:var(--s-1);padding:1px 6px;border-radius:6px;background:var(--fant);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-fant.nao{--fant:var(--text-3)}
 
 /* Mês e Ano */
 .cal-corpo.v-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:40px;grid-auto-rows:minmax(96px,1fr)}
