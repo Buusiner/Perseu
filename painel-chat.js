@@ -27,6 +27,8 @@ const IC = {
   pessoa: SVG('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.8-6 7.5-6s6.7 2.3 7.5 6"/>'),
   refazer: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
   fechar: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
+  ir: SVG('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  semData: SVG('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/>'),
 };
 
 // Markdown simples (o que o Gemini costuma mandar): títulos, listas (com um nível dentro), tabelas, código,
@@ -182,15 +184,24 @@ function conversa(C, F, raiz, id) {
     if (m.levou) w.appendChild(ps.levou(m));
     if (m.plano) w.appendChild(ps.guardado(m.plano));
     w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
-  // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com o caminho para o calendário.
+  // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com a folhinha do dia, o vídeo, o horário
+  // e o caminho para o calendário. O cartão inteiro é o link.
   function feitos(l) {
     var d = el('div', 'ch-feitos');
     l.forEach(function (f) {
-      var a = el('a', 'ch-feito'); a.href = C.base + '/calendario'; a.target = '_top';
-      var quando = f.quando ? new Date(f.quando).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-      a.appendChild(el('b', '', f.acao === 'tirou' ? 'Saiu do calendário' : f.acao === 'moveu' ? 'Novo horário' : 'Agendado'));
-      a.appendChild(el('span', '', f.nome + (quando ? ' · ' + quando : '')));
-      a.appendChild(el('small', '', 'Ver no calendário'));
+      var a = el('a', 'ch-feito'), dia = el('span', 'ch-feito-dia'), txt = el('span', 'ch-feito-txt'), ir = el('span', 'ch-feito-ir');
+      a.href = C.base + '/calendario'; a.target = '_top';
+      if (f.quando) {
+        var t = new Date(f.quando);
+        dia.append(el('small', '', t.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')), el('b', '', String(t.getDate())));
+      } else { dia.classList.add('sem-data'); dia.innerHTML = C.ic.semData; }
+      dia.setAttribute('aria-hidden', 'true');
+      txt.append(
+        el('small', '', f.acao === 'tirou' ? 'Saiu do calendário' : f.acao === 'moveu' ? 'Novo horário' : 'Agendado'),
+        el('b', '', f.nome),
+        el('span', '', f.quando ? t.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '') + ' · ' + F.hora(f.quando) : 'Voltou para os vídeos sem data'));
+      ir.append(el('span', '', 'Ver no calendário')); ir.insertAdjacentHTML('beforeend', C.ic.ir);
+      a.append(dia, txt, ir);
       d.appendChild(a);
     });
     return d;
@@ -533,7 +544,7 @@ function paginaChat({ email, base, ags, chats, corpo }) {
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
     videos: base === '/painel' ? '/api/videos' : '/api/videos-previa',
-    ic: { copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa, fechar: IC.fechar },
+    ic: { ir: IC.ir, semData: IC.semData, copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa, fechar: IC.fechar },
   };
 
   const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
@@ -661,12 +672,23 @@ function paginaChat({ email, base, ags, chats, corpo }) {
 @media (max-width:800px){.app.chat,.app.chat .principal{height:100dvh}.ch-lista{padding:84px var(--s-4) var(--s-4)}.ch-pe{padding:0 10px 10px}.ch-caixa textarea{font-size:16px}.ch-bolha{max-width:88%}.ch-cab{padding:0 var(--s-2)}
   .ch-volta{display:grid}.ch-ver{display:none}.ch-ia:not(:last-child) .ch-acoes{display:none}}
 @media (prefers-reduced-motion:reduce){.ch-menu{animation:none}.ch-ver,.ch-tit,.ch-acoes,.ch-bt,.ch-env{transition:none}}
-.ch-feitos{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-2);max-width:min(100%,420px)}
-.ch-feito{display:grid;grid-template-columns:1fr auto;column-gap:var(--s-3);align-items:center;padding:10px 14px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-elev);color:var(--text);text-decoration:none;transition:background var(--dur-botao) var(--ease-botao)}
-.ch-feito b{grid-column:1;font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
-.ch-feito span{grid-column:1;font-size:14px;color:var(--text-forte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch-feito small{grid-column:2;grid-row:1/3;font-size:13px;color:var(--text-2)}
-.ch-feito:hover{background:var(--bg-elev-2)}.ch-feito:focus-visible{outline:none;box-shadow:var(--anel-foco)}
+.ch-feitos{display:flex;flex-direction:column;gap:var(--s-2);align-self:stretch;max-width:min(100%,480px)}
+/* Cartão do que mudou na agenda: azul claro sobre o preto, a folhinha do dia, o vídeo e o horário, e o caminho ao calendário */
+.ch-feito{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--s-3);padding:var(--s-3);border:1px solid var(--acento-borda);border-radius:var(--r-card);background:var(--grad-acento-soft);color:var(--text);text-decoration:none;transition:border-color var(--dur-botao) var(--ease-botao)}
+.ch-feito-dia{display:grid;place-items:center;align-content:center;width:48px;height:52px;border-radius:var(--r-selo);background:var(--acento-bg);box-shadow:inset 0 0 0 1px var(--acento-borda);line-height:1}
+.ch-feito-dia small{color:var(--azul-ceu);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ch-feito-dia b{margin-top:var(--s-1);color:var(--text-forte);font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ch-feito-dia.sem-data{color:var(--azul-ceu)}.ch-feito-dia.sem-data .ic{width:22px;height:22px}
+.ch-feito-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.ch-feito-txt small{color:var(--azul-ceu);font-size:12px;font-weight:600;line-height:16px;letter-spacing:.04em;text-transform:uppercase}
+.ch-feito-txt b{overflow:hidden;color:var(--text-forte);font-size:15px;font-weight:600;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
+.ch-feito-txt span{overflow:hidden;color:var(--text-2);font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+.ch-feito-ir{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 var(--s-3);border-radius:var(--r-chip);background:var(--acento-bg);color:var(--azul-ceu);font-size:13px;font-weight:600;white-space:nowrap;transition:background var(--dur-botao) var(--ease-botao)}
+.ch-feito-ir .ic{width:15px;height:15px;transition:transform var(--dur-botao) var(--ease-botao)}
+.ch-feito:hover{border-color:var(--azul)}.ch-feito:hover .ch-feito-ir{background:var(--acento-borda)}.ch-feito:hover .ch-feito-ir .ic{transform:translateX(3px)}
+.ch-feito:focus-visible{outline:none;box-shadow:var(--anel-foco)}
+@media (max-width:520px){.ch-feito{grid-template-columns:auto minmax(0,1fr)}.ch-feito-ir{grid-column:2;justify-self:start;margin-top:var(--s-2)}}
+@media (prefers-reduced-motion:reduce){.ch-feito,.ch-feito-ir,.ch-feito-ir .ic{transition:none}}
 ${TOPO.css}${PASSOS.css}`;
 
   const js = `
