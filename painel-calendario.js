@@ -147,7 +147,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         var m=l.slice(0,4),r=l.length-m.length,ult=quandoDe(l[l.length-1]);
         return h+'<div class="cal-ev-bt"><b>'+l.length+' vídeos</b><span class="cal-ev-h">'+hhmm(t)+(ult!==t?' – '+hhmm(ult):'')+'</span>'+
           '<span class="cal-ev-pe">'+m.map(capaPost).join('')+(r>0?'<em>+'+r+'</em>':'')+'</span></div></div>';}
-      // Dia e Semana: os dias no topo (o escolhido em destaque), uma linha por hora e a linha de agora atravessando os dias
+      // Dia e Semana: os dias no topo (o escolhido em destaque) e uma linha por hora
       function grade(ds){var agora=Date.now(),n=ds.length>1?7:1,h='<div class="cal-g" style="--n:'+ds.length+'"><div class="cal-g-cab">'+
           '<button type="button" class="cal-g-seta" data-passo="'+(-n)+'" aria-label="'+(n>1?'Semana anterior':'Dia anterior')+'">'+IC.seta+'</button>';
         ds.forEach(function(d){h+='<button type="button" class="cal-cab'+(igual(d,hoje)?' hoje':'')+(igual(d,sel)?' sel':'')+'" data-d="'+chave(d)+'"'+(igual(d,hoje)?' aria-current="date"':'')+'><b>'+DIAL[d.getDay()].replace('-feira','')+'</b><span>'+d.getDate()+' '+MESC[d.getMonth()]+' '+d.getFullYear()+'</span></button>';});
@@ -158,7 +158,6 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
             h+='<div class="cal-h'+(l?' com':'')+(foi?' foi':'')+'" data-t="'+k+'|'+i+'"'+(foi?'':' title="Agendar às '+p2(i)+':00"')+'>'+(l?bloco(l):'')+(foi?'':'<span class="cal-h-mais" aria-hidden="true">'+IC.mais+'</span>')+'</div>';}
           h+='</div>';});
         h+='<div class="cal-g-fim" aria-hidden="true"></div>';
-        if(ds.some(function(d){return igual(d,hoje)})){var a=new Date();h+='<div class="cal-agora" style="top:calc(var(--hh) * '+(a.getHours()+a.getMinutes()/60).toFixed(3)+')" aria-hidden="true"><b>'+hhmm(a)+'</b></div>';}
         return h+'</div></div>';}
       function celPosts(k){var l=doDia(k);if(!l.length)return '';var m=l.slice(0,3),r=l.length-m.length;
         return '<span class="cal-cel-ps">'+m.map(function(v){return '<span class="cal-mp'+(v.publicado?' pub':'')+'">'+img(v)+'</span>'}).join('')+(r>0?'<em>+'+r+'</em>':'')+'</span>';}
@@ -287,9 +286,11 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         var a=document.activeElement;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(vis==='dia'||vis==='semana')&&!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))){e.preventDefault();vai(soma(sel,e.key==='ArrowLeft'?-1:1),false);}});
 
       // ---------- Hora exata pela posição: cada hora tem 12 faixas de 5 minutos ----------
-      var fant=document.createElement('div');fant.className='cal-fant';fant.setAttribute('aria-hidden','true');fant.innerHTML='<b></b>';
+      var fant=document.createElement('div');fant.className='cal-fant';fant.setAttribute('aria-hidden','true');fant.innerHTML='<b></b><i></i>';
       function horaDoPonto(cel,y){var p=cel.dataset.t.split('|'),r=cel.getBoundingClientRect(),m=Math.floor(Math.max(0,Math.min(.999,(y-r.top)/r.height))*12)*5,t=de(p[0]);t.setHours(+p[1],m,0,0);return t;}
-      function mostraFant(cel,y){var t=horaDoPonto(cel,y);if(fant.parentNode!==cel)cel.appendChild(fant);fant.style.top=(t.getMinutes()/60*100)+'%';
+      // A linha atravessa a agenda inteira, com a hora à esquerda e o trecho forte na coluna do dia apontado
+      function mostraFant(cel,y){var t=horaDoPonto(cel,y),col=cel.parentNode,g=col.parentNode;if(fant.parentNode!==g)g.appendChild(fant);
+        fant.style.top=(cel.offsetTop+t.getMinutes()/60*cel.offsetHeight)+'px';fant.lastChild.style.left=col.offsetLeft+'px';fant.lastChild.style.width=col.offsetWidth+'px';
         fant.firstChild.textContent=hhmm(t);fant.classList.toggle('nao',t.getTime()<=Date.now());return t;}
       function tiraFant(){if(fant.parentNode)fant.parentNode.removeChild(fant);}
       var corpo=$('[data-corpo]');
@@ -578,12 +579,12 @@ button.cal-ev-bt{cursor:grab}.cal-ev.pub button.cal-ev-bt{cursor:pointer}
 .cal .cal-ev-acoes .ic{width:14px;height:14px}
 @media (hover:none){.cal-ev-acoes{opacity:1}}
 @container (max-width:120px){.cal-ev-pe>em{display:none}}
-.cal-agora{position:absolute;left:0;right:0;z-index:3;height:0;pointer-events:none}
-.cal-agora::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--text-forte)}
-.cal-agora b{position:absolute;top:-10px;left:var(--s-1);z-index:1;padding:1px 6px;border-radius:6px;background:var(--text-forte);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;border-top:2px solid var(--text-forte);pointer-events:none}
+/* Linha com a hora, depois de escolher o vídeo: segue o mouse de 5 em 5 minutos; forte no dia apontado */
+.cal-fant{position:absolute;left:0;right:0;z-index:5;height:0;pointer-events:none}
+.cal-fant::after{content:"";position:absolute;top:-1px;left:var(--horas);right:0;border-top:2px solid var(--text-forte);opacity:.3}
+.cal-fant i{position:absolute;top:-2px;height:4px;border-radius:2px;background:var(--text-forte)}
 .cal-fant b{position:absolute;top:-11px;left:var(--s-1);padding:1px 6px;border-radius:6px;background:var(--text-forte);color:var(--bg);font-size:11.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
-.cal-fant.nao{border-top-color:#DC2626}.cal-fant.nao b{background:#DC2626;color:var(--text-forte)}
+.cal-fant.nao::after{border-top-color:#DC2626}.cal-fant.nao i,.cal-fant.nao b{background:#DC2626;color:var(--text-forte)}
 
 /* Mês e Ano */
 .cal-corpo.v-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:40px;grid-auto-rows:minmax(96px,1fr)}
