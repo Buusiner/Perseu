@@ -83,8 +83,15 @@ function serve(req, res, file, status = 200) {
   fs.createReadStream(file).pipe(res);
 }
 
-let previa = {}; // dados da conta de mentira das páginas /painel-previa
-const arquivosPrevia = new Map(); // vídeos e capas da prévia: id → { tipo, corpo }
+// Conta de mentira das páginas /painel-previa, gravada em .previa/ (fora do git) para sobreviver a um reinício:
+// sem isso a lista voltava vazia e a sincronização do navegador apagava os vídeos que ele já tinha mandado.
+const PASTA_PREVIA = path.join(__dirname, '.previa');
+const ARQUIVOS_PREVIA = path.join(PASTA_PREVIA, 'arquivos');
+const lePrevia = (nome, padrao) => { try { return JSON.parse(fs.readFileSync(path.join(PASTA_PREVIA, nome), 'utf8')); } catch { return padrao; } };
+const gravaPrevia = (nome, o) => { fs.mkdirSync(ARQUIVOS_PREVIA, { recursive: true }); fs.writeFileSync(path.join(PASTA_PREVIA, nome), JSON.stringify(o)); };
+let previa = lePrevia('dados.json', {});
+const tiposPrevia = lePrevia('tipos.json', {}); // vídeos e capas da prévia: id → tipo; o conteúdo fica em .previa/arquivos/<id>
+function mudaPrevia(novo) { previa = novo; gravaPrevia('dados.json', previa); }
 async function videosPrevia(req, res, q) {
   const V = require('./videos'), lista = previa.videos || [];
   const sj = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -92,22 +99,26 @@ async function videosPrevia(req, res, q) {
   if (req.method === 'PUT' && V.okId(id)) {
     const partes = [];
     for await (const p of req) partes.push(p);
-    arquivosPrevia.set(id, { tipo: req.headers['content-type'], corpo: Buffer.concat(partes) });
+    gravaPrevia('tipos.json', Object.assign(tiposPrevia, { [id]: req.headers['content-type'] }));
+    fs.writeFileSync(path.join(ARQUIVOS_PREVIA, id), Buffer.concat(partes));
     return sj(200, {});
   }
   if (req.method === 'GET') {
     if (!id) return sj(200, { videos: lista });
-    const a = arquivosPrevia.get(q.has('capa') ? id + '-capa' : id);
-    if (!a) return sj(404, {});
-    res.writeHead(200, { 'content-type': a.tipo, 'content-length': a.corpo.length });
-    return res.end(a.corpo);
+    const nome = q.has('capa') ? id + '-capa' : id;
+    if (!Object.hasOwn(tiposPrevia, nome)) return sj(404, {});
+    let corpo;
+    try { corpo = fs.readFileSync(path.join(ARQUIVOS_PREVIA, nome)); } catch { return sj(404, {}); }
+    res.writeHead(200, { 'content-type': tiposPrevia[nome], 'content-length': corpo.length });
+    return res.end(corpo);
   }
   const b = await auth.readBody(req, 4e5);
   if (b.envio && V.okId(b.envio.id)) return sj(200, { video: '/api/videos-previa?put=' + b.envio.id, capa: b.envio.capaTipo ? '/api/videos-previa?put=' + b.envio.id + '-capa' : '' });
-  if (Array.isArray(b.salva)) { previa = { ...previa, videos: V.junta(lista, b.salva) }; return sj(200, { ok: true }); }
+  if (Array.isArray(b.salva)) { mudaPrevia({ ...previa, videos: V.junta(lista, b.salva) }); return sj(200, { ok: true }); }
   if (Array.isArray(b.apaga)) {
-    b.apaga.forEach((i) => { arquivosPrevia.delete(i); arquivosPrevia.delete(i + '-capa'); });
-    previa = { ...previa, videos: lista.filter((v) => !b.apaga.includes(v.id)) };
+    b.apaga.filter(V.okId).forEach((i) => [i, i + '-capa'].forEach((n) => { delete tiposPrevia[n]; fs.rmSync(path.join(ARQUIVOS_PREVIA, n), { force: true }); }));
+    gravaPrevia('tipos.json', tiposPrevia);
+    mudaPrevia({ ...previa, videos: lista.filter((v) => !b.apaga.includes(v.id)) });
     return sj(200, { ok: true });
   }
   sj(400, {});
@@ -138,7 +149,7 @@ async function handle(req, res) {
     return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
   }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
-  if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos || [], gravaPrevia: (videos) => { previa = { ...previa, videos }; } });
+  if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos || [], gravaPrevia: (videos) => mudaPrevia({ ...previa, videos }) });
   // Vídeos da prévia: a mesma API de videos.js, com os arquivos na memória do servidor.
   if (pathname === '/api/videos-previa') return videosPrevia(req, res, new URL(req.url, 'http://x').searchParams);
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
@@ -146,7 +157,7 @@ async function handle(req, res) {
     const b = await auth.readBody(req);
     const m = typeof b.nome === 'string' ? { st: 200, corpo: { ok: true }, dados: auth.comNome(previa, b.nome) }
       : require('./agentes').mudaAgentes(previa, b) || { st: 400, corpo: {} };
-    if (m.dados) previa = m.dados;
+    if (m.dados) mudaPrevia(m.dados);
     res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(m.corpo));
   }
