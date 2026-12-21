@@ -532,14 +532,13 @@ const css = `
 .cal-cab b{max-width:100%;overflow:hidden;color:var(--text-2);font-size:13px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
 .cal-cab span{max-width:100%;overflow:hidden;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis}
 .cal-cab:hover b,.cal-cab.sel b{color:var(--text-forte)}
-.cal-cab.sel{background:var(--line)}.cal-cab.sel b{font-weight:600}.cal-cab.sel span{color:var(--text-2)}
+.cal-cab.sel{box-shadow:inset 0 -2px 0 var(--azul)}.cal-cab.sel b{font-weight:600}.cal-cab.sel span{color:var(--text-2)}
 .cal-cab.hoje span{color:var(--azul)}
 .cal-cab:focus-visible{box-shadow:inset var(--anel-foco)}
 .cal-g-corpo{position:relative}
 .cal-g-horas span{position:relative;top:-8px;display:block;height:var(--hh);padding-right:var(--s-3);color:var(--text-3);font-size:12px;line-height:16px;text-align:right;font-variant-numeric:tabular-nums}
 .cal-g-horas span:first-child{top:var(--s-2)}
 .cal-g-col,.cal-g-fim{position:relative;min-width:0;border-left:1px solid var(--line)}
-.cal-g-col.sel{background:var(--line)}
 .cal-h{position:relative;height:var(--hh);border-top:1px solid var(--line);transition:background var(--dur-botao) var(--ease-botao)}
 .cal-h:first-child{border-top:0}
 .cal-h:not(.foi){cursor:pointer}.cal-h:not(.foi):hover{background:var(--line)}
