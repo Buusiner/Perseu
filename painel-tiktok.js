@@ -3,6 +3,7 @@
 // comentários/Duet/Stitch desligados por padrão, divulgação de conteúdo comercial, aviso da Confirmação de
 // uso de música e acompanhamento do status. O servidor fica em tiktok.js (/api/auth/tiktok-*).
 const J = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+const { FALHAS } = require('./tiktok');
 
 function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
   const lista = contas.map((c) => ({ id: c.open_id, nome: c.nome || 'TikTok', foto: /^data:image\//.test(c.foto || '') ? c.foto : '' }));
@@ -259,7 +260,8 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
       if(r.status==='FAILED')throw new Error(motivo(r.motivo));
       if(n>=60){S.enviando=false;S.fim={ok:true,rascunho:rasc};pinta();return;}
       return confere(n+1);});}}
-  function motivo(m){return ({file_format_check_failed:'O TikTok não aceitou o formato do vídeo. Use MP4 (H.264).',duration_check_failed:'A duração do vídeo não é aceita pelo TikTok.',frame_rate_check_failed:'A taxa de quadros do vídeo não é aceita pelo TikTok.',picture_size_check_failed:'O tamanho da imagem do vídeo não é aceito pelo TikTok.',video_pull_failed:'O TikTok não conseguiu baixar o vídeo. Tente de novo.',spam_risk_too_many_posts:'Essa conta atingiu o limite de posts de hoje.',spam_risk_user_banned_from_posting:'Essa conta está impedida de publicar no momento.',auth_removed:'A conta tirou a permissão do Perseu. Conecte de novo em Contas.'})[m]||'O TikTok não conseguiu publicar o vídeo'+(m?' ('+m+')':'')+'.';}
+  var FALHAS=${J(FALHAS)};
+  function motivo(m){return FALHAS[m]||'O TikTok não conseguiu publicar o vídeo'+(m?' ('+m+')':'')+'.';}
 })();
 </script>`;
   return { html, css, script };

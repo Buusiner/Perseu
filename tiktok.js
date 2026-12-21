@@ -247,7 +247,7 @@ async function acesso(userId, openId) {
   return t.access_token;
 }
 
-async function api(tok, path, corpo) {
+async function chama(tok, path, corpo) {
   const r = await fetch(TT + path, { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify(corpo || {}) });
   const j = await r.json().catch(() => ({}));
   const e = j.error || {};
@@ -274,10 +274,14 @@ async function comAcesso(req, res) {
 // Mensagens dos códigos de erro do TikTok (creator_info e publicação).
 const ERROS = { spam_risk_too_many_posts: 'Essa conta atingiu o limite de posts de hoje no TikTok. Tente amanhã.', unaudited_client_can_only_post_to_private_accounts: 'O TikTok ainda não liberou posts públicos pelo Perseu. Use "Enviar como rascunho" e termine de publicar no app do TikTok.', url_ownership_unverified: 'O TikTok não reconheceu o domínio do vídeo.', privacy_level_option_mismatch: 'Essa privacidade não está disponível para essa conta. Escolha de novo.', spam_risk_too_many_pending_share: 'Essa conta já tem rascunhos demais esperando no app do TikTok. Publique ou apague alguns e tente de novo.', reached_active_user_cap: 'O limite diário de contas do app no TikTok foi atingido. Tente amanhã.', spam_risk_user_banned_from_posting: 'O TikTok impediu essa conta de publicar no momento.', rate_limit_exceeded: 'Muitos pedidos seguidos. Espere um minuto e tente de novo.', scope_not_authorized: 'Essa conta não deu permissão para publicar. Conecte de novo em Contas.' };
 
+// Motivos do fail_reason do status da publicação (a janela de publicar e o job de publicação automática usam).
+const FALHAS = { file_format_check_failed: 'O TikTok não aceitou o formato do vídeo. Use MP4 (H.264).', duration_check_failed: 'A duração do vídeo não é aceita pelo TikTok.', frame_rate_check_failed: 'A taxa de quadros do vídeo não é aceita pelo TikTok.', picture_size_check_failed: 'O tamanho da imagem do vídeo não é aceito pelo TikTok.', video_pull_failed: 'O TikTok não conseguiu baixar o vídeo. Tente de novo.', spam_risk_too_many_posts: 'Essa conta atingiu o limite de posts de hoje.', spam_risk_user_banned_from_posting: 'Essa conta está impedida de publicar no momento.', auth_removed: 'A conta tirou a permissão do Perseu. Conecte de novo em Contas.' };
+const motivoFalha = (m) => FALHAS[m] || 'O TikTok não conseguiu publicar o vídeo' + (m ? ' (' + m + ')' : '') + '.';
+
 async function criador(req, res) {
   const p = await comAcesso(req, res);
   if (!p) return;
-  const r = await api(p.tok, '/post/publish/creator_info/query/');
+  const r = await chama(p.tok, '/post/publish/creator_info/query/');
   if (!r.ok) return sj(res, 502, { erro: ERROS[r.erro && r.erro.code] || 'O TikTok não respondeu agora. Tente de novo.', codigo: r.erro && r.erro.code });
   const d = r.data;
   sj(res, 200, { apelido: d.creator_nickname || '', usuario: d.creator_username || '', foto: d.creator_avatar_url || '',
@@ -300,13 +304,14 @@ async function envio(req, res) {
 }
 
 // Link que o TikTok usa para buscar o vídeo: no domínio verificado, com uma assinatura do Storage que vale 1 hora.
-async function linkPublico(req, caminho) {
+const SITE = 'www.perseu.dev';
+async function linkDoVideo(host, caminho) {
   const s = await storage(`/object/sign/${BUCKET}/${caminho}`, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
   const token = s.ok && s.body && s.body.signedURL && new URL(s.body.signedURL, 'http://x').searchParams.get('token');
   if (!token) return '';
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `https://${/localhost|127\.0\.0\.1/.test(host) ? 'www.perseu.dev' : host}/media/tiktok/${caminho}?token=${encodeURIComponent(token)}`;
+  return `https://${!host || /localhost|127\.0\.0\.1/.test(host) ? SITE : host}/media/tiktok/${caminho}?token=${encodeURIComponent(token)}`;
 }
+const linkPublico = (req, caminho) => linkDoVideo(req.headers['x-forwarded-host'] || req.headers.host, caminho);
 
 const PRIVACIDADES = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'];
 async function publicar(req, res) {
@@ -318,13 +323,13 @@ async function publicar(req, res) {
   if (!video_url) return sj(res, 503, { erro: 'Não achei o vídeo enviado. Tente de novo.' });
   let r;
   if (b.modo === 'rascunho') {
-    r = await api(p.tok, '/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url } });
+    r = await chama(p.tok, '/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url } });
   } else {
     // As regras do TikTok: a pessoa escolhe a privacidade (sem padrão) e, com conteúdo de marca, não pode ser "só eu".
     const marca = !!b.marcaParceria, sua = !!b.marcaPropria;
     if (!PRIVACIDADES.includes(b.privacidade)) return sj(res, 400, { erro: 'Escolha quem pode ver o vídeo.' });
     if (marca && b.privacidade === 'SELF_ONLY') return sj(res, 400, { erro: 'Conteúdo de marca não pode ser privado.' });
-    r = await api(p.tok, '/post/publish/video/init/', {
+    r = await chama(p.tok, '/post/publish/video/init/', {
       post_info: { title: String(b.legenda || '').slice(0, 2200), privacy_level: b.privacidade,
         disable_comment: !b.comentarios, disable_duet: !b.duet, disable_stitch: !b.stitch,
         brand_content_toggle: marca, brand_organic_toggle: sua },
@@ -343,7 +348,7 @@ async function situacao(req, res) {
   const p = await comAcesso(req, res);
   if (!p) return;
   if (!/^[\w.~-]{1,200}$/.test(String(p.b.publish_id || ''))) return sj(res, 400, { erro: 'Envio inválido.' });
-  const r = await api(p.tok, '/post/publish/status/fetch/', { publish_id: p.b.publish_id });
+  const r = await chama(p.tok, '/post/publish/status/fetch/', { publish_id: p.b.publish_id });
   if (!r.ok) return sj(res, 502, { erro: 'Não deu para ver a situação agora.' });
   const st = r.data.status || '';
   // Terminou (publicado, na caixa do app ou falhou): o TikTok já baixou o vídeo, então o Perseu apaga a cópia.
@@ -353,6 +358,6 @@ async function situacao(req, res) {
   sj(res, 200, { status: st, motivo: r.data.fail_reason || '' });
 }
 
-module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao, storage, BUCKET, MAX_VIDEO };
+module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao, storage, BUCKET, MAX_VIDEO, banco, acesso, chama, linkDoVideo, ERROS, FALHAS, motivoFalha, PRIVACIDADES };
 
 

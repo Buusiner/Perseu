@@ -9,6 +9,7 @@
 //   POST { apaga: [id, ...] }           tira da lista e apaga os arquivos
 const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou, env } = require('./auth');
 const { storage, BUCKET, MAX_VIDEO } = require('./tiktok');
+const { escolhas } = require('./publicacao');
 
 const MAX_VIDEOS = 500;
 const okId = (s) => /^[\w-]{1,48}$/.test(String(s || ''));
@@ -33,8 +34,23 @@ function limpa(v, antes) {
   if (v.publicado === true) o.publicado = true;
   for (const k of LISTA) if (k in v) { const j = JSON.stringify(Array.isArray(v[k]) ? v[k] : typeof v[k] === 'string' ? [v[k]] : []); if (j.length <= 4000) o[k] = JSON.parse(j); }
   for (const k of ['fixado', 'semCapa']) if (k in v) { if (v[k]) o[k] = 1; else delete o[k]; }
+  if (v.publicar) { const e = escolhas(v.publicar); if (e) o.publicar = e; }
   if (EXT[v.tipo]) o.ext = EXT[v.tipo];
   if (EXT_CAPA[v.capaTipo]) o.capaExt = EXT_CAPA[v.capaTipo];
+  return o;
+}
+
+// O que o job de publicação grava (publicacao.js) o navegador não troca: a cópia dele pode ser de antes do envio.
+const DO_JOB = ['tratado', 'publicando', 'publicado', 'publicadoEm', 'erro', 'erroEm'];
+function protege(o, antes) {
+  if (!antes || !antes.tratado) return o;
+  // A conta fica mais nova que a cópia do navegador, para ele trazer o que o job gravou na próxima leitura
+  const copia = (ks) => { ks.forEach((k) => { if (k in antes) o[k] = antes[k]; else delete o[k]; }); o.mudou = Math.max(o.mudou || 0, antes.mudou || 0) + 1; };
+  // Enviando ou já publicado pelo job: o horário e as escolhas também ficam como estavam
+  if (typeof antes.publicando === 'number' || antes.publicado) { copia([...DO_JOB, 'agendado', 'publicar']); return o; }
+  // Deu erro: outro horário é uma tentativa nova, e publicar à mão vale
+  if (o.agendado !== antes.tratado || (o.publicado && !antes.publicado)) { delete o.tratado; if (!o.publicado) { delete o.erro; delete o.erroEm; } return o; }
+  copia(DO_JOB);
   return o;
 }
 
@@ -43,7 +59,7 @@ function junta(lista, salva) {
   const novos = lista.slice();
   for (const v of salva.slice(0, 100)) {
     if (!v || !okId(v.id)) continue;
-    const i = novos.findIndex((x) => x.id === v.id), o = limpa(v, novos[i]);
+    const i = novos.findIndex((x) => x.id === v.id), o = protege(limpa(v, novos[i]), novos[i]);
     if (!o.ext) continue; // só entra na lista o vídeo cujo arquivo já subiu
     if (i > -1) novos[i] = o; else if (novos.length < MAX_VIDEOS) novos.push(o);
   }

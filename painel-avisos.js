@@ -1,8 +1,9 @@
 // Avisos dos posts em todas as páginas do painel: confere os vídeos agendados e avisa quando um deles é publicado,
 // dá erro ou passa da hora sem sair. Também entrega window.perseuPosts, que a página Conteúdos postados usa.
-// Os vídeos ficam no IndexedDB 'perseu-videos' (ver o Calendário, em painel.js). Quem publicar deve gravar em cada vídeo:
+// Os vídeos ficam no IndexedDB 'perseu-videos' (ver o Calendário, em painel.js), com a cópia da conta. Quem publica grava:
 //   v.publicando = 0 a 100 enquanto envia; v.publicado = hora em ms; v.publicadoEm = [{rede,user,url,erro}];
 //   v.erro = motivo, quando nenhuma conta recebeu o post, e v.erroEm = hora em ms.
+// No TikTok, quem publica no horário é o job de publicacao.js, para os vídeos com as escolhas em v.publicar.
 // shortcut: só confere com o painel aberto em alguma aba. Aviso com tudo fechado pede um servidor que mande push.
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
@@ -22,7 +23,7 @@ const css = `
 
 const script = (email, link) => `
 (function(){
-  var DONO=${J(String(email || ''))},K='perseu:avisos:'+DONO,LINK=${J(link)},ESPERA=5*6e4;
+  var DONO=${J(String(email || ''))},K='perseu:avisos:'+DONO,LINK=${J(link)},ESPERA=5*6e4,ESPERA_JOB=45*6e4;
   var AVISA={publicado:['Vídeo publicado','var(--verde)'],parcial:['Publicado só em parte das contas','#E39A7C'],erro:['O vídeo não foi publicado','#E39A7C'],perdido:['O vídeo não saiu no horário','#E39A7C']};
   function guardado(){try{var g=JSON.parse(localStorage.getItem(K));return g&&g.v?g:null}catch(e){return null}}
   function grava(g){try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}}
@@ -32,9 +33,10 @@ const script = (email, link) => `
     if(v.erro)return 'erro';
     if(typeof v.publicando==='number')return 'publicando';
     if(!v.agendado)return 'sem-data';
-    var passou=Date.now()-v.agendado;return passou<0?'agendado':passou<ESPERA?'espera':'perdido';}
+    // O job roda a cada 15 minutos e pode começar até 15 depois: o vídeo com as escolhas do TikTok espera mais
+    var passou=Date.now()-v.agendado;return passou<0?'agendado':passou<(v.publicar?ESPERA_JOB:ESPERA)?'espera':'perdido';}
   function motivo(v){var c=(v.publicadoEm||[]).filter(function(x){return x&&x.erro})[0];
-    return v.erro||(c&&c.erro)||(estado(v)==='perdido'?'O horário passou e nada foi enviado. A publicação automática no TikTok e no Instagram ainda não está liberada.':'');}
+    return v.erro||(c&&c.erro)||(estado(v)!=='perdido'?'':v.publicar?'O horário passou e o Perseu não conseguiu enviar ao TikTok. Publique pela página Vídeos.':'O horário passou e nada foi enviado. A publicação automática no TikTok e no Instagram ainda não está liberada.');}
   function nome(v){return v.titulo||String(v.nome||'').replace(/\\.[^.]+$/,'').trim()||'Vídeo sem nome';}
   function le(){return new Promise(function(ok){if(!window.indexedDB)return ok([]);var r=indexedDB.open('perseu-videos',1);
     r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onerror=function(){ok([]);};

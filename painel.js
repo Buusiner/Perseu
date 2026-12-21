@@ -487,9 +487,10 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
 // agendamento (sem janela por cima); à direita a visão Dia/Semana/Mês/Ano.
 // Agendar: selecionar um ou vários vídeos na lista, escolher data e hora (iguais ou uma para cada) e as contas;
 // ou arrastar um vídeo da lista (ou do calendário) para um horário.
-// shortcut: o agendamento fica no próprio vídeo, neste navegador (IndexedDB 'perseu-videos': v.agendado em ms e
-// v.agendadoEm = [{rede,user}], vazio = todas as contas). Ainda não há quem publique no horário: quando a publicação
-// existir, ler daqui (ou do Supabase) e gravar o resultado no vídeo, como descrito em painel-avisos.js.
+// O agendamento fica no próprio vídeo (IndexedDB 'perseu-videos', copiado na conta por painel-nuvem.js): v.agendado em ms
+// e v.agendadoEm = [{rede,user}], vazio = todas as contas. Quem publica no horário é o job de publicacao.js, que usa as
+// escolhas do TikTok em v.publicar e grava o resultado no vídeo, como descrito em painel-avisos.js.
+// shortcut: o agendamento daqui ainda não pede as escolhas do TikTok (v.publicar); sem elas o vídeo não sai sozinho.
 function paginaCalendario({ base, email, pedidas, ws }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const ped = (Array.isArray(pedidas) ? pedidas : []).map((p) => ({ rede: String((p && p.rede) || ''), handle: String((p && p.handle) || '') }));

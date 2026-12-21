@@ -2,6 +2,8 @@
 // O Gemini pede a ferramenta; chat.js chama executa(), que confere tudo e grava na lista de vídeos da conta.
 // A página fica sabendo pelo evento que chat.js manda no meio do texto.
 
+const { escolhas, noAr } = require('./publicacao');
+
 const DIA = 864e5;
 const declaracoes = [{
   functionDeclarations: [
@@ -44,7 +46,10 @@ function aplica(chamada, lista) {
   const a = chamada.args || {}, v = lista.find((x) => x && x.id === String(a.video_id || ''));
   if (!v) return { resposta: { ok: false, erro: 'Não existe vídeo com esse id na conta.' } };
   if (v.publicado) return { resposta: { ok: false, erro: 'Esse vídeo já foi publicado.' } };
+  if (typeof v.publicando === 'number') return { resposta: { ok: false, erro: 'Esse vídeo está sendo enviado ao TikTok agora.' } };
+  // Mudar ou tirar o horário começa de novo: o erro da tentativa anterior sai
   const novo = { ...v, mudou: Date.now() };
+  delete novo.tratado; delete novo.erro; delete novo.erroEm;
   if (chamada.name === 'agendar_video') {
     const t = horario(a.data_hora), agora = Date.now();
     if (!Number.isFinite(t)) return { resposta: { ok: false, erro: 'Data e hora inválidas. Use AAAA-MM-DDTHH:MM.' } };
@@ -55,7 +60,8 @@ function aplica(chamada, lista) {
     if (!Array.isArray(novo.agendadoEm)) novo.agendadoEm = [];
     return {
       lista: lista.map((x) => (x === v ? novo : x)),
-      resposta: { ok: true, video: nomeDe(v), agendado_para: a.data_hora, era: mudou ? 'mudou de horário' : 'agendado' },
+      resposta: { ok: true, video: nomeDe(v), agendado_para: a.data_hora, era: mudou ? 'mudou de horário' : 'agendado',
+        publicacao: !noAr() ? 'manual: o usuário publica na hora' : escolhas(v.publicar) ? 'automática no TikTok' : 'manual: faltam as escolhas de publicação do TikTok' },
       evento: { acao: mudou ? 'moveu' : 'agendou', id: v.id, nome: nomeDe(v), quando: t },
     };
   }
