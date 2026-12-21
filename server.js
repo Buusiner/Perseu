@@ -31,6 +31,7 @@ const routes = {
   '/api/auth/tiktok-publicar': require('./api/auth/[acao]'),
   '/api/auth/tiktok-status': require('./api/auth/[acao]'),
   '/api/auth/tiktok-agendados': require('./api/auth/[acao]'),
+  '/api/videos': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
   '/painel/configuracoes': require('./api/painel'),
