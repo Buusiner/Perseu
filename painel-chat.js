@@ -322,13 +322,14 @@ function conversa(C, F, raiz, id) {
       desce();
     }
     var sinal = ctl.signal;
+    function nContas() { var l = []; try { l = JSON.parse(localStorage.getItem(C.contasK) || '[]') || []; } catch (e) {} return C.pedidas + l.filter(function (c) { return c && c.user && (c.rede === 'tiktok' || c.rede === 'instagram'); }).length; }
     // O topo mostra o que a IA faz e acha o vídeo citado; os ids vão junto para a IA saber de qual vídeo se fala.
     var eu = conv.msgs.filter(function (x) { return x.p === 'u'; }).pop() || {};
     Promise.all([paraEnviar(), topoIa.comeca(eu.t || '', !!(eu.imgs && eu.imgs.length), conv.videos)]).then(function (r) {
       if (r[1].length) { conv.videos = r[1]; grava(conv); }
       return fetch(C.api, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: sinal,
-        body: JSON.stringify({ mensagens: r[0], agente: conv.ag || '', formato: conv.f || '', videos: r[1] }),
+        body: JSON.stringify({ mensagens: r[0], agente: conv.ag || '', formato: conv.f || '', videos: r[1], contas: nContas() }),
       });
     }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { termina(j.erro); });
@@ -535,11 +536,13 @@ function trocaConversas(C, F, conversa) {
   if (atual && busca.get('t')) { atual.escreve(busca.get('t')); history.replaceState(null, '', endereco(inicial)); }
 }
 
-function paginaChat({ email, base, ags, chats, corpo }) {
+function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const cfg = {
     mascote: require('./painel-mascote').avatar(),
     chave: 'perseu:chats:' + String(email || ''),
+    // Contas para onde publicar (aba Contas): sem nenhuma, o Perseu não agenda pelo chat
+    contasK: 'perseu:contas-destino:' + String(email || ''), pedidas,
     base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',

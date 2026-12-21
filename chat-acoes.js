@@ -65,7 +65,7 @@ function plano(chamadas) {
 }
 
 // Aplica o pedido numa cópia da lista. Devolve { lista, resposta para o Gemini, evento para a página }.
-function aplica(chamada, lista) {
+function aplica(chamada, lista, semConta) {
   const a = chamada.args || {}, v = doPedido(chamada, lista);
   if (!v) return { resposta: { ok: false, erro: 'Não existe vídeo com esse id na conta.' } };
   if (v.publicado) return { resposta: { ok: false, erro: 'Esse vídeo já foi publicado.' } };
@@ -74,6 +74,7 @@ function aplica(chamada, lista) {
   const novo = { ...v, mudou: Date.now() };
   delete novo.tratado; delete novo.erro; delete novo.erroEm;
   if (chamada.name === 'agendar_video') {
+    if (semConta) return { resposta: { ok: false, erro: 'Nenhuma conta foi adicionada. Para agendar, adicione uma conta do TikTok ou do Instagram na aba Contas.' } };
     const t = horario(a.data_hora), agora = Date.now();
     if (!Number.isFinite(t)) return { resposta: { ok: false, erro: 'Data e hora inválidas. Use AAAA-MM-DDTHH:MM.' } };
     if (t < agora + 60e3) return { resposta: { ok: false, erro: 'Esse horário já passou.' } };
@@ -101,15 +102,15 @@ function aplica(chamada, lista) {
 }
 
 // Executa as chamadas de uma vez: lê a lista da conta, aplica em ordem e grava uma vez só.
-// le() devolve a lista atual; grava(lista) devolve true se gravou. avisa(id, estado, extra) conta cada passo do plano()
+// le() devolve a lista atual; grava(lista) devolve true se gravou; semConta impede agendar (nenhuma conta para publicar). avisa(id, estado, extra) conta cada passo do plano()
 // quando ele começa ('fazendo') e quando termina ('feito' ou 'erro', com o detalhe); um pedido só fica feito depois de gravado.
-async function executa(chamadas, { le, grava }, avisa = () => {}) {
+async function executa(chamadas, { le, grava, semConta }, avisa = () => {}) {
   avisa('agenda', 'fazendo');
   let lista = await le();
   avisa('agenda', 'feito');
   const feitas = chamadas.map((c, i) => {
     avisa(`c${i}`, 'fazendo', descreve(c, doPedido(c, lista)));
-    const r = aplica(c, lista);
+    const r = aplica(c, lista, semConta);
     if (r.lista) lista = r.lista;
     else avisa(`c${i}`, 'erro', { detalhe: r.resposta.erro });
     return r;

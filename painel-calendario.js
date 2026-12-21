@@ -31,6 +31,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
           <div class="cal-folha" aria-hidden="true"><small data-folha-mes></small><b data-folha-dia></b></div>
           <div class="cal-data"><h2 id="cal-data" data-titulo></h2><p data-sub></p></div>
           <p class="cal-aviso" data-aviso role="status" hidden></p>
+          <p class="cal-sem-conta" data-sem-conta hidden><span>Adicione uma conta do TikTok ou do Instagram para agendar vídeos.</span><a href="${base}/contas">${icl('mais')}Adicionar conta</a></p>
           <div class="cal-ferr">
             <button type="button" class="cal-bt-ic" data-busca-ir aria-label="Buscar vídeo" title="Buscar vídeo">${icl('busca')}</button>
             <div class="cal-nav"><button type="button" data-passo="-1" aria-label="Dia anterior">${icl('seta')}</button><button type="button" data-hoje>Hoje</button><button type="button" data-passo="1" aria-label="Próximo dia">${icl('seta')}</button></div>
@@ -215,7 +216,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
       // Ao escolher um vídeo já agendado sozinho, os campos mostram o horário e as contas dele
       function carregaDe(v){var tem={};contas().forEach(function(c){tem[chaveC(c)]=1});P.data=iso(new Date(v.agendado));P.hora=hhmm(v.agendado);P.contas=(v.agendadoEm||[]).map(chaveC).filter(function(k){return tem[k]});}
       function preencheCada(){escolhidos.forEach(function(id){if(P.cada[id])return;var v=porId(id);P.cada[id]=v&&v.agendado&&v.agendado>Date.now()?{data:iso(new Date(v.agendado)),hora:hhmm(v.agendado)}:{data:P.data,hora:P.hora};});}
-      function escolhe(ids,soEsses){
+      function escolhe(ids,soEsses){if(ids.length&&semConta())return;
         if(soEsses){escolhidos=ids.slice();P=null;}else ids.forEach(function(id){var i=escolhidos.indexOf(id);if(i>-1)escolhidos.splice(i,1);else escolhidos.push(id);});
         if(!escolhidos.length)P=null;else{if(!P)P=novoP();var e=editando();if(e)carregaDe(e);P.erro='';if(P.modo==='cada')preencheCada();}
         pintaFila();pintaPainel();$$('.cal-p').forEach(function(b){b.classList.toggle('on',escolhidos.indexOf(b.dataset.p)>-1)});}
@@ -249,14 +250,17 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
       function erro(t){P.erro=t;var el=$('[data-p-erro]',painel);if(el)el.textContent=t;}
       function emDeP(){var cs=contas();return P.contas.map(function(k){return cs.filter(function(c){return chaveC(c)===k})[0]}).filter(Boolean).map(function(c){return {rede:c.rede,user:c.user}});}
       // Põe os vídeos num horário (clique no calendário ou soltar). em: contas escolhidas; null mantém as de cada vídeo.
-      function poe(l,t,em){l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
+      // Sem nenhuma conta não há para onde publicar: o calendário mostra o aviso e não deixa agendar
+      function semConta(){if(contas().length)return false;toast('Adicione uma conta para agendar vídeos.','Adicionar conta',function(){location.href=CONTAS;});return true;}
+      function pintaConta(){var sem=!contas().length;$('#cal').classList.toggle('sem-conta',sem);$('[data-sem-conta]').hidden=!sem;if(sem&&escolhidos.length)fecha();}
+      function poe(l,t,em){if(semConta())return;l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
         if(t.getTime()<=Date.now())return toast('Esse horário já passou. Escolha um horário no futuro.');
         var movido=l.length===1&&!!l[0].agendado;if(movido&&l[0].agendado===t.getTime())return fecha();
         l.forEach(function(v){v.agendado=t.getTime();if(em)v.agendadoEm=em;else if(!v.agendadoEm)v.agendadoEm=[];});
         guarda(l).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(l.map(function(v){return v.id}));pinta(false);pintaPainel();
           toast(l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
           function(){toast('Não deu para salvar. Tente de novo.');});}
-      function salva(){var l=lista(),cada=P.modo==='cada'&&l.length>1;if(!l.length)return;
+      function salva(){if(semConta())return;var l=lista(),cada=P.modo==='cada'&&l.length>1;if(!l.length)return;
         var ts=l.map(function(v){var o=cada?P.cada[v.id]:P;return ms(o.data,o.hora);});
         if(ts.some(isNaN))return erro('Escolha a data e a hora.');
         if(ts.some(function(t){return t<=Date.now()}))return erro(cada?'Um dos horários já passou. Escolha horários no futuro.':'Esse horário já passou. Escolha um horário no futuro.');
@@ -308,7 +312,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         if(b&&b.dataset.calTira)return tiraDoHorario(porId(b.dataset.calTira));
         if(b&&b.dataset.calMuda){var vm=porId(b.dataset.calMuda);if(!vm)return;escolhe([vm.id],true);if(P){P.digitar=true;pintaPainel();}
           var ih=$('[data-p-hora]',painel);if(ih)ih.focus();return;}
-        if(b&&b.hasAttribute('data-agendar')){abreLado();busca.focus();pisca(fila);return;}
+        if(b&&b.hasAttribute('data-agendar')){if(semConta())return;abreLado();busca.focus();pisca(fila);return;}
         if(b&&b.hasAttribute('data-busca-ir')){abreLado();busca.focus();return;}
         // Clique escolhe só esse vídeo; no círculo (ou com ⌘/Ctrl/Shift) junta com os já escolhidos
         if(b&&b.dataset.fila){var id=b.dataset.fila,junta=e.metaKey||e.ctrlKey||e.shiftKey||!!e.target.closest('.cal-fi-ck');
@@ -346,7 +350,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         else if(!l.length)mGrade.innerHTML='<p class="cal-nada">'+(qq?'Nenhum vídeo com esse nome.':'Todos os seus vídeos já foram publicados.')+'</p>';
         else mGrade.innerHTML=l.map(function(v){return '<button type="button" class="cal-mv" data-mv="'+v.id+'"><span class="cal-mv-capa">'+img(v)+'<em>'+tempo(v.duracao)+'</em></span>'+
           '<b>'+escH(titulo(v))+'</b><small'+(v.agendado?' class="ag">'+escH(cap(quandoTxt(v.agendado))):'>Sem data')+'</small></button>';}).join('');}
-      function abreModal(cel){var p=cel.dataset.t.split('|'),t=de(p[0]);t.setHours(+p[1]);mCel=cel;
+      function abreModal(cel){if(semConta())return;var p=cel.dataset.t.split('|'),t=de(p[0]);t.setHours(+p[1]);mCel=cel;
         $('[data-modal-sub]',modal).textContent=cap(diaTxt(t.getTime()))+', às '+p2(t.getHours())+':00. Depois é só escolher o minuto no calendário.';
         mBusca.value='';pintaModal();modal.showModal();mBusca.focus();}
       mBusca.addEventListener('input',pintaModal);
@@ -380,6 +384,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
       // Volta para esta aba depois de enviar vídeos em outra: relê
       document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')carrega();});
       addEventListener('perseu:videos',function(){carrega();});
+      pintaConta();addEventListener('storage',pintaConta);addEventListener('focus',pintaConta);
     })();
     </script>`;
 }
@@ -421,6 +426,12 @@ const css = `
 .cal-aviso[hidden]{display:none}
 .cal-aviso span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cal-aviso button{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:var(--r-chip);background:var(--bg-elev-2);color:var(--text-forte);font-size:12.5px;font-weight:500}
+.cal-sem-conta{order:3;display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;margin:0;padding:4px 4px 4px 14px;border-radius:var(--r-chip);background:var(--bg-elev-2);color:var(--text-2);font-size:13px;font-weight:500}
+.cal-sem-conta[hidden]{display:none}
+.cal-sem-conta a{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 10px;border-radius:var(--r-chip);background:var(--acento-bg);color:var(--azul-ceu);font-size:12.5px;text-decoration:none}
+.cal-sem-conta a:hover{color:var(--text-forte)}.cal-sem-conta a:focus-visible{outline:none;box-shadow:var(--anel-foco)}
+.cal .cal-sem-conta .ic{width:14px;height:14px}
+.cal.sem-conta .cal-h-mais{display:none}.cal.sem-conta .cal-h:not(.foi){cursor:default}.cal.sem-conta .cal-h:not(.foi):hover{background:none}
 .cal-aviso kbd{font:inherit;font-size:11px;color:var(--text-3)}
 .cal-ferr{flex:none;display:flex;align-items:center;gap:var(--s-2);margin-left:auto}
 .cal-bt-ic{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-campo);background:none;color:var(--text-2);transition:background var(--dur-botao) var(--ease-botao),color var(--dur-botao) var(--ease-botao)}

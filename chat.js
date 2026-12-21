@@ -156,6 +156,9 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
       },
     };
 
+  // Sem nenhuma conta na aba Contas (a página manda quantas são) o Perseu não agenda: não haveria para onde publicar
+  conta.semConta = !(Number(b.contas) > 0);
+
   // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
   const ctl = new AbortController();
   res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
