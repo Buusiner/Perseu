@@ -24,6 +24,18 @@
       ],
       "destination": "https://www.perseu.dev/:path*",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "perseu_painel",
+          "value": "1"
+        }
+      ],
+      "destination": "/painel",
+      "permanent": false
     }
   ],
   "rewrites": [

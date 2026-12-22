@@ -127,6 +127,8 @@ async function videosPrevia(req, res, q) {
 async function handle(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
   if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
+  // Mesma regra do vercel.json: quem já tem o painel não passa pela página inicial.
+  if (pathname === '/' && /(?:^|; )perseu_painel=1(?:;|$)/.test(req.headers.cookie || '')) return auth.redirect(res, '/painel');
   if (routes[pathname]) return routes[pathname](req, res);
   // Só no servidor local: prévia do painel sem login, com um usuário de exemplo.
   if (pathname === '/comecar-previa') {

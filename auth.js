@@ -28,6 +28,10 @@ function sessionCookie(req, s) {
   return `${COOKIE}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${isHttps(req) ? '; Secure' : ''}`;
 }
 const clearCookie = (req) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps(req) ? '; Secure' : ''}`;
+// Marca quem abriu o painel com o cadastro completo: a página inicial manda direto para /painel (redirects do vercel.json).
+// Não dá acesso a nada: quem confere a sessão é o /painel.
+const COOKIE_PAINEL = 'perseu_painel';
+const cookiePainel = (req, entra) => `${COOKIE_PAINEL}=${entra ? 1 : ''}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${entra ? 60 * 60 * 24 * 30 : 0}${isHttps(req) ? '; Secure' : ''}`;
 
 async function supa(path, opts = {}) {
   const e = env();
@@ -219,29 +223,29 @@ async function sair(req, res) {
   if (s && configured()) {
     await supa('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }).catch(() => {});
   }
-  redirect(res, '/login', { 'set-cookie': clearCookie(req) });
+  redirect(res, '/login', { 'set-cookie': [clearCookie(req), cookiePainel(req, false)] });
 }
 
 // GET /painel — área logada (por enquanto, só a saudação).
 async function painel(req, res) {
   const conta = await lerConta(req);
-  if (!conta) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
+  if (!conta) return redirect(res, '/login', { 'set-cookie': cookiePainel(req, false) }); // sem apagar o cookie da sessão: pode ser só uma falha passageira do Supabase
   const { cu, ob, tiktok } = conta;
-  const extra = cu.cookie ? { 'set-cookie': cu.cookie } : {};
+  const cookies = (entra) => ({ 'set-cookie': [cu.cookie, cookiePainel(req, entra)].filter(Boolean) });
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
   if (ob.ok && !(ob.linha && ob.linha.concluido_em)) {
     // Acesso livre: quem já respondeu o quiz e chegou nos planos entra direto, com o plano marcado liberado de graça.
-    if (!(require('./onboarding').ACESSO_LIVRE && ob.linha && ob.linha.passo >= 11)) return redirect(res, '/comecar', extra);
+    if (!(require('./onboarding').ACESSO_LIVRE && ob.linha && ob.linha.passo >= 11)) return redirect(res, '/comecar', cookies(false));
     const dados = ob.linha.dados || {}, pl = dados.plano || {};
     dados.plano = Object.assign({}, pl, { escolhido: pl.escolhido || pl.id || 'pro', status: 'ativo', gratis: true, liberado_em: pl.liberado_em || new Date().toISOString() });
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados, concluir: true });
-    if (!r.ok) { console.error('[painel] não consegui concluir a criação de conta:', r.status, JSON.stringify(r.body).slice(0, 300)); return redirect(res, '/comecar', extra); }
+    if (!r.ok) { console.error('[painel] não consegui concluir a criação de conta:', r.status, JSON.stringify(r.body).slice(0, 300)); return redirect(res, '/comecar', cookies(false)); }
     contas.delete(cu.token);
     ob.linha.dados = dados;
   }
   const m = cu.user.user_metadata || {};
   const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { metricas: 'metricas', conteudos: 'postados', planos: 'planos', agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'novo'; })(new URL(req.url, 'http://x'));
-  if (pag === 'agentes' && require('./agentes').vaiParaConversa(ob.linha && ob.linha.dados, new URL(req.url, 'http://x').searchParams)) return redirect(res, '/painel/chat?agentes=1', extra);
+  if (pag === 'agentes' && require('./agentes').vaiParaConversa(ob.linha && ob.linha.dados, new URL(req.url, 'http://x').searchParams)) return redirect(res, '/painel/chat?agentes=1', cookies(ob.ok));
   const html = require('./painel').render({
     tiktok: tiktok || [],
     nome: m.full_name || m.name || cu.user.email,
@@ -252,7 +256,7 @@ async function painel(req, res) {
     pagina: pag,
   });
   // O painel só pode ser embutido pelo próprio site (o iframe dos Agentes), nunca por outro (clickjacking).
-  send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie ? { 'set-cookie': cu.cookie } : {}) });
+  send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...cookies(ob.ok) });
 }
 
 // ---- Criação de conta (onboarding) ----
