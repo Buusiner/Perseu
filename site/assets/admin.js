@@ -1,8 +1,8 @@
 /* Perseu — área de admin. Os dados chegam em window.__ADMIN__ (gerado no servidor, só para admins). */
 (function () {
   'use strict';
-  var D = Object.assign({ usuarios: [], onboarding: [], visitas: [], contas: [], publicacoes: [], agentes: [], assinaturas: null, uso: null, avisos: [] }, window.__ADMIN__);
-  var ASSINATURAS = D.assinaturas || [], USO = D.uso || [];
+  var D = Object.assign({ usuarios: [], onboarding: [], visitas: [], contas: [], publicacoes: [], agentes: [], assinaturas: null, uso: null, reembolsos: null, avisos: [] }, window.__ADMIN__);
+  var ASSINATURAS = D.assinaturas || [], USO = D.uso || [], REEMBOLSOS = D.reembolsos || [];
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var data = function (s) { return s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; };
@@ -37,6 +37,7 @@
     atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
     usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.', ic: 'pessoas' },
     receita: { tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', ic: 'cartao', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
+    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano já terminou no pedido; aqui vocês devolvem o valor.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
     videos: { tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.', ic: 'video' },
     uso: { tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', ic: 'chat', periodo: true },
     visitas: { tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', ic: 'olho', periodo: true, abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
@@ -57,6 +58,7 @@
     baixar: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
     voltar: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    devolver: '<path d="M4 9h10.5a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>',
     carta: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     fechar: '<path d="m6 6 12 12M18 6 6 18"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -101,6 +103,7 @@
     D.publicacoes.forEach(function (p) {
       if (p.estado === 'falhou' && !VIDEOS.some(function (x) { return x.user_id === p.user_id && x.v.id === p.video_id && x.sit === 'Com erro'; })) poe(p.user_id, 'Publicação falhou', (p.usuario ? '@' + p.usuario + ': ' : '') + p.erro, p.criado_em);
     });
+    REEMBOLSOS.forEach(function (r) { if (r.estado === 'pedido') lin.push(comId(r.user_id, [r.email, 'Pediu reembolso', reais(Number(r.valor)) + (r.erro ? ': ' + r.erro : ''), iso(r.pedido_em)])); });
     D.contas.filter(vencida).forEach(function (c) { poe(c.user_id, 'Conexão do TikTok expirou', c.nome, c.refresh_expira_em); });
     D.onboarding.forEach(function (o) {
       var h = (o.dados || {}).hosted || {}, p = (o.dados || {}).plano || {};
@@ -203,6 +206,9 @@
       });
       return { col: [['E-mail'], ['Pedido'], ['Situação'], ['Detalhes'], ['Atualizado', 'd']], lin: lin };
     },
+    pedidos_reembolso: function () { return reembolsos('pedido', [['Última tentativa', 'longo'], ['Devolução', 'acao']], function (r) { return [r.erro, r.id]; }); },
+    andamento: function () { return reembolsos('andamento', [['Aprovado por'], ['Devolução', 'acao']], function (r) { return [r.aprovado_por, r.id]; }); },
+    reembolsados: function () { return reembolsos('reembolsado', [['Devolvido em', 'd'], ['Aprovado por']], function (r) { return [r.reembolsado_em, r.aprovado_por]; }); },
     videos: function () { return { col: [['E-mail'], ['Vídeo'], ['Situação'], ['Conta'], ['Motivo'], ['Agendado para', 'd'], ['Enviado em', 'd', true]], lin: linhasVideos() }; },
     uso: function () {
       var g = {};
@@ -217,6 +223,9 @@
     origens: function (vis) { return visitasPor('Origem', agrupa(vis, function (v) { return v.utm && v.utm.source ? 'utm: ' + v.utm.source : host(v.origem); })); },
     locais: function (vis) { return visitasPor('País', agrupa(vis, function (v) { return v.pais === 'Brasil' || v.pais === 'BR' ? 'Brasil' : v.pais ? 'Outro país' : '(sem informação)'; })); },
   };
+  function reembolsos(estado, colunas, resto) {
+    return { col: [['E-mail'], ['Valor', 'rs'], ['Pedido em', 'd']].concat(colunas), lin: REEMBOLSOS.filter(function (r) { return r.estado === estado; }).map(function (r) { return comId(r.user_id, [r.email, Number(r.valor), r.pedido_em].concat(resto(r))); }) };
+  }
   function visitasPor(nome, lin) { return { col: [[nome], ['Visitas', 'barra'], ['Visitantes', 'n']], lin: lin }; }
   function nomes(lista, id) { return de(lista, id).map(function (x) { return x.nome; }).join(', '); }
   function visitasDoPeriodo() { return D.visitas.filter(function (v) { return noPeriodo(v.criado_em); }); }
@@ -229,11 +238,12 @@
   function barra(v, max) { return '<span class="trilho" aria-hidden="true"><i style="width:' + (max ? v / max * 100 : 0) + '%"></i></span>'; }
   // O valor cru vira texto só aqui: assim a tabela ordena por número e por data
   function texto(v, tipo) {
-    if (v == null || v === '') return '';
+    if (v == null || v === '' || tipo === 'acao') return '';
     return tipo === 'd' ? data(v) : tipo === 'dia' ? dia(v) : tipo === 'br' ? diaBr(v) : tipo === 'rs' ? reais(v) : String(v);
   }
   function celula(v, tipo, l, max) {
     var txt = texto(v, tipo);
+    if (tipo === 'acao') return '<button type="button" class="bt" data-reembolso="' + v + '">' + (aba === 'andamento' ? 'Conferir' : 'Devolver') + '</button>';
     if (txt === '') return '<span class="vazio">—</span>';
     if (tipo === 'barra') return '<span class="medida">' + barra(v, max) + '<b>' + num(v) + '</b></span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<span><button type="button" data-ficha="' + esc(l.id) + '">' + esc(txt) + '</button><small>' + esc(l[1]) + '</small></span></span>';
@@ -270,13 +280,14 @@
     var cab = '<tr>' + (us ? '<th class="marca-l"><input type="checkbox" id="todos" aria-label="Marcar os desta página"' + (vis.length && vis.every(function (l) { return marcados[l.id]; }) ? ' checked' : '') + '></th>' : '') +
       atual.col.map(function (c, i) {
         if (c[2]) return '';
+        if (c[1] === 'acao') return '<th>' + c[0] + '</th>';
         var o = ordem && ordem.c === i ? ordem.dir : 0;
         return '<th' + (c[1] === 'n' ? ' class="n"' : '') + ' aria-sort="' + (o ? (o > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-c="' + i + '">' + esc(c[0]) + '<i aria-hidden="true">' + (o ? (o > 0 ? '↑' : '↓') : '↕') + '</i></button></th>';
       }).join('') + (comFicha ? '<th class="n">Ações</th>' : '') + '</tr>';
     var max = atual.col.map(function (c, i) { return c[1] === 'barra' ? Math.max.apply(null, atual.lin.map(function (l) { return l[i]; })) : 0; });
     var corpo = vis.map(function (l) {
       return '<tr' + (us ? ' data-linha="' + esc(l.id) + '"' : '') + '>' + (us ? '<td class="marca-l"><input type="checkbox" data-id="' + esc(l.id) + '" aria-label="Marcar ' + esc(l[1]) + '"' + (marcados[l.id] ? ' checked' : '') + '></td>' : '') +
-        l.map(function (v, c) { var tipo = atual.col[c][1]; return atual.col[c][2] ? '' : '<td' + (tipo === 'n' ? ' class="n"' : '') + '>' + celula(v, tipo, l, max[c]) + '</td>'; }).join('') +
+        l.map(function (v, c) { var tipo = atual.col[c][1]; return atual.col[c][2] ? '' : '<td' + (tipo === 'n' || tipo === 'longo' ? ' class="' + tipo + '"' : '') + '>' + celula(v, tipo, l, max[c]) + '</td>'; }).join('') +
         (comFicha ? '<td class="n"><button class="mais" type="button" data-ficha="' + esc(l.id) + '" aria-label="Ver detalhes de ' + esc(email(l.id)) + '">•••</button></td>' : '') + '</tr>';
     }).join('');
     $('#tabela').innerHTML = '<table><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table>' + (total ? '' : '<p class="nada">' + (busca || Object.keys(filtros).some(function (k) { return filtros[k]; }) ? 'Nada encontrado com esse filtro.' : 'Nada por aqui ainda.') + '</p>');
@@ -320,6 +331,11 @@
     videos: function () {
       return [['video', 'azul', 'Vídeos', VIDEOS.length, 'enviados'], ['cal', 'gelo', 'Agendados', conta(VIDEOS, sit('Agendado')), 'com horário marcado'], ['enviar', 'verde', 'Publicados', conta(VIDEOS, sit('Publicado')), 'já no ar'],
         ['alerta', 'vermelha', 'Com problema', conta(VIDEOS, function (x) { return x.sit === 'Com erro' || x.sit === 'Atrasado'; }), 'com erro ou atrasados']];
+    },
+    reembolsos: function () {
+      var est = function (s) { return REEMBOLSOS.filter(function (r) { return r.estado === s; }); }, soma = function (l) { return reais(l.reduce(function (s, r) { return s + Number(r.valor); }, 0)); };
+      var card = function (icone, cor, nome, l) { return [icone, cor, nome, l.length, soma(l)]; };
+      return [card('alerta', 'amarela', 'Pedidos', est('pedido')), card('devolver', 'azul', 'Em andamento', est('andamento')), card('cartao', 'verde', 'Reembolsados', est('reembolsado'))];
     },
     uso: function () {
       var us = usoDoPeriodo(), gente = diferentes(us, daPessoa), soma = function (k) { return us.reduce(function (s, x) { return s + x[k]; }, 0); };
@@ -392,6 +408,7 @@
   function falta() {
     if (vista === 'receita' && !D.assinaturas) return 'Falta criar a tabela de assinaturas no Supabase (supabase/assinaturas.sql).';
     if (vista === 'receita' && !D.cobranca) return 'A cobrança está desligada: nada é cobrado ainda.';
+    if (vista === 'reembolsos' && !D.reembolsos) return 'Falta criar a tabela de reembolsos no Supabase (supabase/reembolsos.sql).';
     if (vista === 'uso' && !D.uso) return 'Falta criar a tabela de uso da IA no Supabase (supabase/uso-ia.sql). A contagem começa depois disso.';
     return '';
   }
@@ -409,9 +426,12 @@
         sel('plano', 'Plano', [['', 'Todos os planos'], ['Basic', 'Basic'], ['Pro', 'Pro'], ['Plus', 'Plus'], ['Business', 'Business'], ['-', 'Sem plano']], filtros.plano) : '';
     $('#periodo').innerHTML = VISTAS[vista].periodo ? sel('periodo', 'Período', [['1', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['0', 'Tudo']], String(periodo)) : '';
   }
+  // Os números ao lado do nome, no menu
+  function pendentes(id) { return id === 'atencao' ? ATENCAO.length : id === 'reembolsos' ? conta(REEMBOLSOS, function (r) { return r.estado === 'pedido'; }) : 0; }
   function menu() {
     $('#menu').innerHTML = Object.keys(VISTAS).map(function (id) {
-      return '<button type="button" class="nav" data-v="' + id + '">' + ic(VISTAS[id].ic) + VISTAS[id].tit + (id === 'atencao' && ATENCAO.length ? '<span class="conta">' + ATENCAO.length + '<span class="so-leitor"> para resolver</span></span>' : '') + '</button>';
+      var n = pendentes(id);
+      return '<button type="button" class="nav" data-v="' + id + '">' + ic(VISTAS[id].ic) + VISTAS[id].tit + (n ? '<span class="conta">' + n + '<span class="so-leitor"> para resolver</span></span>' : '') + '</button>';
     }).join('');
   }
   function abas() {
@@ -500,8 +520,17 @@
     var id = $('#ficha').dataset.id, acao = b.dataset.acao, erro = $('#ficha-erro'), txt = b.textContent;
     // Bloquear pede um segundo clique
     if (acao === 'bloquear' && !b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar bloqueio'; return; }
+    envia('/api/auth/admin-usuario', { id: id, acao: acao, plano: $('#gratis').value }, b, txt, erro);
+  }
+  // Devolver dinheiro também pede um segundo clique, já com o valor
+  function mudaReembolso(b) {
+    var id = +b.dataset.reembolso, devolver = aba !== 'andamento', txt = b.textContent;
+    if (devolver && !b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar ' + reais(Number(REEMBOLSOS.filter(function (r) { return r.id === id; })[0].valor)); return; }
+    envia('/api/auth/admin-reembolso', { id: id, acao: devolver ? 'devolver' : 'conferir' }, b, txt, $('#avisos'));
+  }
+  function envia(url, corpo, b, txt, erro) {
     b.disabled = true; b.textContent = 'Um momento…'; erro.textContent = '';
-    fetch(D.acoes || '/api/auth/admin-usuario', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, acao: acao, plano: $('#gratis').value }) })
+    fetch(D.acoes || url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || 'Não deu certo agora. Tente de novo.'); }); })
       .then(function () { location.reload(); }, function (e) { erro.textContent = e instanceof TypeError ? 'Sem internet. Tente de novo.' : e.message; b.disabled = false; b.textContent = txt; });
   }
@@ -516,6 +545,7 @@
     if (x.v) { abre(x.v, x.aba); if (!b.isConnected) { $('#titulo').focus(); window.scrollTo(0, 0); } }
     else if (x.aba) trocaAba(x.aba);
     else if (x.acao) muda(b);
+    else if (x.reembolso) mudaReembolso(b);
     else if (x.c) { ordem = { c: +x.c, dir: ordem && ordem.c === +x.c ? -ordem.dir : 1 }; desenha(); $('#tabela [data-c="' + x.c + '"]').focus(); }
     else if (x.p) { pagina = +x.p; desenha(); }
     else if (x.ficha) ficha(x.ficha);

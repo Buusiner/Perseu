@@ -36,6 +36,7 @@ const routes = {
   '/api/auth/assinatura': require('./api/auth/[acao]'),
   '/api/auth/asaas': require('./api/auth/[acao]'),
   '/api/auth/admin-usuario': require('./api/auth/[acao]'),
+  '/api/auth/admin-reembolso': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
   '/painel/configuracoes': require('./api/painel'),
@@ -164,11 +165,17 @@ async function handle(req, res) {
       { id: 'a3', user_id: 'u2', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'aguardando' },
       { id: 'a4', user_id: 'u4', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'cancelada', pago_de: dia(-25), pago_ate: dia(5) },
     ];
+    const reembolsos = [
+      { id: 1, user_id: 'u3', email: 'carla@exemplo.com', valor: 249, estado: 'pedido', erro: '', aprovado_por: '', pedido_em: h(3) },
+      { id: 2, user_id: 'u2', email: 'bruno@exemplo.com', valor: 27, estado: 'pedido', erro: 'O Asaas não devolveu: saldo insuficiente.', aprovado_por: 'admin@exemplo.com', pedido_em: h(20) },
+      { id: 3, user_id: 'u4', email: 'davi@exemplo.com', valor: 449, estado: 'andamento', erro: '', aprovado_por: 'admin@exemplo.com', pedido_em: h(40) },
+      { id: 4, user_id: null, email: 'antigo@exemplo.com', valor: 27, estado: 'reembolsado', erro: '', aprovado_por: 'admin@exemplo.com', pedido_em: h(300), reembolsado_em: h(290) },
+    ];
     const uso = Array.from({ length: 60 }, (_, i) => ({ user_id: ['u1', 'u1', 'u3', 'u2'][i % 4], criado_em: h(i * i / 6), entrada: 1800 + i * 10, saida: 240 + i * 3 }));
     const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
     const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i % 5 ? i * 7 : i * 1.4), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: i % 7 ? 'Brasil' : 'Outro' }));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./admin').render({ usuarios, onboarding, visitas, contas, publicacoes, agentes: [{ user_id: 'u1', nome: 'Lulu' }], assinaturas, uso, cobranca: true, acoes: '/api/admin-previa', avisos: [] }, 'admin@exemplo.com'));
+    return res.end(require('./admin').render({ usuarios, onboarding, visitas, contas, publicacoes, agentes: [{ user_id: 'u1', nome: 'Lulu' }], assinaturas, uso, reembolsos, cobranca: true, acoes: '/api/admin-previa', avisos: [] }, 'admin@exemplo.com'));
   }
   if (pathname === '/api/admin-previa') { res.writeHead(409, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ erro: 'Na prévia nada é salvo.' })); }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.

@@ -7,7 +7,7 @@ const { agendados } = require('../../publicacao');
 const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair, tiktok: tt.conectar, 'tiktok-callback': tt.callback, 'tiktok-sair': tt.sair,
   'tiktok-criador': tt.criador, 'tiktok-envio': tt.envio, 'tiktok-publicar': tt.publicar, 'tiktok-status': tt.situacao,
   'tiktok-agendados': agendados, 'tiktok-permissao': require('../../permissoes').api, videos: require('../../videos').api,
-  assinatura: assinatura.api, asaas: assinatura.webhook, 'admin-usuario': require('../../admin').mudaUsuario };
+  assinatura: assinatura.api, asaas: assinatura.webhook, 'admin-usuario': require('../../admin').mudaUsuario, 'admin-reembolso': require('../../admin').mudaReembolso };
 
 module.exports = (req, res) => {
   const p = new URL(req.url, 'http://x').pathname;

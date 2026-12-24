@@ -38,7 +38,7 @@ Numa worktree (`.claude/worktrees/<nome>`) sem `.env` próprio, o `server.js` us
 
 Desligada até existir `COBRAR_PLANOS=1`. Para ligar, nesta ordem:
 
-1. Rodar `supabase/assinaturas.sql` no Supabase. Ele deixa de graça quem já tem plano e lista essas contas.
+1. Rodar `supabase/assinaturas.sql` e `supabase/reembolsos.sql` no Supabase. O primeiro deixa de graça quem já tem plano e lista essas contas.
 2. Definir `ASAAS_API_KEY` e `ASAAS_WEBHOOK_TOKEN` (32 a 255 caracteres, sem espaços).
 3. No Asaas, criar o webhook para `https://www.perseu.dev/api/auth/asaas`, com o mesmo token e os eventos de cobrança.
 4. Definir `COBRAR_PLANOS=1` e publicar de novo.

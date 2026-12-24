@@ -39,7 +39,7 @@ async function lerTudo(caminho) {
 }
 
 async function coletar() {
-  const [u, ob, pv, ct, pb, as, ia] = await Promise.all([
+  const [u, ob, pv, ct, pb, as, ia, rb] = await Promise.all([
     servico('/auth/v1/admin/users?per_page=1000'),
     servico('/rest/v1/onboarding?select=user_id,passo,dados,concluido_em,criado_em,atualizado_em'),
     // As páginas -previa só existem no computador de quem programa: não são visitas de verdade
@@ -49,6 +49,7 @@ async function coletar() {
     servico('/rest/v1/tiktok_publicacoes?select=user_id,video_id,nome,usuario,estado,erro,agendado,criado_em&order=criado_em.desc&limit=1000'),
     lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,proximo,criado_em&order=criado_em.desc,id.desc'),
     lerTudo('uso_ia?select=user_id,criado_em,entrada,saida&order=criado_em.desc,id.desc'),
+    lerTudo('reembolsos?select=id,user_id,email,valor,estado,erro,aprovado_por,pedido_em,reembolsado_em&order=pedido_em.desc,id.desc'),
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');
@@ -65,11 +66,9 @@ async function coletar() {
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, cobranca: !ACESSO_LIVRE, avisos };
+  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !ACESSO_LIVRE, avisos };
 }
 
-// POST /api/auth/admin-usuario — ações do admin numa conta:
-//   { id, acao: 'gratis', plano }  dá o plano de graça (plano vazio tira) · { id, acao: 'bloquear' | 'liberar' }
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const PARA_SEMPRE = '876000h'; // 100 anos: o Supabase só bloqueia por prazo
 // As assinaturas que o Asaas ainda cobra desta pessoa. Sem a tabela, ninguém assina; null se não deu para ler.
@@ -77,14 +76,40 @@ async function cobradas(id) {
   const l = await servico(`/rest/v1/assinaturas?user_id=eq.${id}&estado=in.(ativa,aguardando)&select=id,estado`);
   return Array.isArray(l) ? l : l && l.erro === 404 ? [] : null;
 }
-async function mudaUsuario(req, res) {
+// Só passa um POST em JSON de um admin; senão responde e devolve null
+async function soAdmin(req, res) {
   const cu = await currentUser(req);
   const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie && { 'set-cookie': cu.cookie }) }); res.end(JSON.stringify(o)); };
-  if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
-  if (!ehAdmin(cu.user.email)) return json(403, { erro: 'Só administradores podem fazer isso.' });
+  const nega = (st, o) => { json(st, o); return null; };
+  if (!cu) return nega(401, { erro: 'Sua sessão expirou. Entre de novo.' });
+  if (!ehAdmin(cu.user.email)) return nega(403, { erro: 'Só administradores podem fazer isso.' });
   // O cookie é SameSite=Lax; o tipo JSON barra formulários de fora
-  if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return json(405, {});
-  const { id, acao, plano } = (await readBody(req)) || {};
+  if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return nega(405, {});
+  return { json, corpo: (await readBody(req)) || {}, email: cu.user.email };
+}
+
+// POST /api/auth/admin-reembolso { id, acao: 'devolver' | 'conferir' } — ver reembolso.js
+async function mudaReembolso(req, res) {
+  const quem = await soAdmin(req, res);
+  if (!quem) return;
+  const { id, acao } = quem.corpo, { devolve, conferePedido } = require('./reembolso');
+  if (!Number.isSafeInteger(id) || !['devolver', 'conferir'].includes(acao)) return quem.json(400, { erro: 'Pedido inválido.' });
+  try {
+    const r = acao === 'devolver' ? await devolve(id, quem.email) : await conferePedido(id);
+    console.log('[admin]', quem.email, acao, 'reembolso', id);
+    quem.json(200, r);
+  } catch (e) {
+    console.error('[admin] reembolso', id, e.message);
+    quem.json(e.st || 502, { erro: e.st ? e.message : 'Não deu certo agora. Tente de novo.' });
+  }
+}
+
+// POST /api/auth/admin-usuario — ações do admin numa conta:
+//   { id, acao: 'gratis', plano }  dá o plano de graça (plano vazio tira) · { id, acao: 'bloquear' | 'liberar' }
+async function mudaUsuario(req, res) {
+  const quem = await soAdmin(req, res);
+  if (!quem) return;
+  const { json } = quem, { id, acao, plano } = quem.corpo;
   if (!UUID.test(id || '')) return json(400, { erro: 'Usuário inválido.' });
 
   const abertas = acao === 'liberar' ? [] : await cobradas(id);
@@ -110,7 +135,7 @@ async function mudaUsuario(req, res) {
     r = await servico('/auth/v1/admin/users/' + id, { method: 'PUT', body: { ban_duration: acao === 'bloquear' ? PARA_SEMPRE : 'none' } });
   } else return json(400, {});
   if (!r || r.erro) { console.error('[admin]', acao, r && r.erro, r && r.msg); return json(502, { erro: 'Não deu certo agora. Tente de novo.' }); }
-  console.log('[admin]', cu.user.email, acao, plano || '', id);
+  console.log('[admin]', quem.email, acao, plano || '', id);
   json(200, { ok: true });
 }
 
@@ -135,7 +160,7 @@ function render(dados, email) {
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=7">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=8">
 </head><body>
 <div class="app">
   <aside class="lado" id="lado">
@@ -160,7 +185,7 @@ function render(dados, email) {
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=6"></script>
+<script src="/assets/admin.js?v=7"></script>
 </body></html>`;
 }
 
@@ -172,4 +197,4 @@ async function eu(req, res) {
   res.end(JSON.stringify({ logado: !!cu, admin }));
 }
 
-module.exports = { admin, mudaUsuario, ehAdmin, render, eu };
+module.exports = { admin, mudaUsuario, mudaReembolso, ehAdmin, render, eu };

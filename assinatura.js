@@ -1,7 +1,7 @@
 // Assinaturas pagas pelo Asaas, com cartão ou Pix. A pessoa paga na fatura do Asaas: cartão nunca passa por aqui.
 //   GET  /api/auth/assinatura            situação da conta; ?conferir=1 pergunta ao Asaas se o pagamento caiu
 //   POST /api/auth/assinatura            { acao: 'assinar', plano, ciclo, contas, forma, nome, documento } → { link } ou { agendado }
-//                                        { acao: 'fatura' } → { link } da cobrança em aberto · { acao: 'cancelar' }
+//                                        { acao: 'fatura' } → { link } da cobrança em aberto · { acao: 'cancelar' } · { acao: 'reembolso' }
 //   POST /api/auth/asaas                 webhook do Asaas, com o ASAAS_WEBHOOK_TOKEN no cabeçalho asaas-access-token
 // Quem libera o plano é a cobrança lida no Asaas, nunca o navegador nem o corpo do webhook: assim um aviso
 // repetido, atrasado ou falso não muda nada.
@@ -11,6 +11,7 @@ const { banco } = require('./tiktok');
 const { asaas, configurado } = require('./asaas');
 const { pedidoDe, mensalDe, valorDe, PLANOS } = require('./planos');
 const { ACESSO_LIVRE } = require('./onboarding');
+const reembolso = require('./reembolso');
 
 const PAGOS = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];
 const DEVOLVIDOS = ['REFUNDED', 'REFUND_REQUESTED', 'REFUND_IN_PROGRESS', 'CHARGEBACK_REQUESTED', 'CHARGEBACK_DISPUTE', 'AWAITING_CHARGEBACK_REVERSAL'];
@@ -57,14 +58,19 @@ function vigente(ls) {
 function situacao(todas) {
   const ls = todas.map(emVigor);
   const v = vigente(ls), ativa = ls.find((l) => l.estado === 'ativa'), espera = ls.find((l) => l.estado === 'aguardando');
-  const l = v || ativa || null;
+  const l = v || ativa || null, reembolsoAte = v && v.estado !== 'cortesia' ? reembolso.prazo(ls) : '';
   return {
     acesso: !!v,
     ...(l && { plano: l.plano, ciclo: l.ciclo, contas: l.contas, forma: l.forma, estado: v ? l.estado : 'vencida', valor: Number(l.valor), pagoAte: l.pago_ate, proximo: l.proximo }),
+    ...(reembolsoAte && { reembolsoAte }),
     ...(espera && { aguardando: { plano: espera.plano, ciclo: espera.ciclo, contas: espera.contas, forma: espera.forma } }),
   };
 }
-const situacaoDe = async (uid) => situacao(await daPessoa(uid));
+async function situacaoDe(uid) {
+  // Sem os reembolsos a página continua: eles só acrescentam o aviso do pedido
+  const [ls, pedido] = await Promise.all([daPessoa(uid), reembolso.doUsuario(uid).catch((e) => { console.error('[assinatura]', e.message); return null; })]);
+  return { ...situacao(ls), ...(pedido && { reembolso: pedido }) };
+}
 // true se a conta pode publicar e usar os agentes. Lança erro se o banco não responder: quem chama decide.
 const podeUsar = async (uid) => ACESSO_LIVRE || !!vigente(await daPessoa(uid));
 const SEM_PLANO = 'Seu plano não está ativo. Escolha um plano ou pague a fatura em aberto na página Planos.';
@@ -95,7 +101,7 @@ async function aplica(l, p) {
     const proximo = l.proximo && !l.proximo.em && l.pago_ate && p.dueDate >= l.pago_ate ? { ...l.proximo, em: p.dueDate } : l.proximo;
     const { plano, ciclo, contas, valor, proximo: falta } = emVigor({ ...l, proximo });
     await grava(l.id, {
-      plano, ciclo, contas, valor, proximo: falta || null, estado: l.estado === 'cancelada' ? 'cancelada' : 'ativa', pagamento_id: p.id, pago_de: p.dueDate,
+      plano, ciclo, contas, valor, proximo: falta || null, estado: l.estado === 'cancelada' ? 'cancelada' : 'ativa', pagamento_id: p.id, pago_de: p.dueDate, pago_em: l.pago_em || new Date().toISOString(),
       pago_ate: proximoVencimento(p.dueDate, falta && falta.em ? falta.ciclo : ciclo, l.dia),
     });
   } else if (p.id !== l.pagamento_id) return;
@@ -223,6 +229,14 @@ async function cancelar(uid) {
   return { ok: true };
 }
 
+// Termina já, sem esperar o fim do período pago (reembolso)
+async function termina(ls) {
+  for (const l of ls.filter((x) => ['ativa', 'aguardando', 'cancelada'].includes(x.estado))) {
+    if (l.estado !== 'cancelada') await encerra(l.id);
+    await grava(l.id, { estado: l.pago_em ? 'estornada' : 'substituida', pago_ate: null, proximo: null });
+  }
+}
+
 async function api(req, res) {
   const cu = await currentUser(req);
   const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie && { 'set-cookie': cu.cookie }) }); res.end(JSON.stringify(o)); };
@@ -242,6 +256,7 @@ async function api(req, res) {
     if (b.acao === 'assinar') return json(200, await assinar(req, cu.user, b));
     if (b.acao === 'fatura') return json(200, await fatura(cu.user.id));
     if (b.acao === 'cancelar') return json(200, await cancelar(cu.user.id));
+    if (b.acao === 'reembolso') return json(200, await reembolso.solicita(cu.user));
     return json(400, {});
   } catch (e) {
     if (!e.st) console.error('[assinatura]', e.message);
@@ -270,7 +285,7 @@ async function webhook(req, res) {
   if (req.method !== 'POST') return fim(405);
   if (!certo.length || !configurado()) return fim(503);
   if (veio.length !== certo.length || !crypto.timingSafeEqual(veio, certo)) return fim(401);
-  const { payment } = await readBody(req);
+  const { event, payment } = await readBody(req);
   // A conta Asaas pode ter cobranças que não são do Perseu: essas são aceitas e ignoradas
   if (!payment || !payment.id || !payment.subscription) return fim(200);
   try {
@@ -278,9 +293,12 @@ async function webhook(req, res) {
     if (!l) return fim(200);
     const p = await asaas('GET', '/payments/' + encodeURIComponent(payment.id));
     if (!p.ok && p.status !== 404) return fim(503); // o Asaas tenta de novo
-    if (p.ok && !p.body.deleted && p.body.subscription === l.id) await aplica(l, p.body);
+    if (p.ok && !p.body.deleted && p.body.subscription === l.id) {
+      await aplica(l, p.body);
+      if (/REFUND/.test(event || '')) await reembolso.avisoDe(l.user_id, payment.id).catch((e) => console.error('[reembolso]', e.message)); // no admin dá para conferir à mão
+    }
     fim(200);
   } catch (e) { console.error('[asaas webhook]', e.message); fim(503); }
 }
 
-module.exports = { api, webhook, cancelar, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };
+module.exports = { api, webhook, cancelar, conferidas, cobrancas, daPessoa, termina, PAGOS, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };

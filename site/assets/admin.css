@@ -68,6 +68,7 @@ th,td{height:60px;padding:0 12px;border-bottom:1px solid var(--linha);text-align
 th{height:44px;background:var(--fundo);color:var(--sub);font-size:13px;font-weight:500}th button{display:inline-flex;gap:6px;font-weight:500}th i{font-style:normal;opacity:.7}
 td{color:var(--cinza-t)}tbody tr:hover{background:var(--fundo)}
 tr>:first-child{padding-left:16px}tr>:last-child{padding-right:16px}
+.longo{white-space:normal;padding-top:8px;padding-bottom:8px}
 .n{text-align:right;font-variant-numeric:tabular-nums}.marca-l{width:48px;padding-right:0}
 input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--acento);vertical-align:middle}
 .quem{display:flex;align-items:center;gap:12px}.quem>span:last-child{min-width:0}.quem :is(button,small){display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}.quem button{font-weight:600;color:var(--txt);text-align:left}tr[data-linha]{cursor:pointer}tr[data-linha]:hover .quem button{color:var(--acento-forte)}.quem small{font-size:12px;line-height:16px;color:var(--sub)}

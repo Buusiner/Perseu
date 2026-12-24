@@ -78,13 +78,20 @@ const js = (assinatura, planos) => `
       else if(S.estado==='cancelada')t='Assinatura cancelada. O plano '+N[S.plano].nome+' vale até '+dataBr(S.pagoAte)+'.';
       else if(S.estado==='vencida'){t='O plano '+N[S.plano].nome+' venceu em '+dataBr(S.pagoAte)+' e está pausado.';bs.push(['Pagar agora','fatura'],['Cancelar assinatura','cancelar']);}
       else if(!S.aguardando)t='Escolha um plano para publicar e usar os agentes.';
+      if(S.reembolsoAte){t+=' Dá para pedir reembolso até '+dataBr(S.reembolsoAte)+'.';bs.push(['Pedir reembolso','reembolso']);}
+      var R=S.reembolso;
+      if(R&&R.estado!=='reembolsado')t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O dinheiro volta pelo mesmo meio do pagamento. '+t;
+      else if(R&&!S.acesso)t='Reembolso de '+reais.format(R.valor)+' feito em '+dataBr(R.em)+'. No cartão, pode levar até 10 dias úteis para aparecer. '+t;
       if(S.aguardando){t+=(t?' ':'')+'Pagamento do '+N[S.aguardando.plano].nome+' em aberto.';bs=bs.filter(function(b){return b[1]!=='fatura'});bs.unshift(['Continuar o pagamento','fatura']);}
-      sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):cancela(b)};sit.append(b);});
+      sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):x[1]==='reembolso'?reembolsa(b):cancela(b)};sit.append(b);});
       sit.hidden=!t;}
     function abreFatura(b){b.disabled=true;chama({acao:'fatura'}).then(function(j){location.href=j.link},function(e){ok.textContent=e.message;b.disabled=false;});}
     function cancela(b){
-      if(!confirm(S.estado==='ativa'?'Cancelar a assinatura? O plano continua valendo até '+dataBr(S.pagoAte)+' e nada mais será cobrado.':'Cancelar a assinatura? A fatura em aberto deixa de existir.'))return;
+      if(!confirm(S.estado==='ativa'?'Cancelar a assinatura? Você continua usando o plano até '+dataBr(S.pagoAte)+', o fim do período que já pagou, e nada mais será cobrado. O valor pago não volta.':'Cancelar a assinatura? A fatura em aberto deixa de existir.'))return;
       b.disabled=true;chama({acao:'cancelar'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
+    function reembolsa(b){
+      if(!confirm('Pedir o reembolso? O seu plano termina agora, os posts agendados não saem e nada mais será cobrado. O valor pago volta pelo mesmo meio do pagamento.'))return;
+      b.disabled=true;chama({acao:'reembolso'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
     function resumo(){
       if(escolha.plano==='basic')escolha.contas=Math.max(1,Math.min(50,parseInt($('#pg-contas').value,10)||1));
       var v=reais.format(total(escolha))+(escolha.ciclo==='anual'?' por ano':' por mês');
