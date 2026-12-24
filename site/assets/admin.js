@@ -1,7 +1,7 @@
 /* Perseu — área de admin. Os dados chegam em window.__ADMIN__ (gerado no servidor, só para admins). */
 (function () {
   'use strict';
-  var D = window.__ADMIN__ || { usuarios: [], onboarding: [], visitas: [], avisos: [] };
+  var D = Object.assign({ usuarios: [], onboarding: [], visitas: [], contas: [], publicacoes: [], agentes: [], avisos: [] }, window.__ADMIN__);
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var data = function (s) { return s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; };
@@ -12,10 +12,14 @@
   var OBJ = { criar: 'Criar e postar', dms: 'DMs e comentários', ambos: 'Os dois' };
 
   var ob = {}; D.onboarding.forEach(function (o) { ob[o.user_id] = o; });
-  var porEmail = {}; D.usuarios.forEach(function (u) { porEmail[(u.email || '').toLowerCase()] = u; });
+  var porId = {}; D.usuarios.forEach(function (u) { porId[u.id] = u; });
+  var email = function (id) { return (porId[id] || {}).email || id; };
+  var de = function (lista, id) { return lista.filter(function (x) { return x.user_id === id; }); };
+  var iso = function (t) { return t ? new Date(t).toISOString() : ''; };
+  var comId = function (id, l) { l.id = id; return l; };
 
   var periodo = 30, busca = '', vista = 'usuarios', ordem = null, pagina = 1, filtros = {}, marcados = {};
-  var POR_PAGINA = 10, ATIVO_DIAS = 30;
+  var POR_PAGINA = 10, ATIVO_DIAS = 30, PARADO_DIAS = 2, ATRASO_MIN = 30;
   var ESTADOS = { ativo: 'Ativo', ativa: 'Ativo', cortesia: 'Cortesia', cancelada: 'Cancelado', vencida: 'Vencido', aguardando_pagamento: 'Aguardando pagamento', depois: '' };
   function noPeriodo(s) { if (!periodo) return true; var t = new Date(s).getTime(), lim = periodo === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - periodo * 864e5; return t >= lim; }
 
@@ -29,16 +33,29 @@
   // Cada vista: título, colunas [nome, tipo] e linhas (arrays de valores crus)
   var VISTAS = {
     geral: { tit: 'Visão geral', sub: 'O resumo do Perseu no período.', ic: 'grade', periodo: true },
+    atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
+    caminho: { tit: 'Caminho do usuário', sub: 'Quantas pessoas chegaram a cada etapa do Perseu.', ic: 'funil' },
     usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu, com função, situação e plano.', ic: 'pessoas' },
     conta: { tit: 'Criação de conta', sub: 'O que cada pessoa respondeu ao criar a conta.', ic: 'lista' },
     pedidos: { tit: 'Planos e pedidos', sub: 'Planos, contas Hosted e convites de time.', ic: 'cartao' },
+    contas: { tit: 'Contas do TikTok', sub: 'As contas conectadas e se a conexão ainda vale.', ic: 'conexao' },
+    videos: { tit: 'Vídeos', sub: 'Os vídeos enviados e a situação de cada um.', ic: 'video' },
+    publicacoes: { tit: 'Publicações', sub: 'Os envios automáticos para o TikTok.', ic: 'enviar' },
+    agentes: { tit: 'Agentes', sub: 'Os agentes que cada pessoa criou.', ic: 'agente' },
     visitas: { tit: 'Visitas', sub: 'Quem entrou no site e quando.', ic: 'olho', periodo: true },
     paginas: { tit: 'Páginas', sub: 'As páginas mais vistas.', ic: 'doc', periodo: true },
     origens: { tit: 'Origens', sub: 'De onde as pessoas chegam.', ic: 'link', periodo: true },
     locais: { tit: 'País', sub: 'De onde são as visitas.', ic: 'globo', periodo: true },
     dias: { tit: 'Por dia', sub: 'Visitas dia a dia.', ic: 'cal', periodo: true },
   };
+  var GRUPOS = [['', ['geral', 'atencao', 'caminho']], ['Pessoas', ['usuarios', 'conta', 'pedidos']], ['Conteúdo', ['contas', 'videos', 'publicacoes', 'agentes']], ['Site', ['visitas', 'paginas', 'origens', 'locais', 'dias']]];
   var IC = {
+    alerta: '<path d="M12 4 3 19.5h18z"/><path d="M12 10v4M12 17h.01"/>',
+    funil: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+    conexao: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+    video: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.5 9 4.5 3-4.5 3z"/>',
+    enviar: '<path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/>',
+    agente: '<path d="M6 10c0-3 1-6 2.5-6S11 7 11.5 8h1C13 7 14 4 15.5 4S18 7 18 10v4a6 6 0 0 1-12 0z"/><path d="M10 12.5v2M14 12.5v2"/>',
     grade: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     pessoas: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',
     lista: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
@@ -69,7 +86,73 @@
     return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a[2] < b[2] ? 1 : -1; });
   }
 
+  function videoSituacao(v) {
+    if (v.publicado) return 'Publicado';
+    if (v.erro) return 'Com erro';
+    if (v.publicando != null) return 'Publicando';
+    if (!v.agendado) return 'Rascunho';
+    return Date.now() - v.agendado > ATRASO_MIN * 6e4 ? 'Atrasado' : 'Agendado';
+  }
+  var VIDEOS = [];
+  D.onboarding.forEach(function (o) { ((o.dados || {}).videos || []).forEach(function (v) { VIDEOS.push({ user_id: o.user_id, v: v, sit: videoSituacao(v) }); }); });
+  function vencida(c) { return !!c.refresh_expira_em && new Date(c.refresh_expira_em).getTime() < Date.now(); }
+  var ENVIO = { enviando: 'Enviando', processando: 'Processando', publicado: 'Publicado', falhou: 'Falhou' };
+
+  // O que pede ação: [e-mail, o que houve, detalhes, desde]
+  var ATENCAO = (function () {
+    var lin = [], parado = function (s) { return Date.now() - new Date(s).getTime() > PARADO_DIAS * 864e5; };
+    var poe = function (id, oque, detalhe, desde) { lin.push(comId(id, [email(id), oque, detalhe, iso(desde)])); };
+    VIDEOS.forEach(function (x) {
+      if (x.sit === 'Com erro') poe(x.user_id, 'Vídeo com erro', (x.v.nome || 'Sem nome') + ': ' + x.v.erro, x.v.erroEm);
+      if (x.sit === 'Atrasado') poe(x.user_id, 'Vídeo não saiu no horário', x.v.nome || 'Sem nome', x.v.agendado);
+    });
+    // Quando nenhuma conta recebe, o erro já está no vídeo; aqui entram as falhas em só parte das contas
+    D.publicacoes.forEach(function (p) {
+      if (p.estado === 'falhou' && !VIDEOS.some(function (x) { return x.user_id === p.user_id && x.v.id === p.video_id && x.sit === 'Com erro'; })) poe(p.user_id, 'Publicação falhou', (p.usuario ? '@' + p.usuario + ': ' : '') + p.erro, p.criado_em);
+    });
+    D.contas.filter(vencida).forEach(function (c) { poe(c.user_id, 'Conexão do TikTok expirou', c.nome, c.refresh_expira_em); });
+    D.onboarding.forEach(function (o) {
+      var h = (o.dados || {}).hosted || {}, p = (o.dados || {}).plano || {};
+      if (D.cobranca && p.status === 'vencida') poe(o.user_id, 'Pagamento vencido', PLANOS[p.escolhido], p.pagoAte);
+      if (!h.pulou && h.contas && h.contas.length) poe(o.user_id, 'Pediu contas Hosted', h.contas.length + (h.contas.length > 1 ? ' contas' : ' conta'), o.atualizado_em);
+    });
+    D.usuarios.forEach(function (u) {
+      var o = ob[u.id], desde = o ? o.atualizado_em : u.criado;
+      if (!(o && o.concluido_em) && parado(desde)) poe(u.id, 'Não terminou o cadastro', o ? 'Parou no passo ' + o.passo : 'Não começou', desde);
+    });
+    return lin.sort(function (a, b) { return a[3] < b[3] ? 1 : -1; });
+  })();
+
+  function caminho() {
+    var tem = function (f) { return D.usuarios.filter(f).length; }, total = D.usuarios.length;
+    var video = function (f) { return tem(function (u) { return de(VIDEOS, u.id).some(f); }); };
+    return [
+      ['Criou a conta', total],
+      ['Terminou o cadastro', tem(function (u) { return (ob[u.id] || {}).concluido_em; })],
+      ['Criou um agente', tem(function (u) { return de(D.agentes, u.id).length; })],
+      ['Conectou o TikTok', tem(function (u) { return de(D.contas, u.id).length; })],
+      ['Enviou um vídeo', video(function () { return true; })],
+      ['Agendou um vídeo', video(function (x) { return x.v.agendado; })],
+      ['Publicou um vídeo', video(function (x) { return x.sit === 'Publicado'; })],
+    ].map(function (l) { return [l[0], l[1], total ? Math.round(l[1] / total * 100) : 0]; });
+  }
+
   function tabela(vid) {
+    if (vid === 'atencao') return { col: [['E-mail'], ['O que houve'], ['Detalhes'], ['Desde', 'd']], lin: ATENCAO };
+    if (vid === 'caminho') return { col: [['Etapa'], ['Pessoas', 'n'], ['Do total', 'pct']], lin: caminho() };
+    if (vid === 'contas') return {
+      col: [['E-mail'], ['Conta'], ['Conexão'], ['Pode publicar'], ['Conectada em', 'd']],
+      lin: D.contas.map(function (c) { return comId(c.user_id, [email(c.user_id), c.nome, vencida(c) ? 'Expirada' : 'Ativa', (c.escopos || '').indexOf('video.publish') > -1 ? 'Sim' : 'Não', c.conectado_em]); }),
+    };
+    if (vid === 'videos') return {
+      col: [['E-mail'], ['Vídeo'], ['Situação'], ['Agendado para', 'd'], ['Erro'], ['Enviado em', 'd']],
+      lin: VIDEOS.map(function (x) { return comId(x.user_id, [email(x.user_id), x.v.nome || 'Sem nome', x.sit, iso(x.v.agendado), x.sit === 'Com erro' ? x.v.erro : '', iso(x.v.criado)]); }).sort(function (a, b) { return a[5] < b[5] ? 1 : -1; }),
+    };
+    if (vid === 'publicacoes') return {
+      col: [['E-mail'], ['Conta'], ['Situação'], ['Motivo'], ['Horário', 'd']],
+      lin: D.publicacoes.map(function (p) { return comId(p.user_id, [email(p.user_id), p.usuario ? '@' + p.usuario : p.nome, ENVIO[p.estado] || p.estado, p.erro, iso(p.agendado)]); }),
+    };
+    if (vid === 'agentes') return { col: [['E-mail'], ['Agente']], lin: D.agentes.map(function (a) { return comId(a.user_id, [email(a.user_id), a.nome]); }) };
     var vis = D.visitas.filter(function (v) { return noPeriodo(v.criado_em); });
     if (vid === 'usuarios') return {
       col: [['Usuário', 'u'], ['E-mail'], ['Função', 'f'], ['Situação', 's'], ['Plano'], ['Cadastro', 'dia']],
@@ -82,7 +165,7 @@
     if (vid === 'conta') return {
       col: [['E-mail'], ['Status'], ['Objetivo'], ['Conheceu por'], ['Marca'], ['Link do app'], ['Cores'], ['Tom'], ['Frase'], ['Comentários'], ['DMs'], ['Time', 'n'], ['Atualizado', 'd']],
       lin: D.onboarding.map(function (o) {
-        var u = D.usuarios.filter(function (x) { return x.id === o.user_id; })[0] || {}, d = o.dados || {}, m = d.marca || {}, a = d.automacao || {};
+        var u = porId[o.user_id] || {}, d = o.dados || {}, m = d.marca || {}, a = d.automacao || {};
         return [u.email || o.user_id, o.concluido_em ? 'Concluída' : 'Passo ' + o.passo, OBJ[d.objetivo] || '', (ORIGENS[d.origem] || '') + (d.origemOutro ? ': ' + d.origemOutro : ''),
           m.nome || '', m.link || '', (m.cores || []).join(' '), (m.tom || []).join(', '), m.frase || '', a.comentarios ? 'Sim' : 'Não', a.dms ? 'Sim' : 'Não', (d.time || []).length, o.atualizado_em];
       }),
@@ -90,7 +173,7 @@
     if (vid === 'pedidos') {
       var lin = [];
       D.onboarding.forEach(function (o) {
-        var u = D.usuarios.filter(function (x) { return x.id === o.user_id; })[0] || {}, d = o.dados || {}, p = d.plano || {}, h = d.hosted || {};
+        var u = porId[o.user_id] || {}, d = o.dados || {}, p = d.plano || {}, h = d.hosted || {};
         if (p.escolhido) lin.push([u.email, 'Plano ' + PLANOS[p.escolhido], p.ciclo === 'anual' ? 'Anual' : 'Mensal', p.pagamento === 'pix' ? 'Pix' : p.pagamento ? 'Cartão' : '', ESTADOS[p.status] || '', '', o.atualizado_em]);
         if (!h.pulou && h.contas && h.contas.length) lin.push([u.email, 'Hosted · ' + h.contas.length + ' contas', '', '', 'Aguardando criação', h.contas.map(function (c) { return (c.rede === 'tiktok' ? 'TikTok' : 'IG') + ' @' + c.handle; }).join(', '), o.atualizado_em]);
         (d.time || []).forEach(function (e) { lin.push([u.email, 'Convite de time', '', '', 'Convite pendente', e, o.atualizado_em]); });
@@ -112,6 +195,7 @@
       ['Usuários cadastrados', D.usuarios.length], ['Novos usuários no período', novos],
       ['Criação de conta concluída', D.onboarding.filter(function (o) { return o.concluido_em; }).length],
       ['Criação de conta em andamento', D.onboarding.filter(function (o) { return !o.concluido_em; }).length],
+      ['Contas do TikTok conectadas', D.contas.length], ['Vídeos enviados', VIDEOS.length], ['Agentes criados', D.agentes.length],
       ['Contas com plano', D.onboarding.filter(function (o) { return o.dados && o.dados.plano && o.dados.plano.escolhido; }).length],
       ['Contas Hosted pedidas', D.onboarding.reduce(function (s, o) { var h = (o.dados || {}).hosted || {}; return s + (!h.pulou && h.contas ? h.contas.length : 0); }, 0)],
       ['Visitas no período', vis.length], ['Visitantes únicos no período', Object.keys(uniq).length],
@@ -124,12 +208,13 @@
   function avatar(s) { var n = 0; String(s).split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 6; }); return '<span class="av c' + n + '" aria-hidden="true">' + esc(iniciais(s)) + '</span>'; }
 
   function celula(v, tipo, l) {
-    var txt = tipo === 'd' ? data(v) : tipo === 'dia' ? dia(v) : v == null ? '' : String(v);
+    var txt = tipo === 'd' ? data(v) : tipo === 'dia' ? dia(v) : tipo === 'pct' ? v + '%' : v == null ? '' : String(v);
     if (txt === '') return '<span class="vazio">—</span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<b>' + esc(txt) + '</b></span>';
-    if (tipo === 'f') return '<span class="tag ' + (v === 'Administrador' ? 'roxa' : 'cinza') + '">' + (v === 'Administrador' ? ic('escudo') : '') + esc(txt) + '</span>';
-    if (/^(Ativo|Concluída|Sim)$/.test(txt)) return '<span class="tag verde ponto">' + txt + '</span>';
-    if (/^(Inativo|Vencido|Cancelado)$/.test(txt)) return '<span class="tag vermelha ponto">' + txt + '</span>';
+    if (tipo === 'f') return '<span class="tag ' + (v === 'Administrador' ? 'gelo' : 'cinza') + '">' + (v === 'Administrador' ? ic('escudo') : '') + esc(txt) + '</span>';
+    if (/^(Ativo|Ativa|Concluída|Sim|Publicado)$/.test(txt)) return '<span class="tag verde ponto">' + txt + '</span>';
+    if (/^(Inativo|Vencido|Cancelado|Expirada|Com erro|Falhou|Atrasado)$/.test(txt)) return '<span class="tag vermelha ponto">' + txt + '</span>';
+    if (/^(Agendado|Publicando|Enviando|Processando)$/.test(txt)) return '<span class="tag azul">' + txt + '</span>';
     if (/^(Aguardando|Passo|Convite pendente)/.test(txt)) return '<span class="tag amarela">' + esc(txt) + '</span>';
     return esc(txt);
   }
@@ -150,18 +235,18 @@
   }
   function desenha() {
     atual = linhas();
-    var us = vista === 'usuarios', total = atual.lin.length, pags = Math.max(1, Math.ceil(total / POR_PAGINA));
+    var us = vista === 'usuarios', comFicha = atual.lin.some(function (l) { return l.id; }), total = atual.lin.length, pags = Math.max(1, Math.ceil(total / POR_PAGINA));
     pagina = Math.min(pagina, pags);
     var de = (pagina - 1) * POR_PAGINA, vis = atual.lin.slice(de, de + POR_PAGINA);
     var cab = '<tr>' + (us ? '<th class="marca-l"><input type="checkbox" id="todos" aria-label="Marcar os desta página"' + (vis.length && vis.every(function (l) { return marcados[l.id]; }) ? ' checked' : '') + '></th>' : '') +
       atual.col.map(function (c, i) {
         var o = ordem && ordem.c === i ? ordem.dir : 0;
         return '<th' + (c[1] === 'n' ? ' class="n"' : '') + ' aria-sort="' + (o ? (o > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-c="' + i + '">' + esc(c[0]) + '<i aria-hidden="true">' + (o ? (o > 0 ? '↑' : '↓') : '↕') + '</i></button></th>';
-      }).join('') + (us ? '<th class="n">Ações</th>' : '') + '</tr>';
+      }).join('') + (comFicha ? '<th class="n">Ações</th>' : '') + '</tr>';
     var corpo = vis.map(function (l) {
       return '<tr>' + (us ? '<td class="marca-l"><input type="checkbox" data-id="' + esc(l.id) + '" aria-label="Marcar ' + esc(l[1]) + '"' + (marcados[l.id] ? ' checked' : '') + '></td>' : '') +
         l.map(function (v, c) { var tipo = atual.col[c][1]; return '<td' + (tipo === 'n' ? ' class="n"' : '') + '>' + celula(v, tipo, l) + '</td>'; }).join('') +
-        (us ? '<td class="n"><button class="mais" type="button" data-ficha="' + esc(l.id) + '" aria-label="Ver detalhes de ' + esc(l[1]) + '">•••</button></td>' : '') + '</tr>';
+        (comFicha ? '<td class="n"><button class="mais" type="button" data-ficha="' + esc(l.id) + '" aria-label="Ver detalhes de ' + esc(email(l.id)) + '">•••</button></td>' : '') + '</tr>';
     }).join('');
     $('#tabela').innerHTML = '<table><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table>' + (total ? '' : '<p class="nada">' + (busca || Object.keys(filtros).some(function (k) { return filtros[k]; }) ? 'Nada encontrado com esse filtro.' : 'Nada por aqui ainda.') + '</p>');
     var n = qtdMarcados();
@@ -179,13 +264,16 @@
       ['pessoas', 'azul', 'Total de usuários', us.length, us.filter(function (u) { return Date.now() - new Date(u.criado).getTime() < 30 * 864e5; }).length + ' novos em 30 dias'],
       ['pessoa', 'verde', 'Ativos', at, 'entraram nos últimos ' + ATIVO_DIAS + ' dias'],
       ['pessoa', 'cinza', 'Inativos', us.length - at, 'sem entrar há mais de ' + ATIVO_DIAS + ' dias'],
-      ['escudo', 'roxa', 'Administradores', us.filter(function (u) { return u.admin; }).length, 'com acesso a esta área']];
+      ['escudo', 'gelo', 'Administradores', us.filter(function (u) { return u.admin; }).length, 'com acesso a esta área']];
     if (vista === 'geral') {
       var vis = D.visitas.filter(function (v) { return noPeriodo(v.criado_em); }), u = {};
       vis.forEach(function (v) { if (v.visitante) u[v.visitante] = 1; });
       k = [['pessoas', 'azul', 'Usuários', us.length, 'cadastrados'], ['olho', 'verde', 'Visitas', vis.length, 'no período'], ['pessoa', 'cinza', 'Visitantes únicos', Object.keys(u).length, 'no período'],
-        ['lista', 'roxa', 'Contas concluídas', D.onboarding.filter(function (o) { return o.concluido_em; }).length, 'criação de conta']];
+        ['lista', 'gelo', 'Contas concluídas', D.onboarding.filter(function (o) { return o.concluido_em; }).length, 'criação de conta']];
     }
+    var conta = function (lista, f) { return lista.filter(f).length; }, sit = function (s) { return function (x) { return x.sit === s; }; };
+    if (vista === 'contas') { var venc = conta(D.contas, vencida); k = [['conexao', 'azul', 'Contas conectadas', D.contas.length, 'no TikTok'], ['conexao', 'verde', 'Conexão ativa', D.contas.length - venc, 'prontas para usar'], ['alerta', 'vermelha', 'Conexão expirada', venc, 'precisam conectar de novo']]; }
+    if (vista === 'videos') k = [['video', 'azul', 'Vídeos', VIDEOS.length, 'enviados'], ['cal', 'gelo', 'Agendados', conta(VIDEOS, sit('Agendado')), 'com horário marcado'], ['enviar', 'verde', 'Publicados', conta(VIDEOS, sit('Publicado')), 'já no ar'], ['alerta', 'vermelha', 'Com problema', conta(VIDEOS, function (x) { return x.sit === 'Com erro' || x.sit === 'Atrasado'; }), 'com erro ou atrasados']];
     $('#cards').innerHTML = k.map(function (x) { return '<div class="card"><span class="bola ' + x[1] + '">' + ic(x[0]) + '</span><div><span>' + x[2] + '</span><b>' + x[3] + '</b><small>' + x[4] + '</small></div></div>'; }).join('');
   }
   function selects() {
@@ -200,18 +288,23 @@
     vista = v; busca = ''; ordem = null; pagina = 1; filtros = {}; marcados = {};
     $('#busca').value = ''; $('#busca').placeholder = v === 'usuarios' ? 'Buscar por nome ou e-mail' : 'Buscar nesta tabela';
     $('#titulo').textContent = VISTAS[v].tit; $('#sub').textContent = VISTAS[v].sub;
-    $('#menu').innerHTML = Object.keys(VISTAS).map(function (id) { return '<button type="button" class="nav" data-v="' + id + '"' + (id === v ? ' aria-current="page"' : '') + '>' + ic(VISTAS[id].ic) + VISTAS[id].tit + '</button>'; }).join('');
+    $('#menu').innerHTML = GRUPOS.map(function (g) {
+      return (g[0] ? '<p class="rot">' + g[0] + '</p>' : '') + g[1].map(function (id) {
+        return '<button type="button" class="nav" data-v="' + id + '"' + (id === v ? ' aria-current="page"' : '') + '>' + ic(VISTAS[id].ic) + VISTAS[id].tit + (id === 'atencao' && ATENCAO.length ? '<span class="conta">' + ATENCAO.length + '</span>' : '') + '</button>';
+      }).join('');
+    }).join('');
     menuAberto(false); selects(); cards(); desenha();
   }
   function menuAberto(sim) { $('#lado').classList.toggle('aberto', sim); $('#abre').setAttribute('aria-expanded', String(sim)); }
 
   function ficha(id) {
-    var u = D.usuarios.filter(function (x) { return x.id === id; })[0]; if (!u) return;
+    var u = porId[id]; if (!u) return;
     var o = ob[id] || {}, d = o.dados || {}, p = d.plano || {}, h = d.hosted || {};
     var visitas = D.visitas.filter(function (v) { return (v.email || '').toLowerCase() === (u.email || '').toLowerCase(); }).length;
     var itens = [['E-mail', u.email], ['Função', u.admin ? 'Administrador' : 'Usuário'], ['Entrou com', u.provedor === 'google' ? 'Google' : 'E-mail e senha'], ['Cadastro', data(u.criado)], ['Último login', data(u.ultimo)],
       ['Criação de conta', o.concluido_em ? 'Concluída' : o.passo ? 'Parou no passo ' + o.passo : 'Não começou'], ['Marca', (d.marca || {}).nome],
       ['Plano', p.escolhido ? [PLANOS[p.escolhido], p.ciclo, ESTADOS[p.status]].filter(Boolean).join(' · ') : ''], ['Vale até', p.pagoAte && p.pagoAte.split('-').reverse().join('/')],
+      ['Contas do TikTok', de(D.contas, id).map(function (c) { return c.nome; }).join(', ')], ['Vídeos', de(VIDEOS, id).length], ['Agentes', de(D.agentes, id).map(function (a) { return a.nome; }).join(', ')],
       ['Contas Hosted', !h.pulou && h.contas ? h.contas.length : 0], ['Visitas', visitas]];
     $('#ficha').innerHTML = '<div class="ficha-topo">' + avatar(u.email) + '<h2 id="ficha-t">' + esc(u.nome || u.email) + '</h2></div><dl>' + itens.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[1] === '' || x[1] == null ? '—' : esc(x[1])) + '</dd>'; }).join('') +
       '</dl><div class="ficha-acoes"><button type="button" class="bt" data-copia="' + esc(u.email) + '">Copiar e-mail</button><button type="button" class="bt cheio" data-fecha>Fechar</button></div>';

@@ -146,13 +146,18 @@ async function handle(req, res) {
       { id: 'u2', email: 'bruno@exemplo.com', nome: 'Bruno Exemplo', provedor: 'google', criado: h(5), ultimo: h(5) },
     ];
     const onboarding = [
-      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', status: 'aguardando_pagamento', pagamento: 'pix' } } },
+      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], videos: [{ id: 'v1', nome: 'Três truques do app', criado: agora - 40 * 3600e3, agendado: agora + 20 * 3600e3 }, { id: 'v2', nome: 'Bastidores', criado: agora - 30 * 3600e3, agendado: agora - 10 * 3600e3, erro: 'O TikTok recusou o envio.', erroEm: agora - 10 * 3600e3 }], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', status: 'aguardando_pagamento', pagamento: 'pix' } } },
       { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { objetivo: 'criar', origem: 'amigo' } },
     ];
+    const contas = [
+      { user_id: 'u1', nome: 'Zemly', escopos: 'user.info.basic,video.publish', conectado_em: h(47), refresh_expira_em: h(-9000) },
+      { user_id: 'u2', nome: 'Bruno', escopos: 'user.info.basic', conectado_em: h(4), refresh_expira_em: h(1) },
+    ];
+    const publicacoes = [{ user_id: 'u1', video_id: 'v2', nome: 'Zemly', usuario: 'zemly', estado: 'falhou', erro: 'O TikTok recusou o envio.', agendado: agora - 10 * 3600e3, criado_em: h(10) }];
     const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
     const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i * 7), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: i % 7 ? 'Brasil' : 'Outro' }));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./admin').render({ usuarios, onboarding, visitas, avisos: [] }, 'admin@exemplo.com'));
+    return res.end(require('./admin').render({ usuarios, onboarding, visitas, contas, publicacoes, agentes: [{ user_id: 'u1', nome: 'Lulu' }], avisos: [] }, 'admin@exemplo.com'));
   }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos || [], gravaPrevia: (videos) => mudaPrevia({ ...previa, videos }) });
