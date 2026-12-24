@@ -175,7 +175,7 @@ async function callback(req, res) {
   if (!t.access_token || !t.open_id) { console.error('[tiktok] troca do código falhou:', t.error || '', t.error_description || ''); return fim('erro', cu.cookie); }
   const i = await fetch(TT + '/user/info/?fields=open_id,avatar_url,display_name', { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
   const u = (i.data && i.data.user) || {};
-  const repetida = ((await contasDe(cu.user.id)) || []).some((c) => c.open_id === t.open_id);
+  const repetida = ((await contasDe(cu.user.id).catch(() => null)) || []).some((c) => c.open_id === t.open_id);
   const agora = Date.now();
   const s = await banco('/tiktok_contas?on_conflict=user_id,open_id', {
     method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
