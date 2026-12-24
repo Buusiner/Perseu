@@ -301,4 +301,4 @@ async function webhook(req, res) {
   } catch (e) { console.error('[asaas webhook]', e.message); fim(503); }
 }
 
-module.exports = { api, webhook, cancelar, conferidas, cobrancas, daPessoa, termina, PAGOS, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };
+module.exports = { api, webhook, cancelar, conferidas, cobrancas, daPessoa, vigente, termina, PAGOS, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };

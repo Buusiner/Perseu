@@ -2,13 +2,14 @@
 // (auth.js na conta de verdade, server.js na prévia local).
 const { randomUUID } = require('crypto');
 const { FORMAS, CORES, agentesDe } = require('./painel');
+const { TEXTO } = require('./limites');
 
-const MAX = 20;
 const NOME = /^[\p{L}\p{N}]{1,10}$/u;
 const valido = (a) => NOME.test(String(a.nome || '').trim()) && !!FORMAS[a.forma] && CORES.some((c) => c[0] === a.cor);
 
+// max: quantos agentes o plano permite (limites.js); os que já existem ficam.
 // Devolve null quando o pedido não é sobre agentes; senão { st, corpo } e, se for para gravar, { dados }.
-function mudaAgentes(salvos, b) {
+function mudaAgentes(salvos, b, max = Infinity) {
   const agentes = agentesDe(salvos);
   const falha = (st, erro) => ({ st, corpo: { erro } });
   const grava = (extra, corpo = {}) => {
@@ -33,7 +34,7 @@ function mudaAgentes(salvos, b) {
   if (!valido(pedido)) return falha(400, 'agente inválido');
   const novo = { nome: String(pedido.nome).trim(), forma: pedido.forma, cor: pedido.cor };
   if (b.novoAgente) {
-    if (agentes.length >= MAX) return falha(400, 'limite de agentes');
+    if (agentes.length >= max) return falha(409, TEXTO.agentes(max));
     const id = randomUUID().slice(0, 8);
     return grava({ agentes: [...agentes, { id, ...novo }] }, { id });
   }

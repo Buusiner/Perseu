@@ -251,7 +251,7 @@ function publicarTikTok({ contas = [], contasUrl = '/painel/contas' }) {
       return post('envio',{tamanho:arq.size,tipo:arq.type||'video/mp4'});})
     .then(function(e){caminho=e.caminho;return sobe(e.envio,arq);})
     .then(function(){S.passo='Entregando ao TikTok…';S.pct=null;pinta();
-      return post('publicar',{open_id:conta,caminho:caminho,modo:rasc?'rascunho':'publicar',legenda:S.legenda,privacidade:S.priv,comentarios:S.com&&!S.info.semComentario,duet:S.duet&&!S.info.semDuet,stitch:S.stitch&&!S.info.semStitch,marcaPropria:S.divulga&&S.propria,marcaParceria:S.divulga&&S.parceria});})
+      return post('publicar',{open_id:conta,caminho:caminho,video:video.id,modo:rasc?'rascunho':'publicar',legenda:S.legenda,privacidade:S.priv,comentarios:S.com&&!S.info.semComentario,duet:S.duet&&!S.info.semDuet,stitch:S.stitch&&!S.info.semStitch,marcaPropria:S.divulga&&S.propria,marcaParceria:S.divulga&&S.parceria});})
     .then(function(r){pid=r.publish_id;S.passo='O TikTok está processando o vídeo…';pinta();return confere(0);})
     .catch(function(e){S.enviando=false;S.fim={ok:false,erro:e.message};pinta();});
     function confere(n){return espera(n?4000:2500).then(function(){return post('status',{open_id:conta,publish_id:pid,caminho:caminho});}).then(function(r){

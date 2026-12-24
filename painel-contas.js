@@ -7,7 +7,7 @@
 // com TikTok/Instagram. Quando houver, o botão "Conectar" abre o OAuth da rede e tudo vai para o Supabase.
 // No TikTok, "Conectar" já confere o perfil público pela Apify (/api/tiktok, ver tiktok.js) e guarda nome, foto e números.
 
-const VAGAS = { pro: 2, plus: 4, ultra: 8, agency: 8 };
+const { limitesDe } = require('./planos');
 
 function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
   // Contas do TikTok conectadas pelo login oficial (tiktok.js). Só nome e foto: as chaves de acesso nunca vêm para cá.
@@ -16,7 +16,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
     .filter((c) => c && (c.rede === 'tiktok' || c.rede === 'instagram') && c.handle)
     .map((c) => ({ rede: c.rede, handle: String(c.handle).replace(/^@+/, '').slice(0, 40) }));
   const pl = plano || {};
-  const vagas = !pl.escolhido ? 1 : pl.escolhido === 'basic' ? Math.max(1, parseInt(pl.basicContas, 10) || 1) : VAGAS[pl.escolhido] || 2;
+  const vagas = limitesDe(pl).contas;
   const nomePlano = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Business', agency: 'Agency' }[pl.escolhido] || '';
   const agentes = (Array.isArray(ags) ? ags : []).map((a) => ({ id: String(a.id), nome: String(a.nome || 'Agente'), cor: /^#[0-9a-f]{3,8}$/i.test(a.cor || '') ? a.cor : '#8B5CF6' }));
 
@@ -356,7 +356,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
     $$('[data-breve]').forEach(function(card){var nome=card.querySelector('h2').textContent.toLowerCase(),mostra=(filtro==='todas'||filtro==='breve')&&(!q||nome.indexOf(q)>-1);card.hidden=!mostra;if(mostra)vis++;});
     $('#ct-vazio-int').hidden=vis>0;
     var usadas=contas().length;
-    $('#ct-nota').textContent=(PLANO?'Seu plano '+PLANO+' tem ':'Sem plano escolhido, você tem ')+plural(VAGAS,'vaga','vagas')+' de conta, '+(usadas?plural(usadas,'usada','usadas'):'nenhuma usada')+'. As vagas valem para o TikTok e o Instagram juntos. YouTube, Facebook, Pinterest e Threads chegam em breve.';}
+    $('#ct-nota').textContent=(PLANO?'Seu plano '+PLANO+' tem ':'Sem plano escolhido, você tem ')+plural(VAGAS,'vaga','vagas')+' de conta, '+(usadas?plural(usadas,'usada','usadas'):'nenhuma usada')+'. '+(OAUTH.length>VAGAS?(VAGAS===1?'Só a primeira conta conectada publica':'Só as '+VAGAS+' primeiras contas conectadas publicam')+'. ':'')+'As vagas valem para o TikTok e o Instagram juntos. YouTube, Facebook, Pinterest e Threads chegam em breve.';}
 
   // ---------- Tela 2: contas de uma rede ----------
   function numero(n){try{return new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(n||0)}catch(e){return String(n||0)}}
@@ -529,7 +529,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   vai();
   // Volta do login do TikTok (/api/auth/tiktok/callback): avisa o resultado e limpa o endereço.
   var vt=new URLSearchParams(location.search).get('tiktok');
-  if(vt){toast({ok:'Conta do TikTok conectada.',repetida:'Essa conta do TikTok já estava conectada. Para adicionar outra, entre nela em tiktok.com neste navegador e clique em Conectar conta de novo.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.',vt==='repetida'?12000:0);
+  if(vt){toast({ok:'Conta do TikTok conectada.',repetida:'Essa conta do TikTok já estava conectada. Para adicionar outra, entre nela em tiktok.com neste navegador e clique em Conectar conta de novo.',limite:'Seu plano não tem vaga para outra conta. Desconecte uma ou mude de plano na página Planos.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.',vt==='repetida'?12000:0);
     history.replaceState(null,document.title,location.pathname+location.hash);}
 })();
 </script>`;

@@ -1,10 +1,10 @@
-// Preços que o servidor cobra (R$ por mês). O anual custa 10 meses.
+// Preços que o servidor cobra (R$ por mês) e o que cada plano permite (limites.js). O anual custa 10 meses.
 // As telas mostram os mesmos valores: painel-planos.js e site/assets/comecar/app.js. Mudou aqui, muda lá.
 const PLANOS = {
-  basic: { nome: 'Basic', mensal: 27, porConta: true },
-  pro: { nome: 'Pro', mensal: 249 },
-  plus: { nome: 'Plus', mensal: 449 },
-  ultra: { nome: 'Business', mensal: 899 },
+  basic: { nome: 'Basic', mensal: 27, porConta: true, videos: 1, agentes: 1 },
+  pro: { nome: 'Pro', mensal: 249, contas: 2, videos: 5, agentes: 3 },
+  plus: { nome: 'Plus', mensal: 449, contas: 4, videos: 10, agentes: 6 },
+  ultra: { nome: 'Business', mensal: 899, contas: 8, videos: 15, agentes: Infinity },
 };
 const MESES_ANUAL = 10, MAX_CONTAS = 50;
 
@@ -18,4 +18,11 @@ function pedidoDe(b) {
 const mensalDe = (p) => PLANOS[p.plano].mensal * p.contas;
 const valorDe = (p) => mensalDe(p) * (p.ciclo === 'anual' ? MESES_ANUAL : 1);
 
-module.exports = { PLANOS, pedidoDe, mensalDe, valorDe };
+// Contas, vídeos por dia e agentes do plano marcado ({ escolhido, basicContas }). Sem plano, vale o mínimo.
+function limitesDe(plano) {
+  const p = plano || {}, l = Object.hasOwn(PLANOS, String(p.escolhido)) ? PLANOS[p.escolhido] : p.escolhido === 'agency' ? PLANOS.ultra : null;
+  if (!l) return { contas: 1, videos: 1, agentes: 1 };
+  return { contas: l.contas || Math.max(1, Math.min(MAX_CONTAS, Math.trunc(Number(p.basicContas)) || 1)), videos: l.videos, agentes: l.agentes };
+}
+
+module.exports = { limitesDe, PLANOS, pedidoDe, mensalDe, valorDe };

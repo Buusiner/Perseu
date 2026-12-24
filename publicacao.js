@@ -15,6 +15,7 @@ const crypto = require('crypto');
 const { banco, acesso, chama, linkDoVideo, ERROS, motivoFalha, PRIVACIDADES } = require('./tiktok');
 const { podeUsar, SEM_PLANO } = require('./assinatura');
 const { contaBloqueada } = require('./auth');
+const { limites, contasCobertas, cabe, coube, TEXTO } = require('./limites');
 
 const MIN = 6e4, HORA = 60 * MIN;
 const ATRASO_MAX = 2 * HORA; // passou disso sem sair, o vídeo não é mais publicado: o post fora de hora pode não servir
@@ -139,6 +140,13 @@ async function fecha(uid, id, agendado) {
 // Vídeos que passaram da hora e o job ainda não pegou.
 const vencido = (v, agora) => v && v.agendado > 0 && v.agendado <= agora && agora - v.agendado < JANELA && !v.publicado && typeof v.publicando !== 'number' && v.tratado !== v.agendado;
 
+// O motivo de o plano não deixar este envio sair, ou ''
+async function noPlano(p, plano) {
+  // A conta que saiu do Perseu segue para envia(), que explica melhor
+  if (!plano.cobertas.includes(p.open_id) && (await acesso(p.user_id, p.open_id))) return TEXTO.contas(plano.contas);
+  return (await coube(p.user_id, plano.videos, p)) ? '' : TEXTO.videos(plano.videos);
+}
+
 // Devolve quantos envios esta rodada pegou, ou -1 quando o vídeo não vai para a fila (o erro já ficou nele).
 async function pegaVideo(uid, v, agora) {
   const e = escolhas(v.publicar);
@@ -146,6 +154,9 @@ async function pegaVideo(uid, v, agora) {
     : !e ? 'Faltaram as escolhas de publicação do TikTok (quem pode ver o vídeo), então ele não saiu sozinho. Publique pela página Vídeos.'
       : !v.ext ? 'O arquivo do vídeo não está na conta. Envie de novo na página Vídeos.' : '';
   if (erro) { await erroNoVideo(uid, v, erro); return -1; }
+  // Sem resposta do banco, o vídeo espera a próxima rodada
+  const plano = await limites(uid).then(async (l) => ({ ...l, cobertas: await contasCobertas(uid, l.contas) })).catch((err) => { console.error('[publicacao]', err.message); return null; });
+  if (!plano) return 0;
   // A chave da fila (usuário, vídeo, conta, horário) é única: se outra rodada já pegou, nada volta e nada sai em dobro.
   const r = await fila('on_conflict=user_id,video_id,open_id,agendado&select=*', {
     method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
@@ -157,7 +168,7 @@ async function pegaVideo(uid, v, agora) {
   // Se a pessoa mudou o horário, tirou do calendário ou apagou o vídeo depois da leitura, nada sai
   const marcou = await noVideo(uid, v.id, (x) => (x.agendado === v.agendado && !x.publicado ? { ...sem(x, 'erro', 'erroEm'), tratado: v.agendado, publicando: 0 } : null));
   if (!marcou) { for (const p of pegos) await falhou(p, 'O vídeo mudou antes do envio, então nada foi publicado.'); return pegos.length; }
-  for (const p of pegos) await envia(p, v, e).catch((err) => falhou(p, 'Algo falhou no envio ao TikTok.').then(() => console.error('[publicacao] envio caiu:', err && err.message)));
+  for (const p of pegos) await noPlano(p, plano).then((fora) => (fora ? falhou(p, fora) : envia(p, v, e))).catch((err) => falhou(p, 'Algo falhou no envio ao TikTok.').then(() => console.error('[publicacao] envio caiu:', err && err.message)));
   return pegos.length;
 }
 
@@ -165,11 +176,14 @@ async function pegaVideo(uid, v, agora) {
 // Usa a mesma fila do horário marcado, e a rodada seguinte acompanha o que o TikTok ainda processa.
 // antes é o vídeo como estava: se nada entrar na fila, o horário que ele tinha volta.
 async function publicaJa(uid, v, antes) {
-  const n = await pegaVideo(uid, v, Date.now());
+  // Conferido antes de entrar na fila: sem vaga hoje, o vídeo volta a como estava
+  const max = await limites(uid).catch(() => null), alvo = ((v.publicar && v.publicar.contas) || []).map((c) => c.open_id);
+  const cheio = max && !(await cabe(uid, max.videos, v.id, alvo).catch(() => true)) ? TEXTO.videos(max.videos) : '';
+  const n = cheio ? 0 : await pegaVideo(uid, v, Date.now());
   if (n < 1) {
     const volta = antes.agendado > Date.now() ? { agendado: antes.agendado, ...(antes.publicar ? { publicar: antes.publicar } : {}) } : {};
     if (!n) await noVideo(uid, v.id, (x) => (x.agendado === v.agendado && !x.tratado ? { ...sem(x, 'agendado', 'publicar', 'paraContas'), ...volta, ...(volta.agendado && antes.paraContas ? { paraContas: antes.paraContas } : {}) } : null));
-    return { ok: false, erro: 'Não consegui começar o envio ao TikTok. Nada foi publicado.' };
+    return { ok: false, erro: cheio || 'Não consegui começar o envio ao TikTok. Nada foi publicado.' };
   }
   await fecha(uid, v.id, v.agendado);
   const l = await fila(`user_id=eq.${uid}&video_id=eq.${encodeURIComponent(v.id)}&agendado=eq.${v.agendado}&select=estado,nome,usuario,erro`);

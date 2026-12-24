@@ -3,6 +3,7 @@
 // A página fica sabendo pelos eventos que chat.js manda no meio do texto: o plano(), cada passo de executa() e o que mudou.
 // Publicar no TikTok depende da permissão que a pessoa deu uma vez (permissoes.js): as escolhas dela vão para o vídeo.
 const { noAr } = require('./publicacao');
+const { noDia, TEXTO } = require('./limites');
 
 const DIA = 864e5;
 const VIDEO_ID = { type: 'string', description: 'O id do vídeo, como aparece na lista de vídeos.' };
@@ -152,6 +153,7 @@ function aplica(chamada, lista, cx) {
   if (!Number.isFinite(t)) return nao('Data e hora inválidas. Use AAAA-MM-DDTHH:MM.');
   if (t < agora + 60e3) return nao('Esse horário já passou.');
   if (t > agora + 366 * DIA) return nao('Só dá para agendar até um ano à frente.');
+  if (cx.videosPorDia && noDia(lista, t, v.id) >= cx.videosPorDia) return nao(TEXTO.videos(cx.videosPorDia));
   const mudou = v.agendado > 0;
   novo.agendado = t;
   if (!Array.isArray(novo.agendadoEm)) novo.agendadoEm = [];

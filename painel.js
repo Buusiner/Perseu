@@ -180,7 +180,7 @@ const automatico = (a) => a.id === 'principal' && a.nome === 'Perseu' && a.forma
 function agentesDe(dados) {
   const { agentes, agente } = dados || {};
   const lista = Array.isArray(agentes) ? agentes : agente ? [{ ...agente, id: 'principal' }] : [];
-  return lista.filter((a) => a && typeof a === 'object').slice(0, 20).map((a, i) => agenteDe(a, 'a' + i)).filter((a) => !automatico(a));
+  return lista.filter((a) => a && typeof a === 'object').map((a, i) => agenteDe(a, 'a' + i)).filter((a) => !automatico(a));
 }
 // O agente com as cores dele, para as listas e a conversa.
 // cls: 'ag-av' ou 'pl-av'; m-av deixa o personagem solto, sem círculo atrás, como o Perseu.
@@ -444,9 +444,9 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
         var novo={nome:nome,forma:nesc.forma,cor:nesc.cor};
         nvCriar.disabled=true;nvErro.textContent='';
         fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({novoAgente:novo})})
-          .then(function(r){if(!r.ok)throw 0;return r.json();})
+          .then(function(r){return r.json().then(function(j){if(!r.ok)throw r.status===409&&j.erro;return j;});})
           .then(function(j){location.href=CHAT+'?c=ag-'+j.id;}) // o chat abre com todos os agentes à esquerda e a conversa do novo ao lado
-          .catch(function(){nvErro.textContent='Não deu para criar agora. Tente de novo.';nvCriar.disabled=false;});
+          .catch(function(e){nvErro.textContent=typeof e==='string'?e:'Não deu para criar agora. Tente de novo.';nvCriar.disabled=false;});
       });
       // Veio da conversa ("Ver agente"): já abre no palco dele.
       var pedidoA=new URLSearchParams(location.search).get('a');
@@ -1659,7 +1659,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas }) : config ? paginaConfig({ nome, foto, email, ws, marca, plano: NOMES_PLANO[plano.escolhido], base }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
+    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : config ? paginaConfig({ nome, foto, email, ws, marca, plano: NOMES_PLANO[plano.escolhido], base }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>

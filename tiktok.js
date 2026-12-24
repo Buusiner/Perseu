@@ -175,7 +175,10 @@ async function callback(req, res) {
   if (!t.access_token || !t.open_id) { console.error('[tiktok] troca do código falhou:', t.error || '', t.error_description || ''); return fim('erro', cu.cookie); }
   const i = await fetch(TT + '/user/info/?fields=open_id,avatar_url,display_name', { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
   const u = (i.data && i.data.user) || {};
-  const repetida = ((await contasDe(cu.user.id).catch(() => null)) || []).some((c) => c.open_id === t.open_id);
+  const [conectadas, max] = await Promise.all([contasDe(cu.user.id), require('./limites').limites(cu.user.id).then((l) => l.contas)]).catch(() => []);
+  if (!conectadas || !max) return fim('erro', cu.cookie);
+  const repetida = conectadas.some((c) => c.open_id === t.open_id);
+  if (!repetida && conectadas.length >= max) { await revoga(t.access_token); return fim('limite', cu.cookie); }
   const agora = Date.now();
   const s = await banco('/tiktok_contas?on_conflict=user_id,open_id', {
     method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -191,6 +194,12 @@ async function callback(req, res) {
   fim(repetida ? 'repetida' : 'ok', cu.cookie, cookieGravou(req));
 }
 
+// Avisa o TikTok para cancelar a autorização; se falhar, a conta sai do Perseu mesmo assim.
+async function revoga(tok) {
+  const { key, secret } = chaves();
+  if (tok && key && secret) await fetch(TT + '/oauth/revoke/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: key, client_secret: secret, token: tok }) }).catch(() => {});
+}
+
 async function sair(req, res) {
   const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (req.method !== 'POST') return json(405, {});
@@ -202,9 +211,7 @@ async function sair(req, res) {
   const filtro = `/tiktok_contas?user_id=eq.${encodeURIComponent(cu.user.id)}&open_id=eq.${encodeURIComponent(id)}`;
   const l = await banco(filtro + '&select=access_token');
   const tok = l.ok && l.body && l.body[0] && l.body[0].access_token;
-  const { key, secret } = chaves();
-  // Avisa o TikTok para cancelar a autorização; se falhar, a conta sai do Perseu mesmo assim.
-  if (tok && key && secret) await fetch(TT + '/oauth/revoke/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: key, client_secret: secret, token: tok }) }).catch(() => {});
+  await revoga(tok);
   const d = await banco(filtro, { method: 'DELETE', headers: { prefer: 'return=minimal' } });
   // A página guardada ainda mostraria a conta
   if (d.ok) { res.setHeader('set-cookie', cookieGravou(req)); res.setHeader('clear-site-data', '"prefetchCache"'); }
@@ -214,7 +221,7 @@ async function sair(req, res) {
 /* ---- Publicar no TikTok (Content Posting API) ----
    POST /api/auth/tiktok-criador  { open_id }                      creator_info: apelido, foto, privacidades e limites
    POST /api/auth/tiktok-envio    { tamanho, tipo }                link assinado para o navegador subir o vídeo no Storage
-   POST /api/auth/tiktok-publicar { open_id, caminho, modo, ... }  modo 'publicar' (Direct Post) ou 'rascunho' (caixa do app)
+   POST /api/auth/tiktok-publicar { open_id, caminho, video, modo, ... }  modo 'publicar' (Direct Post) ou 'rascunho' (caixa do app)
    POST /api/auth/tiktok-status   { open_id, publish_id, caminho } situação da publicação; apaga o arquivo no fim
    O vídeo fica num bucket privado do Supabase (tiktok-videos) e o TikTok o busca em www.perseu.dev/media/tiktok/...,
    que o vercel.json repassa ao Storage (o TikTok só aceita links de domínio verificado). */
@@ -316,6 +323,24 @@ async function linkDoVideo(host, caminho) {
 }
 const linkPublico = (req, caminho) => linkDoVideo(req.headers['x-forwarded-host'] || req.headers.host, caminho);
 
+// Guarda a vaga do dia na mesma fila do horário marcado (tiktok_publicacoes). Devolve { anota } ou { st, erro }.
+async function reserva(uid, b) {
+  const { limites, contasCobertas, coube, TEXTO } = require('./limites'); // aqui dentro porque limites.js usa este arquivo
+  const max = await limites(uid);
+  if (!(await contasCobertas(uid, max.contas)).includes(b.open_id)) return { st: 402, erro: TEXTO.contas(max.contas) };
+  const envio = { user_id: uid, video_id: /^[\w-]{1,48}$/.test(String(b.video || '')) ? String(b.video) : b.caminho.split('/')[1].split('.')[0], open_id: b.open_id, agendado: Date.now() };
+  const anota = async (campos) => {
+    const r = await banco(`/tiktok_publicacoes?user_id=eq.${uid}&video_id=eq.${envio.video_id}&open_id=eq.${encodeURIComponent(envio.open_id)}&agendado=eq.${envio.agendado}`, {
+      method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ ...campos, atualizado_em: new Date().toISOString() }) }).catch(() => ({}));
+    if (!r.ok) console.error('[tiktok] não consegui anotar o envio:', r.status);
+  };
+  const r = await banco('/tiktok_publicacoes', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ ...envio, estado: 'enviando' }) });
+  if (!r.ok) throw new Error('não reservei o envio: ' + r.status);
+  const ok = await coube(uid, max.videos, envio).catch(async (e) => { await anota({ estado: 'falhou', erro: 'Não consegui conferir o limite do plano.' }); throw e; });
+  if (!ok) { await anota({ estado: 'falhou', erro: TEXTO.videos(max.videos) }); return { st: 402, erro: TEXTO.videos(max.videos) }; }
+  return { anota };
+}
+
 const PRIVACIDADES = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'];
 async function publicar(req, res) {
   const p = await comAcesso(req, res);
@@ -325,16 +350,19 @@ async function publicar(req, res) {
   if (!pode) return sj(res, pode === null ? 503 : 402, { erro: pode === null ? 'Não consegui conferir o seu plano agora. Tente de novo.' : SEM_PLANO });
   const b = p.b;
   if (!okCaminho(p.cu.user.id, b.caminho)) return sj(res, 400, { erro: 'Vídeo inválido.' });
+  const vaga = await reserva(p.cu.user.id, b).catch((e) => { console.error('[tiktok]', e.message); return { st: 503, erro: 'Não consegui conferir o limite do seu plano agora. Tente de novo.' }; });
+  if (vaga.erro) return sj(res, vaga.st, { erro: vaga.erro });
+  const recusa = async (st, o) => { await vaga.anota({ estado: 'falhou', erro: o.erro }); sj(res, st, o); };
   const video_url = await linkPublico(req, b.caminho);
-  if (!video_url) return sj(res, 503, { erro: 'Não achei o vídeo enviado. Tente de novo.' });
+  if (!video_url) return recusa(503, { erro: 'Não achei o vídeo enviado. Tente de novo.' });
   let r;
   if (b.modo === 'rascunho') {
     r = await chama(p.tok, '/post/publish/inbox/video/init/', { source_info: { source: 'PULL_FROM_URL', video_url } });
   } else {
     // As regras do TikTok: a pessoa escolhe a privacidade (sem padrão) e, com conteúdo de marca, não pode ser "só eu".
     const marca = !!b.marcaParceria, sua = !!b.marcaPropria;
-    if (!PRIVACIDADES.includes(b.privacidade)) return sj(res, 400, { erro: 'Escolha quem pode ver o vídeo.' });
-    if (marca && b.privacidade === 'SELF_ONLY') return sj(res, 400, { erro: 'Conteúdo de marca não pode ser privado.' });
+    if (!PRIVACIDADES.includes(b.privacidade)) return recusa(400, { erro: 'Escolha quem pode ver o vídeo.' });
+    if (marca && b.privacidade === 'SELF_ONLY') return recusa(400, { erro: 'Conteúdo de marca não pode ser privado.' });
     r = await chama(p.tok, '/post/publish/video/init/', {
       post_info: { title: String(b.legenda || '').slice(0, 2200), privacy_level: b.privacidade,
         disable_comment: !b.comentarios, disable_duet: !b.duet, disable_stitch: !b.stitch,
@@ -345,8 +373,10 @@ async function publicar(req, res) {
   if (!r.ok) {
     console.error('[tiktok] publicação recusada:', r.erro && r.erro.code, r.erro && r.erro.message);
     const msg = ERROS[r.erro && r.erro.code];
-    return sj(res, 502, { erro: msg || 'O TikTok recusou o envio agora. Tente de novo.', codigo: r.erro && r.erro.code });
+    return recusa(502, { erro: msg || 'O TikTok recusou o envio agora. Tente de novo.', codigo: r.erro && r.erro.code });
   }
+  // O rascunho termina no app do TikTok: não há o que acompanhar
+  await vaga.anota({ publish_id: String(r.data.publish_id || ''), ...(b.modo === 'rascunho' ? { estado: 'publicado', erro: 'Enviado como rascunho' } : { estado: 'processando' }) });
   sj(res, 200, { publish_id: r.data.publish_id });
 }
 
@@ -361,6 +391,8 @@ async function situacao(req, res) {
   if (['PUBLISH_COMPLETE', 'SEND_TO_USER_INBOX', 'FAILED'].includes(st) && okCaminho(p.cu.user.id, p.b.caminho)) {
     await storage(`/object/${BUCKET}`, { method: 'DELETE', body: JSON.stringify({ prefixes: [p.b.caminho] }) }).catch(() => {});
   }
+  // O que falhou devolve a vaga do dia
+  if (st === 'FAILED') await banco(`/tiktok_publicacoes?user_id=eq.${p.cu.user.id}&publish_id=eq.${encodeURIComponent(p.b.publish_id)}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ estado: 'falhou', erro: motivoFalha(r.data.fail_reason), atualizado_em: new Date().toISOString() }) }).catch(() => {});
   sj(res, 200, { status: st, motivo: r.data.fail_reason || '' });
 }
 

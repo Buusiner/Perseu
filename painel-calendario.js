@@ -10,7 +10,7 @@ const VISOES = [['dia', 'Visão diária'], ['semana', 'Visão semanal'], ['mes',
 // e v.agendadoEm = [{rede,user}], vazio = todas as contas. Quem publica no horário é o job de publicacao.js, que usa as
 // escolhas do TikTok em v.publicar e grava o resultado no vídeo, como descrito em painel-avisos.js.
 // shortcut: o agendamento daqui ainda não pede as escolhas do TikTok (v.publicar); sem elas o vídeo não sai sozinho.
-function pagina({ base, email, pedidas, ws, icl, migalhas }) {
+function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const ped = (Array.isArray(pedidas) ? pedidas : []).map((p) => ({ rede: String((p && p.rede) || ''), handle: String((p && p.handle) || '') }));
   const ok = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -67,7 +67,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
     (function(){
       var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
       var raiz=$('#cal');if(!raiz)return;var painel=$('[data-painel]',raiz),fila=$('[data-fila-l]',raiz),busca=$('[data-busca]',raiz);
-      var DONO=${J(String(email || ''))},PEDIDAS=${J(ped)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')};
+      var DONO=${J(String(email || ''))},PEDIDAS=${J(ped)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')},PLANOS=${J(base + '/planos')},POR_DIA=${videosPorDia};
       var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       var DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],INI=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
       var DIAL=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -253,9 +253,16 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
       // Sem nenhuma conta não há para onde publicar: o calendário mostra o aviso e não deixa agendar
       function semConta(){if(contas().length)return false;toast('Adicione uma conta para agendar vídeos.','Adicionar conta',function(){location.href=CONTAS;});return true;}
       function pintaConta(){var sem=!contas().length;$('#cal').classList.toggle('sem-conta',sem);$('[data-sem-conta]').hidden=!sem;if(sem&&escolhidos.length)fecha();}
+      // O limite do plano: o servidor confere de novo na hora de publicar (limites.js). muda = [[vídeo, novo horário]]
+      function diaCheio(muda){var ids=muda.map(function(m){return m[0].id}),dias={},cheio=false;
+        function quando(v){return v.publicado?(typeof v.publicado==='number'?v.publicado:0):v.agendado||0;}
+        vids.forEach(function(v){var t=quando(v);if(t&&ids.indexOf(v.id)<0){t=meia(t).getTime();dias[t]=(dias[t]||0)+1;}});
+        muda.forEach(function(m){var d=meia(m[1]).getTime(),mesmo=quando(m[0])&&meia(quando(m[0])).getTime()===d;dias[d]=(dias[d]||0)+1;if(dias[d]>POR_DIA&&!mesmo)cheio=true;});
+        return cheio?'Seu plano publica até '+(POR_DIA===1?'1 vídeo':POR_DIA+' vídeos')+' por dia. Escolha outro dia ou mude de plano.':'';}
       function poe(l,t,em){if(semConta())return;l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
         if(t.getTime()<=Date.now())return toast('Esse horário já passou. Escolha um horário no futuro.');
         var movido=l.length===1&&!!l[0].agendado;if(movido&&l[0].agendado===t.getTime())return fecha();
+        var cheio=diaCheio(l.map(function(v){return [v,t.getTime()]}));if(cheio)return toast(cheio,'Ver planos',function(){location.href=PLANOS;});
         l.forEach(function(v){v.agendado=t.getTime();if(em)v.agendadoEm=em;else if(!v.agendadoEm)v.agendadoEm=[];});
         guarda(l).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(l.map(function(v){return v.id}));pinta(false);pintaPainel();
           toast(l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
@@ -264,6 +271,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas }) {
         var ts=l.map(function(v){var o=cada?P.cada[v.id]:P;return ms(o.data,o.hora);});
         if(ts.some(isNaN))return erro('Escolha a data e a hora.');
         if(ts.some(function(t){return t<=Date.now()}))return erro(cada?'Um dos horários já passou. Escolha horários no futuro.':'Esse horário já passou. Escolha um horário no futuro.');
+        var cheio=diaCheio(l.map(function(v,i){return [v,ts[i]]}));if(cheio)return erro(cheio);
         var em=emDeP(),edita=!!editando(),mesmo=ts.every(function(t){return t===ts[0]}),pri=Math.min.apply(null,ts);
         l.forEach(function(v,i){v.agendado=ts[i];v.agendadoEm=em;});
         guarda(l).then(function(){escolhidos=[];P=null;pintaPainel();marcaNovos(l.map(function(v){return v.id}));if(vis==='ano')vis='semana';vai(meia(pri),new Date(pri).getHours());

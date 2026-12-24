@@ -97,6 +97,7 @@ const lePrevia = (nome, padrao) => { try { return JSON.parse(fs.readFileSync(pat
 const gravaPrevia = (nome, o) => { fs.mkdirSync(ARQUIVOS_PREVIA, { recursive: true }); fs.writeFileSync(path.join(PASTA_PREVIA, nome), JSON.stringify(o)); };
 let previa = lePrevia('dados.json', {});
 const tiposPrevia = lePrevia('tipos.json', {}); // vídeos e capas da prévia: id → tipo; o conteúdo fica em .previa/arquivos/<id>
+const PLANO_PREVIA = { escolhido: 'pro', status: 'ativo' };
 function mudaPrevia(novo) { previa = novo; gravaPrevia('dados.json', previa); }
 async function videosPrevia(req, res, q) {
   const V = require('./videos'), lista = previa.videos || [];
@@ -186,7 +187,7 @@ async function handle(req, res) {
   if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
     const b = await auth.readBody(req);
     const m = typeof b.nome === 'string' ? { st: 200, corpo: { ok: true }, dados: auth.comNome(previa, b.nome) }
-      : require('./agentes').mudaAgentes(previa, b) || { st: 400, corpo: {} };
+      : require('./agentes').mudaAgentes(previa, b, require('./planos').limitesDe(previa.plano || PLANO_PREVIA).agentes) || { st: 400, corpo: {} };
     if (m.dados) mudaPrevia(m.dados);
     res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(m.corpo));
@@ -197,7 +198,7 @@ async function handle(req, res) {
     const pagina = ({ configuracoes: 'config', conteudos: 'postados' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'novo';
     if (pagina === 'agentes' && require('./agentes').vaiParaConversa(previa, new URL(req.url, 'http://x').searchParams)) return auth.redirect(res, '/painel-previa/chat?agentes=1');
     // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
-    const dados = { ...previa, ...(pagina === 'contas' && { plano: { escolhido: 'pro', status: 'ativo' }, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } }) };
+    const dados = { ...previa, ...(pagina === 'calendario' && !previa.plano && { plano: PLANO_PREVIA }), ...(pagina === 'contas' && { plano: PLANO_PREVIA, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } }) };
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina, dados }));
   }

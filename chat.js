@@ -12,6 +12,7 @@ const { instrucoes } = require('./chat-instrucoes');
 const ACOES = require('./chat-acoes');
 const { contasDe, banco } = require('./tiktok');
 const { noAr, publicaJa } = require('./publicacao');
+const { limites } = require('./limites');
 const { limpa: permissaoDe } = require('./permissoes');
 
 // Se o modelo principal estiver lotado ou fora do ar, tenta o mais leve.
@@ -128,16 +129,17 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   if (!chave) return json(503, { erro: 'A IA ainda não está configurada (falta a GEMINI_API_KEY).' });
 
   // Só quem está logado conversa (a prévia local não tem login e usa uma marca de exemplo).
-  let dados = {}, nome = '', cu = null, passo = 1, contas = [], semLeitura = false;
+  let dados = {}, nome = '', cu = null, passo = 1, contas = [], semLeitura = false, videosPorDia = 0;
   if (previa) {
     dados = { marca: { nome: 'Zemly', tom: ['próximo', 'divertido'] }, videos: videosPrevia };
     nome = 'Felipe';
   } else {
     cu = await currentUser(req);
     if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
-    const [ob, tiktok, pode] = await Promise.all([lerOnboarding(cu), contasDe(cu.user.id).catch(() => null), podeUsar(cu.user.id).catch(() => null)]);
-    if (pode === null) return json(503, { erro: 'Não consegui conferir o seu plano agora. Tente de novo.' });
+    const [ob, tiktok, pode, max] = await Promise.all([lerOnboarding(cu), contasDe(cu.user.id).catch(() => null), podeUsar(cu.user.id).catch(() => null), limites(cu.user.id).catch(() => null)]);
+    if (pode === null || !max) return json(503, { erro: 'Não consegui conferir o seu plano agora. Tente de novo.' });
     if (!pode) return json(402, { erro: SEM_PLANO });
+    videosPorDia = max.videos;
     semLeitura = !tiktok;
     contas = (tiktok || []).map((c) => ({ open_id: c.open_id, nome: c.nome }));
     dados = (ob.ok && ob.linha && ob.linha.dados) || {};
@@ -177,7 +179,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     };
 
   // Sem nenhuma conta (as do login oficial ou as da aba Contas, que a página conta) não haveria para onde publicar
-  conta.contexto = () => ({ contas, permissao: permissaoDe(dados.permissao), semConta: !semLeitura && !contas.length && !(Number(b.contas) > 0), semLeitura });
+  conta.contexto = () => ({ contas, permissao: permissaoDe(dados.permissao), semConta: !semLeitura && !contas.length && !(Number(b.contas) > 0), semLeitura, videosPorDia });
   if (!previa && noAr()) conta.publica = (v, antes) => publicaJa(cu.user.id, v, antes);
 
   // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.

@@ -345,7 +345,9 @@ async function onboardingApi(req, res) {
   if (b.agenteAtivo || b.excluirAgente || b.agente || b.novoAgente) {
     const ob = await lerOnboarding(cu);
     if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const m = require('./agentes').mudaAgentes(ob.linha.dados, b);
+    const max = b.novoAgente ? await require('./limites').limites(cu.user.id).then((l) => l.agentes, () => null) : Infinity;
+    if (max === null) return json(503, { erro: 'Não consegui conferir o seu plano agora. Tente de novo.' });
+    const m = require('./agentes').mudaAgentes(ob.linha.dados, b, max);
     if (!m.dados) return json(m.st, m.corpo);
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: m.dados });
     return json(r.ok ? 200 : 503, { ok: r.ok, ...m.corpo });
@@ -374,12 +376,12 @@ async function onboardingApi(req, res) {
   const ac = b.dados && b.dados.aceite;
   if (ac && !aceiteValido(ac)) delete b.dados.aceite;
   if (b.concluir && !(b.dados && b.dados.aceite)) return json(400, { erro: 'Aceite os Termos de uso e a Política de Privacidade para continuar.' });
-  // Vídeos, nome e a permissão dos agentes têm API própria: quem salva o cadastro inteiro (criação de conta, Planos) pode ter uma cópia velha
+  // Vídeos, nome, agentes e a permissão deles têm API própria: quem salva o cadastro inteiro (criação de conta, Planos) pode ter uma cópia velha
   const atual = await lerOnboarding(cu);
   if (!atual.ok) return json(503, { ok: false });
   const doServidor = (atual.linha && atual.linha.dados) || {};
   b.dados = { ...(b.dados || {}) };
-  for (const k of ['videos', 'perfil', 'permissao']) { if (k in doServidor) b.dados[k] = doServidor[k]; else delete b.dados[k]; }
+  for (const k of ['videos', 'perfil', 'permissao', 'agentes']) { if (k in doServidor) b.dados[k] = doServidor[k]; else delete b.dados[k]; }
   const r = await salvarOnboarding(cu, b);
   if (!r.ok) console.error('[onboarding] falha ao salvar:', r.status, JSON.stringify(r.body).slice(0, 300));
   json(r.ok ? 200 : 503, { ok: r.ok });
