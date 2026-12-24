@@ -120,7 +120,7 @@ const js = (assinatura, planos) => `
       (function tenta(n){chama(null,true).then(function(j){
         if(j.acesso&&!j.aguardando){location.reload();return;}
         if(n<10)setTimeout(function(){tenta(n+1)},3000);else ok.textContent='O pagamento ainda não caiu. Assim que cair, o plano é liberado sozinho.';},function(e){ok.textContent=e.message});})(0);}
-    else if(N[q.get('assinar')]&&!S.acesso){history.replaceState(null,'',location.pathname);ciclo=q.get('ciclo')==='anual'?'anual':'mensal';pinta();abre(q.get('assinar'),ciclo,parseInt(q.get('contas'),10)||1,q.get('forma'));}
+    else if(N[q.get('assinar')]&&(!S.acesso||S.estado==='cortesia')){history.replaceState(null,'',location.pathname);ciclo=q.get('ciclo')==='anual'?'anual':'mensal';pinta();abre(q.get('assinar'),ciclo,parseInt(q.get('contas'),10)||1,q.get('forma'));}
     `;
 
 module.exports = { situacao, janela, css, js, pendencia };
