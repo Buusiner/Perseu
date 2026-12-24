@@ -74,7 +74,7 @@ const js = (assinatura, planos) => `
     function pintaSit(){
       var t='',bs=[];sit.textContent='';
       if(S.estado==='cortesia')t='Plano '+N[S.plano].nome+' liberado sem cobrança.';
-      else if(S.estado==='ativa'){t='Plano '+N[S.plano].nome+' '+S.ciclo+'. '+(S.forma==='pix'?'Vence em ':'Próxima cobrança em ')+dataBr(S.pagoAte)+'.'+(S.proximo?' Depois disso, muda para o '+N[S.proximo.plano].nome+' '+S.proximo.ciclo+'.':'');if(FALTAM)bs.push(['Pagar no Pix','fatura']);bs.push(['Cancelar assinatura','cancelar']);}
+      else if(S.estado==='ativa'){t='Plano '+N[S.plano].nome+' '+S.ciclo+'. '+(S.forma==='pix'?'Vence em ':'Próxima cobrança em ')+dataBr(S.pagoAte)+'.'+(S.proximo?(S.proximo.em?' Em '+dataBr(S.proximo.em)+',':' Depois disso,')+' muda para o '+N[S.proximo.plano].nome+' '+S.proximo.ciclo+'.':'');if(FALTAM)bs.push(['Pagar no Pix','fatura']);bs.push(['Cancelar assinatura','cancelar']);}
       else if(S.estado==='cancelada')t='Assinatura cancelada. O plano '+N[S.plano].nome+' vale até '+dataBr(S.pagoAte)+'.';
       else if(S.estado==='vencida'){t='O plano '+N[S.plano].nome+' venceu em '+dataBr(S.pagoAte)+' e está pausado.';bs.push(['Pagar agora','fatura'],['Cancelar assinatura','cancelar']);}
       else if(!S.aguardando)t='Escolha um plano para publicar e usar os agentes.';

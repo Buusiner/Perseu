@@ -16,7 +16,7 @@ create table if not exists public.assinaturas (
   pago_de        date,                              -- vencimento da última cobrança paga
   pago_ate       date,                              -- próximo vencimento: o acesso vale até o fim deste dia, em Brasília
   pagamento_id   text not null default '',
-  proximo        jsonb,                             -- { plano, ciclo, contas } que passa a valer na próxima cobrança
+  proximo        jsonb,                             -- { plano, ciclo, contas } da próxima cobrança; com ela paga, em = dia em que começa
   criado_em      timestamptz not null default now(),
   atualizado_em  timestamptz not null default now()
 );

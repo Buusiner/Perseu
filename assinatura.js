@@ -27,10 +27,16 @@ function proximoVencimento(data, ciclo, dia) {
 }
 
 /* ---------- Banco ---------- */
+// A troca de plano já paga (proximo.em) passa a valer sozinha quando a data dela chega
+function emVigor(l) {
+  if (!l.proximo || !l.proximo.em || l.proximo.em > hoje()) return l;
+  const { em, ...p } = l.proximo;
+  return { ...l, ...p, valor: valorDe(p), proximo: null };
+}
 async function linhas(filtro) {
   const r = await banco('/assinaturas?' + filtro);
   if (!r.ok || !Array.isArray(r.body)) throw new Error('não li as assinaturas (falta rodar supabase/assinaturas.sql?): ' + r.status);
-  return r.body;
+  return r.body.map(emVigor);
 }
 async function grava(id, campos) {
   const r = await banco('/assinaturas?id=eq.' + encodeURIComponent(id), {
@@ -48,7 +54,8 @@ function vigente(ls) {
   return pagas.find((l) => l.pago_de <= hoje()) || pagas[0] || ls.find((l) => l.estado === 'cortesia') || null;
 }
 
-function situacao(ls) {
+function situacao(todas) {
+  const ls = todas.map(emVigor);
   const v = vigente(ls), ativa = ls.find((l) => l.estado === 'ativa'), espera = ls.find((l) => l.estado === 'aguardando');
   const l = v || ativa || null;
   return {
@@ -69,8 +76,9 @@ async function encerra(id) {
   const s = await asaas('GET', '/subscriptions/' + encodeURIComponent(id));
   if (!(s.status === 404 || (s.ok && s.body.deleted))) throw new Error('não encerrei a assinatura no Asaas');
 }
-async function cobrancas(id) {
+async function cobrancas(id, precisa = false) {
   const r = await asaas('GET', `/subscriptions/${encodeURIComponent(id)}/payments?limit=100`);
+  if (precisa && !r.ok && r.status !== 404) throw new Error('não li as cobranças no Asaas');
   return r.ok && Array.isArray(r.body.data) ? r.body.data.filter((p) => !p.deleted).sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1)) : [];
 }
 
@@ -83,11 +91,12 @@ async function aplica(l, p) {
   }
   if (!PAGOS.includes(p.status) || l.estado === 'substituida') return;
   if (!l.pago_de || p.dueDate > l.pago_de) {
-    // O plano agendado entra na primeira cobrança do período novo
-    const troca = l.proximo && l.pago_ate && p.dueDate >= l.pago_ate ? { ...l.proximo, valor: valorDe(l.proximo), proximo: null } : {};
+    // O plano agendado entra na primeira cobrança do período novo; paga adiantada, só quando o período começa
+    const proximo = l.proximo && !l.proximo.em && l.pago_ate && p.dueDate >= l.pago_ate ? { ...l.proximo, em: p.dueDate } : l.proximo;
+    const { plano, ciclo, contas, valor, proximo: falta } = emVigor({ ...l, proximo });
     await grava(l.id, {
-      ...troca, estado: l.estado === 'cancelada' ? 'cancelada' : 'ativa', pagamento_id: p.id, pago_de: p.dueDate,
-      pago_ate: proximoVencimento(p.dueDate, troca.ciclo || l.ciclo, l.dia),
+      plano, ciclo, contas, valor, proximo: falta || null, estado: l.estado === 'cancelada' ? 'cancelada' : 'ativa', pagamento_id: p.id, pago_de: p.dueDate,
+      pago_ate: proximoVencimento(p.dueDate, falta && falta.em ? falta.ciclo : ciclo, l.dia),
     });
   } else if (p.id !== l.pagamento_id) return;
   // Pagou uma assinatura nova: as mais antigas da mesma pessoa deixam de cobrar. As mais novas ficam: podem ser uma troca em andamento
@@ -104,7 +113,8 @@ async function aplica(l, p) {
 function credito(l) {
   if (!l || !l.pago_de || !l.pago_ate) return 0;
   const total = dias(l.pago_de, l.pago_ate), resta = Math.min(total, dias(hoje(), l.pago_ate));
-  return total > 0 && resta > 0 ? Math.floor((Number(l.valor) * resta * 100) / total) / 100 : 0;
+  const valor = l.proximo && l.proximo.em ? valorDe(l.proximo) : Number(l.valor); // com a troca já paga, foi por esse preço
+  return total > 0 && resta > 0 ? Math.floor((valor * resta * 100) / total) / 100 : 0;
 }
 
 const falha = (st, erro) => Object.assign(new Error(erro), { st });
@@ -134,19 +144,20 @@ async function cliente(user, nome, documento) {
 async function assinar(req, user, b) {
   const p = pedidoDe(b), forma = Object.hasOwn(FORMAS, b.forma) ? b.forma : '';
   if (!p || !forma) throw falha(400, 'Escolha o plano e a forma de pagamento.');
-  const ls = await daPessoa(user.id), v = vigente(ls), paga = v && v.estado !== 'cortesia' ? v : null;
+  const ls = await conferidas(user.id), v = vigente(ls), paga = v && v.estado !== 'cortesia' ? v : null;
   const sobe = !paga || mensalDe(p) > mensalDe(paga) || (mensalDe(p) === mensalDe(paga) && p.ciclo === 'anual' && paga.ciclo === 'mensal');
 
   if (paga && paga.estado === 'ativa') {
     const igual = p.plano === paga.plano && p.ciclo === paga.ciclo && p.contas === paga.contas;
     if (igual && !paga.proximo) throw falha(409, 'Esse já é o seu plano.');
     if (!sobe) {
+      if (paga.proximo && paga.proximo.em) throw falha(409, 'A troca de plano já foi paga. Depois que ela começar, dá para mudar de novo.');
       // Descer (ou desistir de descer) muda só as próximas cobranças
       const r = await asaas('PUT', '/subscriptions/' + encodeURIComponent(paga.id), {
         value: valorDe(p), cycle: CICLOS[p.ciclo], description: descricao(p), updatePendingPayments: true,
       });
       if (!r.ok) throw falha(502, 'Não deu para trocar de plano agora. Tente de novo.');
-      await grava(paga.id, { valor: igual ? valorDe(p) : paga.valor, proximo: igual ? null : p });
+      await grava(paga.id, { plano: paga.plano, ciclo: paga.ciclo, contas: paga.contas, valor: igual ? valorDe(p) : paga.valor, proximo: igual ? null : p });
       return { agendado: igual ? null : paga.pago_ate };
     }
   }
@@ -206,7 +217,7 @@ async function fatura(uid) {
 }
 
 async function cancelar(uid) {
-  const abertas = (await daPessoa(uid)).filter((x) => ['ativa', 'aguardando'].includes(x.estado));
+  const abertas = (await conferidas(uid)).filter((x) => ['ativa', 'aguardando'].includes(x.estado));
   if (!abertas.length) throw falha(404, 'Não há assinatura para cancelar.');
   for (const l of abertas) { await encerra(l.id); await grava(l.id, { estado: l.estado === 'ativa' ? 'cancelada' : 'substituida', proximo: null }); }
   return { ok: true };
@@ -239,11 +250,18 @@ async function api(req, res) {
 }
 
 // Aplica todas as cobranças da assinatura, da mais antiga para a mais nova, relendo a linha a cada passo
-async function confere(l) {
-  for (const p of await cobrancas(l.id)) {
+async function confere(l, precisa) {
+  for (const p of await cobrancas(l.id, precisa)) {
     const [atual] = await linhas('id=eq.' + encodeURIComponent(l.id));
     if (atual) await aplica(atual, p);
   }
+}
+
+// As assinaturas da pessoa, depois de perguntar ao Asaas se as que esperam pagamento já foram pagas: o aviso pode atrasar
+async function conferidas(uid) {
+  const ls = await daPessoa(uid), esperam = ls.filter((l) => l.estado === 'aguardando');
+  for (const l of esperam) await confere(l, true);
+  return esperam.length ? daPessoa(uid) : ls;
 }
 
 async function webhook(req, res) {
