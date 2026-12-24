@@ -47,6 +47,6 @@ const css = `.bicho{filter:var(--contorno,none)}.op .bicho{filter:var(--sombra,n
 .bicho .corpo{fill:var(--cor,#0533d6)}.bicho .arred{stroke:var(--cor,#0533d6);stroke-width:6;stroke-linejoin:round}
 .bicho .traco{fill:none;stroke:var(--cor,#0533d6);stroke-width:7;stroke-linecap:round}
 .bicho .pele{filter:url(#tinta-agente)}.bicho .brancos{filter:url(#sombra-agente)}.bicho .branco{fill:url(#m-branco)}
-.bicho .pupila{fill:color-mix(in srgb,var(--cor,#0533d6) 45%,#0b1026);fill:oklch(from var(--cor,#0533d6) min(l,.46) c h)}`;
+.bicho .pupila{fill:color-mix(in srgb,var(--cor,#0533d6) 45%,black);fill:oklch(from var(--cor,#0533d6) min(l,.46) c h)}`;
 
 module.exports = { FORMAS, bicho, css, defs };
