@@ -624,7 +624,7 @@
       linha(p, brl(total) + (anual ? ' por ano' : ' por mês')) + contador +
       '<div class="total"><span>Total ' + (anual ? 'por ano' : 'por mês') + '</span><b>' + brl(total) + '</b></div>' +
       '<button class="bt largo" data-a="assinar">Assinar o ' + p.nome + '</button><button class="pix" data-a="pix"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="#32bcad"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Pagar com Pix</button>' +
-      '<p class="letras">Você paga na página segura do Asaas. O cartão renova sozinho; no Pix, uma cobrança nova a cada vencimento. Cancele quando quiser.</p><button class="nao" data-a="agora-nao-plano">Agora não</button>';
+      '<p class="letras">Você paga aqui mesmo, no Perseu. O cartão renova sozinho; no Pix, uma cobrança nova a cada vencimento. Cancele quando quiser.</p><button class="nao" data-a="agora-nao-plano">Agora não</button>';
     mostraResumo(html);
   }
 
