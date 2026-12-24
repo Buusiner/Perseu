@@ -10,10 +10,13 @@ function topo(C, tit) {
   var lista = null, segura = 0;
 
   // Os vídeos da conta (a mesma lista da página Vídeos).
+  function busca() {
+    return fetch(C.videos, { headers: { accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('vídeos ' + r.status); return r.json(); })
+      .then(function (j) { return Array.isArray(j.videos) ? j.videos : []; });
+  }
   function videos() {
-    if (!lista) lista = fetch(C.videos, { headers: { accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (j) { return Array.isArray(j.videos) ? j.videos : []; }, function () { lista = null; return []; });
+    if (!lista) lista = busca().catch(function () { lista = null; return []; });
     return lista;
   }
   var limpa = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\.(mp4|mov|webm)$/, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
@@ -27,7 +30,7 @@ function topo(C, tit) {
     });
     if (!achados.length && /\bultimo video\b/.test(t)) achados = vs.slice().sort(function (a, b) { return (b.criado || 0) - (a.criado || 0); }).slice(0, 1);
     if (!achados.length && falaDeVideo(texto) && vs.length === 1) achados = vs.slice();
-    return achados.slice(0, 3);
+    return achados;
   }
 
   function capa(v) {
@@ -49,6 +52,8 @@ function topo(C, tit) {
   var nome = function (v) { return '“' + String(v.titulo || v.nome || 'vídeo').replace(/\.(mp4|mov|webm)$/i, '') + '”'; };
 
   return {
+    // A lista de agora, para o menu do +. Rejeita se não deu para ler.
+    videos: function () { return busca().then(function (vs) { lista = Promise.resolve(vs); return vs; }); },
     // Antes de pedir a resposta: procura o vídeo citado e devolve os ids que a IA deve conhecer.
     comeca: function (texto, comImagem, jaVistos) {
       estado('pensa', 'Pensando');
@@ -61,8 +66,11 @@ function topo(C, tit) {
           return guardados.map(function (v) { return v.id; });
         }
         estado('procura', 'Procurando nos seus vídeos');
-        var novos = citados(texto, vs);
-        var todos = novos.concat(guardados.filter(function (v) { return novos.indexOf(v) < 0; })).slice(0, 3);
+        var achados = citados(texto, vs), ordem = function (v) { var i = (jaVistos || []).indexOf(v.id); return i < 0 ? 99 : i; };
+        // Nomes iguais: fica só o que a pessoa escolheu ou viu por último nesta conversa
+        var gemeo = function (v) { return achados.some(function (x) { return x !== v && limpa(x.titulo || x.nome) === limpa(v.titulo || v.nome) && ordem(x) < ordem(v); }); };
+        var novos = achados.filter(function (v) { return !gemeo(v); }).sort(function (a, b) { return ordem(a) - ordem(b); });
+        var todos = novos.concat(guardados.filter(function (v) { return novos.indexOf(v) < 0 && !gemeo(v); })).slice(0, 3);
         // A resposta já é pedida; o topo segura a busca um instante para dar para ler antes de mostrar o vídeo.
         setTimeout(function () {
           mostraCapas(todos);

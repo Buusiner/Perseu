@@ -17,8 +17,8 @@ const html = ({ fechar }) => `
   </form>
 </dialog>`;
 
-// Roda no navegador (vai para a página com toString). abre(feito): feito() é chamado depois de liberar.
-function janela(previa) {
+// Roda no navegador (vai para a página com toString). abre(feito): feito() é chamado depois de liberar; liberada(): se há permissão.
+function janela(previa, dada) {
   var API = '/api/auth/tiktok-permissao', dlg = document.getElementById('pm-jan'), feito = null, contas = [];
   var $ = function (s) { return dlg.querySelector(s); };
   var corpo = $('.pm-corpo'), erro = $('.pm-erro'), pe = $('footer'), ok = $('.pm-ok'), tira = $('.pm-tira');
@@ -49,7 +49,7 @@ function janela(previa) {
     return f;
   }
   function pinta(j) {
-    contas = j.contas; var p = j.permissao;
+    contas = j.contas; var p = j.permissao; dada = !!p;
     corpo.replaceChildren();
     if (!contas.length) { corpo.appendChild(el('p', 'pm-nota', 'Nenhuma conta do TikTok conectada. Conecte uma na página Contas.')); return; }
     contas.forEach(function (c) { corpo.appendChild(linha(c, p && p.contas.filter(function (x) { return x.open_id === c.open_id; })[0])); });
@@ -73,7 +73,7 @@ function janela(previa) {
   }
   function grava(pedido, fim) {
     falha(); ok.disabled = tira.disabled = true;
-    pede(pedido).then(function () { perseuNuvem.sincroniza(); dlg.close(); if (fim) fim(); }, function (e) { falha(e.message); }).then(function () { ok.disabled = tira.disabled = false; });
+    pede(pedido).then(function (j) { dada = !!j.permissao; perseuNuvem.sincroniza(); dlg.close(); if (fim) fim(); }, function (e) { falha(e.message); }).then(function () { ok.disabled = tira.disabled = false; });
   }
   $('.pm-x').onclick = function () { dlg.close(); };
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -85,6 +85,7 @@ function janela(previa) {
     grava({ permissao: p }, feito);
   });
   return {
+    liberada: function () { return !!dada; },
     abre: function (depois) {
       feito = depois || null; falha(); pe.hidden = true;
       corpo.replaceChildren(el('p', 'pm-nota', previa ? 'Na prévia não há conta do TikTok. Entre no Perseu com a sua conta para liberar a publicação.' : 'Lendo as suas contas no TikTok…'));

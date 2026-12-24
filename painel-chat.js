@@ -6,6 +6,7 @@ const L = require('./painel-chat-lista');
 const IMG = require('./painel-chat-imagens');
 const TOPO = require('./painel-chat-topo');
 const PASSOS = require('./painel-chat-passos');
+const MAIS = require('./painel-chat-mais');
 const PERMISSAO = require('./painel-permissao');
 const { dialogo } = require('./painel-excluir');
 
@@ -375,7 +376,18 @@ function conversa(C, F, raiz, id) {
   }
 
   // Imagens anexadas que ainda não foram enviadas (painel-chat-imagens.js)
-  var anexos = ANEXOS(IM, { form: form, ta: ta, area: $('.ch-anexos'), botao: $('.ch-mais'), zona: raiz, fechar: C.ic.fechar, mudou: function () { ajusta(); } });
+  var anexos = ANEXOS(IM, { form: form, ta: ta, area: $('.ch-anexos'), fechar: C.ic.fechar, mudou: function () { ajusta(); } });
+
+  // O + da caixa (painel-chat-mais.js). O que ele escreve entra depois do que a pessoa já tinha escrito.
+  function acrescenta(t) { escreve(ta.value.trim() ? ta.value.replace(/\s*$/, ' ') + t : t); }
+  var mais = MAIS({
+    menu: $('.ch-mais-menu'), botao: $('.ch-mais'), el: el, api: C.videos, videos: topoIa.videos,
+    imagens: anexos.abre, permissao: function () { PERMISSAO.abre(); }, liberada: PERMISSAO.liberada, escreve: acrescenta,
+    usaVideo: function (v) {
+      conv.videos = [v.id].concat((conv.videos || []).filter(function (i) { return i !== v.id; })).slice(0, 3);
+      topoIa.lembra(conv.videos); acrescenta('Sobre o vídeo “' + String(v.titulo || v.nome || 'sem nome').replace(/\.(mp4|mov|webm)$/i, '') + '”: ');
+    },
+  });
 
   // Caixa de mensagem
   function podeMandar() { return anexos.tem() ? anexos.prontos() : !!ta.value.trim(); }
@@ -391,7 +403,7 @@ function conversa(C, F, raiz, id) {
     IM.guarda(urls).then(function (ids) { m.imgs = ids; segue(); }, function () { m.imgs = urls.map(function () { return ''; }); segue(); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); if (ctl) { ctl.abort(); return; } manda(); });
-  ta.addEventListener('input', ajusta);
+  ta.addEventListener('input', function () { if (ta.value === '/') { ta.value = ''; mais.abre('comandos'); } ajusta(); });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!ctl) manda(); } });
 
   // Ditado por voz, quando o navegador tem
@@ -448,7 +460,7 @@ function conversa(C, F, raiz, id) {
       if (matchMedia('(hover:hover)').matches) ta.focus({ preventScroll: true });
     },
     sai: function () {
-      rolagem = rolo.scrollTop; fechaMenu();
+      rolagem = rolo.scrollTop; fechaMenu(); mais.fecha();
       if (falando) falando.onclick();
       if (mic.getAttribute('aria-pressed') === 'true') mic.onclick();
     },
@@ -531,7 +543,7 @@ function trocaConversas(C, F, conversa) {
   if (atual && busca.get('t')) { atual.escreve(busca.get('t')); history.replaceState(null, '', endereco(inicial)); }
 }
 
-function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
+function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = false }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const cfg = {
     mascote: require('./painel-mascote').avatar(),
@@ -571,7 +583,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
       <div class="ch-pe">
         <form class="ch-caixa" id="ch-form" autocomplete="off">
           <div class="ch-anexos" hidden></div>
-          <button class="ch-bt ch-mais" type="button" title="Adicionar imagens" aria-label="Adicionar imagens">${IC.mais}</button>
+          <button class="ch-bt ch-mais" type="button" title="Adicionar" aria-label="Adicionar à conversa" aria-haspopup="menu" aria-expanded="false">${IC.mais}</button>${MAIS.html({ base })}
           <label class="ch-sr" for="ch-txt">Mensagem para o Perseu</label>
           <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
           <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
@@ -688,7 +700,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
 .ch-libera button{height:36px;padding:0 var(--s-4);border-radius:var(--r-botao);background:var(--grad-acento);color:var(--text-forte);font-size:var(--t-apoio);font-weight:600}
 .ch-libera button:disabled{background:var(--bg-elev-2);color:var(--text-2)}
 .ch-libera button:focus-visible{outline:none;box-shadow:var(--anel-foco)}
-${TOPO.css}${PASSOS.css}${PERMISSAO.css}`;
+${TOPO.css}${PASSOS.css}${PERMISSAO.css}${MAIS.css}`;
 
   const js = `
 <script>
@@ -697,7 +709,8 @@ var md=${md.toString()};
 var IM=(${IMG.imagens.toString()})(),ANEXOS=${IMG.anexos.toString()};
 var TOPO=${TOPO.topo.toString()};
 var PASSOS=${PASSOS.passos.toString()};
-var PERMISSAO=(${PERMISSAO.janela.toString()})(${J(base !== '/painel')});
+var PERMISSAO=(${PERMISSAO.janela.toString()})(${J(base !== '/painel')},${J(!!liberada)});
+var MAIS=${MAIS.mais.toString()};
 var C=${J(cfg)},F=(${L.ferramentas.toString()})();
 // Imagens que nenhuma conversa guardada usa mais saem do navegador
 IM.limpa(perseuChats.le().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));

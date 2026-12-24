@@ -967,6 +967,8 @@ ${centro === 'subir' ? `
     if(e.key==='Escape'&&menuDe){var mb=$('[data-menu="'+menuDe+'"]',raiz);fechaMenu();if(mb)mb.focus();return;}
     if(e.key==='Escape'){var a=document.activeElement;if(a&&a.id==='vid-busca')return a.blur();if(a&&a.classList&&a.classList.contains('vid-renome'))return;if(sel)fecha();}});
   $$('.vx-enviar').forEach(function(l){l.onclick=abreUp;});
+  // Veio de "Enviar vídeo novo", no + do chat: já abre a janela de envio
+  if(new URLSearchParams(location.search).has('enviar')){history.replaceState(null,'',location.pathname);abreUp();}
   // Novo vídeo: modal com área para arrastar o arquivo ou escolher do computador.
   function abreUp(){var d=document.getElementById('vx-up');
     if(!d){d=document.createElement('dialog');d.id='vx-up';d.className='vx-up';d.setAttribute('aria-labelledby','vx-up-tit');
@@ -1025,7 +1027,7 @@ ${centro === 'subir' ? `
   const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./onboarding').ACESSO_LIVRE, base }) : null;
   const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));
   // Chat (painel-chat.js): todos os agentes e a conversa com cada um
-  const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
+  const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
 
 
   const html = `<!DOCTYPE html>

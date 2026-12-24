@@ -187,7 +187,7 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
     $$('[data-fmt]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.fmt===n)});}
   poeAg('');
   function ajusta(){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
-  var anexos=(${IMG.anexos.toString()})(IM,{form:$('#ln-form'),ta:ta,area:$('.ch-anexos'),botao:$('#ln-img'),zona:$('#ln-bloco'),fechar:IC.fechar,mudou:ajusta});
+  var anexos=(${IMG.anexos.toString()})(IM,{form:$('#ln-form'),ta:ta,area:$('.ch-anexos'),botao:$('#ln-img'),fechar:IC.fechar,mudou:ajusta});
   ta.addEventListener('input',ajusta);
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia();}});
   $('#ln-form').addEventListener('submit',function(e){e.preventDefault();envia();});
