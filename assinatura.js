@@ -169,12 +169,13 @@ function cartaoDe(req, user, { nome, documento }, c) {
   };
 }
 
-// O cliente no Asaas é achado pelo id da conta e pelo documento, que não fica guardado no Perseu
+// O cliente no Asaas é achado pelo id da conta e pelo documento, que não fica guardado no Perseu.
+// Sem os avisos do Asaas: eles levam para a fatura deles e são cobrados à parte
 async function cliente(user, nome, documento) {
   const l = await asaas('GET', `/customers?externalReference=${encodeURIComponent(user.id)}&cpfCnpj=${documento}&limit=1`);
   const achado = l.ok && (l.body.data || []).find((c) => !c.deleted);
   if (achado) return achado.id;
-  const r = await asaas('POST', '/customers', { name: nome, cpfCnpj: documento, email: user.email, externalReference: user.id });
+  const r = await asaas('POST', '/customers', { name: nome, cpfCnpj: documento, email: user.email, externalReference: user.id, notificationDisabled: true });
   if (!r.ok) throw falha(r.status === 400 ? 400 : 502, r.status === 400 ? r.erro : 'Não deu para abrir o pagamento agora. Tente de novo.');
   return r.body.id;
 }
