@@ -37,7 +37,7 @@
     atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
     usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.', ic: 'pessoas' },
     receita: { tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', ic: 'cartao', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
-    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano já terminou no pedido; aqui vocês devolvem o valor.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
+    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano já terminou no pedido; aqui vocês reembolsam o valor.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
     videos: { tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.', ic: 'video' },
     uso: { tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', ic: 'chat', periodo: true },
     visitas: { tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', ic: 'olho', periodo: true, abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
@@ -206,9 +206,9 @@
       });
       return { col: [['E-mail'], ['Pedido'], ['Situação'], ['Detalhes'], ['Atualizado', 'd']], lin: lin };
     },
-    pedidos_reembolso: function () { return reembolsos('pedido', [['Última tentativa', 'longo'], ['Devolução', 'acao']], function (r) { return [r.erro, r.id]; }); },
-    andamento: function () { return reembolsos('andamento', [['Aprovado por'], ['Devolução', 'acao']], function (r) { return [r.aprovado_por, r.id]; }); },
-    reembolsados: function () { return reembolsos('reembolsado', [['Devolvido em', 'd'], ['Aprovado por']], function (r) { return [r.reembolsado_em, r.aprovado_por]; }); },
+    pedidos_reembolso: function () { return reembolsos('pedido', [['Última tentativa', 'longo'], ['Reembolso', 'acao']], function (r) { return [r.erro, r.id]; }); },
+    andamento: function () { return reembolsos('andamento', [['Aprovado por'], ['Reembolso', 'acao']], function (r) { return [r.aprovado_por, r.id]; }); },
+    reembolsados: function () { return reembolsos('reembolsado', [['Reembolsado em', 'd'], ['Aprovado por']], function (r) { return [r.reembolsado_em, r.aprovado_por]; }); },
     videos: function () { return { col: [['E-mail'], ['Vídeo'], ['Situação'], ['Conta'], ['Motivo'], ['Agendado para', 'd'], ['Enviado em', 'd', true]], lin: linhasVideos() }; },
     uso: function () {
       var g = {};
@@ -243,7 +243,7 @@
   }
   function celula(v, tipo, l, max) {
     var txt = texto(v, tipo);
-    if (tipo === 'acao') return '<button type="button" class="bt" data-reembolso="' + v + '">' + (aba === 'andamento' ? 'Conferir' : 'Devolver') + '</button>';
+    if (tipo === 'acao') return '<button type="button" class="bt" data-reembolso="' + v + '">' + (aba === 'andamento' ? 'Conferir' : 'Reembolsar') + '</button>';
     if (txt === '') return '<span class="vazio">—</span>';
     if (tipo === 'barra') return '<span class="medida">' + barra(v, max) + '<b>' + num(v) + '</b></span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<span><button type="button" data-ficha="' + esc(l.id) + '">' + esc(txt) + '</button><small>' + esc(l[1]) + '</small></span></span>';

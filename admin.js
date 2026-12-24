@@ -185,7 +185,7 @@ function render(dados, email) {
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=7"></script>
+<script src="/assets/admin.js?v=8"></script>
 </body></html>`;
 }
 
