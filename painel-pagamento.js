@@ -41,7 +41,7 @@ const css = `
 .pg-sit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;width:100%;max-width:980px;margin-bottom:20px;padding:14px 20px;border-radius:var(--r-modal);background:var(--bg-modal);font-size:14px;line-height:20px;color:var(--text)}
 .pg-sit[hidden]{display:none}
 .pg-sit button{color:var(--text-forte);text-decoration:underline;text-underline-offset:3px;font-size:14px;line-height:20px}
-.pg{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:28px;border:1px solid rgba(255,255,255,.16);border-radius:var(--r-moldura);background:var(--bg-modal);color:var(--text-forte);overflow:auto}
+.pg{--noite:#0D0D0D;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:28px;border:1px solid rgba(255,255,255,.16);border-radius:var(--r-moldura);background:var(--bg-modal);color:var(--text-forte);overflow:auto}
 .pg::backdrop{background:rgba(0,0,0,.6)}
 .pg :is(h2,p,fieldset){margin:0}
 .pg h2{font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.02em}
@@ -59,7 +59,7 @@ const css = `
 .pg-dica{margin-top:14px!important;font-size:12px;line-height:17px;color:var(--text)}
 .pg-erro{min-height:20px;margin-top:10px!important;font-size:13px;line-height:20px;color:var(--erro,#ff8a80)}
 .pg-acoes{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-.pg .pn-bt{margin-top:6px}.pg .pg-sim{background:var(--text-forte);color:#0D0D0D!important}.pg .pg-sim:hover:not(:disabled){background:var(--text)}
+.pg .pn-bt{margin-top:6px}.pg .pg-sim{background:var(--text-forte);color:var(--noite)!important}.pg .pg-sim:hover:not(:disabled){background:var(--text)}
 .pg :is(input,button):focus-visible,.pg-formas input:focus-visible+span,.pg-sit button:focus-visible{outline:0;box-shadow:var(--anel-foco)}`;
 
 // Corre dentro do script de painel-planos.js, que já tem $$, P, ok, ciclo e pinta()
