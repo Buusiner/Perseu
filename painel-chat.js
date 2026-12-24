@@ -506,12 +506,11 @@ function trocaConversas(C, F, conversa) {
     if (id) { e.preventDefault(); vai(id); }
     else if (a.classList.contains('ch-volta')) { e.preventDefault(); history.pushState(null, '', CHAT); lista(); }
   });
-  // Já dentro do chat, "Agentes" só recolhe a lateral e volta para a conversa de um agente
+  // Já dentro do chat, "Agentes" só volta para a conversa de um agente
   document.querySelector('.lado [data-item=agente]').addEventListener('click', function (e) {
     var id = padrao(true); if (!simples(e) || !id) return;
     e.preventDefault();
     if (!(atual && atual.doAgente)) vai(id);
-    if (!document.querySelector('.app').classList.contains('compacta')) document.getElementById('bt-lado').click();
   });
   addEventListener('popstate', function () { var id = new URLSearchParams(location.search).get('c'); if (id) abre(id); else lista(); });
   addEventListener('pagehide', function () { if (window.speechSynthesis) window.speechSynthesis.cancel(); });

@@ -1723,14 +1723,14 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   $$('#views .seg button').forEach(function(b){b.onclick=function(){$$('#views .seg button').forEach(function(x){x.classList.toggle('on',x===b)});$('#views').classList.toggle('trinta',b.dataset.p==='30')}});
   // Pedidos à Lia — shortcut: guardados no navegador até existir o backend do agente; depois salvar no Supabase.
   // Em Agentes e no chat a lateral encolhe para os ícones; nas outras páginas, o botão esconde ela inteira.
-  // Quem a abre em Agentes fica com ela aberta até sair de lá.
+  // Lá ela começa encolhida ao abrir o site ou recarregar; quem a abre fica com ela aberta até recolher.
   var app=$('.app'),btL=$('#bt-lado'),encolhe=app.classList.contains('compacta'),FECHADA=encolhe?'compacta':'sem-lado',ABERTA='perseu:lado-agentes';
   function lado(esconde){app.classList.toggle(FECHADA,esconde);var r=encolhe?(esconde?'Abrir':'Recolher'):(esconde?'Mostrar':'Esconder');
     btL.setAttribute('aria-pressed',esconde?'true':'false');btL.setAttribute('aria-label',r+' a barra lateral');btL.title=r+' a barra lateral';
     $$('.lado [data-dica]').forEach(function(a){if(encolhe&&esconde)a.title=a.dataset.dica;else a.removeAttribute('title');});}
   function guarda(esconde){try{if(!encolhe)localStorage.setItem('perseu:lado',esconde?'fechada':'aberta');else if(esconde)sessionStorage.removeItem(ABERTA);else sessionStorage.setItem(ABERTA,'1');}catch(e){}}
-  try{if(encolhe)lado(!sessionStorage.getItem(ABERTA));else{sessionStorage.removeItem(ABERTA);lado(localStorage.getItem('perseu:lado')==='fechada');}}catch(e){lado(encolhe)}
-  $('.lado [data-item=agente]').addEventListener('click',function(){try{sessionStorage.removeItem(ABERTA)}catch(e){}});
+  try{var nav=performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='reload')sessionStorage.removeItem(ABERTA);
+    lado(encolhe?!sessionStorage.getItem(ABERTA):localStorage.getItem('perseu:lado')==='fechada');}catch(e){lado(encolhe)}
   requestAnimationFrame(function(){requestAnimationFrame(function(){app.classList.add('anima-lado')})});
   btL.onclick=function(){var f=!app.classList.contains(FECHADA);lado(f);guarda(f);if(f&&$('#bt-mostrar'))$('#bt-mostrar').focus();};
   if($('#bt-mostrar'))$('#bt-mostrar').onclick=function(){lado(false);guarda(false);btL.focus()};
