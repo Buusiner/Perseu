@@ -255,7 +255,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
       function pintaConta(){var sem=!contas().length;$('#cal').classList.toggle('sem-conta',sem);$('[data-sem-conta]').hidden=!sem;if(sem&&escolhidos.length)fecha();}
       // O limite do plano: o servidor confere de novo na hora de publicar (limites.js). muda = [[vídeo, novo horário]]
       function diaCheio(muda){var ids=muda.map(function(m){return m[0].id}),dias={},cheio=false;
-        function quando(v){return v.publicado?(typeof v.publicado==='number'?v.publicado:0):v.agendado||0;}
+        function quando(v){return v.publicado?(typeof v.publicado==='number'?v.publicado:0):!v.erro&&(typeof v.publicando==='number'||v.agendado>Date.now()-72e5)?v.agendado:0;}
         vids.forEach(function(v){var t=quando(v);if(t&&ids.indexOf(v.id)<0){t=meia(t).getTime();dias[t]=(dias[t]||0)+1;}});
         muda.forEach(function(m){var d=meia(m[1]).getTime(),mesmo=quando(m[0])&&meia(quando(m[0])).getTime()===d;dias[d]=(dias[d]||0)+1;if(dias[d]>POR_DIA&&!mesmo)cheio=true;});
         return cheio?'Seu plano publica até '+(POR_DIA===1?'1 vídeo':POR_DIA+' vídeos')+' por dia. Escolha outro dia ou mude de plano.':'';}

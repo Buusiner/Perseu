@@ -885,7 +885,7 @@ ${centro === 'subir' ? `
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
   function abreTikTok(v){if(!window.PerseuTikTok)return;if(!v.arquivo)toast('Baixando o vídeo da sua conta…');else if(v.arquivo.size>${MAX_NUVEM})toast('Deixando o vídeo mais leve para o TikTok…');
-    perseuNuvem.arquivo(v).then(function(arq){window.PerseuTikTok.abre({arquivo:arq,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
+    perseuNuvem.arquivo(v).then(function(arq){window.PerseuTikTok.abre({id:v.id,arquivo:arq,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
     v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});},function(e){toast(e&&e.motivo?perseuNuvem.motivo(e.motivo):'Não deu para baixar o vídeo agora. Tente de novo.');});}
   function fixa(v,on){v.fixado=on;guarda(v).then(function(){pintaLista();toast(v.fixado?'Vídeo fixado no topo.':'Vídeo desafixado.');});}
   function apaga(ids){return loja('readwrite',function(o){var q;ids.forEach(function(id){q=o.delete(id)});return q;}).then(function(){

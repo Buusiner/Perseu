@@ -28,9 +28,10 @@ async function limites(uid) {
 const diaDe = (t) => new Date(t - 3 * 36e5).toISOString().slice(0, 10);
 const inicioDoDia = (t) => new Date(`${diaDe(t)}T00:00:00-03:00`).toISOString();
 
-// Quantos vídeos da lista saem no dia de t, sem contar o vídeo id
+const ESPERA = 2 * 36e5; // o mesmo atraso que publicacao.js aceita: depois disso o vídeo não sai mais
+// Quantos vídeos da lista saem no dia de t, sem contar o vídeo id nem os que falharam. O calendário usa a mesma regra (diaCheio).
 const noDia = (lista, t, id) => lista.filter((v) => {
-  const quando = v.publicado ? (typeof v.publicado === 'number' ? v.publicado : 0) : v.agendado;
+  const quando = v.publicado ? (typeof v.publicado === 'number' ? v.publicado : 0) : !v.erro && (typeof v.publicando === 'number' || v.agendado > Date.now() - ESPERA) ? v.agendado : 0;
   return v.id !== id && quando > 0 && diaDe(quando) === diaDe(t);
 }).length;
 
