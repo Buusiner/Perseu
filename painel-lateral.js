@@ -96,7 +96,7 @@ const css = `
 .nav.conversa{height:50px}.conversa>.ag-av{width:34px;height:34px;margin-left:-2px;overflow:visible}
 .conversa-txt{flex:1;display:flex;flex-direction:column}.conversa-txt :is(b,small){overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500;line-height:19px}
 /* Os personagens olham para a direita, de cabeça inclinada */
-.conversa .bicho{transform:rotate(-8deg)}.conversa .olhos{transform:translate(7px,-6px)}
+.conversa .bicho{transform:rotate(-8deg)}.conversa .olhos{transform:translate(4.4px,-1.4px)}
 .por-ver{flex:none;width:8px;height:8px;margin-left:auto;border-radius:50%;background:var(--azul)}
 .conversa-txt b{color:var(--text)}.conversa-txt small{font-size:13px;font-weight:400;line-height:18px}
 .lado-nota{margin:4px 11px 0;font-size:13px;line-height:18px;color:var(--text-3)}

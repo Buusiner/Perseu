@@ -8,6 +8,7 @@ const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
 const { script: scriptNuvem, MAX_NUVEM, MAX_ENTRADA } = require('./painel-nuvem');
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
+const { FORMAS, bicho, css: cssBicho, defs: tintasBicho } = require('./painel-bicho');
 const CALENDARIO = require('./painel-calendario');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -140,24 +141,6 @@ function graficoVazio(rotulos, W = 900) {
   return `<svg viewBox="0 0 ${W} ${H}" class="graf">${grade}${xs}</svg>`;
 }
 
-// Agentes que a pessoa pode escolher. A cor vem de --cor e --olho no elemento de fora, então o mesmo desenho serve para qualquer cor.
-// [nome, desenho do corpo, olhos: centro x1, centro x2, centro y, largura, altura]
-// quanto os olhos podem andar em cada formato (1 = gato); formatos estreitos mexem menos para não sair do corpo
-const ALCANCE = { fantasma: .85, caneca: .8, balao: .85, estrela: .45, escudo: .75, chapeu: .35, coelho: .75, nuvem: .7, planta: .6, cogumelo: .55, diabo: .85 };
-const FORMAS = {
-  gato: ['Gato', '<path class="corpo" d="M27 52C27 35 30 23 36 22C41 21 45 29 47 35H53C55 29 59 21 64 22C70 23 73 35 73 52C73 71 63 79 50 79C37 79 27 71 27 52Z"/>', [43.25, 56.75, 57.5, 6.5, 17]],
-  fantasma: ['Fantasma', '<path class="corpo" d="M28 50C28 33 37.5 23 50 23S72 33 72 50V79L65.5 73.5 58 79 50 73.5 42 79 34.5 73.5 28 79Z"/>', [43, 57, 49, 6, 15]],
-  caneca: ['Caneca', '<rect class="corpo" x="24" y="30" width="42" height="46" rx="9"/><path class="traco" d="M66 40h5a8 8 0 0 1 8 8v6a8 8 0 0 1-8 8h-5"/>', [38, 52, 52, 6, 15]],
-  balao: ['Balão', '<path class="corpo" d="M22 32a11 11 0 0 1 11-11h34a11 11 0 0 1 11 11v24a11 11 0 0 1-11 11H46L31 79l3.5-12H33a11 11 0 0 1-11-11Z"/>', [43, 57, 44, 6, 15]],
-  estrela: ['Estrela', '<path class="corpo arred" d="M50 20 59 40.5 81 42.5 64.5 57.5 69.5 79.5 50 68 30.5 79.5 35.5 57.5 19 42.5 41 40.5Z"/>', [45, 55, 53, 4.5, 11]],
-  escudo: ['Escudo', '<path class="corpo" d="M50 20 76 29V52C76 68 65 78 50 82 35 78 24 68 24 52V29Z"/>', [43, 57, 49, 6, 15]],
-  chapeu: ['Chapéu', '<path class="corpo arred" d="M52 16 69 62H31Z"/><ellipse class="corpo" cx="50" cy="66" rx="32" ry="8"/>', [45, 55, 50, 4.5, 11]],
-  coelho: ['Coelho', '<ellipse class="corpo" cx="40" cy="32" rx="6.5" ry="15"/><ellipse class="corpo" cx="60" cy="32" rx="6.5" ry="15"/><circle class="corpo" cx="50" cy="60" r="23"/>', [43, 57, 59, 5.5, 13]],
-  nuvem: ['Nuvem', '<path class="corpo" d="M31 74a13 13 0 0 1-1.5-25.9A19 19 0 0 1 66.5 42 15 15 0 0 1 69 74Z"/>', [44, 56, 58, 5.5, 13]],
-  planta: ['Planta', '<path class="corpo" d="M30 48h40l-5 30a4 4 0 0 1-4 3.5H39a4 4 0 0 1-4-3.5Z"/><path class="corpo" d="M49 46C41 46 33 40 31 28c10-1 18 6 19 16ZM51 46c1-12 9-20 20-20-1 12-9 20-20 20Z"/>', [43, 57, 62, 5.5, 12]],
-  cogumelo: ['Cogumelo', '<path class="corpo" d="M18 52C18 34 32 22 50 22S82 34 82 52Z"/><rect class="corpo" x="37" y="48" width="26" height="30" rx="9"/>', [44, 56, 40, 5.5, 12]],
-  diabo: ['Diabinho', '<path class="corpo" d="M30 40 24 20 40 32ZM70 40 76 20 60 32Z"/><circle class="corpo" cx="50" cy="56" r="26"/>', [43, 57, 55, 6, 15]],
-};
 // [cor, nome, cor dos olhos (escuros nas cores claras)]
 const CORES = [['#0533d6', 'Azul'], ['#f4f4f5', 'Branco', '#1d1b2e'], ['#8b5a3c', 'Marrom'], ['#e5343d', 'Vermelho'], ['#f97316', 'Laranja'],
   ['#f5a524', 'Amarelo', '#1d1b2e'], ['#22a559', 'Verde'], ['#14b8a6', 'Verde-água', '#1d1b2e'], ['#3b82f6', 'Azul-claro'], ['#8b5cf6', 'Roxo'], ['#ec4899', 'Rosa'], ['#6b7280', 'Cinza', '#1d1b2e']];
@@ -199,17 +182,9 @@ function agentesDe(dados) {
   const lista = Array.isArray(agentes) ? agentes : agente ? [{ ...agente, id: 'principal' }] : [];
   return lista.filter((a) => a && typeof a === 'object').slice(0, 20).map((a, i) => agenteDe(a, 'a' + i)).filter((a) => !automatico(a));
 }
-let nBicho = 0; // ids de recorte únicos na página
 // O agente com as cores dele, para as listas e a conversa.
-const avatarDe = (a) => `<span class="ag-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>`;
-function bicho(forma, cls = '') {
-  const [, corpo, [x1, x2, y, w, h]] = FORMAS[forma];
-  const olho = (cx) => `<rect class="olho" x="${cx - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${w / 2}"/>`;
-  // .cara: camada vazia onde o script desenha as expressões (sempre só olhos, nunca boca).
-  // Olhos e expressões ficam recortados no formato do corpo: nada passa da borda em nenhum modelo.
-  const id = 'rc' + (nBicho = (nBicho + 1) % 1e6);
-  return `<svg class="bicho ${cls}" viewBox="14 12 72 72" data-alcance="${ALCANCE[forma] || 1}" aria-hidden="true">${corpo}<clipPath id="${id}">${corpo}</clipPath><g clip-path="url(#${id})"><g class="olhos">${olho(x1)}${olho(x2)}<g class="cara"></g></g></g></svg>`;
-}
+// cls: 'ag-av' ou 'pl-av'; m-av deixa o personagem solto, sem círculo atrás, como o Perseu.
+const avatarDe = (a, cls = 'ag-av') => `<span class="${cls} m-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>`;
 
 // Ícones do menu interno dos Agentes (traço, 24x24).
 const IA = {
@@ -329,35 +304,35 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
       var pedido=0,mx=innerWidth/2,my=innerHeight/2;
       // Pisca de 5 a 8 segundos (nunca durante uma expressão), num intervalo sorteado a cada vez.
       (function pisca(){setTimeout(function(){if(!document.hidden){var dlgAberta=document.querySelector('dialog[open]');
-        (dlgAberta||document).querySelectorAll('.gato .olhos:not(.expr)').forEach(function(o){o.classList.add('pisca');setTimeout(function(){o.classList.remove('pisca')},560);});}pisca();},5000+Math.random()*3000);})();
+        (dlgAberta||document).querySelectorAll('.gato .rosto:not(.expr)').forEach(function(o){o.classList.add('pisca');setTimeout(function(){o.classList.remove('pisca')},560);});}pisca();},5000+Math.random()*3000);})();
       // Expressões de vez em quando (só no agente grande): feliz ^ ^, apertado > <, fechado — —, sono, bravo,
       // óculos, entediado, surpreso, apaixonado e tonto (X X). Desenhadas a partir da posição e tamanho dos olhos de cada formato. Nunca boca.
       var NS='http://www.w3.org/2000/svg',EXPR=['feliz','aperta','fechado','sono','bravo','oculos','tedio','surpreso','apaixonado','tonto'],ultima='';
       function el(nome,at){var e=document.createElementNS(NS,nome);for(var k in at)e.setAttribute(k,at[k]);return e;}
       function desenhaCara(o,tipo){
-        var c=o.querySelector('.cara'),rs=o.querySelectorAll('.olho');if(!c||rs.length<2)return;c.replaceChildren();
-        var w=+rs[0].getAttribute('width'),h=+rs[0].getAttribute('height'),s=h*.5,sw=(w*.7).toFixed(2),
-          pt=[].map.call(rs,function(r){return [+r.getAttribute('x')+w/2,+r.getAttribute('y')+h/2];}),gap=pt[1][0]-pt[0][0];
+        var c=o.querySelector('.cara'),rs=o.querySelectorAll('.branco');if(!c||rs.length<2)return;c.replaceChildren();
+        var r=+rs[0].getAttribute('r'),w=r*.8,h=r*2,s=r,sw=(w*.7).toFixed(2),
+          pt=[].map.call(rs,function(b){return [+b.getAttribute('cx'),+b.getAttribute('cy')];}),gap=pt[1][0]-pt[0][0];
         function linha(d){c.appendChild(el('path',{d:d,'stroke-width':sw}));}
         pt.forEach(function(p,i){var x=p[0],y=p[1],m=i?-1:1;
           if(tipo==='feliz')linha('M'+(x-s*.42)+' '+(y+s*.2)+'Q'+x+' '+(y-s*.7)+' '+(x+s*.42)+' '+(y+s*.2));
           if(tipo==='aperta')linha('M'+(x-m*s*.45)+' '+(y-s*.5)+'L'+(x+m*s*.4)+' '+y+'L'+(x-m*s*.45)+' '+(y+s*.5));
           if(tipo==='fechado')linha('M'+(x-s*.4)+' '+y+'H'+(x+s*.4));
           if(tipo==='sono')linha('M'+(x-s*.42)+' '+(y-s*.05)+'Q'+x+' '+(y+s*.6)+' '+(x+s*.42)+' '+(y-s*.05));
-          if(tipo==='bravo')c.appendChild(el('path',{'class':'corte',d:'M'+(x-m*w)+' '+(y-h*.62)+'H'+(x+m*w)+'V'+(y+h*.08)+'L'+(x-m*w)+' '+(y-h*.42)+'Z'}));
+          if(tipo==='bravo')c.appendChild(el('path',{'class':'corte','clip-path':o.querySelector('[clip-path]').getAttribute('clip-path'),d:'M'+(x-m*r*1.2)+' '+(y-r*1.3)+'H'+(x+m*r*1.2)+'V'+(y+r*.1)+'L'+(x-m*r*1.2)+' '+(y-r*.75)+'Z'}));
           if(tipo==='tedio')c.appendChild(el('path',{'class':'cheio',d:'M'+(x-w/2)+' '+(y+h*.02)+'H'+(x+w/2)+'V'+(y+h/2-w/2)+'A'+(w/2)+' '+(w/2)+' 0 0 1 '+(x-w/2)+' '+(y+h/2-w/2)+'Z'}));
           if(tipo==='surpreso')c.appendChild(el('circle',{'class':'cheio',cx:x,cy:y,r:w*.8}));
           if(tipo==='apaixonado'){var k=w*.95;c.appendChild(el('path',{'class':'cheio',d:'M'+x+' '+(y+k*.95)+'C'+(x-k*1.7)+' '+(y-k*.1)+' '+(x-k*.75)+' '+(y-k*1.35)+' '+x+' '+(y-k*.45)+'C'+(x+k*.75)+' '+(y-k*1.35)+' '+(x+k*1.7)+' '+(y-k*.1)+' '+x+' '+(y+k*.95)+'Z'}));}
           if(tipo==='tonto')linha('M'+(x-s*.38)+' '+(y-s*.38)+'L'+(x+s*.38)+' '+(y+s*.38)+'M'+(x+s*.38)+' '+(y-s*.38)+'L'+(x-s*.38)+' '+(y+s*.38));
           // óculos escuros: lente de topo reto e fundo arredondado, com reflexo
           if(tipo==='oculos'){var a=gap*.47,t=y-gap*.32,b=y+gap*.5,lw=(gap*.07).toFixed(2);
-            c.appendChild(el('path',{'class':'lente','stroke-width':lw,d:'M'+(x-a)+' '+t+'H'+(x+a)+'C'+(x+a)+' '+b+' '+(x-a)+' '+b+' '+(x-a)+' '+t+'Z'}));
+            c.appendChild(el('path',{'class':'lente',style:'fill:#15132a','stroke-width':lw,d:'M'+(x-a)+' '+t+'H'+(x+a)+'C'+(x+a)+' '+b+' '+(x-a)+' '+b+' '+(x-a)+' '+t+'Z'}));
             c.appendChild(el('path',{'class':'brilho','stroke-width':lw,d:'M'+(x-a*.5)+' '+(t+gap*.12)+'L'+(x-a*.15)+' '+(t+gap*.12)}));}});
         if(tipo==='oculos'){var a2=gap*.47,t2=pt[0][1]-gap*.32;linha('M'+(pt[0][0]+a2)+' '+(t2+gap*.04)+'Q'+((pt[0][0]+pt[1][0])/2)+' '+(t2-gap*.06)+' '+(pt[1][0]-a2)+' '+(t2+gap*.04)+'M'+(pt[0][0]-a2)+' '+t2+'L'+(pt[0][0]-a2-gap*.1)+' '+(t2-gap*.03)+'M'+(pt[1][0]+a2)+' '+t2+'L'+(pt[1][0]+a2+gap*.1)+' '+(t2-gap*.03));c.lastChild.setAttribute('stroke-width',(gap*.08).toFixed(2));}
         o.classList.toggle('so-cara',tipo!=='bravo');
       }
       var rostoAtual=null;
-      function rosto(t){var o=document.querySelector('[data-av=grande] .olhos');if(!o)return;rostoAtual=t;
+      function rosto(t){var o=document.querySelector('[data-av=grande] .rosto');if(!o)return;rostoAtual=t;
         if(t){desenhaCara(o,t);o.classList.remove('pisca');o.classList.add('expr');}else o.classList.remove('expr');}
       function sorteia(){var t;do{t=EXPR[Math.floor(Math.random()*EXPR.length)];}while(t===ultima);return ultima=t;}
       // A cada 10 s mostra uma expressão por 5 s e volta ao normal (pula se houver janela aberta).
@@ -368,7 +343,7 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
       ${rumoOlhar}${andaOlhar}
       function olha(){pedido=0;var dlgAberta=document.querySelector('dialog[open]'),mexe=false;
         (dlgAberta||document).querySelectorAll('.gato .olhos').forEach(function(o){var svg=o.ownerSVGElement;if(!svg.parentNode.offsetWidth)return;
-          var k=(+svg.getAttribute('data-alcance')||1)*(o.classList.contains('expr')?.5:1);
+          var k=(+svg.getAttribute('data-alcance')||1);
           if(andaOlhar(o,rumoOlhar(o,mx,my,1,k)))mexe=true;});
         if(mexe)pedido=requestAnimationFrame(olha);}
       addEventListener('pointermove',function(e){var x=e.clientX,y=e.clientY;
@@ -410,7 +385,6 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
         var NSv='http://www.w3.org/2000/svg',mk=function(n,a){var e=document.createElementNS(NSv,n);for(var k in a)e.setAttribute(k,a[k]);return e;};
         em(svg,'.risco,.risco-m').forEach(function(x){x.remove();});
         var tinta=svg.querySelector(':scope>.tinta');
-        if(!tinta){tinta=mk('g',{'class':'tinta'});em(svg,':scope>.corpo,:scope>.traco').forEach(function(c){tinta.appendChild(c);});svg.insertBefore(tinta,svg.firstChild);}
         var id='rm'+Math.random().toString(36).slice(2),m=mk('mask',{id:id,'class':'risco-m',maskUnits:'userSpaceOnUse',x:0,y:0,width:100,height:100});
         m.appendChild(mk('rect',{width:100,height:100,fill:'#fff'}));
         var g=mk('g',{'class':'risco',mask:'url(#'+id+')'}),alca=mk('g',{'class':'risco'});
@@ -721,7 +695,7 @@ ${centro === 'subir' ? `
   // shortcut: os arquivos ficam neste navegador (IndexedDB) até existir o armazenamento no servidor;
   // aí trocar por upload ao Supabase Storage. v.publicado (quando, em ms) e v.publicadoPor (id do agente,
   // ou lista de ids) e v.publicadoEm (contas [{rede,user,foto}]) vêm do agente quando ele postar; até lá todo vídeo aparece como "Não publicado".
-  const agsVid = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` }));
+  const agsVid = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: avatarDe(a, 'pl-av') }));
   const paginaVideos = () => `
     <div class="vid" id="vid">
       <section class="vx" aria-label="Seus vídeos">
@@ -1019,7 +993,7 @@ ${centro === 'subir' ? `
 
   const FORMATOS = [['posts', 'Carrossel'], ['estudio', 'Slideshow'], ['magia', 'Vídeo UGC'], '-', ['pedido', 'Legenda'], ['conversas', 'Responder comentários']];
   // Novo chat: saudação, caixa de pedido e o que espera por você (painel-novo.js)
-  const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: `<span class="pl-av" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>` })), formatos: FORMATOS, nome, email, base }) : null;
+  const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: avatarDe(a, 'pl-av') })), formatos: FORMATOS, nome, email, base }) : null;
   const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base, tiktok }) : null;
   // Métricas (painel-metricas.js)
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
@@ -1558,7 +1532,7 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .surge>.tinta{animation:ag-tinta .65s cubic-bezier(.45,0,.2,1) .55s both}
 .risco>*{fill:none;stroke:var(--cor,#0533d6);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:ag-risco .9s cubic-bezier(.5,0,.3,1) forwards,ag-afina .3s ease-in 1.2s forwards}
 /* olhos e expressões ficam escondidos até o corpo estar pronto (vale também se piscar no meio) */
-.surge>g[clip-path]{transform-box:fill-box;transform-origin:50% 0;animation:ag-olho .35s cubic-bezier(.3,0,.2,1) 1.15s both}
+.surge>.rosto{transform-box:fill-box;transform-origin:50% 0;animation:ag-olho .35s cubic-bezier(.3,0,.2,1) 1.15s both}
 @keyframes ag-risco{to{stroke-dashoffset:0}}
 @keyframes ag-tinta{from{clip-path:inset(100% -4px -4px -4px)}to{clip-path:inset(-4px)}}
 @keyframes ag-afina{to{stroke-width:0}}
@@ -1592,8 +1566,6 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .gato{width:min(340px,58vw);height:auto;display:block;transform-origin:50% 85%;animation:boia 4.2s ease-in-out infinite}
 @keyframes boia{0%,100%{transform:none}50%{transform:translateY(-6px) scale(1.012,.99)}}.palco-av,.dlg-av{position:relative;isolation:isolate}
 .ag-av{display:grid;place-items:center;flex:none}.ag-av .bicho{display:block;width:100%;height:100%}
-.bicho{filter:var(--contorno,none)}.op .bicho{filter:var(--sombra,none)}.bicho .corpo{fill:var(--cor,#0533d6)}.bicho .arred{stroke:var(--cor,#0533d6);stroke-width:6;stroke-linejoin:round}
-.bicho .traco{fill:none;stroke:var(--cor,#0533d6);stroke-width:7;stroke-linecap:round}.bicho .olho{fill:var(--olho,#fff)}
 .palco-av{display:grid;place-items:center}
 .palco-rotulo{position:relative;display:inline-block}.palco-rotulo .editar{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px}.palco-rotulo .editar:hover{transform:translateY(calc(-50% - 1px))}
 .editar{justify-self:end;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--sub);border:1px solid var(--linha);background:var(--sup);transition:color .15s,background .15s,border-color .15s,transform .15s}
@@ -1653,20 +1625,20 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 @media (max-width:760px){.dlg-caixa{grid-template-columns:1fr}.dlg-palco{padding:24px 18px 0}}
 .palco-nome{font-family:Yameno,Inter,sans-serif;font-weight:400;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.02em;color:var(--txt)}
 .gato .olhos{will-change:transform}
-.gato .olho{transform-box:fill-box;transform-origin:center;transition:opacity .18s}.gato .olhos.pisca .olho{animation:pisca .55s ease-in-out}
+.gato .vista{transform-box:fill-box;transform-origin:center;transition:opacity .18s}.gato .rosto.pisca .vista{animation:pisca .55s ease-in-out}
 @keyframes pisca{0%{transform:scaleY(1)}40%,55%{transform:scaleY(.08)}100%{transform:scaleY(1)}}
-.cara{opacity:0;transition:opacity .18s;pointer-events:none}.olhos.expr .cara{opacity:1}.olhos.expr.so-cara .olho{opacity:0}
-.cara path,.cara circle{fill:none;stroke:var(--olho,#fff);stroke-linecap:round;stroke-linejoin:round}.cara .cheio{fill:var(--olho,#fff);stroke:none}.cara .corte{fill:var(--cor,#0533d6);stroke:none}.cara .lente{fill:#15132a;stroke:var(--olho,#fff)}.cara .brilho{stroke:rgba(255,255,255,.7)}
+.cara{opacity:0;transition:opacity .18s;pointer-events:none}.rosto.expr .cara{opacity:1}.rosto.expr.so-cara .vista{opacity:0}
+.cara path,.cara circle{fill:none;stroke:var(--olho,#fff);stroke-linecap:round;stroke-linejoin:round}.cara .cheio{fill:var(--olho,#fff);stroke:none}.cara .corte{fill:color-mix(in srgb,var(--cor,#0533d6) 84%,#000);stroke:none}.cara .lente{stroke:var(--olho,#fff)}.cara .brilho{stroke:rgba(255,255,255,.7)}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
 @media (max-width:800px){.app.moldura{--alto:100vh}.app.moldura .principal,.app.moldura.sem-lado .principal{margin:0;border-radius:0}.app,.app.sem-lado{grid-template-columns:1fr;padding:0;height:auto}.lado{display:none}.principal{grid-column:1}.cab{padding:0 8px 0 16px}#bt-mostrar,.app.sem-lado #bt-mostrar{display:none}}
 .voltar{width:34px;height:34px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--txt2);border:1.5px solid var(--linha2);background:var(--sup);transition:color .15s,border-color .15s,transform .15s}
 .voltar:hover{color:var(--txt);border-color:var(--txt3);transform:translateX(-2px)}.voltar svg{width:18px;height:18px}
 
 .topo-menu{animation:pop-entra .16s ease-out}
-${cssLateral}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
+${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
 </style><script>${scriptNuvem(email, base)}</script></head>
-<body>${tintasMascote}
+<body>${tintasMascote}${tintasBicho}
 <div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${agentes || chatPag ? ' compacta' : ''}">
   ${lateral({
     base, links: LINKS, ws, email, icl,
