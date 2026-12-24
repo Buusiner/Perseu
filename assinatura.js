@@ -1,7 +1,7 @@
-// Assinaturas pagas pelo Asaas, com cartão ou Pix. A pessoa paga na fatura do Asaas: cartão nunca passa por aqui.
+// Assinaturas pagas pelo Asaas. O Pix é pago no próprio Perseu; o cartão, na fatura do Asaas: ele nunca passa por aqui.
 //   GET  /api/auth/assinatura            situação da conta; ?conferir=1 pergunta ao Asaas se o pagamento caiu
-//   POST /api/auth/assinatura            { acao: 'assinar', plano, ciclo, contas, forma, nome, documento } → { link } ou { agendado }
-//                                        { acao: 'fatura' } → { link } da cobrança em aberto · { acao: 'cancelar' } · { acao: 'reembolso' }
+//   POST /api/auth/assinatura            { acao: 'assinar', plano, ciclo, contas, forma, nome, documento } → { pix }, { link } ou { agendado }
+//                                        { acao: 'fatura' } → { pix } ou { link } da cobrança em aberto · { acao: 'cancelar' } · { acao: 'reembolso' }
 //   POST /api/auth/asaas                 webhook do Asaas, com o ASAAS_WEBHOOK_TOKEN no cabeçalho asaas-access-token
 // Quem libera o plano é a cobrança lida no Asaas, nunca o navegador nem o corpo do webhook: assim um aviso
 // repetido, atrasado ou falso não muda nada.
@@ -198,13 +198,14 @@ async function assinar(req, user, b) {
         billingType: FORMAS[forma], dueDate: primeira.dueDate, value: Math.round((valor - desconto) * 100) / 100, description: descricao(p) + ' (com desconto do plano anterior)',
       });
       if (!d.ok) throw new Error('não apliquei o desconto');
+      primeira = { ...primeira, value: d.body.value };
     }
     const g = await banco('/assinaturas', {
       method: 'POST', headers: { prefer: 'return=minimal' },
       body: JSON.stringify({ id, user_id: user.id, ...p, valor, forma, dia: Number(inicio.slice(8)) }),
     });
     if (!g.ok) throw new Error('não gravei a assinatura: ' + g.status);
-    return { link: primeira.invoiceUrl };
+    return comoPagar(primeira);
   } catch (e) {
     // Sem a linha no banco o pagamento não liberaria nada: melhor não deixar a fatura de pé
     await encerra(id).catch((x) => console.error('[assinatura]', id, x.message));
@@ -213,11 +214,20 @@ async function assinar(req, user, b) {
 }
 const descricao = (p) => `Perseu ${PLANOS[p.plano].nome} ${p.ciclo}${PLANOS[p.plano].porConta ? ` (${p.contas} ${p.contas > 1 ? 'contas' : 'conta'})` : ''}`;
 
+// O Pix volta como QR Code e código, para pagar sem sair do Perseu; sem eles, e no cartão, a fatura do Asaas
+async function comoPagar(cobranca) {
+  if (cobranca.billingType === FORMAS.pix) {
+    const { ok, body } = await asaas('GET', `/payments/${encodeURIComponent(cobranca.id)}/pixQrCode`);
+    if (ok && body.payload && body.encodedImage) return { pix: { imagem: body.encodedImage, codigo: body.payload, valor: cobranca.value } };
+  }
+  return { link: cobranca.invoiceUrl };
+}
+
 async function fatura(uid) {
   const ls = await daPessoa(uid);
   for (const l of [ls.find((x) => x.estado === 'aguardando'), ls.find((x) => x.estado === 'ativa')].filter(Boolean)) {
     const aberta = (await cobrancas(l.id)).find((c) => ['PENDING', 'OVERDUE'].includes(c.status));
-    if (aberta) return { link: aberta.invoiceUrl };
+    if (aberta) return comoPagar(aberta);
   }
   throw falha(404, 'Não há fatura em aberto.');
 }
