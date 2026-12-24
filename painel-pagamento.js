@@ -1,4 +1,4 @@
-// Pagamento na página Planos: a situação da assinatura e a janela de assinar, com o Pix pago ali mesmo e o cartão na fatura do Asaas (ver assinatura.js).
+// Pagamento na página Planos: a situação da assinatura e a janela de assinar, com o Pix e o cartão pagos ali mesmo (ver assinatura.js).
 // Só entra na página com a cobrança ligada (COBRAR_PLANOS=1).
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -29,13 +29,23 @@ const janela = (nome) => `
       </header>
       <form id="pg-form" class="pg-corpo" novalidate>
         <div id="pg-campos">
-          <fieldset class="pg-formas"><legend>Como você quer pagar</legend>
+          <fieldset class="pg-formas" id="pg-formas"><legend>Como você quer pagar</legend>
             <label><input type="radio" name="forma" value="pix" checked><span>${PIX}<b>Pix</b><small>Pago a cada vencimento</small></span></label>
             <label><input type="radio" name="forma" value="cartao"><span>${CARTAO}<b>Cartão</b><small>Renova sozinho</small></span></label>
           </fieldset>
           <label class="pg-campo" id="pg-contas-c" for="pg-contas">Quantas contas<input id="pg-contas" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
-          <label class="pg-campo" for="pg-nome">Nome completo ou razão social<input id="pg-nome" autocomplete="name" maxlength="100" value="${esc(nome)}"></label>
-          <label class="pg-campo" for="pg-doc">CPF ou CNPJ<input id="pg-doc" inputmode="numeric" maxlength="18" autocomplete="off" spellcheck="false" placeholder="000.000.000-00"></label>
+          <div class="pg-par" data-cartao>
+            <label class="pg-campo pg-todo" for="pg-numero">Número do cartão<input id="pg-numero" inputmode="numeric" maxlength="23" autocomplete="cc-number" spellcheck="false" placeholder="0000 0000 0000 0000"></label>
+            <label class="pg-campo" for="pg-validade">Validade<input id="pg-validade" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="MM/AA"></label>
+            <label class="pg-campo" for="pg-cvv">Código de segurança<input id="pg-cvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="CVV"></label>
+          </div>
+          <label class="pg-campo" for="pg-nome"><span id="pg-nome-t"></span><input id="pg-nome" autocomplete="name" maxlength="100" value="${esc(nome)}"></label>
+          <label class="pg-campo" for="pg-doc"><span id="pg-doc-t"></span><input id="pg-doc" inputmode="numeric" maxlength="18" autocomplete="off" spellcheck="false" placeholder="000.000.000-00"></label>
+          <div class="pg-par" data-cartao>
+            <label class="pg-campo" for="pg-cep">CEP<input id="pg-cep" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000"></label>
+            <label class="pg-campo" for="pg-endereco">Número do endereço<input id="pg-endereco" maxlength="20" autocomplete="off"></label>
+            <label class="pg-campo pg-todo" for="pg-telefone">Telefone com DDD<input id="pg-telefone" type="tel" maxlength="15" autocomplete="tel-national" placeholder="(00) 00000-0000"></label>
+          </div>
         </div>
         <p class="pg-erro" id="pg-erro" role="alert"></p>
         <button type="submit" class="pn-bt pg-sim" id="pg-sim"></button>
@@ -46,6 +56,10 @@ const janela = (nome) => `
         <p>Leia o QR Code no app do seu banco ou copie o código.</p>
         <button type="button" class="pn-bt pg-sim" id="pg-copia">Copiar código Pix</button>
         <p class="pg-espera" id="pg-espera" role="status"></p>
+      </div>
+      <div class="pg-corpo pg-pix" id="pg-conferir" hidden>
+        <p>Estamos confirmando com o seu banco. Não precisa pagar de novo.</p>
+        <p class="pg-espera" role="status">Esperando a confirmação</p>
       </div>
       <div class="pg-corpo pg-pix" id="pg-feito" hidden>
         <span class="pg-certo">${icone('<path d="m5 12.5 4.5 4.5L19 7.5"/>')}</span>
@@ -69,6 +83,7 @@ const css = `
 .pg-x:hover{background:color-mix(in srgb,var(--text-forte) 12%,transparent);color:var(--text-forte)}.pg-x svg{width:18px;height:18px}
 .pg-corpo{padding:20px 12px 12px}
 .pg-campo{display:grid;gap:6px;margin-top:14px;font-size:13px;line-height:18px;color:var(--text)}
+.pg-par{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.pg-todo{grid-column:1/-1}
 .pg-campo input{width:100%;height:48px;padding:0 14px;border:1px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--text-forte) 7%,transparent);font:inherit;font-size:16px;color:var(--text-forte)}
 .pg-campo input::placeholder{color:var(--text-3)}
 .pg-formas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;border:0}
@@ -98,7 +113,7 @@ const css = `
 const js = (assinatura, planos) => `
     var S=${J(assinatura || { acesso: false })},FALTAM=${J(!!(assinatura && assinatura.pagoAte && pixVencendo(assinatura)))};
     var N=${J({ basic: { nome: 'Basic', v: require('./planos').PLANOS.basic.mensal }, ...Object.fromEntries(planos.map((p) => [p.id, { nome: p.nome, v: p.preco }])) })};
-    var $=function(s){return document.querySelector(s)},pg=$('#pg'),sit=$('#pg-sit'),escolha=null,semCampos=false,espera=0,noPix=false;
+    var $=function(s){return document.querySelector(s)},pg=$('#pg'),sit=$('#pg-sit'),escolha=null,semCampos=false,pagando=false,espera=0,mudou=false;
     var reais=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),dataBr=function(d){return String(d||'').split('-').reverse().join('/')};
     var chama=function(corpo,conferir){return fetch('/api/auth/assinatura'+(conferir?'?conferir=1':''),corpo?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}:{headers:{accept:'application/json'}})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j;});});};
@@ -117,25 +132,32 @@ const js = (assinatura, planos) => `
       if(S.aguardando){t+=(t?' ':'')+'Pagamento do '+N[S.aguardando.plano].nome+' em aberto.';bs=bs.filter(function(b){return b[1]!=='fatura'});bs.unshift(['Continuar o pagamento','fatura']);}
       sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):x[1]==='reembolso'?reembolsa(b):cancela(b)};sit.append(b);});
       sit.hidden=!t;}
-    function tela(id){['pg-form','pg-pix','pg-feito'].forEach(function(x){$('#'+x).hidden=x!==id});}
+    function tela(id){['pg-form','pg-pix','pg-conferir','pg-feito'].forEach(function(x){$('#'+x).hidden=x!==id});}
     function topo(plano,titulo,texto){
       var ic=($('.pn-ic.pn-'+plano)||$('.pn-ic')).cloneNode(true);ic.id='pg-ic';$('#pg-ic').replaceWith(ic);
       $('#pg-t').textContent=titulo;$('#pg-resumo').textContent=texto;}
+    function feito(plano){mudou=true;tela('pg-feito');topo(plano,'Pagamento confirmado','O seu plano está em dia.');$('#pg-t').focus();}
     // O pagamento caiu quando a assinatura que esperava deixa de esperar ou, na renovação, quando o vencimento avança
-    function paga(j,plano,esperava){
-      if(j.link){location.href=j.link;return;}
-      noPix=true;tela('pg-pix');topo(plano,'Pague com Pix',reais.format(j.pix.valor));
-      $('#pg-qr').src='data:image/png;base64,'+j.pix.imagem;$('#pg-espera').textContent='Esperando o pagamento';
-      $('#pg-copia').onclick=function(){var b=this;navigator.clipboard.writeText(j.pix.codigo).then(function(){b.textContent='Código copiado';setTimeout(function(){b.textContent='Copiar código Pix'},2500);},function(){prompt('Copie o código Pix:',j.pix.codigo);});};
-      if(!pg.open)pg.showModal();$('#pg-t').focus();
-      (function olha(){espera=setTimeout(function(){
-        if(document.hidden)return olha();
-        chama(null,true).then(function(n){
-          if(!pg.open)return;
-          if(!n.acesso||n.estado==='cortesia'||n.aguardando||!(esperava||n.pagoAte!==S.pagoAte))return olha();
-          tela('pg-feito');topo(plano,'Pagamento confirmado','O seu plano está em dia.');$('#pg-t').focus();},function(){if(pg.open)olha();});},5000);})();}
-    pg.onclose=function(){clearTimeout(espera);if(noPix)location.reload();};$('#pg-fim').onclick=function(){pg.close()};
-    function abreFatura(b){b.disabled=true;chama({acao:'fatura'}).then(function(j){b.disabled=false;paga(j,(S.aguardando||S).plano,!!S.aguardando)},function(e){ok.textContent=e.message;b.disabled=false;});}
+    function olha(plano,esperava){espera=setTimeout(function(){
+      if(document.hidden)return olha(plano,esperava);
+      chama(null,true).then(function(n){
+        if(!pg.open)return;
+        if(!n.acesso||n.estado==='cortesia'||n.aguardando||!(esperava||n.pagoAte!==S.pagoAte))return olha(plano,esperava);
+        feito(plano);},function(){if(pg.open)olha(plano,esperava);});},5000);}
+    function mostra(j,plano,esperava){
+      if(j.pago)return feito(plano);
+      mudou=true;
+      if(j.pix){
+        tela('pg-pix');topo(plano,'Pague com Pix',reais.format(j.pix.valor));
+        $('#pg-qr').src='data:image/png;base64,'+j.pix.imagem;$('#pg-espera').textContent='Esperando o pagamento';
+        $('#pg-copia').onclick=function(){var b=this;navigator.clipboard.writeText(j.pix.codigo).then(function(){b.textContent='Código copiado';setTimeout(function(){b.textContent='Copiar código Pix'},2500);},function(){prompt('Copie o código Pix:',j.pix.codigo);});};
+      }else{tela('pg-conferir');topo(plano,'Quase lá','Pagamento em análise');}
+      if(!pg.open)pg.showModal();$('#pg-t').focus();olha(plano,esperava);}
+    pg.onclose=function(){clearTimeout(espera);if(mudou)location.reload();};$('#pg-fim').onclick=function(){pg.close()};
+    function abreFatura(b){b.disabled=true;chama({acao:'fatura'}).then(function(j){b.disabled=false;
+        if(j.pix)mostra(j,(S.aguardando||S).plano,!!S.aguardando);
+        else if(S.aguardando)abre(S.aguardando.plano,S.aguardando.ciclo,S.aguardando.contas,'cartao');
+        else abrePagar(j.cartao.valor);},function(e){ok.textContent=e.message;b.disabled=false;});}
     function cancela(b){
       if(!confirm(S.estado==='ativa'?'Cancelar a assinatura? Você continua usando o plano até '+dataBr(S.pagoAte)+', o fim do período que já pagou, e nada mais será cobrado. O valor pago não volta.':'Cancelar a assinatura? A fatura em aberto deixa de existir.'))return;
       b.disabled=true;chama({acao:'cancelar'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
@@ -148,10 +170,17 @@ const js = (assinatura, planos) => `
       $('#pg-resumo').textContent=semCampos?'A troca vale a partir de '+dataBr(S.pagoAte)+', por '+v+'. Até lá, nada muda e nada é cobrado.'
         :v+'.'+(S.estado==='ativa'?' Vale assim que o pagamento cair. O que você não usou do plano atual vira desconto nesta primeira cobrança.':'');}
     function textos(){var pix=$('[name=forma]:checked').value==='pix';
+      $$('[data-cartao]').forEach(function(x){x.hidden=pix});
+      $('#pg-nome-t').textContent=pix?'Nome completo ou razão social':'Nome como está no cartão';$('#pg-doc-t').textContent=pix?'CPF ou CNPJ':'CPF ou CNPJ do titular';
       $('#pg-sim').textContent=pix?'Gerar QR Code':'Pagar com cartão';
-      $('#pg-dica').textContent=(pix?'O QR Code aparece aqui mesmo.':'O cartão é digitado na página segura do Asaas.')+' Não guardamos o seu CPF ou CNPJ.';}
+      $('#pg-dica').textContent=pix?'O QR Code aparece aqui mesmo. Não guardamos o seu CPF ou CNPJ.':'O pagamento é processado pelo Asaas. O Perseu não guarda os dados do cartão.';}
     $$('[name=forma]').forEach(function(i){i.onchange=textos});
+    // Renovação no cartão que não passou: só os dados do cartão, sem escolher plano nem forma
+    function abrePagar(valor){pagando=true;semCampos=false;escolha={plano:S.plano,ciclo:S.ciclo,contas:S.contas};
+      $('#pg-campos').hidden=false;$('#pg-formas').hidden=$('#pg-contas-c').hidden=true;$('[name=forma][value=cartao]').checked=true;$('#pg-erro').textContent='';
+      tela('pg-form');topo(S.plano,'Pagar o plano '+N[S.plano].nome,reais.format(valor));textos();pg.showModal();}
     function abre(plano,cicloNovo,contas,forma){
+      pagando=false;$('#pg-formas').hidden=false;
       escolha={plano:plano,ciclo:cicloNovo,contas:contas||1};
       $('#pg-contas').value=escolha.contas;$('#pg-contas-c').hidden=plano!=='basic';
       var sobe=S.estado!=='ativa'||mensal(escolha)>mensal(S)||(mensal(escolha)===mensal(S)&&cicloNovo==='anual'&&S.ciclo==='mensal');
@@ -165,17 +194,21 @@ const js = (assinatura, planos) => `
     $('#pg-contas').oninput=resumo;$('#pg-nao').onclick=function(){pg.close()};
     $('#pg-doc').oninput=function(){var d=this.value.replace(/\\D/g,'').slice(0,14);
       this.value=d.length<=11?d.replace(/(\\d{3})(?=\\d)/,'$1.').replace(/(\\d{3}\\.\\d{3})(?=\\d)/,'$1.').replace(/(\\.\\d{3}\\.\\d{3})(?=\\d)/,'$1-'):d.replace(/^(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d*)$/,function(_,a,b,c,e,f){return a+'.'+b+'.'+c+'/'+e+(f?'-'+f:'')});};
-    $('#pg-form').onsubmit=function(ev){ev.preventDefault();var b=$('#pg-sim'),txt=b.textContent;b.disabled=true;b.textContent='Um momento…';$('#pg-erro').textContent='';
-      chama({acao:'assinar',plano:escolha.plano,ciclo:escolha.ciclo,contas:escolha.contas,forma:$('[name=forma]:checked').value,nome:$('#pg-nome').value,documento:$('#pg-doc').value})
-        .then(function(j){if(j.link||j.pix)paga(j,escolha.plano,true);else location.href=location.pathname;},function(e){$('#pg-erro').textContent=e.message;b.disabled=false;b.textContent=txt;});};
+    var mascara=function(id,tam,f){$(id).oninput=function(){this.value=f(this.value.replace(/\\D/g,'').slice(0,tam));};};
+    mascara('#pg-numero',19,function(d){return d.replace(/(\\d{4})(?=\\d)/g,'$1 ')});
+    mascara('#pg-validade',4,function(d){return d.replace(/^(\\d{2})(?=\\d)/,'$1/')});
+    mascara('#pg-cvv',4,function(d){return d});
+    mascara('#pg-cep',8,function(d){return d.replace(/^(\\d{5})(?=\\d)/,'$1-')});
+    mascara('#pg-telefone',11,function(d){return d.replace(/^(\\d{2})(\\d{4,5})(\\d{4})$/,'($1) $2-$3')});
+    $('#pg-form').onsubmit=function(ev){ev.preventDefault();var b=$('#pg-sim'),txt=b.textContent,forma=$('[name=forma]:checked').value,v=function(id){return $(id).value};
+      b.disabled=true;b.textContent='Um momento…';$('#pg-erro').textContent='';
+      var corpo={acao:pagando?'pagar':'assinar',plano:escolha.plano,ciclo:escolha.ciclo,contas:escolha.contas,forma:forma,nome:v('#pg-nome'),documento:v('#pg-doc')};
+      if(forma==='cartao')corpo.cartao={numero:v('#pg-numero'),validade:v('#pg-validade'),cvv:v('#pg-cvv'),cep:v('#pg-cep'),endereco:v('#pg-endereco'),telefone:v('#pg-telefone')};
+      chama(corpo).then(function(j){if('agendado' in j)location.href=location.pathname;else mostra(j,escolha.plano,!pagando);},function(e){$('#pg-erro').textContent=e.message;b.disabled=false;b.textContent=txt;});};
     $$('[data-plano]').forEach(function(b){b.onclick=function(){abre(b.dataset.plano,ciclo,1)}});
     pinta();pintaSit();
     var q=new URLSearchParams(location.search);
-    if(q.get('pago')){history.replaceState(null,'',location.pathname);ok.textContent='Confirmando o pagamento…';
-      (function tenta(n){chama(null,true).then(function(j){
-        if(j.acesso&&!j.aguardando){location.reload();return;}
-        if(n<10)setTimeout(function(){tenta(n+1)},3000);else ok.textContent='O pagamento ainda não caiu. Assim que cair, o plano é liberado sozinho.';},function(e){ok.textContent=e.message});})(0);}
-    else if(N[q.get('assinar')]&&(!S.acesso||S.estado==='cortesia')){history.replaceState(null,'',location.pathname);ciclo=q.get('ciclo')==='anual'?'anual':'mensal';pinta();abre(q.get('assinar'),ciclo,parseInt(q.get('contas'),10)||1,q.get('forma'));}
+    if(N[q.get('assinar')]&&(!S.acesso||S.estado==='cortesia')){history.replaceState(null,'',location.pathname);ciclo=q.get('ciclo')==='anual'?'anual':'mensal';pinta();abre(q.get('assinar'),ciclo,parseInt(q.get('contas'),10)||1,q.get('forma'));}
     `;
 
 module.exports = { situacao, janela, css, js, pendencia };

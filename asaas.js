@@ -2,13 +2,13 @@
 const chave = () => (process.env.ASAAS_API_KEY || '').trim();
 const base = () => process.env.ASAAS_URL || (chave().startsWith('$aact_hmlg_') ? 'https://api-sandbox.asaas.com/v3' : 'https://api.asaas.com/v3');
 
-async function asaas(metodo, caminho, corpo) {
+async function asaas(metodo, caminho, corpo, espera = 20e3) {
   try {
     const r = await fetch(base() + caminho, {
       method: metodo,
       headers: { access_token: chave(), 'content-type': 'application/json', 'user-agent': 'Perseu/1.0' },
       ...(corpo ? { body: JSON.stringify(corpo) } : {}),
-      signal: AbortSignal.timeout(20e3),
+      signal: AbortSignal.timeout(espera),
     });
     const body = await r.json().catch(() => ({}));
     const erro = r.ok ? '' : ((body.errors || [])[0] || {}).description || 'erro ' + r.status;
