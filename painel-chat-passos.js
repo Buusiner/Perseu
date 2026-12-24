@@ -47,9 +47,9 @@ function passos(el, calmo) {
   return {
     // Enquanto nada chegou: a logo dá voltas com ondas saindo dela, e o leitor de tela ouve quem está pensando.
     pensando: function (quem) {
-      var p = el('div', 'ch-pensa'), giro = el('span', 'ch-pensa-logo');
+      var p = el('div', 'ch-pensa'), giro = el('span', 'ch-pensa-logo'), tx = el('span', 'ch-pensa-tx');
       p.setAttribute('role', 'status'); giro.appendChild(logo());
-      p.append(giro, el('span', 'ch-so-leitor', quem.charAt(0).toUpperCase() + quem.slice(1) + ' está pensando'));
+      tx.setAttribute('aria-hidden', 'true'); p.append(giro, tx, el('span', 'ch-so-leitor', quem.charAt(0).toUpperCase() + quem.slice(1) + ' está pensando'));
       return p;
     },
     // Acima da resposta pronta: quanto ela levou. Com passos, o tempo todo; sem, até a primeira palavra chegar.
@@ -138,6 +138,7 @@ const css = `
 .ch-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ch-logo{display:block;flex:none;width:22px;height:22px;background:var(--azul);-webkit-mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;animation:ch-logo 1.6s cubic-bezier(.45,0,.55,1) infinite}
 .ch-pensa{display:flex;align-items:center;height:32px}
+.ch-pensa-tx{margin-left:var(--s-2);color:var(--text-2);font-size:var(--t-apoio);font-variant-numeric:tabular-nums}
 .ch-pensa-logo{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:calc(-1 * var(--s-1))}
 .ch-pensa-logo::before,.ch-pensa-logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--azul);opacity:0;animation:ch-onda 2.4s cubic-bezier(.22,1,.36,1) infinite}
 .ch-pensa-logo::after{animation-delay:1.2s}

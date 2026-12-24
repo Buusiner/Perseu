@@ -91,7 +91,7 @@ function retratoContas(contas, permissao, auto) {
   return contas.map((c) => `- id ${c.open_id} · ${c.nome || 'conta do TikTok'}${!auto ? '' : livre(c) ? ' · publicação liberada para os agentes' : ' · publicação ainda não liberada pelo usuário'}`).join('\n');
 }
 
-const MOTIVOS = { grande: 'passa do limite de 50 MB: ele precisa enviar uma versão menor', enviando: 'ainda está sendo enviado: peça para esperar um pouco e chamar de novo', falhou: 'o envio falhou: ele precisa abrir a página Vídeos para tentar de novo' };
+const MOTIVOS = { longo: 'é longo demais para caber em 50 MB com boa qualidade: ele precisa enviar um de até 5 minutos', formato: 'este navegador não conseguiu deixar o vídeo leve para enviar: ele pode mandar em MP4 (H.264) ou abrir no Chrome atualizado', otimizando: 'a plataforma está deixando o vídeo mais leve para enviar: peça para manter a página aberta e chamar de novo em um ou dois minutos', enviando: 'ainda está sendo enviado: peça para esperar um pouco e chamar de novo', falhou: 'o envio falhou: ele precisa abrir a página Vídeos para tentar de novo' };
 const retratoLocais = (l) => l.map((v) => `- "${v.nome}": ${MOTIVOS[v.motivo] || MOTIVOS.falhou}`).join('\n');
 
 function instrucoes({ dados, nome, agente, formato, citados = [], contas = [], permissao = null, locais = [] }) {

@@ -6,7 +6,7 @@ const { css: cssTransicoes, cabeca: cabecaTransicoes, script: scriptTransicoes }
 const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
 const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
-const { script: scriptNuvem, MAX_NUVEM } = require('./painel-nuvem');
+const { script: scriptNuvem, MAX_NUVEM, MAX_ENTRADA } = require('./painel-nuvem');
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const CALENDARIO = require('./painel-calendario');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -751,7 +751,7 @@ ${centro === 'subir' ? `
             <div class="bv-bts">
               <button class="bv-bt bv-bt1" type="button" id="vx-bv-enviar">${icl('subir')}<span>Enviar vídeo</span></button>
             </div>
-            <span class="bv-link vx-bv-nota">MP4, MOV ou WEBM, até 50 MB</span>
+            <span class="bv-link vx-bv-nota">MP4, MOV ou WEBM, até 500 MB</span>
           </div>
         </section>
         <div class="vx-massa" id="vx-massa" hidden><span id="vx-massa-n"></span>
@@ -778,7 +778,7 @@ ${centro === 'subir' ? `
   var DONO=${JSON.stringify(String(email || '')).replace(/</g, '\\u003c')};
   var IC=${JSON.stringify({ seta: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 5.2v3.3C7.6 9.2 4.6 13 3.6 18.6c-.1.6.6.9 1 .5 2.3-2.6 5-3.8 8.9-3.8v3.5c0 .6.7.9 1.2.5l6.6-6.1c.3-.3.3-.8 0-1.1l-6.6-6.1c-.5-.4-1.2-.1-1.2.5Z"/></svg>', fixar: icl('fixar'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), agenda: icl('calendario'), check: icl('check'), pontos: icl('pontos'), tiktok: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>' }).replace(/</g, '\\u003c')};
   var AGS=${JSON.stringify(agsVid).replace(/</g, '\\u003c')};
-  var MAX=${MAX_NUVEM};
+  var MAX=${MAX_ENTRADA};
   // lido: só mostra a tela vazia depois de ler os vídeos guardados, para não piscar em quem já tem vídeos.
   var ENTROU=false,lido=false,vids=[],urls={},filtro='todos',busca='',sel=null,ladoSel=null,marc={},novos={};
   var solta=$('#vid-solta'),lado=$('#vx-lado');
@@ -824,6 +824,9 @@ ${centro === 'subir' ? `
   function prop(v){var r=v.ar||16/9;return Math.max(.75,Math.min(1.6,r));}
   function quandoCurto(t){var n=dias(t);return (n===0?'Hoje':n===-1?'Amanhã':data(t).replace(' de ',' '))+' '+hora(t);}
   function situacao(v){return v.publicado?'Publicado'+(typeof v.publicado==='number'?' '+quando(v.publicado):''):v.agendado?'Agendado para '+quandoAg(v.agendado):'Não publicado';}
+  // Enquanto o vídeo não chega à conta: otimizando, enviando ou o motivo de não ter ido
+  function pilula(v){var e=perseuNuvem.envio(v);return '<span class="vx-c-envio'+(e&&e.erro?' ruim':'')+'" data-envio="'+v.id+'"'+(e?'':' hidden')+'>'+(e?escH(e.erro?e.longo:e.curto):'')+'</span>';}
+  addEventListener('perseu:envio',function(ev){var v=porId(ev.detail),p=v&&$('[data-envio="'+v.id+'"]',raiz);if(p)p.outerHTML=pilula(v);});
   function card(v,ix){var on=!!marc[v.id],u=capaUrl(v),cs=v.publicado?contasPub(v):[],t=escH(titulo(v));
     var av=cs.length?'<span class="vx-c-avs" title="Publicado em '+escH(lista(cs.map(function(c){return '@'+String(c.user).replace(/^@+/,'')})))+'">'+cs.slice(0,3).map(contaAv).join('')+'</span>':
       '<span class="vx-c-st'+(v.publicado?' pub':v.agendado?' ag':'')+'" title="'+escH(situacao(v))+'">'+(v.publicado?IC.check:v.agendado?IC.agenda:'<i></i>')+'</span>';
@@ -834,6 +837,7 @@ ${centro === 'subir' ? `
       '<div class="vx-c-topo"><span class="vx-c-quem">'+av+'<b class="vx-c-nome" title="'+t+'">'+t+'</b></span>'+
         '<span class="vx-c-dir"><label class="vx-marca" title="Selecionar"><input type="checkbox" data-marca="'+v.id+'"'+(on?' checked':'')+' aria-label="Selecionar '+t+'">'+IC.check+'</label>'+
         '<button type="button" class="vx-c-mais" data-menu="'+v.id+'" aria-label="Mais opções para '+t+'" aria-haspopup="menu" aria-expanded="false">'+IC.pontos+'</button></span></div>'+
+      pilula(v)+
       (v.fixado?'<span class="vx-c-pin" title="Fixado no topo">'+IC.fixar+'</span>':'')+
       '<div class="vx-c-pe">'+b1+'<button type="button" class="vx-c-bt vx-c-b2" data-acao="baixar" data-id="'+v.id+'" title="Baixar">'+IC.baixar+'<span>Baixar</span></button></div>'+
     '</article>';}
@@ -904,9 +908,9 @@ ${centro === 'subir' ? `
   function abre(id,toca){if(sel===id&&!toca)return fecha();sel=id;pinta();if(toca){var pl=$('.vx-player',lado);if(pl){var pr=pl.play();if(pr&&pr.catch)pr.catch(function(){});}}}
   function fecha(){var id=sel;sel=null;pinta();var r=id&&$('[data-abre="'+id+'"]',raiz);if(r)r.focus();}
   // Ações num vídeo
-  function abreTikTok(v){if(!window.PerseuTikTok)return;if(!v.arquivo)toast('Baixando o vídeo da sua conta…');
+  function abreTikTok(v){if(!window.PerseuTikTok)return;if(!v.arquivo)toast('Baixando o vídeo da sua conta…');else if(v.arquivo.size>${MAX_NUVEM})toast('Deixando o vídeo mais leve para o TikTok…');
     perseuNuvem.arquivo(v).then(function(arq){window.PerseuTikTok.abre({arquivo:arq,titulo:titulo(v),duracao:v.duracao},function(r){if(r.rascunho)return;
-    v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});},function(){toast('Não deu para baixar o vídeo agora. Tente de novo.');});}
+    v.publicado=Date.now();v.publicadoEm=(v.publicadoEm||[]).concat([{rede:'tiktok',user:r.user,foto:r.foto}]);guarda(v).then(function(){pintaLista();});});},function(e){toast(e&&e.motivo?perseuNuvem.motivo(e.motivo):'Não deu para baixar o vídeo agora. Tente de novo.');});}
   function fixa(v,on){v.fixado=on;guarda(v).then(function(){pintaLista();toast(v.fixado?'Vídeo fixado no topo.':'Vídeo desafixado.');});}
   function apaga(ids){return loja('readwrite',function(o){var q;ids.forEach(function(id){q=o.delete(id)});return q;}).then(function(){
     ids.forEach(function(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id];}if(capas[id]){URL.revokeObjectURL(capas[id]);delete capas[id];}delete marc[id];if(sel===id)sel=null;});
@@ -966,9 +970,9 @@ ${centro === 'subir' ? `
   // Novo vídeo: modal com área para arrastar o arquivo ou escolher do computador.
   function abreUp(){var d=document.getElementById('vx-up');
     if(!d){d=document.createElement('dialog');d.id='vx-up';d.className='vx-up';d.setAttribute('aria-labelledby','vx-up-tit');
-      d.innerHTML='<div class="vx-up-caixa"><header><div><b id="vx-up-tit">Novo vídeo</b><small>MP4, MOV ou WEBM de até 50 MB, na vertical (9:16) de preferência.</small></div><button type="button" class="vx-up-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>'+
+      d.innerHTML='<div class="vx-up-caixa"><header><div><b id="vx-up-tit">Novo vídeo</b><small>MP4, MOV ou WEBM de até 500 MB, na vertical (9:16) de preferência.</small></div><button type="button" class="vx-up-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>'+
         '<button type="button" class="vx-up-zona" id="vx-up-zona"><span class="vx-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><b>Arraste o vídeo para cá</b><small>ou <u>escolha do computador</u></small></button>'+
-        '<p class="vx-up-nota">O vídeo fica guardado na sua conta e os agentes já podem usar.</p></div>';
+        '<p class="vx-up-nota">O vídeo fica guardado na sua conta e os agentes já podem usar. Acima de 50 MB, o Perseu deixa ele mais leve antes de enviar.</p></div>';
       document.body.appendChild(d);
       d.querySelector('.vx-up-x').onclick=function(){d.close();};
       d.addEventListener('click',function(e){if(e.target===d)d.close();});
@@ -987,15 +991,15 @@ ${centro === 'subir' ? `
   function fazCapas(){var falta=vids.filter(function(v){return v.arquivo&&!v.semCapa&&(!v.capa||(v.capaV||0)<2)});(function prox(){var v=falta.shift();if(!v)return;
     le(v.arquivo).then(function(r){if(r.capa){v.capa=r.capa;v.capaV=2;if(capas[v.id]){URL.revokeObjectURL(capas[v.id]);delete capas[v.id];}}else v.semCapa=1;if(r.ar)v.ar=r.ar;if(!v.duracao&&r.duracao)v.duracao=r.duracao;return guarda(v);}).then(function(){pintaLista();prox();},prox);})();}
   function envia(arqs){var fs=Array.prototype.slice.call(arqs||[]),ok=fs.filter(function(f){return String(f.type).indexOf('video')===0&&f.size<=MAX}),fora=fs.length-ok.length;
-    if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 50 MB.':'Esse arquivo não é um vídeo ou passa de 50 MB.');return;}
+    if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 500 MB.':'Esse arquivo não é um vídeo ou passa de 500 MB.');return;}
     toast('Enviando '+ok.length+(ok.length>1?' vídeos…':' vídeo…'));novos={};var base=Date.now(),feitos=[],sobem=[];
     Promise.all(ok.map(function(f,i){return le(f).then(function(r){var v={id:'v'+(base+i).toString(36),dono:DONO,arquivo:f,nome:f.name,tamanho:f.size,duracao:r.duracao,criado:base+i};if(r.capa){v.capa=r.capa;v.capaV=2;}if(r.ar)v.ar=r.ar;
       return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);sobem.push(perseuNuvem.sobe(v));});});}))
     .then(function(){filtro='todos';busca='';$('#vid-busca').value='';pinta(true);
       var resto=(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':'');
-      toast('Guardando na sua conta…'+resto);
+      toast((feitos.some(function(v){return v.arquivo.size>${MAX_NUVEM}})?'Deixando mais leve e guardando na sua conta. Mantenha esta página aberta.':'Guardando na sua conta…')+resto);
       Promise.all(sobem).then(function(r){var n=r.filter(function(x){return !x}).length;
-        toast(n?(n>1?n+' vídeos não chegaram':'O vídeo não chegou')+' à sua conta. Confira a internet e recarregue a página para tentar de novo.':(feitos.length>1?feitos.length+' vídeos enviados.':'Vídeo enviado.')+resto);});
+        toast(n?(n>1?n+' vídeos não chegaram à sua conta. O motivo está em cada um.':(feitos.map(perseuNuvem.envio).filter(function(e){return e&&e.erro})[0]||{longo:'O vídeo não chegou à sua conta.'}).longo):(feitos.length>1?feitos.length+' vídeos enviados.':'Vídeo enviado.')+resto);});
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
   $('#vx-bv-enviar').onclick=function(){$('#vid-arquivo').click();};
@@ -1224,6 +1228,7 @@ a{color:inherit;text-decoration:none}button,input,textarea{font:inherit;color:in
 .vx-c-mais{transition:background .15s}.vx-c-mais:hover,.vx-card.menu-on .vx-c-mais{background:rgba(255,255,255,.34)}
 .vx-c-mais:focus-visible{outline:2px solid #ffff;outline-offset:1px}
 .vid .vx-c-mais .ic{width:17px;height:17px}
+.vx-c-envio{position:absolute;top:50%;left:50%;z-index:2;width:max-content;max-width:calc(100% - var(--s-6));padding:var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--bg-modal);color:var(--text-forte);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;transform:translate(-50%,-50%);pointer-events:none}.vx-c-envio[hidden]{display:none}.vx-c-envio.ruim{font-weight:400}
 .vx-c-pin{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.32);transition:opacity .2s}
 .vid .vx-c-pin .ic{width:14px;height:14px}
 .vx-card:hover .vx-c-pin,.vx-card:focus-within .vx-c-pin,.vx-grade.marcando .vx-c-pin{opacity:0}

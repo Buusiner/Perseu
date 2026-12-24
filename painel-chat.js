@@ -344,7 +344,11 @@ function conversa(C, F, raiz, id) {
     // Um vídeo recém-enviado pode ainda estar subindo: espera chegar à conta, senão o agente não o encontra.
     var locais = [];
     var parada = new Promise(function (ok, falha) { sinal.addEventListener('abort', function () { falha(new DOMException('parou', 'AbortError')); }); });
-    Promise.race([perseuNuvem.pendentes(ESPERA_ENVIO), parada]).then(function (l) {
+    function mostraEnvio() { var e = perseuNuvem.andamento(); pensa.querySelector('.ch-pensa-tx').textContent = e ? e.longo : ''; }
+    addEventListener('perseu:envio', mostraEnvio); mostraEnvio();
+    Promise.race([perseuNuvem.pendentes(ESPERA_ENVIO), parada]).finally(function () {
+      removeEventListener('perseu:envio', mostraEnvio); pensa.querySelector('.ch-pensa-tx').textContent = '';
+    }).then(function (l) {
       locais = l;
       return Promise.all([paraEnviar(), topoIa.comeca(eu.t || '', !!(eu.imgs && eu.imgs.length), conv.videos)]);
     }).then(function (r) {
