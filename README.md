@@ -33,3 +33,14 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 - `SUPABASE_SERVICE_ROLE_KEY`: mesma tela, chave secret/service_role. Só fica no servidor; é ela que cria a conta com e-mail e senha. Sem ela, "Criação de conta ainda não configurada."
 
 Numa worktree (`.claude/worktrees/<nome>`) sem `.env` próprio, o `server.js` usa o `.env` da pasta principal do projeto.
+
+## Cobrança (Asaas)
+
+Desligada até existir `COBRAR_PLANOS=1`. Para ligar, nesta ordem:
+
+1. Rodar `supabase/assinaturas.sql` no Supabase. Ele deixa de graça quem já tem plano e lista essas contas.
+2. Definir `ASAAS_API_KEY` e `ASAAS_WEBHOOK_TOKEN` (32 a 255 caracteres, sem espaços).
+3. No Asaas, criar o webhook para `https://www.perseu.dev/api/auth/asaas`, com o mesmo token e os eventos de cobrança.
+4. Definir `COBRAR_PLANOS=1` e publicar de novo.
+
+Os preços ficam em `planos.js` (o que se cobra), `painel-planos.js` e `site/assets/comecar/app.js` (o que se mostra).

@@ -258,6 +258,7 @@ async function painel(req, res) {
   const html = require('./painel').render({
     tiktok: tiktok || [],
     assinatura,
+    admin: require('./admin').ehAdmin(cu.user.email),
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,

@@ -53,18 +53,18 @@ const css = `
 .pg-formas legend{margin-bottom:6px;padding:0;font-size:13px;line-height:18px;color:var(--text)}
 .pg-formas label{position:relative;cursor:pointer}
 .pg-formas input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.pg-formas span{display:block;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-chip);font-size:12px;line-height:16px;color:var(--text)}
+.pg-formas span{display:block;height:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-chip);font-size:12px;line-height:16px;color:var(--text)}
 .pg-formas b{display:block;font-size:14px;font-weight:500;line-height:20px;color:var(--text-forte)}
 .pg-formas input:checked+span{border-color:var(--text-forte)}
 .pg-dica{margin-top:14px!important;font-size:12px;line-height:17px;color:var(--text)}
 .pg-erro{min-height:20px;margin-top:10px!important;font-size:13px;line-height:20px;color:var(--erro,#ff8a80)}
 .pg-acoes{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-.pg .pn-bt{margin-top:6px}.pg .pg-sim{background:var(--text-forte);color:#0D0D0D}
+.pg .pn-bt{margin-top:6px}.pg .pg-sim{background:var(--text-forte);color:#0D0D0D!important}.pg .pg-sim:hover:not(:disabled){background:var(--text)}
 .pg :is(input,button):focus-visible,.pg-formas input:focus-visible+span,.pg-sit button:focus-visible{outline:0;box-shadow:var(--anel-foco)}`;
 
 // Corre dentro do script de painel-planos.js, que já tem $$, P, ok, ciclo e pinta()
 const js = (assinatura, planos) => `
-    var S=${J(assinatura || { acesso: false })},FALTAM=${J(assinatura && assinatura.pagoAte && pixVencendo(assinatura))};
+    var S=${J(assinatura || { acesso: false })},FALTAM=${J(!!(assinatura && assinatura.pagoAte && pixVencendo(assinatura)))};
     var N=${J({ basic: { nome: 'Basic', v: require('./planos').PLANOS.basic.mensal }, ...Object.fromEntries(planos.map((p) => [p.id, { nome: p.nome, v: p.preco }])) })};
     var $=function(s){return document.querySelector(s)},pg=$('#pg'),sit=$('#pg-sit'),escolha=null,semCampos=false;
     var reais=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),dataBr=function(d){return String(d||'').split('-').reverse().join('/')};

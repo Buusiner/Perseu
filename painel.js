@@ -504,7 +504,7 @@ function paginaConfig({ nome, foto, email, ws, marca, plano, base }) {
     </script>`;
 }
 
-function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok, assinatura }) {
+function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok, assinatura, admin = false }) {
   dados = dados || {};
   // O nome escrito em Configurações vale mais que o do login (que, no login por e-mail, é só o e-mail)
   if (dados.perfil && dados.perfil.nome) nome = dados.perfil.nome;
@@ -1645,7 +1645,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
   ${lateral({
     base, links: LINKS, ws, email, icl,
     pagina: agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : config ? 'config' : planosPag ? 'planos' : cal ? 'calendario' : chatPag ? 'chat' : novoChat ? 'novo' : postados ? 'postados' : 'metricas',
-    rodape: cartaoPassos(tarefas), agentes: agsChat,
+    rodape: cartaoPassos(tarefas), agentes: agsChat, admin,
     logo: marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU,
     plano: plano.escolhido ? NOMES_PLANO[plano.escolhido] || '' : '',
   })}

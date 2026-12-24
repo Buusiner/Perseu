@@ -265,4 +265,4 @@ async function webhook(req, res) {
   } catch (e) { console.error('[asaas webhook]', e.message); fim(503); }
 }
 
-module.exports = { api, webhook, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };
+module.exports = { api, webhook, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };

@@ -20,6 +20,7 @@ const ICONES = {
   calendario: '<rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8 2.9V7M16 2.9V7"/>' + ponto(15.6, 15.4, 1.5),
   agente: '<path d="M5 13.2C5 8.4 5.9 4 7.9 4s3 2.5 3.4 4.2h1.4C13.1 6.5 14.1 4 16.1 4S19 8.4 19 13.2c0 4.7-3 7-7 7s-7-2.3-7-7Z"/><path d="M10 12.2v2.6M14 12.2v2.6"/>',
   contas: '<circle cx="8.6" cy="8" r="3.3"/><path d="M2.7 19.2c0-3 2.5-5 5.9-5s5.9 2 5.9 5M15.2 4.9a3.3 3.3 0 0 1 0 6.2M17.3 14.6c2.4.6 4 2.3 4 4.6"/>',
+  admin: '<path d="M12 3.2 19.5 6v5.6c0 4.4-3 7.6-7.5 9.2-4.5-1.6-7.5-4.8-7.5-9.2V6z"/><path d="m8.9 11.9 2.2 2.2 4-4.3"/>',
   tarefas: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.6"/><path d="m8 12.2 2.7 2.7 5.3-5.7"/>',
   buscar: '<circle cx="10.6" cy="10.6" r="6.9"/><path d="m20.2 20.2-4.7-4.7"/>',
   barra: '<rect x="2.2" y="3.6" width="19.6" height="16.8" rx="2.6"/><path d="M11 3.6v16.8M5.4 7.9h2.4M5.4 11.4h2.4M5.4 14.9h2.4"/>',
@@ -40,6 +41,10 @@ const AZULEJOS = {
   contas: {
     cores: ['#1D86E8', '#C0BFF8', '#3487F2', '#D2A9F2'],
     desenho: '<g fill="#fff" stroke="none"><path fill-opacity=".72" d="M15.1 5.9a2.9 2.9 0 1 1 .2 5.7 5 5 0 0 0-.2-5.7ZM16.4 13.1c2.6.2 4.3 2 4.3 4.2 0 .7-.5 1.1-1.2 1.1h-2.2c.2-2.1-.1-3.8-.9-5.3Z"/><circle cx="9.9" cy="8.6" r="3.3"/><path d="M9.9 13.1c3.5 0 5.9 1.9 5.9 4.5 0 .8-.6 1.3-1.4 1.3h-9c-.8 0-1.4-.5-1.4-1.3 0-2.6 2.4-4.5 5.9-4.5Z"/></g>',
+  },
+  admin: {
+    cores: ['#5B3FD6', '#A48BFF', '#7C6CF0', '#4F7BF0'],
+    desenho: '<path stroke-width="2" stroke-linejoin="round" d="M12 5.2 17.6 7.3v4.2c0 3.3-2.2 5.7-5.6 6.9-3.4-1.2-5.6-3.6-5.6-6.9V7.3z"/>',
   },
   tarefas: {
     cores: ['#0B9A62', '#6BE0D2', '#1FB4AA', '#54C07F'],
@@ -183,7 +188,7 @@ const scriptChats = (email, base) => `
       parados.hidden=!comParados||!livres.length;nota.hidden=!!l.length||!parados.hidden;}
     pinta();addEventListener('perseu:chats',pinta);addEventListener('storage',function(e){if(e.key===KC||e.key===KV)pinta()});document.addEventListener('visibilitychange',pinta);})();`;
 
-function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, agentes }) {
+function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, agentes, admin }) {
   const item = (id, href, texto, desenho) => {
     const ativo = id === pagina;
     return `<a class="nav${ativo ? ' ativo' : ''}" data-item="${id}" data-dica="${texto}" href="${href}" target="_top"${ativo ? ' aria-current="page"' : ''}>${desenho}<span>${texto}</span></a>`;
@@ -223,6 +228,7 @@ function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, age
     ferramenta('agente', links.agente, 'Agentes'),
     ferramenta('contas', links.contas, 'Contas'),
     ferramenta('tarefas', links.novo + '#precisa', 'Tarefas'),
+    ...(admin ? [ferramenta('admin', '/admin', 'Admin')] : []),
   ])}${pagina === 'chat' ? '' : secaoChats({ base, links, agentes })}
     </div>${rodape}
   </aside>`;

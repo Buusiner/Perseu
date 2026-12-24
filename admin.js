@@ -1,8 +1,10 @@
 // Área de admin (/admin): usuários, criação de conta, tráfego e pedidos.
 // Só abre para os e-mails em ADMIN_EMAILS. Lê tudo com a chave secreta (SUPABASE_SERVICE_ROLE_KEY), só no servidor.
 const { currentUser, page, send, redirect, env } = require('./auth');
+const { ACESSO_LIVRE } = require('./onboarding');
 
 const admins = () => (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const ehAdmin = (email) => admins().includes(String(email || '').toLowerCase());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 async function servico(caminho) {
@@ -11,6 +13,17 @@ async function servico(caminho) {
   if (!r) return { erro: 'rede' };
   const corpo = await r.json().catch(() => null);
   return r.ok ? corpo : { erro: r.status, msg: (corpo && (corpo.message || corpo.msg || corpo.error)) || '' };
+}
+
+// Com a cobrança ligada, o plano de cada pessoa é o da assinatura, não o que está no cadastro
+async function comAssinaturas(ob, avisos) {
+  const ls = await servico('/rest/v1/assinaturas?select=*&order=criado_em.desc');
+  if (!Array.isArray(ls)) { avisos.push('Não consegui ler as assinaturas. Rode supabase/assinaturas.sql no Supabase.'); return; }
+  const { situacao } = require('./assinatura');
+  for (const o of ob) {
+    const s = situacao(ls.filter((l) => l.user_id === o.user_id)), a = s.plano ? s : s.aguardando;
+    o.dados = { ...(o.dados || {}), plano: a ? { escolhido: a.plano, ciclo: a.ciclo, pagamento: a.forma, status: s.plano ? s.estado : 'aguardando_pagamento', pagoAte: s.pagoAte } : {} };
+  }
 }
 
 async function coletar() {
@@ -26,8 +39,9 @@ async function coletar() {
   if (!Array.isArray(pv)) avisos.push('Não consegui ler as visitas' + motivo(pv) + '. Rode supabase/admin.sql no Supabase.');
   const usuarios = ((u && u.users) || []).map((x) => ({
     id: x.id, email: x.email, nome: (x.user_metadata && (x.user_metadata.full_name || x.user_metadata.name)) || '',
-    provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at,
+    provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email),
   }));
+  if (!ACESSO_LIVRE && Array.isArray(ob)) await comAssinaturas(ob, avisos);
   return { usuarios, onboarding: Array.isArray(ob) ? ob : [], visitas: Array.isArray(pv) ? pv : [], avisos };
 }
 
@@ -35,7 +49,7 @@ async function admin(req, res) {
   const cu = await currentUser(req);
   if (!cu) return redirect(res, '/login');
   const email = (cu.user.email || '').toLowerCase();
-  if (!admins().includes(email)) {
+  if (!ehAdmin(email)) {
     return send(res, 403, page('Acesso restrito', `<h1>Acesso restrito</h1><p>Esta área é só para administradores do Perseu.</p><a class="btn" href="/painel">Voltar ao painel</a>`));
   }
   if (!(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) {
@@ -48,43 +62,43 @@ async function admin(req, res) {
 }
 
 function render(dados, email) {
-  const json = JSON.stringify(dados).replace(/</g, '\\u003c').replace(new RegExp('[  ]', 'g'), '');
+  const json = JSON.stringify(dados).replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<script>try{if(localStorage.getItem('perseu:tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=2">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=3">
 </head><body>
 <div class="app">
-  <aside class="lado">
-    <div class="marca"><span class="q"><img class="pm" src="/assets/perseu-simbolo-azul.png" alt=""></span><b>Perseu</b><small>ADMIN</small></div>
-    <nav id="menu"></nav>
-    <div class="sep"></div>
-    <div class="titulo-lista">Cadastros recentes</div>
-    <div id="recentes"></div>
-    <div class="rodape"><span>${esc(email)}</span><a href="/painel">Painel</a></div>
+  <aside class="lado" id="lado">
+    <div class="marca"><span><img src="/assets/perseu-simbolo-azul.png" alt=""></span><b>Perseu Admin</b></div>
+    <nav id="menu" aria-label="Seções do admin"></nav>
+    <a class="nav sair" href="/painel" id="voltar"></a>
   </aside>
-  <main class="principal">
-    <div class="abas"><span class="aba on" id="aba-tit"></span><span class="aba" id="aba-sub"></span>
-      <div class="acoes"><button class="bt" id="bt-tema">Tema</button><button class="bt" id="bt-csv">Exportar CSV</button><a class="bt" href="">Atualizar</a></div></div>
-    <div class="barra"><input id="busca" type="search" placeholder="Buscar nesta tabela"><select id="periodo" aria-label="Período"><option value="1">Hoje</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="0">Tudo</option></select><span class="info" id="info"></span></div>
-    <div class="fx"><span class="ref" id="ref">A1</span><i>fx</i><span class="val" id="val"></span></div>
-    <div id="avisos"></div>
-    <div id="kpis"></div>
-    <div class="folha" id="folha"></div>
-  </main>
+  <div class="principal">
+    <header class="topo"><button class="abre" id="abre" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="lado"></button>
+      <div class="eu"><span class="av" id="eu-av" aria-hidden="true"></span><span><b>${esc(email)}</b><small>Administrador</small></span></div></header>
+    <main>
+      <div class="cab"><div><h1 id="titulo"></h1><p id="sub"></p></div><button class="bt cheio" id="bt-csv" type="button"></button></div>
+      <p class="avisos" id="avisos" role="status"></p>
+      <div class="cards" id="cards"></div>
+      <div class="filtros"><label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search"></label><div id="selects"></div></div>
+      <section class="quadro"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Tabela"></div>
+        <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
+    </main>
+  </div>
 </div>
+<dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js"></script>
+<script src="/assets/admin.js?v=2"></script>
 </body></html>`;
 }
 
 // GET /api/eu — diz se quem está logado é admin (usado para mostrar o botão Admin).
 async function eu(req, res) {
   const cu = await currentUser(req).catch(() => null);
-  const ehAdmin = !!cu && admins().includes((cu.user.email || '').toLowerCase());
+  const admin = !!cu && ehAdmin(cu.user.email);
   res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie ? { 'set-cookie': cu.cookie } : {}) });
-  res.end(JSON.stringify({ logado: !!cu, admin: ehAdmin }));
+  res.end(JSON.stringify({ logado: !!cu, admin }));
 }
 
-module.exports = { admin, render, eu };
+module.exports = { admin, ehAdmin, render, eu };

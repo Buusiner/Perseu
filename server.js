@@ -142,7 +142,7 @@ async function handle(req, res) {
     // Dados de exemplo só para ver a tela no computador; não existe na Vercel.
     const agora = Date.now(), h = (x) => new Date(agora - x * 3600e3).toISOString();
     const usuarios = [
-      { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana Exemplo', provedor: 'google', criado: h(50), ultimo: h(2) },
+      { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana Exemplo', provedor: 'google', criado: h(50), ultimo: h(2), admin: true },
       { id: 'u2', email: 'bruno@exemplo.com', nome: 'Bruno Exemplo', provedor: 'google', criado: h(5), ultimo: h(5) },
     ];
     const onboarding = [
