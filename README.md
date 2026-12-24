@@ -43,4 +43,6 @@ Desligada até existir `COBRAR_PLANOS=1`. Para ligar, nesta ordem:
 3. No Asaas, criar o webhook para `https://www.perseu.dev/api/auth/asaas`, com o mesmo token e os eventos de cobrança.
 4. Definir `COBRAR_PLANOS=1` e publicar de novo.
 
+A página Uso da IA do `/admin` precisa de `supabase/uso-ia.sql`, que também se roda uma vez no Supabase.
+
 Os preços ficam em `planos.js` (o que se cobra), `painel-planos.js` e `site/assets/comecar/app.js` (o que se mostra).

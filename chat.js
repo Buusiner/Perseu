@@ -10,7 +10,7 @@ const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou } =
 const { podeUsar, SEM_PLANO } = require('./assinatura');
 const { instrucoes } = require('./chat-instrucoes');
 const ACOES = require('./chat-acoes');
-const { contasDe } = require('./tiktok');
+const { contasDe, banco } = require('./tiktok');
 const { noAr, publicaJa } = require('./publicacao');
 const { limpa: permissaoDe } = require('./permissoes');
 
@@ -82,11 +82,14 @@ async function pedeGemini(chave, corpo, sinal) {
 // Lê o SSE do Gemini ("data: {...}" por evento): o texto vai para a página na hora; as partes do modelo
 // (com as assinaturas de raciocínio) e os pedidos de ferramenta voltam para a próxima rodada.
 async function le(r, res, sinal) {
-  const dec = new TextDecoder(), partes = [], chamadas = [];
+  const dec = new TextDecoder(), partes = [], chamadas = [], uso = { entrada: 0, saida: 0 };
   let resto = '', escreveu = false, bloqueado = '';
   const evento = (linha) => {
     if (!linha.startsWith('data:')) return;
     let j; try { j = JSON.parse(linha.slice(5)); } catch { return; }
+    // Cada evento traz o total até ali: vale o último
+    const u = j.usageMetadata;
+    if (u) { uso.entrada = u.promptTokenCount || 0; uso.saida = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0); }
     const c = j.candidates && j.candidates[0];
     for (const p of (c && c.content && c.content.parts) || []) {
       if (p.thought) { if (p.thoughtSignature) partes.push(p); continue; }
@@ -107,7 +110,13 @@ async function le(r, res, sinal) {
   } catch (e) {
     if (!sinal.aborted) console.error('[chat] resposta cortada:', e && e.message);
   }
-  return { partes, chamadas, escreveu, bloqueado };
+  return { partes, chamadas, escreveu, bloqueado, uso };
+}
+
+// Uma linha por mensagem respondida, só com a quantidade (supabase/uso-ia.sql). Sem a tabela, a conversa segue igual.
+async function anotaUso(userId, uso) {
+  const r = await banco('/uso_ia', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ user_id: userId, ...uso }), signal: AbortSignal.timeout(3e3) }).catch((e) => ({ status: e.message }));
+  if (!r.ok) console.error('[chat] não anotei o uso da IA:', r.status);
 }
 
 const RODADAS = 4; // pedidos de ferramenta seguidos numa resposta, no máximo
@@ -189,8 +198,10 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
 
   const avisa = (o) => res.write(`\u001e${JSON.stringify(o)}\u001e`);
   let r = primeira.r, escreveu = false, bloqueado = '', respondendo = '';
+  const uso = { entrada: 0, saida: 0 };
   for (let rodada = 0; r; rodada++) {
     const lido = await le(r, res, ctl.signal);
+    uso.entrada += lido.uso.entrada; uso.saida += lido.uso.saida;
     escreveu = escreveu || lido.escreveu; bloqueado = lido.bloqueado || bloqueado; r = null;
     if (ctl.signal.aborted) break;
     const segue = lido.chamadas.length > 0 && rodada < RODADAS;
@@ -212,6 +223,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     if (feitas.some((f) => f.resposta.ok)) { res.write('Pronto, está feito. Os detalhes estão logo abaixo.'); escreveu = true; }
   }
   if (!escreveu && !ctl.signal.aborted) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
+  if (cu) await anotaUso(cu.user.id, uso); // antes de fechar: na Vercel a função pode parar logo depois
   res.end();
 }
 

@@ -1,24 +1,23 @@
 // Área de admin (/admin): usuários, criação de conta, tráfego e pedidos.
 // Só abre para os e-mails em ADMIN_EMAILS. Lê tudo com a chave secreta (SUPABASE_SERVICE_ROLE_KEY), só no servidor.
-const { currentUser, page, send, redirect, env } = require('./auth');
+const { currentUser, readBody, bloqueado, page, send, redirect, env } = require('./auth');
 const { ACESSO_LIVRE } = require('./onboarding');
+const { PLANOS } = require('./planos');
 
 const admins = () => (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ehAdmin = (email) => admins().includes(String(email || '').toLowerCase());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-async function servico(caminho) {
+async function servico(caminho, { method = 'GET', body, headers } = {}) {
   const chave = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const r = await fetch(env().url + caminho, { headers: { apikey: chave, authorization: 'Bearer ' + chave } }).catch(() => null);
+  const r = await fetch(env().url + caminho, { method, headers: { apikey: chave, authorization: 'Bearer ' + chave, 'content-type': 'application/json', ...headers }, ...(body && { body: JSON.stringify(body) }) }).catch(() => null);
   if (!r) return { erro: 'rede' };
   const corpo = await r.json().catch(() => null);
   return r.ok ? corpo : { erro: r.status, msg: (corpo && (corpo.message || corpo.msg || corpo.error)) || '' };
 }
 
 // Com a cobrança ligada, o plano de cada pessoa é o da assinatura, não o que está no cadastro
-async function comAssinaturas(ob, avisos) {
-  const ls = await servico('/rest/v1/assinaturas?select=*&order=criado_em.desc');
-  if (!Array.isArray(ls)) { avisos.push('Não consegui ler as assinaturas. Rode supabase/assinaturas.sql no Supabase.'); return; }
+function comAssinaturas(ob, ls) {
   const { situacao } = require('./assinatura');
   for (const o of ob) {
     const s = situacao(ls.filter((l) => l.user_id === o.user_id)), a = s.plano ? s : s.aguardando;
@@ -26,13 +25,12 @@ async function comAssinaturas(ob, avisos) {
   }
 }
 
-// O Supabase entrega no máximo 1.000 linhas por pedido: busca as visitas em partes, até 20 mil.
-// As páginas -previa só existem no computador de quem programa: não são visitas de verdade
+// O Supabase entrega no máximo 1.000 linhas por pedido: busca em partes, até 20 mil
 const PARTE = 1000, PARTES = 20;
-async function lerVisitas() {
+async function lerTudo(caminho) {
   const tudo = [];
   for (let i = 0; i < PARTES; i++) {
-    const l = await servico(`/rest/v1/page_views?select=criado_em,caminho,origem,utm,visitante,email,pais&caminho=not.like.*-previa*&order=criado_em.desc,id.desc&limit=${PARTE}&offset=${i * PARTE}`);
+    const l = await servico(`/rest/v1/${caminho}&limit=${PARTE}&offset=${i * PARTE}`);
     if (!Array.isArray(l)) return i ? tudo : l;
     tudo.push(...l);
     if (l.length < PARTE) break;
@@ -41,13 +39,16 @@ async function lerVisitas() {
 }
 
 async function coletar() {
-  const [u, ob, pv, ct, pb] = await Promise.all([
+  const [u, ob, pv, ct, pb, as, ia] = await Promise.all([
     servico('/auth/v1/admin/users?per_page=1000'),
     servico('/rest/v1/onboarding?select=user_id,passo,dados,concluido_em,criado_em,atualizado_em'),
-    lerVisitas(),
+    // As páginas -previa só existem no computador de quem programa: não são visitas de verdade
+    lerTudo('page_views?select=criado_em,caminho,origem,utm,visitante,email,pais&caminho=not.like.*-previa*&order=criado_em.desc,id.desc'),
     // Nunca pedir access_token nem refresh_token aqui: o que esta função lê vai para a página
     servico('/rest/v1/tiktok_contas?select=user_id,nome,escopos,conectado_em,refresh_expira_em&order=conectado_em.desc'),
     servico('/rest/v1/tiktok_publicacoes?select=user_id,video_id,nome,usuario,estado,erro,agendado,criado_em&order=criado_em.desc&limit=1000'),
+    lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,proximo,criado_em&order=criado_em.desc,id.desc'),
+    lerTudo('uso_ia?select=user_id,criado_em,entrada,saida&order=criado_em.desc,id.desc'),
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');
@@ -58,13 +59,59 @@ async function coletar() {
   if (!Array.isArray(pb)) avisos.push('Não consegui ler as publicações' + motivo(pb) + '.');
   const usuarios = ((u && u.users) || []).map((x) => ({
     id: x.id, email: x.email, nome: (x.user_metadata && (x.user_metadata.full_name || x.user_metadata.name)) || '',
-    provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email),
+    provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email), bloqueado: bloqueado(x),
   }));
-  if (!ACESSO_LIVRE && Array.isArray(ob)) await comAssinaturas(ob, avisos);
+  if (!ACESSO_LIVRE && Array.isArray(ob) && Array.isArray(as)) comAssinaturas(ob, as);
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, cobranca: !ACESSO_LIVRE, avisos };
+  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, cobranca: !ACESSO_LIVRE, avisos };
+}
+
+// POST /api/auth/admin-usuario — ações do admin numa conta:
+//   { id, acao: 'gratis', plano }  dá o plano de graça (plano vazio tira) · { id, acao: 'bloquear' | 'liberar' }
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const PARA_SEMPRE = '876000h'; // 100 anos: o Supabase só bloqueia por prazo
+// As assinaturas que o Asaas ainda cobra desta pessoa. Sem a tabela, ninguém assina; null se não deu para ler.
+async function cobradas(id) {
+  const l = await servico(`/rest/v1/assinaturas?user_id=eq.${id}&estado=in.(ativa,aguardando)&select=id,estado`);
+  return Array.isArray(l) ? l : l && l.erro === 404 ? [] : null;
+}
+async function mudaUsuario(req, res) {
+  const cu = await currentUser(req);
+  const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie && { 'set-cookie': cu.cookie }) }); res.end(JSON.stringify(o)); };
+  if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
+  if (!ehAdmin(cu.user.email)) return json(403, { erro: 'Só administradores podem fazer isso.' });
+  // O cookie é SameSite=Lax; o tipo JSON barra formulários de fora
+  if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return json(405, {});
+  const { id, acao, plano } = (await readBody(req)) || {};
+  if (!UUID.test(id || '')) return json(400, { erro: 'Usuário inválido.' });
+
+  const abertas = acao === 'liberar' ? [] : await cobradas(id);
+  if (!abertas) return json(502, { erro: 'Não consegui ler a assinatura dessa pessoa. Tente de novo.' });
+  let r;
+  if (acao === 'gratis') {
+    if (plano && !Object.hasOwn(PLANOS, plano)) return json(400, { erro: 'Esse plano não existe.' });
+    if (plano && abertas.some((l) => l.estado === 'ativa')) return json(409, { erro: 'Essa pessoa já paga um plano. Ela precisa cancelar a assinatura antes, para não ser cobrada.' });
+    r = plano
+      ? await servico('/rest/v1/assinaturas?on_conflict=id', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=representation' }, body: { id: 'cortesia-' + id, user_id: id, plano, estado: 'cortesia' } })
+      : await servico('/rest/v1/assinaturas?id=eq.cortesia-' + id, { method: 'DELETE', headers: { prefer: 'return=representation' } });
+    if (r && r.erro === 404) return json(503, { erro: 'Falta criar a tabela de assinaturas no Supabase (supabase/assinaturas.sql).' });
+  } else if (acao === 'bloquear' || acao === 'liberar') {
+    const alvo = await servico('/auth/v1/admin/users/' + id);
+    if (!alvo || alvo.erro) return json(404, { erro: 'Não achei essa conta.' });
+    if (acao === 'bloquear' && ehAdmin(alvo.email)) return json(409, { erro: 'Não dá para bloquear um administrador.' });
+    // Primeiro a cobrança: bloqueada, a pessoa não conseguiria entrar para cancelar
+    if (acao === 'bloquear' && abertas.length) {
+      try { await require('./assinatura').cancelar(id); } catch (e) {
+        if (e.st !== 404) { console.error('[admin] não cancelei a assinatura:', e.message); return json(502, { erro: 'Não consegui cancelar a assinatura no Asaas, então não bloqueei. Tente de novo.' }); }
+      }
+    }
+    r = await servico('/auth/v1/admin/users/' + id, { method: 'PUT', body: { ban_duration: acao === 'bloquear' ? PARA_SEMPRE : 'none' } });
+  } else return json(400, {});
+  if (!r || r.erro) { console.error('[admin]', acao, r && r.erro, r && r.msg); return json(502, { erro: 'Não deu certo agora. Tente de novo.' }); }
+  console.log('[admin]', cu.user.email, acao, plano || '', id);
+  json(200, { ok: true });
 }
 
 async function admin(req, res) {
@@ -88,7 +135,7 @@ function render(dados, email) {
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=5">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=6">
 </head><body>
 <div class="app">
   <aside class="lado" id="lado">
@@ -104,6 +151,7 @@ function render(dados, email) {
       <p class="avisos" id="avisos" role="status"></p>
       <div class="cards" id="cards"></div>
       <div id="quadros"></div>
+      <div class="abas" id="abas" role="group" aria-label="O que mostrar na tabela"></div>
       <div class="filtros" id="filtros"><label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search"></label><div id="selects"></div></div>
       <section class="quadro" id="quadro"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Tabela"></div>
         <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
@@ -112,7 +160,7 @@ function render(dados, email) {
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=4"></script>
+<script src="/assets/admin.js?v=5"></script>
 </body></html>`;
 }
 
@@ -124,4 +172,4 @@ async function eu(req, res) {
   res.end(JSON.stringify({ logado: !!cu, admin }));
 }
 
-module.exports = { admin, ehAdmin, render, eu };
+module.exports = { admin, mudaUsuario, ehAdmin, render, eu };

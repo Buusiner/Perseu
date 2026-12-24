@@ -35,6 +35,7 @@ const routes = {
   '/api/videos': require('./api/auth/[acao]'),
   '/api/auth/assinatura': require('./api/auth/[acao]'),
   '/api/auth/asaas': require('./api/auth/[acao]'),
+  '/api/auth/admin-usuario': require('./api/auth/[acao]'),
   '/painel': require('./api/painel'),
   '/painel/agentes': require('./api/painel'),
   '/painel/configuracoes': require('./api/painel'),
@@ -144,9 +145,11 @@ async function handle(req, res) {
     const usuarios = [
       { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana Exemplo', provedor: 'google', criado: h(50), ultimo: h(2), admin: true },
       { id: 'u2', email: 'bruno@exemplo.com', nome: 'Bruno Exemplo', provedor: 'google', criado: h(5), ultimo: h(5) },
+      { id: 'u3', email: 'carla@exemplo.com', nome: 'Carla Exemplo', provedor: 'email', criado: h(2200), ultimo: h(20) },
+      { id: 'u4', email: 'davi@exemplo.com', nome: 'Davi Exemplo', provedor: 'email', criado: h(900), ultimo: h(800), bloqueado: true },
     ];
     const onboarding = [
-      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], videos: [{ id: 'v1', nome: 'Três truques do app', criado: agora - 40 * 3600e3, agendado: agora + 20 * 3600e3 }, { id: 'v2', nome: 'Bastidores', criado: agora - 30 * 3600e3, agendado: agora - 10 * 3600e3, erro: 'O TikTok recusou o envio.', erroEm: agora - 10 * 3600e3 }], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', status: 'aguardando_pagamento', pagamento: 'pix' } } },
+      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], videos: [{ id: 'v1', nome: 'Três truques do app', criado: agora - 40 * 3600e3, agendado: agora + 20 * 3600e3 }, { id: 'v2', nome: 'Bastidores', criado: agora - 30 * 3600e3, agendado: agora - 10 * 3600e3, erro: 'O TikTok recusou o envio.', erroEm: agora - 10 * 3600e3 }], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', ciclo: 'mensal', status: 'ativa' } } },
       { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { objetivo: 'criar', origem: 'amigo' } },
     ];
     const contas = [
@@ -154,11 +157,20 @@ async function handle(req, res) {
       { user_id: 'u2', nome: 'Bruno', escopos: 'user.info.basic', conectado_em: h(4), refresh_expira_em: h(1) },
     ];
     const publicacoes = [{ user_id: 'u1', video_id: 'v2', nome: 'Zemly', usuario: 'zemly', estado: 'falhou', erro: 'O TikTok recusou o envio.', agendado: agora - 10 * 3600e3, criado_em: h(10) }];
+    const dia = (x) => new Date(agora + x * 864e5).toISOString().slice(0, 10);
+    const assinaturas = [
+      { id: 'a1', user_id: 'u1', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'ativa', pago_de: dia(-10), pago_ate: dia(20) },
+      { id: 'a2', user_id: 'u3', plano: 'plus', ciclo: 'anual', contas: 1, valor: 4490, forma: 'pix', estado: 'ativa', pago_de: dia(-90), pago_ate: dia(275) },
+      { id: 'a3', user_id: 'u2', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'aguardando' },
+      { id: 'a4', user_id: 'u4', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'cancelada', pago_de: dia(-25), pago_ate: dia(5) },
+    ];
+    const uso = Array.from({ length: 60 }, (_, i) => ({ user_id: ['u1', 'u1', 'u3', 'u2'][i % 4], criado_em: h(i * i / 6), entrada: 1800 + i * 10, saida: 240 + i * 3 }));
     const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
     const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i * 7), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: i % 7 ? 'Brasil' : 'Outro' }));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./admin').render({ usuarios, onboarding, visitas, contas, publicacoes, agentes: [{ user_id: 'u1', nome: 'Lulu' }], avisos: [] }, 'admin@exemplo.com'));
+    return res.end(require('./admin').render({ usuarios, onboarding, visitas, contas, publicacoes, agentes: [{ user_id: 'u1', nome: 'Lulu' }], assinaturas, uso, cobranca: true, acoes: '/api/admin-previa', avisos: [] }, 'admin@exemplo.com'));
   }
+  if (pathname === '/api/admin-previa') { res.writeHead(409, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ erro: 'Na prévia nada é salvo.' })); }
   // Chat da prévia: mesma IA, sem login, com uma marca de exemplo.
   if (pathname === '/api/chat-previa') return require('./chat').api(req, res, { previa: true, videosPrevia: previa.videos || [], gravaPrevia: (videos) => mudaPrevia({ ...previa, videos }) });
   // Vídeos da prévia: a mesma API de videos.js, com os arquivos na memória do servidor.

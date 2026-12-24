@@ -44,20 +44,30 @@ async function supa(path, opts = {}) {
 }
 const getUser = (token) => supa('/auth/v1/user', { headers: { authorization: `Bearer ${token}` } });
 
+// Conta bloqueada no /admin: o Supabase não renova a sessão, e aqui a que já estava aberta também para
+const bloqueado = (user) => !!(user && user.banned_until && new Date(user.banned_until) > new Date());
+// Para quem não tem sessão (a publicação automática). Lança erro se o Supabase não responder.
+async function contaBloqueada(userId) {
+  const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await supa('/auth/v1/admin/users/' + encodeURIComponent(userId), { headers: { apikey: sk, authorization: `Bearer ${sk}` } });
+  if (!r.ok) throw new Error('não li a conta: ' + r.status);
+  return bloqueado(r.body);
+}
+
 // Valida a sessão do cookie; renova o token se expirou. Retorna { user, cookie? } ou null.
 // Quem chama precisa devolver o cookie: a renovação invalida o token antigo, e sem o novo a pessoa é deslogada.
 async function currentUser(req) {
   const s = readCookie(req);
   if (!s || !configured()) return null;
   let r = await getUser(s.access_token);
-  if (r.ok) return { user: r.body, token: s.access_token };
+  if (r.ok) return bloqueado(r.body) ? null : { user: r.body, token: s.access_token };
   if (!s.refresh_token) return null;
   const t = await supa('/auth/v1/token?grant_type=refresh_token', {
     method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }),
   });
   if (!t.ok) return null;
   r = await getUser(t.body.access_token);
-  if (!r.ok) return null;
+  if (!r.ok || bloqueado(r.body)) return null;
   return { user: r.body, token: t.body.access_token, cookie: sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) };
 }
 
@@ -90,7 +100,7 @@ async function releConta(token, guardada) {
   const lidoEm = Date.now();
   try {
     const [u, ob, tiktok] = await Promise.all([getUser(token), lerOnboarding({ token }), contasTikTok(guardada.user.id)]);
-    if (u.ok) guardaConta(token, u.body, ob, tiktok, lidoEm); else contas.delete(token);
+    if (u.ok && !bloqueado(u.body)) guardaConta(token, u.body, ob, tiktok, lidoEm); else contas.delete(token);
   } catch { guardada.relendo = false; }
 }
 
@@ -212,6 +222,7 @@ async function senha(req, res) {
     }
   }
   const t = await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+  if (!t.ok && /banned/i.test(JSON.stringify(t.body))) return json(403, { erro: 'Esta conta está bloqueada. Fale com a gente pela Ajuda.' });
   if (!t.ok) return json(401, { erro: 'E-mail ou senha errados.' });
   json(200, { ok: true }, { 'set-cookie': sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) });
 }
@@ -407,4 +418,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, origin, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
