@@ -74,7 +74,7 @@ function topo(C, tit) {
     // O Perseu mexeu na agenda: o topo mostra por um instante antes de voltar a escrever.
     agenda: function (ev) {
       segura = Date.now() + 1400;
-      estado('agenda', (ev.acao === 'tirou' ? 'Tirando do calendário ' : 'Agendando ') + '“' + ev.nome + '”');
+      estado('agenda', ({ tirou: 'Tirando do calendário ', publicou: 'Publicando ', editou: 'Organizando ' }[ev.acao] || 'Agendando ') + '“' + ev.nome + '”');
     },
     escreve: function () { if (tit.dataset.ia !== 'escreve' && Date.now() > segura) estado('escreve', 'Escrevendo'); },
     termina: function () { estado('', ''); },

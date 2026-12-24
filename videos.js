@@ -20,9 +20,10 @@ const caminho = (uid, v) => `${pasta(uid)}/${v.id}.${v.ext}`;
 const caminhoCapa = (uid, v) => `${pasta(uid)}/${v.id}-capa.${v.capaExt}`;
 
 // Só o que a página precisa para mostrar, agendar e marcar como publicado; o resto do objeto local fica no navegador.
-const TEXTO = { nome: 200, titulo: 120, erro: 300 };
+const TEXTO = { nome: 200, titulo: 120, erro: 300, legenda: 2200 };
 const NUMERO = ['tamanho', 'duracao', 'ar', 'criado', 'agendado', 'publicado', 'erroEm', 'mudou'];
-const LISTA = ['agendadoEm', 'publicadoEm', 'publicadoPor'];
+// paraContas: contas do TikTok pedidas ao agendar pelo chat (chat-acoes.js)
+const LISTA = ['agendadoEm', 'publicadoEm', 'publicadoPor', 'paraContas'];
 // O navegador manda o vídeo inteiro: o que ele não manda foi tirado (menos os arquivos, que só o envio troca)
 function limpa(v, antes) {
   const o = { id: v.id };

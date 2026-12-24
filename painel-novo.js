@@ -7,6 +7,7 @@ const IC = {
   mais: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   mic: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   sobe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  fechar: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   check: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   ferramentas: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75"/></svg>',
   arquivo: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2.5h7.5V8a1.5 1.5 0 0 0 1.5 1.5h5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z" opacity=".55"/><path d="m15 2.5 5 5.2h-4a1 1 0 0 1-1-1Z"/></svg>',
@@ -15,6 +16,7 @@ const IC = {
 const ABAS = [['tudo', 'Tudo'], ['voce', 'Precisa de você'], ['rodando', 'Em andamento'], ['chat', 'Conversas']];
 // O chat principal é com o Perseu; os agentes da pessoa entram pelo menu da caixa.
 const MASCOTE = require('./painel-mascote');
+const IMG = require('./painel-chat-imagens');
 const PERSEU = { id: '', nome: 'Perseu', av: MASCOTE.avatar('pl-av') };
 
 function paginaNovo({ icl, ags, formatos, nome, email, base }) {
@@ -31,9 +33,11 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
         <h1 class="ln-tit" id="ln-tit"><span id="ln-oi">Olá${pnome ? esc(', ' + pnome) : ''}.</span><span class="ln-chega" id="ln-prox"></span></h1>
         <div class="ln-bloco" id="ln-bloco">
           <form class="ln-caixa" id="ln-form" autocomplete="off">
+            <div class="ch-anexos" hidden></div>
             <label class="sr" for="ln-txt">Seu pedido</label>
             <textarea id="ln-txt" rows="2" maxlength="4000"></textarea>
             <div class="ln-barra">
+              <button class="ln-bt" type="button" id="ln-img" title="Adicionar imagens" aria-label="Adicionar imagens">${IC.mais}</button>
               <button class="ln-bt" type="button" id="ln-quem" data-menu="ag" title="Quem responde" aria-label="Quem responde: Perseu" aria-haspopup="menu" aria-expanded="false">${PERSEU.av}</button>
               <span class="ln-fmt" id="ln-fmt"></span>
               <button class="ln-bt ln-mic" type="button" id="ln-mic" title="Falar o pedido" aria-label="Falar o pedido" aria-pressed="false" hidden>${IC.mic}</button>
@@ -95,6 +99,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
 .ln-env{display:grid;place-items:center;flex:none;width:30px;height:30px;margin-left:8px;border-radius:50%;background:var(--azul);color:var(--bg);transition:background .15s,transform .15s}
 .ln-env svg{width:16px;height:16px}
 .ln-env:hover{background:var(--azul-ceu)}.ln-env:active{transform:scale(.94)}
+${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-3) 0}
 /* Menus */
 .ln-pop{position:absolute;top:0;left:0;z-index:30;min-width:240px;max-width:320px;padding:6px;border:1px solid #E4E4E7;border-radius:14px;background:#fff;box-shadow:0 12px 32px -8px rgba(16,24,40,.18),0 2px 6px rgba(16,24,40,.06);animation:ln-abre .16s cubic-bezier(.22,1,.36,1)}
 .ln-pop[hidden]{display:none}
@@ -165,7 +170,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
 (function(){
   var raiz=document.getElementById('boas-vindas');if(!raiz)return;
   var $=function(s){return raiz.querySelector(s)},$$=function(s){return Array.prototype.slice.call(raiz.querySelectorAll(s))};
-  var DONO=${J(String(email || ''))},BASE=${J(base)},PNOME=${J(pnome)},KN='perseu:nome:'+${J(String(email || ''))},IC=${J({ check: IC.check, arquivo: IC.arquivo })};
+  var DONO=${J(String(email || ''))},BASE=${J(base)},PNOME=${J(pnome)},KN='perseu:nome:'+${J(String(email || ''))},IC=${J({ check: IC.check, arquivo: IC.arquivo, fechar: IC.fechar })},IM=(${IMG.imagens.toString()})();
   var CH='perseu:pedidos:'+DONO,KC='perseu:chats:'+DONO,KF='perseu:ln-feitas:'+DONO;
   var PERSEU=${J(PERSEU)},AGS=[PERSEU].concat(${J(ags.map((a) => ({ id: a.id, nome: a.nome, av: a.av })))});
   var FMT0=${J(fmt0.nome)},fmt=FMT0,ag='',ta=$('#ln-txt'),calma=matchMedia('(prefers-reduced-motion: reduce)');
@@ -182,6 +187,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
     $$('[data-fmt]').forEach(function(b){b.setAttribute('aria-checked',b.dataset.fmt===n)});}
   poeAg('');
   function ajusta(){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
+  var anexos=(${IMG.anexos.toString()})(IM,{form:$('#ln-form'),ta:ta,area:$('.ch-anexos'),botao:$('#ln-img'),zona:$('#ln-bloco'),fechar:IC.fechar,mudou:ajusta});
   ta.addEventListener('input',ajusta);
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia();}});
   $('#ln-form').addEventListener('submit',function(e){e.preventDefault();envia();});
@@ -190,12 +196,14 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
   // Conversa com ag vazio é com o Perseu: a página do chat e a lateral mostram a marca dele.
   // O pedido também entra na lista de pedidos (a mesma do pipeline).
   var indo=false;
-  function envia(){var t=ta.value.trim();if(!t)return ta.focus();if(indo)return;
-    var a=agAtual(),em=Date.now(),id=em.toString(36)+Math.random().toString(36).slice(2,7),tt=t.replace(/\\s+/g,' ');
-    grava(CH,le(CH).concat({t:t,f:fmt,ag:a.nome,em:em}).slice(-50));
-    if(!grava(KC,le(KC).concat({id:id,titulo:tt.length>60?tt.slice(0,57).replace(/\\s+\\S*$/,'')+'…':tt,ag:a.id?a.nome:'',f:fmt,msgs:[{p:'u',t:t}],em:em}).filter(function(c,i,l){return String(c.id).indexOf('ag-')===0||i>=l.length-40})))
-      return avisa('Não consegui abrir a conversa: o navegador está sem espaço.');
-    indo=true;location.href=BASE+'/chat?c='+encodeURIComponent(id);}
+  function envia(){var t=ta.value.trim();if(!t&&!anexos.tem())return ta.focus();if(indo||!anexos.prontos())return;
+    indo=true;(anexos.tem()?IM.guarda(anexos.esvazia()):Promise.resolve([])).then(function(imgs){nasce(t,imgs);},function(){indo=false;avisa('Não consegui guardar a imagem: o navegador está sem espaço.');});}
+  function nasce(t,imgs){
+    var a=agAtual(),em=Date.now(),id=em.toString(36)+Math.random().toString(36).slice(2,7),tt=t.replace(/\\s+/g,' ')||'Imagem',msg={p:'u',t:t};if(imgs.length)msg.imgs=imgs;
+    if(t)grava(CH,le(CH).concat({t:t,f:fmt,ag:a.nome,em:em}).slice(-50));
+    if(!grava(KC,le(KC).concat({id:id,titulo:tt.length>60?tt.slice(0,57).replace(/\\s+\\S*$/,'')+'…':tt,ag:a.id?a.nome:'',f:fmt,msgs:[msg],em:em}).filter(function(c,i,l){return String(c.id).indexOf('ag-')===0||i>=l.length-40})))
+      {indo=false;return avisa('Não consegui abrir a conversa: o navegador está sem espaço.');}
+    location.href=BASE+'/chat?c='+encodeURIComponent(id);}
   // Quem abre um chat novo quer escrever: o cursor já fica na caixa (no celular não, para o teclado não subir sozinho)
   if(!location.hash&&matchMedia('(hover:hover)').matches)ta.focus();
 

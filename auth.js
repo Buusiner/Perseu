@@ -352,12 +352,12 @@ async function onboardingApi(req, res) {
   const ac = b.dados && b.dados.aceite;
   if (ac && !aceiteValido(ac)) delete b.dados.aceite;
   if (b.concluir && !(b.dados && b.dados.aceite)) return json(400, { erro: 'Aceite os Termos de uso e a Política de Privacidade para continuar.' });
-  // Vídeos e nome têm API própria: quem salva o cadastro inteiro (criação de conta, Planos) pode ter uma cópia velha
+  // Vídeos, nome e a permissão dos agentes têm API própria: quem salva o cadastro inteiro (criação de conta, Planos) pode ter uma cópia velha
   const atual = await lerOnboarding(cu);
   if (!atual.ok) return json(503, { ok: false });
   const doServidor = (atual.linha && atual.linha.dados) || {};
   b.dados = { ...(b.dados || {}) };
-  for (const k of ['videos', 'perfil']) { if (k in doServidor) b.dados[k] = doServidor[k]; else delete b.dados[k]; }
+  for (const k of ['videos', 'perfil', 'permissao']) { if (k in doServidor) b.dados[k] = doServidor[k]; else delete b.dados[k]; }
   const r = await salvarOnboarding(cu, b);
   if (!r.ok) console.error('[onboarding] falha ao salvar:', r.status, JSON.stringify(r.body).slice(0, 300));
   json(r.ok ? 200 : 503, { ok: r.ok });

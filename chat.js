@@ -3,11 +3,15 @@
 // os avisos vão no meio do texto entre dois caracteres \u001e, como JSON, na hora em que acontecem:
 //   { tipo: 'plano', frase, passos: [{ id, texto, agora }] }  o Gemini pediu as ferramentas (ids únicos na resposta toda)
 //   { tipo: 'passo', id, estado: 'fazendo' | 'feito' | 'erro', texto?, agora?, detalhe? }  um passo começou ou terminou
-//   { acao, id, nome, quando }  o que mudou na agenda
+//   { acao, id, nome, quando, legenda }  o que mudou nos vídeos
+//   { tipo: 'permissao', contas }  falta a pessoa liberar a publicação nessas contas (permissoes.js)
 // Variáveis: GEMINI_API_KEY (obrigatória) e GEMINI_MODEL (opcional; padrão gemini-3.5-flash).
 const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou } = require('./auth');
 const { instrucoes } = require('./chat-instrucoes');
 const ACOES = require('./chat-acoes');
+const { contasDe } = require('./tiktok');
+const { noAr, publicaJa } = require('./publicacao');
+const { limpa: permissaoDe } = require('./permissoes');
 
 // Se o modelo principal estiver lotado ou fora do ar, tenta o mais leve.
 const modelos = () => [...new Set([(process.env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'])];
@@ -114,14 +118,16 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   if (!chave) return json(503, { erro: 'A IA ainda não está configurada (falta a GEMINI_API_KEY).' });
 
   // Só quem está logado conversa (a prévia local não tem login e usa uma marca de exemplo).
-  let dados = {}, nome = '', cu = null, passo = 1;
+  let dados = {}, nome = '', cu = null, passo = 1, contas = [], semLeitura = false;
   if (previa) {
     dados = { marca: { nome: 'Zemly', tom: ['próximo', 'divertido'] }, videos: videosPrevia };
     nome = 'Felipe';
   } else {
     cu = await currentUser(req);
     if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
-    const ob = await lerOnboarding(cu);
+    const [ob, tiktok] = await Promise.all([lerOnboarding(cu), contasDe(cu.user.id).catch(() => null)]);
+    semLeitura = !tiktok;
+    contas = (tiktok || []).map((c) => ({ open_id: c.open_id, nome: c.nome }));
     dados = (ob.ok && ob.linha && ob.linha.dados) || {};
     passo = (ob.ok && ob.linha && ob.linha.passo) || 1;
     const m = cu.user.user_metadata || {};
@@ -134,9 +140,11 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
   const agente = corta(b.agente);
   const citados = Array.isArray(b.videos) ? b.videos.slice(0, 3).map(String) : [];
-  // Só o Perseu mexe na agenda; os agentes da equipe só conversam.
-  const comFerramentas = !agente && (previa ? typeof gravaPrevia === 'function' : !!cu);
-  const sistema = { parts: [{ text: instrucoes({ dados, nome, agente, formato: corta(b.formato), citados }) }] };
+  // Vídeos que ainda não chegaram à conta (painel-nuvem.js): o agente explica por que não os vê
+  const locais = (Array.isArray(b.locais) ? b.locais : []).slice(0, 5).map((v) => ({ nome: corta(v && v.nome), motivo: corta(v && v.motivo) })).filter((v) => v.nome);
+  // O Perseu e os agentes da equipe têm as mesmas ferramentas.
+  const comFerramentas = previa ? typeof gravaPrevia === 'function' : !!cu;
+  const sistema = { parts: [{ text: instrucoes({ dados, nome, agente, formato: corta(b.formato), citados, contas: semLeitura ? null : contas, permissao: permissaoDe(dados.permissao), locais }) }] };
   const corpo = () => JSON.stringify({
     systemInstruction: sistema, contents,
     ...(comFerramentas ? { tools: ACOES.declaracoes } : {}),
@@ -156,8 +164,9 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
       },
     };
 
-  // Sem nenhuma conta na aba Contas (a página manda quantas são) o Perseu não agenda: não haveria para onde publicar
-  conta.semConta = !(Number(b.contas) > 0);
+  // Sem nenhuma conta (as do login oficial ou as da aba Contas, que a página conta) não haveria para onde publicar
+  conta.contexto = () => ({ contas, permissao: permissaoDe(dados.permissao), semConta: !semLeitura && !contas.length && !(Number(b.contas) > 0), semLeitura });
+  if (!previa && noAr()) conta.publica = (v, antes) => publicaJa(cu.user.id, v, antes);
 
   // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
   const ctl = new AbortController();
@@ -189,7 +198,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     respondendo = pid('resposta');
     avisa({ tipo: 'plano', frase: plano.frase, passos: [...plano.passos, { id: 'resposta', texto: 'Ver o resultado e responder', agora: 'Escrevendo a resposta' }].map((p) => ({ ...p, id: pid(p.id) })) });
     const feitas = await ACOES.executa(lido.chamadas, conta, (id, estado, extra) => avisa({ tipo: 'passo', id: pid(id), estado, ...extra }));
-    feitas.forEach((f) => { if (f.evento) avisa(f.evento); });
+    feitas.forEach((f) => f.eventos.forEach(avisa));
     contents.push({ role: 'model', parts: lido.partes });
     contents.push({ role: 'user', parts: lido.chamadas.map((c, i) => ({ functionResponse: { name: c.name, ...(c.id ? { id: c.id } : {}), response: feitas[i].resposta } })) });
     avisa({ tipo: 'passo', id: respondendo, estado: 'fazendo' });
@@ -197,7 +206,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     if (prox.r) { r = prox.r; continue; }
     if (prox.parou) break;
     avisa({ tipo: 'passo', id: respondendo, estado: 'erro', detalhe: 'A IA não respondeu agora.' });
-    if (feitas.some((f) => f.evento)) { res.write('Pronto, já está no calendário.'); escreveu = true; }
+    if (feitas.some((f) => f.resposta.ok)) { res.write('Pronto, está feito. Os detalhes estão logo abaixo.'); escreveu = true; }
   }
   if (!escreveu && !ctl.signal.aborted) res.write(bloqueado ? 'Não posso ajudar com esse pedido. Tente pedir de outro jeito.' : 'Não consegui responder agora. Tente de novo.');
   res.end();

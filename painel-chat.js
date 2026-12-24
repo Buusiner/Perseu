@@ -6,6 +6,7 @@ const L = require('./painel-chat-lista');
 const IMG = require('./painel-chat-imagens');
 const TOPO = require('./painel-chat-topo');
 const PASSOS = require('./painel-chat-passos');
+const PERMISSAO = require('./painel-permissao');
 const { dialogo } = require('./painel-excluir');
 
 const SVG = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -26,6 +27,7 @@ const IC = {
   volta: SVG('<path d="m14.5 6-6 6 6 6"/>'),
   pessoa: SVG('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.8-6 7.5-6s6.7 2.3 7.5 6"/>'),
   refazer: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
+  escudo: SVG('<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6Z"/><path d="m9 12 2.2 2.2L15.2 10"/>'),
   fechar: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
   ir: SVG('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   semData: SVG('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/>'),
@@ -172,7 +174,10 @@ function conversa(C, F, raiz, id) {
       urlsDe(m).then(function (us) {
         us.forEach(function (u) {
           if (!u) { fotos.appendChild(el('span', 'sumiu', 'Imagem indisponível')); return; }
-          var im = el('img'); im.src = u; im.alt = 'Imagem enviada'; im.onload = function () { desce(); }; fotos.appendChild(im);
+          var foto = el('div', 'ch-foto'), im = el('img'), cp = bt('copiar', 'Copiar imagem');
+          im.src = u; im.alt = 'Imagem enviada'; im.onload = function () { desce(); };
+          cp.onclick = function () { IM.copia(u).then(function () { copiou(cp); }, function () { cp.title = 'Não deu para copiar. Use o botão direito na imagem.'; cp.setAttribute('aria-label', cp.title); }); };
+          foto.append(im, cp); fotos.appendChild(foto);
         });
       });
     }
@@ -183,39 +188,48 @@ function conversa(C, F, raiz, id) {
     poeHora(m); var w = el('div', 'ch-msg ch-ia'), c = el('div', 'ch-md'); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
     if (m.levou) w.appendChild(ps.levou(m));
     if (m.plano) w.appendChild(ps.guardado(m.plano));
-    w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
-  // O que o Perseu fez na agenda durante a resposta: um cartão por vídeo, com a folhinha do dia, o vídeo, o horário
-  // e o caminho para o calendário. O cartão inteiro é o link.
+    w.appendChild(c); if (m.feitos) w.appendChild(feitos(m.feitos)); if (m.libera) w.appendChild(libera(m.libera)); w.appendChild(acoes(m)); lista.appendChild(w); return w; }
+  // Falta a pessoa liberar a publicação: o botão abre a janela de painel-permissao.js
+  function libera(contas) {
+    var d = el('div', 'ch-libera'), b = el('button', '', 'Liberar publicação'); b.type = 'button';
+    d.append(el('p', '', 'Para sair sozinho no TikTok, falta a sua permissão em: ' + contas.join(', ') + '.'), b);
+    b.onclick = function () { PERMISSAO.abre(function () { b.disabled = true; b.textContent = 'Publicação liberada'; escreve('Liberei a publicação. Pode continuar.'); }); };
+    return d;
+  }
+  // O que o agente fez durante a resposta: um cartão por vídeo, com a folhinha do dia, o vídeo, o horário
+  // e o caminho para o calendário ou a biblioteca. O cartão inteiro é o link.
+  var FEITO = { tirou: 'Saiu do calendário', moveu: 'Novo horário', agendou: 'Agendado', publicou: 'Enviado ao TikTok', editou: 'Vídeo organizado' };
   function feitos(l) {
     var d = el('div', 'ch-feitos');
     l.forEach(function (f) {
       var a = el('a', 'ch-feito'), dia = el('span', 'ch-feito-dia'), txt = el('span', 'ch-feito-txt'), ir = el('span', 'ch-feito-ir');
-      a.href = C.base + '/calendario'; a.target = '_top';
+      var naLista = f.acao === 'editou' || f.acao === 'publicou';
+      a.href = C.base + (naLista ? '/videos' : '/calendario'); a.target = '_top';
       if (f.quando) {
         var t = new Date(f.quando);
         dia.append(el('small', '', t.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')), el('b', '', String(t.getDate())));
       } else { dia.classList.add('sem-data'); dia.innerHTML = C.ic.semData; }
       dia.setAttribute('aria-hidden', 'true');
       txt.append(
-        el('small', '', f.acao === 'tirou' ? 'Saiu do calendário' : f.acao === 'moveu' ? 'Novo horário' : 'Agendado'),
+        el('small', '', FEITO[f.acao] || FEITO.agendou),
         el('b', '', f.nome),
-        el('span', '', f.quando ? t.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '') + ' · ' + F.hora(f.quando) : 'Voltou para os vídeos sem data'));
-      ir.append(el('span', '', 'Ver no calendário')); ir.insertAdjacentHTML('beforeend', C.ic.ir);
+        el('span', '', f.quando ? t.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '') + ' · ' + F.hora(f.quando) : f.acao === 'editou' ? 'Atualizado na biblioteca' : 'Voltou para os vídeos sem data'));
+      ir.append(el('span', '', naLista ? 'Ver nos vídeos' : 'Ver no calendário')); ir.insertAdjacentHTML('beforeend', C.ic.ir);
       a.append(dia, txt, ir);
+      if (f.legenda) a.appendChild(el('span', 'ch-feito-legenda', f.legenda));
       d.appendChild(a);
     });
     return d;
   }
 
+  function copiou(b) { b.innerHTML = C.ic.ok; setTimeout(function () { b.innerHTML = C.ic.copiar; }, 1500); }
   function escreve(t) { ta.value = t; ajusta(); ta.focus(); ta.setSelectionRange(t.length, t.length); }
 
   // Ações ao lado de cada resposta: copiar, gostei, não gostei, ouvir e (na última) tentar de novo.
   var falando = null;
   function acoes(m) {
     var a = el('div', 'ch-acoes'), cp = bt('copiar', 'Copiar'), b1 = bt('bom', 'Boa resposta'), b2 = bt('ruim', 'Resposta ruim'), ou = bt('ouvir', 'Ouvir'), rf = bt('refazer', 'Tentar de novo', 'ch-refaz');
-    cp.onclick = function () {
-      var feito = function () { cp.innerHTML = C.ic.ok; setTimeout(function () { cp.innerHTML = C.ic.copiar; }, 1500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(m.t).then(feito, function () {}); };
+    cp.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(m.t).then(function () { copiou(cp); }, function () {}); };
     function voto() { b1.setAttribute('aria-pressed', m.voto === 'bom' ? 'true' : 'false'); b2.setAttribute('aria-pressed', m.voto === 'ruim' ? 'true' : 'false'); }
     b1.onclick = function () { m.voto = m.voto === 'bom' ? undefined : 'bom'; voto(); grava(conv); };
     b2.onclick = function () { m.voto = m.voto === 'ruim' ? undefined : 'ruim'; voto(); grava(conv); };
@@ -271,7 +285,7 @@ function conversa(C, F, raiz, id) {
   }
 
   // Pede a resposta: o texto chega aos pedaços e vai sendo mostrado.
-  var ctl = null;
+  var ctl = null, ESPERA_ENVIO = 9e4;
   function ocupado(v) { raiz.classList.toggle('respondendo', v); env.setAttribute('aria-label', v ? 'Parar resposta' : 'Enviar'); env.title = v ? 'Parar' : 'Enviar'; ajusta(); }
   function pede() {
     limpaErro();
@@ -295,6 +309,7 @@ function conversa(C, F, raiz, id) {
         if (!ev) continue;
         if (ev.tipo === 'plano') { pensa.remove(); comPlano = true; vivo.plano(ev); desce(); }
         else if (ev.tipo === 'passo') vivo.passo(ev);
+        else if (ev.tipo === 'permissao') m.libera = (m.libera || []).concat(ev.contas).filter(function (n, i, l) { return l.indexOf(n) === i; });
         else if (ev.nome) { (m.feitos = m.feitos || []).push(ev); topoIa.agenda(ev); }
       }
     }
@@ -314,6 +329,7 @@ function conversa(C, F, raiz, id) {
         w.classList.remove('ch-esperando'); m.em = ultimaHora = Date.now(); c.innerHTML = md(m.t); c.hidden = !m.t.trim();
         if (m.t.trim() && comPlano) marcaTempo(m.em);
         if (m.feitos) w.appendChild(feitos(m.feitos));
+        if (m.libera) w.appendChild(libera(m.libera));
         w.appendChild(acoes(m));
         conv.msgs.push(m); grava(conv);
         if (parou) { m.parou = true; grava(conv); }
@@ -325,11 +341,17 @@ function conversa(C, F, raiz, id) {
     function nContas() { var l = []; try { l = JSON.parse(localStorage.getItem(C.contasK) || '[]') || []; } catch (e) {} return C.pedidas + l.filter(function (c) { return c && c.user && (c.rede === 'tiktok' || c.rede === 'instagram'); }).length; }
     // O topo mostra o que a IA faz e acha o vídeo citado; os ids vão junto para a IA saber de qual vídeo se fala.
     var eu = conv.msgs.filter(function (x) { return x.p === 'u'; }).pop() || {};
-    Promise.all([paraEnviar(), topoIa.comeca(eu.t || '', !!(eu.imgs && eu.imgs.length), conv.videos)]).then(function (r) {
+    // Um vídeo recém-enviado pode ainda estar subindo: espera chegar à conta, senão o agente não o encontra.
+    var locais = [];
+    var parada = new Promise(function (ok, falha) { sinal.addEventListener('abort', function () { falha(new DOMException('parou', 'AbortError')); }); });
+    Promise.race([perseuNuvem.pendentes(ESPERA_ENVIO), parada]).then(function (l) {
+      locais = l;
+      return Promise.all([paraEnviar(), topoIa.comeca(eu.t || '', !!(eu.imgs && eu.imgs.length), conv.videos)]);
+    }).then(function (r) {
       if (r[1].length) { conv.videos = r[1]; grava(conv); }
       return fetch(C.api, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: sinal,
-        body: JSON.stringify({ mensagens: r[0], agente: conv.ag || '', formato: conv.f || '', videos: r[1], contas: nContas() }),
+        body: JSON.stringify({ mensagens: r[0], agente: conv.ag || '', formato: conv.f || '', videos: r[1], contas: nContas(), locais: locais }),
       });
     }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { termina(j.erro); });
@@ -349,48 +371,16 @@ function conversa(C, F, raiz, id) {
     });
   }
 
-  // Imagens anexadas que ainda não foram enviadas: { url } ('' enquanto a imagem é reduzida)
-  var anexos = [], caixaAnexos = $('.ch-anexos'), escolhe = el('input');
-  escolhe.type = 'file'; escolhe.accept = 'image/*'; escolhe.multiple = true; escolhe.hidden = true; form.appendChild(escolhe);
-  function pintaAnexos(aviso) {
-    caixaAnexos.replaceChildren();
-    anexos.forEach(function (a, i) {
-      var d = el('div', 'ch-anexo');
-      if (a.url) { var im = el('img'); im.src = a.url; im.alt = 'Imagem ' + (i + 1); d.appendChild(im); }
-      var x = bt('fechar', 'Remover imagem ' + (i + 1));
-      x.onclick = function () { anexos.splice(anexos.indexOf(a), 1); pintaAnexos(); ta.focus(); };
-      d.appendChild(x); caixaAnexos.appendChild(d);
-    });
-    if (aviso) caixaAnexos.appendChild(el('p', 'ch-anexo-aviso', aviso));
-    caixaAnexos.hidden = !anexos.length && !aviso; ajusta();
-  }
-  function anexa(arquivos) {
-    var fs = Array.prototype.filter.call(arquivos || [], IM.ehImagem), cabe = IM.MAX - anexos.length;
-    if (!fs.length) return;
-    fs.slice(0, Math.max(0, cabe)).forEach(function (f) {
-      var a = { url: '' }; anexos.push(a);
-      IM.reduz(f).then(function (u) { a.url = u; pintaAnexos(); }, function () { anexos.splice(anexos.indexOf(a), 1); pintaAnexos('Não consegui abrir essa imagem.'); });
-    });
-    pintaAnexos(fs.length > cabe ? 'Até ' + IM.MAX + ' imagens por mensagem.' : '');
-  }
-  $('.ch-mais').onclick = function () { escolhe.click(); };
-  escolhe.onchange = function () { anexa(escolhe.files); escolhe.value = ''; };
-  ta.addEventListener('paste', function (e) {
-    var fs = e.clipboardData ? Array.prototype.filter.call(e.clipboardData.files, IM.ehImagem) : [];
-    if (fs.length) { e.preventDefault(); anexa(fs); }
-  });
-  function comArquivo(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') > -1; }
-  form.addEventListener('dragover', function (e) { if (comArquivo(e)) { e.preventDefault(); form.classList.add('solta'); } });
-  form.addEventListener('dragleave', function (e) { if (!form.contains(e.relatedTarget)) form.classList.remove('solta'); });
-  form.addEventListener('drop', function (e) { form.classList.remove('solta'); if (comArquivo(e)) { e.preventDefault(); anexa(e.dataTransfer.files); } });
+  // Imagens anexadas que ainda não foram enviadas (painel-chat-imagens.js)
+  var anexos = ANEXOS(IM, { form: form, ta: ta, area: $('.ch-anexos'), botao: $('.ch-mais'), zona: raiz, fechar: C.ic.fechar, mudou: function () { ajusta(); } });
 
   // Caixa de mensagem
-  function prontos() { return anexos.length && anexos.every(function (a) { return a.url; }); }
-  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; env.disabled = !ctl && (!anexos.length ? !ta.value.trim() : !prontos()); }
+  function podeMandar() { return anexos.tem() ? anexos.prontos() : !!ta.value.trim(); }
+  function ajusta() { ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; env.disabled = !ctl && !podeMandar(); }
   function manda() {
-    var t = ta.value.trim(); if (ctl || (!t && !anexos.length) || (anexos.length && !prontos())) return;
-    var m = { p: 'u', t: t, em: Date.now() }, urls = anexos.map(function (a) { return a.url; });
-    ta.value = ''; anexos = []; pintaAnexos();
+    var t = ta.value.trim(); if (ctl || !podeMandar()) return;
+    var m = { p: 'u', t: t, em: Date.now() };
+    ta.value = ''; var urls = anexos.esvazia();
     function segue() { conv.msgs.push(m); grava(conv); entra(poeEu(m)); pede(); }
     if (!urls.length) return segue();
     vistas.set(m, urls);
@@ -436,6 +426,7 @@ function conversa(C, F, raiz, id) {
     if (e.key === 'Escape') { fechaMenu(); tit.focus(); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
   });
+  $('#ch-permissao').onclick = function () { fechaMenu(); PERMISSAO.abre(); };
   $('#ch-apagar').onclick = function () {
     if (!confirm((agId ? 'Limpar a conversa com ' + ag.nome : 'Apagar esta conversa') + '? As mensagens somem deste navegador e não dá para recuperar.')) return;
     if (ctl) ctl.abort();
@@ -567,6 +558,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
             <p id="ch-rot-recentes" hidden>Recentes</p>
             <div id="ch-recentes"></div>
             <hr>
+            <button type="button" role="menuitem" id="ch-permissao">${IC.escudo}<span>Publicação pelos agentes</span></button>
             <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Apagar conversa</span></button>
           </div>
         </div>
@@ -587,7 +579,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
         </form>
       </div>
     </section>
-    </div>${dialogo({ lixo: IC.lixo, email, base })}`;
+    </div>${dialogo({ lixo: IC.lixo, email, base })}${PERMISSAO.html({ fechar: IC.fechar })}`;
 
   const css = `${L.css}${IMG.css}
 /* Conversa com o agente: coluna central, o nome flutuando no topo (as falas somem por trás dele) e a caixa presa no pé */
@@ -692,15 +684,22 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
 .ch-feito:focus-visible{outline:none;box-shadow:var(--anel-foco)}
 @media (max-width:520px){.ch-feito{grid-template-columns:auto minmax(0,1fr)}.ch-feito-ir{grid-column:2;justify-self:start;margin-top:var(--s-2)}}
 @media (prefers-reduced-motion:reduce){.ch-feito,.ch-feito-ir,.ch-feito-ir .ic{transition:none}}
-${TOPO.css}${PASSOS.css}`;
+.ch-feito-legenda{grid-column:1/-1;margin-top:var(--s-3);color:var(--text);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);white-space:pre-wrap;overflow-wrap:anywhere}
+.ch-libera{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-3);max-width:480px;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--bg-elev);color:var(--text)}
+.ch-libera p{flex:1 1 220px;margin:0;font-size:var(--t-apoio);line-height:var(--t-apoio-lh)}
+.ch-libera button{height:36px;padding:0 var(--s-4);border-radius:var(--r-botao);background:var(--grad-acento);color:var(--text-forte);font-size:var(--t-apoio);font-weight:600}
+.ch-libera button:disabled{background:var(--bg-elev-2);color:var(--text-2)}
+.ch-libera button:focus-visible{outline:none;box-shadow:var(--anel-foco)}
+${TOPO.css}${PASSOS.css}${PERMISSAO.css}`;
 
   const js = `
 <script>
 (function(){
 var md=${md.toString()};
-var IM=(${IMG.imagens.toString()})();
+var IM=(${IMG.imagens.toString()})(),ANEXOS=${IMG.anexos.toString()};
 var TOPO=${TOPO.topo.toString()};
 var PASSOS=${PASSOS.passos.toString()};
+var PERMISSAO=(${PERMISSAO.janela.toString()})(${J(base !== '/painel')});
 var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
 // Imagens que nenhuma conversa guardada usa mais saem do navegador
 IM.limpa(F.todas().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));

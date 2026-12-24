@@ -5,7 +5,7 @@ const { agendados } = require('../../publicacao');
 // tiktok-callback chega de /api/auth/tiktok/callback e videos de /api/videos (rewrites no vercel.json); tiktok-agendados é o job da Vercel (publicacao.js).
 const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, sair: auth.sair, tiktok: tt.conectar, 'tiktok-callback': tt.callback, 'tiktok-sair': tt.sair,
   'tiktok-criador': tt.criador, 'tiktok-envio': tt.envio, 'tiktok-publicar': tt.publicar, 'tiktok-status': tt.situacao,
-  'tiktok-agendados': agendados, videos: require('../../videos').api };
+  'tiktok-agendados': agendados, 'tiktok-permissao': require('../../permissoes').api, videos: require('../../videos').api };
 
 module.exports = (req, res) => {
   const p = new URL(req.url, 'http://x').pathname;

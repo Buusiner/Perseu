@@ -21,6 +21,7 @@ const PRESO = 15 * MIN; // envio sem publish_id há mais tempo que isso: a rodad
 const PROCESSA_MAX = 24 * HORA;
 const POR_RODADA = 10;
 const PRAZO = 45e3;
+const MAX_CONTAS = 20; // por vídeo
 
 const okConta = (s) => /^[\w.-]{1,128}$/.test(String(s || ''));
 const noAr = () => ['CRON_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET'].every((k) => (process.env[k] || '').trim());
@@ -29,7 +30,7 @@ const noAr = () => ['CRON_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'TIKTOK_CLIENT_K
 function escolhas(p) {
   if (!p || typeof p !== 'object' || !(Number(p.aceitoEm) > 0)) return null;
   const marcaParceria = !!p.marcaParceria;
-  const contas = (Array.isArray(p.contas) ? p.contas : []).slice(0, 5)
+  const contas = (Array.isArray(p.contas) ? p.contas : []).slice(0, MAX_CONTAS)
     .filter((c) => c && okConta(c.open_id) && PRIVACIDADES.includes(c.privacidade))
     .map((c) => ({ open_id: c.open_id, nome: String(c.nome || '').slice(0, 80), privacidade: c.privacidade, comentarios: !!c.comentarios, duet: !!c.duet, stitch: !!c.stitch }));
   if (!contas.length || new Set(contas.map((c) => c.open_id)).size !== contas.length) return null;
@@ -158,6 +159,23 @@ async function pegaVideo(uid, v, agora) {
   return pegos.length;
 }
 
+// Publica um vídeo na hora (pedido no chat): v já está gravado na conta, com v.agendado = agora e as escolhas.
+// Usa a mesma fila do horário marcado, e a rodada seguinte acompanha o que o TikTok ainda processa.
+// antes é o vídeo como estava: se nada entrar na fila, o horário que ele tinha volta.
+async function publicaJa(uid, v, antes) {
+  const n = await pegaVideo(uid, v, Date.now());
+  if (n < 1) {
+    const volta = antes.agendado > Date.now() ? { agendado: antes.agendado, ...(antes.publicar ? { publicar: antes.publicar } : {}) } : {};
+    if (!n) await noVideo(uid, v.id, (x) => (x.agendado === v.agendado && !x.tratado ? { ...sem(x, 'agendado', 'publicar', 'paraContas'), ...volta, ...(volta.agendado && antes.paraContas ? { paraContas: antes.paraContas } : {}) } : null));
+    return { ok: false, erro: 'Não consegui começar o envio ao TikTok. Nada foi publicado.' };
+  }
+  await fecha(uid, v.id, v.agendado);
+  const l = await fila(`user_id=eq.${uid}&video_id=eq.${encodeURIComponent(v.id)}&agendado=eq.${v.agendado}&select=estado,nome,usuario,erro`);
+  const contas = (l.ok && Array.isArray(l.body) ? l.body : []).map((p) => ({ conta: p.usuario || p.nome, ...(p.estado === 'falhou' ? { erro: p.erro } : { estado: 'enviado' }) }));
+  const falhas = contas.filter((c) => c.erro);
+  return contas.length && falhas.length === contas.length ? { ok: false, erro: falhas[0].erro, contas } : { ok: true, contas };
+}
+
 async function rodada() {
   const ate = Date.now() + PRAZO, mexidos = new Map(), feito = { acompanhados: 0, enviados: 0 };
   const marca = (p) => mexidos.set(`${p.user_id}|${p.video_id}|${p.agendado}`, [p.user_id, p.video_id, p.agendado]);
@@ -200,4 +218,4 @@ async function agendados(req, res) {
   sj(r.ok ? 200 : 503, r);
 }
 
-module.exports = { agendados, escolhas, noAr };
+module.exports = { agendados, escolhas, noAr, publicaJa };

@@ -6,7 +6,7 @@ const { css: cssTransicoes, cabeca: cabecaTransicoes, script: scriptTransicoes }
 const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
 const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
-const { script: scriptNuvem } = require('./painel-nuvem');
+const { script: scriptNuvem, MAX_NUVEM } = require('./painel-nuvem');
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const CALENDARIO = require('./painel-calendario');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -751,7 +751,7 @@ ${centro === 'subir' ? `
             <div class="bv-bts">
               <button class="bv-bt bv-bt1" type="button" id="vx-bv-enviar">${icl('subir')}<span>Enviar vídeo</span></button>
             </div>
-            <span class="bv-link vx-bv-nota">MP4, MOV ou WEBM, até 500 MB</span>
+            <span class="bv-link vx-bv-nota">MP4, MOV ou WEBM, até 50 MB</span>
           </div>
         </section>
         <div class="vx-massa" id="vx-massa" hidden><span id="vx-massa-n"></span>
@@ -778,7 +778,7 @@ ${centro === 'subir' ? `
   var DONO=${JSON.stringify(String(email || '')).replace(/</g, '\\u003c')};
   var IC=${JSON.stringify({ seta: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 5.2v3.3C7.6 9.2 4.6 13 3.6 18.6c-.1.6.6.9 1 .5 2.3-2.6 5-3.8 8.9-3.8v3.5c0 .6.7.9 1.2.5l6.6-6.1c.3-.3.3-.8 0-1.1l-6.6-6.1c-.5-.4-1.2-.1-1.2.5Z"/></svg>', fixar: icl('fixar'), lixo: icl('lixo'), baixar: icl('baixar'), editar: icl('editar'), agenda: icl('calendario'), check: icl('check'), pontos: icl('pontos'), tiktok: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>' }).replace(/</g, '\\u003c')};
   var AGS=${JSON.stringify(agsVid).replace(/</g, '\\u003c')};
-  var MAX=500*1048576;
+  var MAX=${MAX_NUVEM};
   // lido: só mostra a tela vazia depois de ler os vídeos guardados, para não piscar em quem já tem vídeos.
   var ENTROU=false,lido=false,vids=[],urls={},filtro='todos',busca='',sel=null,ladoSel=null,marc={},novos={};
   var solta=$('#vid-solta'),lado=$('#vx-lado');
@@ -966,9 +966,9 @@ ${centro === 'subir' ? `
   // Novo vídeo: modal com área para arrastar o arquivo ou escolher do computador.
   function abreUp(){var d=document.getElementById('vx-up');
     if(!d){d=document.createElement('dialog');d.id='vx-up';d.className='vx-up';d.setAttribute('aria-labelledby','vx-up-tit');
-      d.innerHTML='<div class="vx-up-caixa"><header><div><b id="vx-up-tit">Novo vídeo</b><small>MP4, MOV ou WEBM, na vertical (9:16) de preferência.</small></div><button type="button" class="vx-up-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>'+
+      d.innerHTML='<div class="vx-up-caixa"><header><div><b id="vx-up-tit">Novo vídeo</b><small>MP4, MOV ou WEBM de até 50 MB, na vertical (9:16) de preferência.</small></div><button type="button" class="vx-up-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>'+
         '<button type="button" class="vx-up-zona" id="vx-up-zona"><span class="vx-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><b>Arraste o vídeo para cá</b><small>ou <u>escolha do computador</u></small></button>'+
-        '<p class="vx-up-nota">O vídeo fica guardado neste navegador até você publicar.</p></div>';
+        '<p class="vx-up-nota">O vídeo fica guardado na sua conta e os agentes já podem usar.</p></div>';
       document.body.appendChild(d);
       d.querySelector('.vx-up-x').onclick=function(){d.close();};
       d.addEventListener('click',function(e){if(e.target===d)d.close();});
@@ -987,12 +987,15 @@ ${centro === 'subir' ? `
   function fazCapas(){var falta=vids.filter(function(v){return v.arquivo&&!v.semCapa&&(!v.capa||(v.capaV||0)<2)});(function prox(){var v=falta.shift();if(!v)return;
     le(v.arquivo).then(function(r){if(r.capa){v.capa=r.capa;v.capaV=2;if(capas[v.id]){URL.revokeObjectURL(capas[v.id]);delete capas[v.id];}}else v.semCapa=1;if(r.ar)v.ar=r.ar;if(!v.duracao&&r.duracao)v.duracao=r.duracao;return guarda(v);}).then(function(){pintaLista();prox();},prox);})();}
   function envia(arqs){var fs=Array.prototype.slice.call(arqs||[]),ok=fs.filter(function(f){return String(f.type).indexOf('video')===0&&f.size<=MAX}),fora=fs.length-ok.length;
-    if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 500 MB.':'Esse arquivo não é um vídeo ou passa de 500 MB.');return;}
-    toast('Enviando '+ok.length+(ok.length>1?' vídeos…':' vídeo…'));novos={};var base=Date.now(),feitos=[];
+    if(!ok.length){if(fs.length)toast(fs.length>1?'Esses arquivos não são vídeos ou passam de 50 MB.':'Esse arquivo não é um vídeo ou passa de 50 MB.');return;}
+    toast('Enviando '+ok.length+(ok.length>1?' vídeos…':' vídeo…'));novos={};var base=Date.now(),feitos=[],sobem=[];
     Promise.all(ok.map(function(f,i){return le(f).then(function(r){var v={id:'v'+(base+i).toString(36),dono:DONO,arquivo:f,nome:f.name,tamanho:f.size,duracao:r.duracao,criado:base+i};if(r.capa){v.capa=r.capa;v.capaV=2;}if(r.ar)v.ar=r.ar;
-      return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);perseuNuvem.sobe(v);});});}))
+      return guarda(v).then(function(){vids.push(v);novos[v.id]=1;feitos.push(v);sobem.push(perseuNuvem.sobe(v));});});}))
     .then(function(){filtro='todos';busca='';$('#vid-busca').value='';pinta(true);
-      toast((feitos.length>1?feitos.length+' vídeos enviados.':'Vídeo enviado.')+(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':''));
+      var resto=(fora?' '+fora+(fora>1?' arquivos ficaram':' arquivo ficou')+' de fora.':'');
+      toast('Guardando na sua conta…'+resto);
+      Promise.all(sobem).then(function(r){var n=r.filter(function(x){return !x}).length;
+        toast(n?(n>1?n+' vídeos não chegaram':'O vídeo não chegou')+' à sua conta. Confira a internet e recarregue a página para tentar de novo.':(feitos.length>1?feitos.length+' vídeos enviados.':'Vídeo enviado.')+resto);});
       setTimeout(function(){novos={};$$('.novo',raiz).forEach(function(x){x.classList.remove('novo')});},2600);})
     .catch(function(){toast('Não deu para guardar o vídeo neste navegador. Tente um arquivo menor.');carrega();});}
   $('#vx-bv-enviar').onclick=function(){$('#vid-arquivo').click();};

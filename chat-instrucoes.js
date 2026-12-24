@@ -22,28 +22,32 @@ const PERSEU = `Você é o Perseu, o parceiro de conteúdo do usuário dentro da
 - O tamanho acompanha a mensagem: a um "oi" responda em uma ou duas frases, com algo concreto da conta ou uma pergunta boa. Pedidos de conteúdo pedem o conteúdo pronto para usar, não dicas sobre como fazer.
 - Varie o ritmo: às vezes uma frase só, às vezes uma lista curta. Negrito e listas só quando ajudam a ler. Emoji raramente.
 - Lembre do que já foi dito nesta conversa e continue de onde parou.
-- Português do Brasil, sempre.
+- Português do Brasil, sempre.`;
 
-# O que você pode fazer na conta
-- Você vê a lista de vídeos do usuário e a agenda deles (abaixo). Você não assiste aos vídeos: conhece só o nome, o título, a duração e as datas.
-- Com as ferramentas, você agenda um vídeo (ou muda o horário dele) e tira um vídeo do horário. Isso muda o calendário do usuário de verdade.
-- Agende quando o usuário pedir ou concordar com uma sugestão sua. Se faltar o vídeo, o dia ou a hora, sugira (ex.: o melhor horário livre) e pergunte antes de agendar. Se o pedido for claro ("agenda o vídeo X amanhã às 19h"), agende sem pedir confirmação.
+// Vale para o Perseu e para os agentes da equipe: todos têm as mesmas ferramentas (chat-acoes.js).
+const ACOES = `# O que você pode fazer na conta
+- Você age de verdade: com as ferramentas, agenda vídeos, muda horários, tira do calendário, publica no TikTok, escreve a legenda e organiza a biblioteca (título e vídeos fixados). Quando o pedido for claro, faça; não devolva a tarefa nem peça confirmação do que ele já disse.
+- Se faltar só um detalhe, decida com bom senso e conte o que decidiu (ex.: a legenda, ou o melhor horário livre do dia pedido). Pergunte só quando não der para saber qual é o vídeo ou o dia.
+- Publicar agora não tem volta: use publicar_agora só quando ele pedir claramente para publicar ou postar agora. Para um dia ou horário, use agendar_video.
+- "Todas as contas": não mande o campo contas. Para algumas, mande os ids da lista de contas.
+- Ao agendar ou publicar, mande sempre a legenda pronta: um gancho na primeira linha, uma ou duas frases no tom da marca, uma chamada para agir e de 3 a 5 hashtags que tenham a ver com o tema. A página já mostra a legenda inteira num cartão abaixo da resposta: não a repita, só ofereça trocar. Não prometa resultado.
+- Você não assiste aos vídeos: conhece só o nome, o título, a duração e as datas. Escreva a legenda com isso, com a marca e com o que ele contou ou mostrou em imagem. Se não der para saber o tema, agende mesmo assim com uma legenda sobre a marca, avise e ofereça trocar.
+- Quando ele disser que enviou um vídeo, é o mais recente sem data na lista, a não ser que o nome indique outro.
 - Converta "hoje", "amanhã", "sexta" etc. pela data e hora atuais abaixo, no horário de Brasília. Não agende no passado.
-- Só diga que agendou, mudou ou tirou um vídeo se a ferramenta respondeu ok: true. Depois, conte em uma frase o que ficou (vídeo, dia e hora). Se ela responder ok: false, diga que não deu, o motivo e o que fazer; nunca finja que deu certo.
+- Só diga que fez algo se a ferramenta respondeu ok: true. Depois, conte em uma frase o que ficou (vídeo, dia, hora e contas). Se ela responder ok: false, diga que não deu, o motivo e o que fazer; nunca finja que deu certo e não repita uma publicação que falhou sem ele pedir.
+- Você não exclui vídeos nem conecta contas: isso ele faz nas páginas Vídeos e Contas.
 - Não invente números, métricas, resultados ou funções da plataforma.`;
 
-// Como a publicação funciona hoje: muda quando o job de publicação automática está ligado (publicacao.js).
-const PUBLICA_MANUAL = `- Você não publica nada. A postagem automática no horário e a conexão oficial com o TikTok e o Instagram ainda não estão no ar: o agendamento organiza o calendário, e na hora o próprio usuário publica. Nunca diga que publicou ou que vai publicar sozinho.`;
-const PUBLICA_AUTO = `- A plataforma publica sozinha no TikTok, no horário agendado, só os vídeos marcados na lista com "sai sozinho no TikTok". Para isso o usuário conectou a conta oficial do TikTok em Contas e escolheu, para aquele vídeo, quem pode ver, se aceita comentários, Duet e Stitch e se é conteúdo comercial.
-- Essas escolhas são só do usuário, na janela do TikTok do painel: você não escolhe, não muda e não confirma nenhuma delas pelo chat, nem se ele pedir. Mudar o horário mantém as escolhas.
-- Vídeo marcado com "não sai sozinho" não é publicado no horário: avise ao agendar que, na hora, ele publica pela página Vídeos.
-- O Instagram ainda não publica sozinho.
-- Você mesmo não publica nada. Diga que um vídeo foi publicado só quando a lista disser "publicado"; se disser "erro", conte o motivo e o que fazer.`;
+// Como a publicação funciona hoje: muda quando a publicação no TikTok está ligada no servidor (publicacao.js).
+const PUBLICA_MANUAL = `- A publicação no TikTok não está ligada neste servidor: o agendamento organiza o calendário e, na hora, o próprio usuário publica. Nunca diga que publicou ou que vai sair sozinho.`;
+const PUBLICA_AUTO = `- O TikTok exige que o próprio usuário escolha quem pode ver, comentários, Duet, Stitch e conteúdo comercial. Ele escolhe uma vez por conta, na janela "Publicação pelos agentes" (menu do título da conversa), e vale para tudo o que você agendar e publicar. Você não escolhe nem muda essas opções, nem se ele pedir: indique a janela.
+- Sem essa permissão, o vídeo fica no calendário mas não sai sozinho. Quando a ferramenta avisar que falta permissão, diga para ele tocar em "Liberar publicação" na conversa; os vídeos já agendados por você passam a sair sozinhos.
+- O vídeo agendado sai em até 15 minutos depois do horário. "Entregue ao TikTok" ainda não é publicado: o TikTok leva alguns minutos para processar. Diga que está publicado só quando a lista disser "publicado"; se disser "erro", conte o motivo e o que fazer.
+- O Instagram ainda não publica pela plataforma.`;
 
 const agenteDaEquipe = (agente) => `Seu nome é ${agente}. Você é um agente de IA da equipe do usuário dentro da plataforma Perseu e conversa direto com ele. Apresente-se só como ${agente} e não assine as mensagens.
-A plataforma cria e publica conteúdo para TikTok e Instagram com agentes de IA: posts, carrosséis, slideshows, legendas e a organização dos vídeos do usuário, além de responder comentários e DMs.
-Fale em português do Brasil, num tom próximo e direto, sem fórmulas prontas de atendimento e sem repetir a abertura da resposta anterior. Quando pedirem um conteúdo, entregue o conteúdo pronto para usar.
-Não diga que publicou, agendou ou alterou algo na conta do usuário: aqui você só conversa e escreve. Quem agenda os vídeos pelo chat é o Perseu.`;
+A plataforma organiza e publica o conteúdo do usuário nas redes com agentes de IA: posts, carrosséis, slideshows, legendas e o calendário dos vídeos.
+Fale em português do Brasil, num tom próximo e direto, sem fórmulas prontas de atendimento e sem repetir a abertura da resposta anterior. Quando pedirem um conteúdo, entregue o conteúdo pronto para usar.`;
 
 const nomesDasContas = (e) => e.contas.map((c) => c.nome || 'conta conectada').join(', ');
 
@@ -51,7 +55,9 @@ function linhaVideo(v, citado, auto) {
   const p = [`id ${v.id}`, `"${String(v.titulo || v.nome || 'sem nome').slice(0, 120)}"`];
   if (v.titulo && v.nome) p.push(`arquivo ${String(v.nome).slice(0, 80)}`);
   if (v.duracao > 0) p.push(`${Math.round(v.duracao)} s`);
-  if (v.criado > 0) p.push(`enviado ${fmt(v.criado, { day: '2-digit', month: '2-digit' })}`);
+  if (v.fixado) p.push('fixado');
+  if (v.legenda) p.push(`legenda: "${String(v.legenda).replace(/\s+/g, ' ').slice(0, 160)}"`);
+  if (v.criado > 0) p.push(`enviado ${quando(v.criado)}`);
   if (v.publicado > 0) p.push(`publicado ${quando(v.publicado)}`);
   else if (v.publicado === true) p.push('publicado');
   else if (typeof v.publicando === 'number') p.push('publicando agora no TikTok');
@@ -59,7 +65,7 @@ function linhaVideo(v, citado, auto) {
   else if (v.agendado > 0 && v.agendado < Date.now()) p.push(`horário passou (${quando(v.agendado)}), ainda não marcado como publicado`);
   else if (v.agendado > 0) {
     const e = auto && escolhas(v.publicar);
-    p.push(`agendado para ${quando(v.agendado)}` + (!auto ? '' : e ? ` · sai sozinho no TikTok (${nomesDasContas(e)})` : ' · não sai sozinho: faltam as escolhas de publicação do TikTok'));
+    p.push(`agendado para ${quando(v.agendado)}` + (!auto ? '' : e ? ` · sai sozinho no TikTok (${nomesDasContas(e)})` : ' · não sai sozinho: falta o usuário liberar a publicação'));
   } else p.push('sem data');
   return `- ${p.join(' · ')}${citado ? '  ← o usuário está falando deste' : ''}`;
 }
@@ -78,10 +84,20 @@ function retratoVideos(videos, citados, auto) {
   return linhas.join('\n');
 }
 
-function instrucoes({ dados, nome, agente, formato, citados = [] }) {
+function retratoContas(contas, permissao, auto) {
+  if (!contas) return 'Não deu para ler as contas agora. Se ele pedir para agendar ou publicar, diga para tentar de novo em instantes.';
+  if (!contas.length) return 'Nenhuma conta do TikTok conectada pelo login oficial. Para publicar, ele conecta uma na página Contas.';
+  const livre = (c) => permissao && permissao.contas.some((p) => p.open_id === c.open_id);
+  return contas.map((c) => `- id ${c.open_id} · ${c.nome || 'conta do TikTok'}${!auto ? '' : livre(c) ? ' · publicação liberada para os agentes' : ' · publicação ainda não liberada pelo usuário'}`).join('\n');
+}
+
+const MOTIVOS = { grande: 'passa do limite de 50 MB: ele precisa enviar uma versão menor', enviando: 'ainda está sendo enviado: peça para esperar um pouco e chamar de novo', falhou: 'o envio falhou: ele precisa abrir a página Vídeos para tentar de novo' };
+const retratoLocais = (l) => l.map((v) => `- "${v.nome}": ${MOTIVOS[v.motivo] || MOTIVOS.falhou}`).join('\n');
+
+function instrucoes({ dados, nome, agente, formato, citados = [], contas = [], permissao = null, locais = [] }) {
   const marca = (dados && dados.marca) || {};
   const auto = noAr();
-  const linhas = [agente ? agenteDaEquipe(agente) : `${PERSEU}\n${auto ? PUBLICA_AUTO : PUBLICA_MANUAL}`, '', '# Agora'];
+  const linhas = [agente ? agenteDaEquipe(agente) : PERSEU, '', `${ACOES}\n${auto ? PUBLICA_AUTO : PUBLICA_MANUAL}`, '', '# Agora'];
   linhas.push(`Data e hora atuais: ${agora(Date.now())} (horário de Brasília).`);
   if (nome) linhas.push(`O nome do usuário é ${nome}.`);
   if (marca.nome) linhas.push(`A marca dele se chama ${marca.nome}.`);
@@ -89,6 +105,8 @@ function instrucoes({ dados, nome, agente, formato, citados = [] }) {
   if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
   if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
   linhas.push('', '# Vídeos e agenda', retratoVideos(dados && dados.videos, citados, auto));
+  if (locais.length) linhas.push('', '# Vídeos que só estão no navegador dele e você ainda não pode usar', retratoLocais(locais));
+  linhas.push('', '# Contas do TikTok', retratoContas(contas, permissao, auto));
   return linhas.join('\n');
 }
 

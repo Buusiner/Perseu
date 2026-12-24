@@ -1,7 +1,8 @@
 // Vídeos na conta: cada página do painel guarda os vídeos no IndexedDB 'perseu-videos' (rápido, funciona sem rede)
 // e este script mantém uma cópia na conta (/api/videos, ver videos.js), para eles aparecerem em qualquer navegador.
 //   window.perseuNuvem.salva(lista)  depois de mudar nome, agenda ou publicação
-//   window.perseuNuvem.sobe(video)   vídeo novo: sobe o arquivo e a capa
+//   window.perseuNuvem.sobe(video)   vídeo novo: sobe o arquivo e a capa; diz se chegou à conta (true ou false)
+//   window.perseuNuvem.pendentes(ms) espera até ms os envios que faltam; devolve os que não chegaram: [{ nome, motivo }]
 //   window.perseuNuvem.apaga(ids)    vídeo excluído
 //   window.perseuNuvem.url(video)    endereço para tocar (o arquivo local ou o da conta)
 //   window.perseuNuvem.arquivo(v)    o arquivo do vídeo, baixado da conta se este navegador não tem
@@ -12,7 +13,7 @@ const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const MAX_NUVEM = 50 * 1048576; // o mesmo limite de videos.js (plano grátis do Supabase)
 
 function cliente(DONO, API, MAX) {
-  var fila = Promise.resolve(), LOCAL = ['id', 'dono', 'nuvem', 'remoto', 'capaV'];
+  var fila = Promise.resolve(), LOCAL = ['id', 'dono', 'nuvem', 'remoto', 'capaV'], subindo = {};
   function pede(corpo) {
     var p = fila.then(function () {
       return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
@@ -60,9 +61,12 @@ function cliente(DONO, API, MAX) {
     return grava(vai).then(function () { return pede({ salva: vai.map(dados) }); }).catch(function () {});
   }
   function sobe(v) {
-    if (!v || !v.arquivo || v.nuvem || v.arquivo.size > MAX) return Promise.resolve();
+    if (!v || !v.arquivo || v.nuvem) return Promise.resolve(true);
+    if (v.arquivo.size > MAX) return Promise.resolve(false);
+    // Um envio por vídeo: a página e a sincronização podem pedir o mesmo
+    if (subindo[v.id]) return subindo[v.id];
     var capa = v.capa instanceof Blob ? v.capa : null;
-    return pede({ envio: { id: v.id, tamanho: v.arquivo.size, tipo: v.arquivo.type || 'video/mp4', capaTipo: capa ? capa.type : '' } })
+    return subindo[v.id] = pede({ envio: { id: v.id, tamanho: v.arquivo.size, tipo: v.arquivo.type || 'video/mp4', capaTipo: capa ? capa.type : '' } })
       .then(function (e) {
         return poe(e.video, v.arquivo).then(function () { return capa && e.capa ? poe(e.capa, capa).then(function () { return true; }, function () { return false; }) : false; });
       })
@@ -72,7 +76,22 @@ function cliente(DONO, API, MAX) {
         o.mudou = Date.now();
         return pede({ salva: [o] }).then(function () { v.nuvem = 1; v.mudou = o.mudou; return grava([v]); });
       })
-      .catch(function () {});
+      .then(function () { return true; }, function () { return false; })
+      .then(function (ok) { delete subindo[v.id]; return ok; });
+  }
+  function pendentes(ms) {
+    var fim = Date.now() + ms;
+    return loja('readonly', function (o) { return o.getAll(); }).then(function (l) {
+      var falta = (l || []).filter(function (v) { return v && v.dono === DONO && v.arquivo && !v.nuvem && !v.publicado; });
+      return Promise.all(falta.map(function (v) {
+        var nome = v.titulo || v.nome || 'vídeo';
+        if (v.arquivo.size > MAX) return { nome: nome, motivo: 'grande' };
+        return Promise.race([
+          sobe(v).then(function (ok) { return ok ? null : { nome: nome, motivo: 'falhou' }; }),
+          new Promise(function (ok) { setTimeout(function () { ok({ nome: nome, motivo: 'enviando' }); }, Math.max(0, fim - Date.now())); }),
+        ]);
+      }));
+    }).then(function (l) { return l.filter(Boolean); }, function () { return []; });
   }
   function apaga(ids) { return ids && ids.length ? pede({ apaga: ids }).catch(function () {}) : Promise.resolve(); }
   function url(v) { return v.arquivo ? null : API + '?ver=' + encodeURIComponent(v.id); }
@@ -124,11 +143,11 @@ function cliente(DONO, API, MAX) {
     }).catch(function () {});
   }
 
-  window.perseuNuvem = { salva: salva, sobe: sobe, apaga: apaga, url: url, arquivo: arquivo, sincroniza: sincroniza };
+  window.perseuNuvem = { salva: salva, sobe: sobe, apaga: apaga, url: url, arquivo: arquivo, sincroniza: sincroniza, pendentes: pendentes };
   if (document.readyState === 'complete') setTimeout(sincroniza, 300);
   else addEventListener('load', function () { setTimeout(sincroniza, 300); });
 }
 
 const script = (email, base) => `(${cliente})(${J(String(email || ''))},${J(base === '/painel' ? '/api/videos' : '/api/videos-previa')},${MAX_NUVEM});`;
 
-module.exports = { script };
+module.exports = { script, MAX_NUVEM };
