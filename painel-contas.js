@@ -326,7 +326,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
   function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k===KC)dispatchEvent(new Event('perseu:passos'));}
-  var tt;function toast(t){var el=$('#ct-toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},4500);}
+  var tt;function toast(t,ms){var el=$('#ct-toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},ms||4500);}
   function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
   function chave(r,u){return r+':'+limpo(u);}
 
@@ -529,7 +529,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   vai();
   // Volta do login do TikTok (/api/auth/tiktok/callback): avisa o resultado e limpa o endereço.
   var vt=new URLSearchParams(location.search).get('tiktok');
-  if(vt){toast({ok:'Conta do TikTok conectada.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.');
+  if(vt){toast({ok:'Conta do TikTok conectada.',repetida:'Essa conta do TikTok já estava conectada. Para adicionar outra, entre nela em tiktok.com neste navegador e clique em Conectar conta de novo.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.',vt==='repetida'?12000:0);
     history.replaceState(null,document.title,location.pathname+location.hash);}
 })();
 </script>`;

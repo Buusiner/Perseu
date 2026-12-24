@@ -144,6 +144,8 @@ async function conectar(req, res) {
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('redirect_uri', volta(req));
   u.searchParams.set('state', estado);
+  // Sempre mostra a tela do TikTok: sem isto ele reaproveita a conta já logada e não dá para conectar uma segunda.
+  u.searchParams.set('disable_auto_auth', '1');
   // PKCE, exigido pelo TikTok: o TikTok usa o SHA-256 do verificador em hexadecimal.
   const verificador = crypto.randomBytes(32).toString('hex');
   u.searchParams.set('code_challenge', crypto.createHash('sha256').update(verificador).digest('hex'));
@@ -173,6 +175,7 @@ async function callback(req, res) {
   if (!t.access_token || !t.open_id) { console.error('[tiktok] troca do código falhou:', t.error || '', t.error_description || ''); return fim('erro', cu.cookie); }
   const i = await fetch(TT + '/user/info/?fields=open_id,avatar_url,display_name', { headers: { authorization: `Bearer ${t.access_token}` } }).then((r) => r.json()).catch(() => ({}));
   const u = (i.data && i.data.user) || {};
+  const repetida = ((await contasDe(cu.user.id)) || []).some((c) => c.open_id === t.open_id);
   const agora = Date.now();
   const s = await banco('/tiktok_contas?on_conflict=user_id,open_id', {
     method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -185,7 +188,7 @@ async function callback(req, res) {
     }),
   });
   if (!s.ok) { console.error('[tiktok] não consegui guardar a conta:', s.status, JSON.stringify(s.body).slice(0, 200)); return fim('erro', cu.cookie); }
-  fim('ok', cu.cookie, cookieGravou(req));
+  fim(repetida ? 'repetida' : 'ok', cu.cookie, cookieGravou(req));
 }
 
 async function sair(req, res) {
