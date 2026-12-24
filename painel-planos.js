@@ -1,6 +1,6 @@
 // Planos: três cartões lado a lado, com o recomendado em destaque. O Basic só aparece na criação da conta.
 // Os planos, preços, limites e ícones são os mesmos do passo 11 da criação da conta (site/assets/comecar/app.js): mudou lá, muda aqui.
-// Enquanto o acesso é livre (onboarding.js), trocar de plano vale na hora e de graça; depois disso, a troca segue por /comecar.
+// Enquanto o acesso é livre (onboarding.js), trocar de plano vale na hora, sem pagamento; depois disso, a troca segue por /comecar.
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 const PLANOS = [
@@ -42,7 +42,7 @@ function paginaPlanos({ plano, livre, base }) {
         <header class="pn-cab">
           <span class="pn-chip">Planos</span>
           <h1>Um plano para <span class="pn-pontos">cada fase</span><br>do seu app</h1>
-          <p>${livre ? 'No lançamento, todos os planos estão liberados de graça. Avisamos antes de qualquer cobrança.' : 'Todos têm calendário, métricas e chat com os agentes. Muda quantas contas e quanto o Perseu faz por você.'}</p>
+          <p>Todos têm calendário, métricas e chat com os agentes. Muda quantas contas e quanto o Perseu faz por você.</p>
         </header>
         <div class="pn-ciclo" role="group" aria-label="Forma de cobrança">
           <button type="button" data-ciclo="mensal" aria-pressed="${!anual}">Mensal</button>
@@ -50,7 +50,7 @@ function paginaPlanos({ plano, livre, base }) {
         </div>
         <p class="pn-ok" id="pn-ok" role="status">${atual === 'basic' ? 'Hoje você está no plano Basic.' : ''}</p>
         <div class="pn-cards">${PLANOS.map(cartao).join('')}</div>
-        <p class="pn-nota">A publicação e as respostas começam quando a conexão da sua conta for liberada.</p>
+        <p class="pn-nota">A publicação e as respostas começam quando a conexão da sua conta for liberada.${livre ? '<br>O pagamento online ainda não está no ar. Nada é cobrado agora.' : ''}</p>
       </div>
     </div>`;
 
