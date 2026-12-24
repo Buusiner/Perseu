@@ -24,7 +24,15 @@
     pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 9h14M12 9v6M12 15l-4 6M12 15l4 6"/></svg>',
     amigos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.4M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
     pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
-    casa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    metricas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
+    planos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>',
+    postados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>',
+    calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    agente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9 13v1M15 13v1"/></svg>',
+    tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
+    subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
     divide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6L5 7M12 14l7-7M5 12V7h5M19 12V7h-5"/></svg>',
     enviar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
@@ -66,6 +74,7 @@
   // Passos que saíram do quiz: 7 (gráfico do mês) e 10 (contas novas do Perseu Hosted).
   // A numeração interna fica, porque o estado salvo usa esses números; a navegação pula os dois.
   var VISIVEIS = [1, 2, 3, 4, 5, 6, 8, 9];
+  var ESTRELAS = ['Objetivo', 'Origem', 'Ideia', 'Marca', 'Lia', 'Téo', 'Time', 'Redes'];
   if (passo === 7) passo = 8;
   if (passo === 10) passo = 11;
   D.hosted.pulou = true; // sem o passo 10, ninguém pede contas Hosted na criação da conta
@@ -139,16 +148,15 @@
     return '<div class="acoes">' + (o.semVoltar ? '' : '<button class="voltar" data-a="voltar">Voltar</button>') + (o.extra || '') +
       '<button class="bt" id="bt-prox" data-a="' + (o.acao || 'prox') + '"' + (o.desabilitado ? ' disabled' : '') + '>' + esc(o.rotulo || 'Continuar') + I.seta + '</button></div>';
   }
-  function titulo(forte, fraco) { return '<h1>' + forte + (fraco ? ' <em>' + fraco + '</em>' : '') + '</h1>'; }
+  function titulo(forte, fraco) { return '<h1>' + forte + '</h1>' + (fraco ? '<p class="subtitulo">' + fraco + '</p>' : ''); }
 
   /* ---------- Passos ---------- */
   var P = {};
 
   P.termos = function () {
     var m = function (id, txt) { return '<label class="termo"><input type="checkbox" data-termo="' + id + '"><span class="caixa">' + I.check + '</span><span>' + txt + '</span></label>'; };
-    return titulo('Antes de começar,', 'leia e aceite os termos para criar a sua conta no Perseu.') +
-      '<div class="termos-resumo"><p>Você envia um vídeo seu e o Perseu publica esse mesmo vídeo em todas as contas de TikTok e Instagram que você conectar. Você continua dono do que é seu, escolhe o que vai ao ar e pode apagar a conta quando quiser. Seus dados seguem a LGPD.</p>' +
-      '<p class="termos-links"><a href="/termos" target="_blank" rel="noopener">Ler os Termos de uso</a><a href="/privacidade" target="_blank" rel="noopener">Ler a Política de Privacidade</a></p></div>' +
+    return titulo('Antes de começar', 'Leia e aceite os termos para criar a sua conta no Perseu.') +
+      '<p class="termos-resumo">Você envia um vídeo seu e o Perseu publica esse mesmo vídeo em todas as contas de TikTok e Instagram que você conectar. Você continua dono do que é seu, escolhe o que vai ao ar e pode apagar a conta quando quiser. Seus dados seguem a LGPD.</p>' +
       '<div class="termos-lista">' +
       m('termos', 'Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>.') +
       m('privacidade', 'Li a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e concordo com o tratamento dos meus dados como ela descreve.') +
@@ -158,7 +166,7 @@
 
   P[1] = function () {
     var c = function (id, arte, t, p, ex) {
-      return '<button class="escolha' + (D.objetivo === id ? ' sel' : '') + '" data-a="objetivo" data-v="' + id + '"><span class="check">' + I.check + '</span><div class="arte"><div>' + arte + '</div></div><b>' + t + '</b><p>' + p + '</p><small>' + ex + '</small></button>';
+      return '<button class="escolha' + (D.objetivo === id ? ' sel' : '') + '" data-a="objetivo" data-v="' + id + '"><span class="check">' + I.check + '</span><span class="arte">' + arte + '</span><span class="txt"><b>' + t + '</b><span>' + p + '</span><small>' + ex + '</small></span></button>';
     };
     return titulo('O que você quer fazer primeiro?', 'Isso organiza a sua barra e os primeiros passos. Dá para mudar depois.') +
       '<div class="grade-escolha">' +
@@ -501,7 +509,7 @@
       }).join('') + '</tr>';
     }).join('');
     return '<div class="planos-pg"><button class="voltar-topo" data-a="voltar">' + I.voltar.replace('<svg', '<svg width="14" height="14"') + 'Voltar</button>' +
-      '<h1><em>Escolha como o Perseu continua.</em> Ele agenda, publica e responde por você.</h1>' +
+      '<h1>Escolha como o Perseu continua</h1><p class="subtitulo">Ele agenda, publica e responde por você.</p>' +
       '<div class="tab-planos"><div class="intro"><h2>Escolha o seu plano</h2><p>Preço por mês; no anual, 2 meses grátis. O Basic é por conta.<br>A publicação e as respostas começam quando a conexão da sua conta for liberada.</p></div>' +
       '<table class="tp"><colgroup><col class="c0"><col><col><col><col></colgroup><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></div></div>';
   };
@@ -510,15 +518,15 @@
   function previa() {
     var dir = $('#dir'); if (!dir) return;
     var nome = nomeMarca(), H = D.hosted;
-    $('#dir-tit').textContent = passo === 11 ? '' : 'Seu Perseu até agora';
     var j = $('#janela'), ped = $('#pedido');
-    if (passo === 11) { j.style.display = 'none'; pedido(); return; }
+    if (passo === 11 && aceitou()) { j.style.display = 'none'; pedido(); return; }
     j.style.display = ''; if (ped) ped.remove();
 
     var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : (nome ? '<span style="font-size:7px;font-weight:700">' + esc(nome.charAt(0).toUpperCase()) + '</span>' : '');
-    var mods = [['Estúdio', '#7c5cff'], ['Conversas', '#3b82f6'], ['Calendário e publicação', '#f0524f'], ['Quadro', '#ff5a36'], ['Contas', '#ef4470']];
-    if (D.objetivo === 'dms') mods = [mods[1], mods[0]].concat(mods.slice(2));
-    var focoMods = { criar: ['Estúdio'], dms: ['Conversas'], ambos: ['Estúdio', 'Conversas'] }[D.objetivo] || [];
+    var paginas = [['chat', 'Novo chat'], ['metricas', 'Métricas'], ['video', 'Vídeos'], ['planos', 'Planos'], ['postados', 'Conteúdos postados']];
+    var ferramentas = [['calendario', 'Calendário e publicação'], ['agente', 'Agentes'], ['amigos', 'Contas'], ['tarefas', 'Tarefas']];
+    var foco = { criar: ['Calendário e publicação'], dms: ['Agentes'], ambos: ['Calendário e publicação', 'Agentes'] }[D.objetivo] || [];
+    var item = function (m) { return '<div class="j-item' + (foco.indexOf(m[1]) >= 0 ? ' on' : '') + '">' + I[m[0]] + m[1] + '</div>'; };
     var contas = '';
     if (H.contas.length && passo === 10 && D.sub >= 4 || (passo > 10 && H.contas.length && !H.pulou)) {
       contas = H.contas.slice(0, 4).map(function (c) { return '<div class="j-item">' + REDE[c.rede].replace('<svg', '<svg width="11" height="11"') + '@' + esc(c.handle) + '</div>'; }).join('') + (H.contas.length > 4 ? '<div class="j-mais">› Mais ' + (H.contas.length - 4) + ' contas novas</div>' : '');
@@ -529,9 +537,8 @@
     var pe = D.time.length ? 'Você + ' + D.time.length : 'Só você';
 
     var lado = '<div class="j-item proj' + (nome ? '' : ' vazio') + '"><span class="q"' + (D.marca.logo ? '' : ' style="background:' + (nome ? corMarca() + ';color:#fff;border:0' : '') + '"') + '>' + logo + '</span>' + esc(nome || 'Seu projeto') + '</div>' +
-      '<div class="j-item">' + I.casa + 'Início</div><div class="j-sec">MÓDULOS</div>' +
-      mods.map(function (m) { return '<div class="j-item' + (focoMods.indexOf(m[0]) >= 0 ? ' on' : '') + '"><span class="m" style="background:' + m[1] + '"></span>' + m[0] + '</div>'; }).join('') +
-      '<div class="j-mais">› Mais módulos · 4</div><div class="j-sec">CONTAS</div>' + contas + '<div class="j-sec">AGENTES</div>' + agentes +
+      paginas.map(item).join('') + '<div class="j-sec">Ferramentas</div>' + ferramentas.map(item).join('') +
+      '<div class="j-sec">Suas contas</div>' + contas + '<div class="j-sec">Seus agentes</div>' + agentes +
       '<div class="j-pe"><span class="av">' + esc((INI.nome || INI.email || 'V').charAt(0).toUpperCase()) + '</span>' + pe + '</div>';
 
     var at = '';
@@ -544,7 +551,7 @@
     }
     // O Início do painel, montado com as respostas: os mesmos "Primeiros passos" que a conta vai ter
     var focoTxt = { criar: 'Criar e postar conteúdo', dms: 'Responder DMs e comentários', ambos: 'Conteúdo e conversas' }[D.objetivo];
-    var focoCor = { criar: '#7c5cff', dms: '#3b82f6', ambos: 'linear-gradient(135deg,#7c5cff 50%,#3b82f6 50%)' }[D.objetivo];
+    var focoCor = { criar: 'var(--azul)', dms: 'var(--azul-gelo)', ambos: 'linear-gradient(135deg,var(--azul) 50%,var(--azul-gelo) 50%)' }[D.objetivo];
     var primeiro = (INI.nome || '').trim().split(/\s+/)[0];
     var hora = new Date().getHours(), oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
     var auto = D.automacao.comentarios || D.automacao.dms;
@@ -560,9 +567,10 @@
     var lista = pps.map(function (x) {
       return '<div class="pp' + (x[1] ? ' ok' : x[3] === passo ? ' agora' : '') + '"><i>' + I.check + '</i><b>' + x[0] + '</b><small>' + x[2] + '</small></div>';
     }).join('');
-    var main = '<div class="ini-cab"><b>Início</b><small>' + oi + (primeiro ? ', ' + esc(primeiro) : '') +
-      (focoTxt ? '<span class="foco"><i style="background:' + focoCor + '"></i>' + focoTxt + '</span>' : '') + '</small></div>' +
-      '<div class="passos-c"><header>Primeiros passos<span>' + feitos + ' de ' + pps.length + '</span></header><div class="barra"><i style="width:' + Math.round(feitos / pps.length * 100) + '%"></i></div>' + lista + '</div>' +
+    var main = '<div class="ini-cab"><small>' + oi + (primeiro ? ', ' + esc(primeiro) : '') + '.</small><b>Vamos preparar o seu primeiro post</b>' +
+      (focoTxt ? '<span class="foco"><i style="background:' + focoCor + '"></i>' + focoTxt + '</span>' : '') + '</div>' +
+      '<div class="j-pedir">Peça qualquer coisa ao Perseu<i>' + I.subir + '</i></div>' +
+      '<div class="passos-c"><header>Primeiros passos<span>' + feitos + ' de ' + pps.length + '</span></header>' + lista + '</div>' +
       '<h4>Atividade</h4>' + (at || '<p>O que você responder ao lado aparece aqui, na hora.</p>');
 
     // Só o que é novo entra animado; o que já estava na janela fica parado
@@ -582,62 +590,68 @@
     clearTimeout(tTrab);
     if (trabPasso < itens.length) tTrab = setTimeout(function () { trabPasso++; trabalho(); }, 2600);
   }
+  // O quadro dos planos: o convite para o Instagram sobre o banner da Grécia e, embaixo, o plano escolhido
+  function mostraResumo(corpo) {
+    var velho = $('#pedido');
+    var seguir = INI.instagram
+      ? '<a class="seguir" href="' + esc(INI.instagram) + '" target="_blank" rel="noopener">' + REDE.instagram + 'Seguir no Instagram</a>'
+      : '<span class="seguir em-breve">' + REDE.instagram + 'Em breve</span>';
+    var html = '<section class="resumo" id="pedido"' + (velho ? ' style="animation:none"' : '') + '><div class="convite-insta"><h2>Acompanhe o Perseu no Instagram</h2><p>' + (INI.instagram ? 'Siga para ver as novidades do Perseu.' : 'O nosso perfil está chegando.') + '</p>' + seguir + '</div><div class="pedido">' + corpo + '</div></section>';
+    if (velho) velho.outerHTML = html; else $('#dir').insertAdjacentHTML('beforeend', html);
+  }
   function pedido() {
-    var dir = $('#dir'), p = PLANOS.filter(function (x) { return x.id === D.plano.id; })[0], H = D.hosted;
+    var p = PLANOS.filter(function (x) { return x.id === D.plano.id; })[0], H = D.hosted;
     // Plano já liberado para a conta (ex.: cortesia dada pelo time): nada a pagar, só seguir para o painel.
     var ativo = D.plano.status === 'ativo' && PLANOS.filter(function (x) { return x.id === D.plano.escolhido; })[0];
-    // Acesso livre (antes de começar a cobrar): o plano escolhido na tabela é liberado de graça.
+    var linha = function (pl, direita) {
+      var n = pl.id === 'basic' ? D.plano.basicContas : +pl.contas;
+      return '<div class="linha-ped"><span>Plano ' + pl.nome + '<small>' + n + (n > 1 ? ' contas incluídas' : ' conta incluída') + '</small></span><b>' + direita + '</b></div>';
+    };
+    var contador = p.id === 'basic' ? '<div class="mini-cont"><span>Contas</span><button data-a="basic" data-v="-1" aria-label="Tirar uma conta">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1" aria-label="Somar uma conta">+</button></div>' : '';
+    // Acesso livre (antes de começar a cobrar): o plano escolhido na tabela é liberado sem pagamento.
     if (INI.acessoLivre) {
-      var contasL = p.id === 'basic' ? D.plano.basicContas + ' conta' + (D.plano.basicContas > 1 ? 's' : '') : p.contas + ' contas incluídas';
-      var htmlLivre = '<div class="pedido" id="pedido"><header><small>SEU PLANO</small><span class="gratis">Grátis por enquanto</span></header>' +
-        '<div class="linha-ped"><span>Plano ' + p.nome + '<small>' + contasL + '</small></span><b><s style="color:var(--text-3);font-weight:400;margin-right:6px">' + brl(p.preco * (p.id === 'basic' ? D.plano.basicContas : 1)) + '</s>R$ 0 por mês</b></div>' +
-        (p.id === 'basic' ? '<div class="mini-cont" style="justify-content:flex-start;margin-top:8px"><button data-a="basic" data-v="-1">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1">+</button></div>' : '') +
-        '<p class="letras" style="margin-top:14px">No lançamento, todos os planos estão liberados de graça. Avisamos antes de qualquer cobrança.</p>' +
-        '<button class="bt largo" data-a="liberar">Começar com o ' + p.nome + '</button></div>';
-      var velhoL = $('#pedido');
-      if (velhoL) velhoL.outerHTML = htmlLivre.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', htmlLivre);
+      mostraResumo(linha(p, brl(precoPlano(p)) + (D.plano.ciclo === 'anual' ? ' por ano' : ' por mês')) + contador +
+        '<button class="bt largo" data-a="liberar">Continuar com o ' + p.nome + '</button><p class="letras">O pagamento online ainda não está no ar. Nada é cobrado agora.</p>');
       return;
     }
     if (ativo) {
-      var htmlAtivo = '<div class="pedido" id="pedido"><header><small>SEU PLANO</small><span class="gratis">Ativo</span></header>' +
-        '<div class="linha-ped"><span>Plano ' + ativo.nome + '<small>' + (ativo.id === 'basic' ? D.plano.basicContas : ativo.contas) + ' contas incluídas</small></span><b>' + (D.plano.cortesia ? 'Cortesia' : 'Pago') + '</b></div>' +
-        '<p class="letras" style="margin-top:14px">Esse plano já está liberado na sua conta. Não há nada a pagar agora.</p>' +
-        '<button class="bt largo" data-a="ir-painel">Ir para o painel</button></div>';
-      var velhoA = $('#pedido');
-      if (velhoA) velhoA.outerHTML = htmlAtivo.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', htmlAtivo);
+      mostraResumo(linha(ativo, D.plano.cortesia ? 'Cortesia' : 'Ativo') + '<button class="bt largo" data-a="ir-painel">Ir para o painel</button><p class="letras">Este plano já está liberado na sua conta.</p>');
       return;
     }
     var anual = D.plano.ciclo === 'anual', hosted = H.pulou ? 0 : H.qtd;
     var vPlano = precoPlano(p), vHosted = 59 * hosted * (anual ? 12 : 1), total = vPlano + vHosted;
-    var html = '<div class="pedido" id="pedido"><header><small>RESUMO DO PEDIDO</small><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">2 meses grátis</span></header>' +
-      '<div class="linha-ped"><span>Plano ' + p.nome + '<small>' + (p.id === 'basic' ? D.plano.basicContas + ' conta' + (D.plano.basicContas > 1 ? 's' : '') : p.contas + ' contas incluídas') + '</small>' + (p.id === 'basic' ? '<div class="mini-cont" style="justify-content:flex-start"><button data-a="basic" data-v="-1">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1">+</button></div>' : '') + '</span><b>' + brl(vPlano) + (anual ? ' por ano' : ' por mês') + '</b></div>' +
+    var html = '<header><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">2 meses grátis</span></header>' +
+      linha(p, brl(vPlano) + (anual ? ' por ano' : ' por mês')) + contador +
       (hosted ? '<div class="linha-ped"><span>Perseu Hosted<small>' + hosted + ' contas · R$ 59 cada</small></span><span style="text-align:right"><b>' + brl(59 * hosted) + ' por mês</b><div class="mini-cont"><button data-a="hosted" data-v="-1">–</button><span>' + hosted + '</span><button data-a="hosted" data-v="1">+</button></div></span></div>' : '') +
       '<div class="total"><span>Total ' + (anual ? 'no primeiro ano' : 'por mês') + '</span><b>' + brl(total) + '</b></div>' +
       '<button class="bt largo" data-a="assinar">Assinar o ' + p.nome + '</button><button class="pix" data-a="pix"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="#32bcad"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Pagar com Pix</button>' +
-      '<p class="letras">Cartão pela Stripe, cancele quando quiser. Pagamento no Pix, todo mês. O mensal renova sozinho.</p><button class="nao" data-a="agora-nao-plano">Agora não</button></div>';
-    var velho = $('#pedido');
-    if (velho) velho.outerHTML = html.replace('class="pedido"', 'class="pedido" style="animation:none"'); else dir.insertAdjacentHTML('beforeend', html);
+      '<p class="letras">Cartão pela Stripe, cancele quando quiser. Pagamento no Pix, todo mês. O mensal renova sozinho.</p><button class="nao" data-a="agora-nao-plano">Agora não</button>';
+    mostraResumo(html);
   }
 
   /* ---------- Desenho da página ---------- */
+  function progresso(atual) {
+    var total = VISIVEIS.length;
+    $('#prog').innerHTML = '<span>' + (atual < 0 ? 'Antes de começar' : 'Passo ' + Math.min(atual + 1, total) + ' de ' + total) + '</span><i style="--feito:' + Math.max(0, atual) / total + '"></i>';
+    $('#dir').setAttribute('aria-hidden', atual < total); // nos planos, o quadro tem o botão de concluir
+    window.desenhaConstelacao($('#constelacao'), atual, ESTRELAS);
+  }
   function desenhar() {
     var ob = $('#ob');
     var topo = $('#topo'), palco = $('#palco');
     if (!aceitou()) {
       ob.classList.remove('planos'); topo.style.display = ''; $('#agora-nao').style.display = 'none';
-      $('#prog').innerHTML = VISIVEIS.map(function () { return '<span></span>'; }).join('') + '<small>Antes de começar</small>';
+      progresso(-1);
       palco.className = 'palco'; palco.innerHTML = '<div class="passo ' + direcao + '">' + P.termos() + '</div>';
       $('.esq').scrollTop = 0; previa(); return;
     }
     ob.classList.toggle('planos', passo === 11);
     if (passo === 11) {
       topo.style.display = 'none'; $('#agora-nao').style.display = 'none';
-      palco.className = ''; palco.innerHTML = '<div class="passo ' + direcao + '" style="max-width:none">' + P[11]() + '</div>';
+      progresso(VISIVEIS.length); palco.className = ''; palco.innerHTML = '<div class="passo ' + direcao + '" style="max-width:none">' + P[11]() + '</div>';
     } else {
       topo.style.display = '';
-      var seg = '', agora = VISIVEIS.indexOf(passo) + 1;
-      VISIVEIS.forEach(function (n) { seg += '<span class="' + (n < passo ? 'feito' : n === passo ? 'agora' : '') + '"></span>'; });
-      $('#prog').innerHTML = seg + '<small>Passo ' + agora + ' de ' + VISIVEIS.length + '</small>';
+      progresso(VISIVEIS.indexOf(passo));
       $('#agora-nao').style.display = passo === 10 ? '' : 'none';
       palco.className = 'palco';
       palco.innerHTML = '<div class="passo ' + direcao + '">' + P[passo]() + '</div>';
