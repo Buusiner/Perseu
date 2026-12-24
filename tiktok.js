@@ -320,6 +320,9 @@ const PRIVACIDADES = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_O
 async function publicar(req, res) {
   const p = await comAcesso(req, res);
   if (!p) return;
+  const { podeUsar, SEM_PLANO } = require('./assinatura'); // aqui dentro porque assinatura.js usa este arquivo
+  const pode = await podeUsar(p.cu.user.id).catch(() => null);
+  if (!pode) return sj(res, pode === null ? 503 : 402, { erro: pode === null ? 'Não consegui conferir o seu plano agora. Tente de novo.' : SEM_PLANO });
   const b = p.b;
   if (!okCaminho(p.cu.user.id, b.caminho)) return sj(res, 400, { erro: 'Vídeo inválido.' });
   const video_url = await linkPublico(req, b.caminho);

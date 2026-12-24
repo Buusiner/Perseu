@@ -13,6 +13,7 @@
 // v.publicadoEm = [{rede,user,url,erro}], ou v.erro e v.erroEm quando nenhuma conta recebeu (ver painel-avisos.js).
 const crypto = require('crypto');
 const { banco, acesso, chama, linkDoVideo, ERROS, motivoFalha, PRIVACIDADES } = require('./tiktok');
+const { podeUsar, SEM_PLANO } = require('./assinatura');
 
 const MIN = 6e4, HORA = 60 * MIN;
 const ATRASO_MAX = 2 * HORA; // passou disso sem sair, o vídeo não é mais publicado: o post fora de hora pode não servir
@@ -193,8 +194,13 @@ async function rodada() {
   const contas = await banco('/onboarding?select=user_id,videos:dados->videos&dados->videos=not.is.null');
   if (!contas.ok) return { ok: false, erro: 'Não li os vídeos das contas.' };
   pessoas: for (const c of contas.body || []) {
-    for (const v of (Array.isArray(c.videos) ? c.videos : []).filter((x) => vencido(x, agora)).sort((a, b) => a.agendado - b.agendado)) {
+    const vencidos = (Array.isArray(c.videos) ? c.videos : []).filter((x) => vencido(x, agora)).sort((a, b) => a.agendado - b.agendado);
+    // Sem resposta do banco, os vídeos esperam a próxima rodada
+    const pode = !vencidos.length || (await podeUsar(c.user_id).catch(() => null));
+    if (pode === null) continue;
+    for (const v of vencidos) {
       if (Date.now() > ate || feito.enviados >= POR_RODADA) break pessoas;
+      if (!pode) { await erroNoVideo(c.user_id, v, SEM_PLANO); continue; }
       // Mesmo sem envio novo (outra rodada pegou), a fila diz como o vídeo está
       const n = await pegaVideo(c.user_id, v, agora);
       if (n >= 0) marca({ user_id: c.user_id, video_id: v.id, agendado: v.agendado });

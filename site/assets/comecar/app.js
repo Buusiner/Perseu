@@ -129,13 +129,14 @@
     if (passo === 11) return ir(9);
     ir(Math.max(1, passo - 1 === 7 ? 6 : passo - 1));
   }
-  function concluir() {
+  function concluir(destino) {
+    destino = destino || '/painel';
     salvar(true).then(function (ok) {
-      if (ok || !INI.salvaNoServidor) { location.href = '/painel'; return; }
+      if (ok || !INI.salvaNoServidor) { location.href = destino; return; }
       // Tenta de novo uma vez antes de avisar; sem isso, o painel mandaria a pessoa de volta para cá.
       setTimeout(function () {
         salvar(true).then(function (ok2) {
-          if (ok2) location.href = '/painel';
+          if (ok2) location.href = destino;
           else aviso('Não consegui salvar agora. Confira a internet e tente de novo.');
         });
       }, 800);
@@ -600,7 +601,7 @@
     if (velho) velho.outerHTML = html; else $('#dir').insertAdjacentHTML('beforeend', html);
   }
   function pedido() {
-    var p = PLANOS.filter(function (x) { return x.id === D.plano.id; })[0], H = D.hosted;
+    var p = PLANOS.filter(function (x) { return x.id === D.plano.id; })[0];
     // Plano já liberado para a conta (ex.: cortesia dada pelo time): nada a pagar, só seguir para o painel.
     var ativo = D.plano.status === 'ativo' && PLANOS.filter(function (x) { return x.id === D.plano.escolhido; })[0];
     var linha = function (pl, direita) {
@@ -618,14 +619,12 @@
       mostraResumo(linha(ativo, D.plano.cortesia ? 'Cortesia' : 'Ativo') + '<button class="bt largo" data-a="ir-painel">Ir para o painel</button><p class="letras">Este plano já está liberado na sua conta.</p>');
       return;
     }
-    var anual = D.plano.ciclo === 'anual', hosted = H.pulou ? 0 : H.qtd;
-    var vPlano = precoPlano(p), vHosted = 59 * hosted * (anual ? 12 : 1), total = vPlano + vHosted;
+    var anual = D.plano.ciclo === 'anual', total = precoPlano(p);
     var html = '<header><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">2 meses grátis</span></header>' +
-      linha(p, brl(vPlano) + (anual ? ' por ano' : ' por mês')) + contador +
-      (hosted ? '<div class="linha-ped"><span>Perseu Hosted<small>' + hosted + ' contas · R$ 59 cada</small></span><span style="text-align:right"><b>' + brl(59 * hosted) + ' por mês</b><div class="mini-cont"><button data-a="hosted" data-v="-1">–</button><span>' + hosted + '</span><button data-a="hosted" data-v="1">+</button></div></span></div>' : '') +
-      '<div class="total"><span>Total ' + (anual ? 'no primeiro ano' : 'por mês') + '</span><b>' + brl(total) + '</b></div>' +
+      linha(p, brl(total) + (anual ? ' por ano' : ' por mês')) + contador +
+      '<div class="total"><span>Total ' + (anual ? 'por ano' : 'por mês') + '</span><b>' + brl(total) + '</b></div>' +
       '<button class="bt largo" data-a="assinar">Assinar o ' + p.nome + '</button><button class="pix" data-a="pix"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="#32bcad"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Pagar com Pix</button>' +
-      '<p class="letras">Cartão pela Stripe, cancele quando quiser. Pagamento no Pix, todo mês. O mensal renova sozinho.</p><button class="nao" data-a="agora-nao-plano">Agora não</button>';
+      '<p class="letras">Você paga na página segura do Asaas. O cartão renova sozinho; no Pix, uma cobrança nova a cada vencimento. Cancele quando quiser.</p><button class="nao" data-a="agora-nao-plano">Agora não</button>';
     mostraResumo(html);
   }
 
@@ -764,12 +763,10 @@
       case 'agora-nao': D.hosted.pulou = true; ir(11); break;
       case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); break;
       case 'ciclo': D.plano.ciclo = v; redesenharPlanos(); salvarDepois(); break;
-      case 'hosted': D.hosted.qtd = Math.max(1, Math.min(50, D.hosted.qtd + (+v))); D.hosted.contas = []; pedido(); salvarDepois(); break;
       case 'basic': D.plano.basicContas = Math.max(1, Math.min(50, D.plano.basicContas + (+v))); pedido(); salvarDepois(); break;
       case 'assinar': case 'pix':
         D.plano.escolhido = D.plano.id; D.plano.pagamento = a === 'pix' ? 'pix' : 'cartao'; D.plano.status = 'aguardando_pagamento';
-        aviso('Plano ' + PLANOS.filter(function (x) { return x.id === D.plano.id; })[0].nome + ' reservado. O pagamento online entra em breve; vamos te avisar por e-mail.');
-        setTimeout(concluir, 1600); break;
+        concluir('/painel/planos?assinar=' + D.plano.id + '&ciclo=' + D.plano.ciclo + '&contas=' + D.plano.basicContas + '&forma=' + D.plano.pagamento); break;
       case 'agora-nao-plano': D.plano.status = 'depois'; concluir(); break;
       case 'ir-painel': concluir(); break;
       case 'liberar':

@@ -41,7 +41,7 @@ function render({ nome, email, estado, salvaNoServidor }) {
 </div>
 <script>window.__PERSEU__=${ini};</script>
 <script src="/assets/comecar/constelacao.js?v=1"></script>
-<script src="/assets/comecar/app.js?v=42"></script>
+<script src="/assets/comecar/app.js?v=43"></script>
 <script src="/landing/halftone.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;

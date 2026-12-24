@@ -243,11 +243,21 @@ async function painel(req, res) {
     contas.delete(cu.token);
     ob.linha.dados = dados;
   }
+  // Com a cobrança ligada, o plano que vale é o da assinatura; o do cadastro é só o que a pessoa marcou
+  let assinatura = null;
+  if (!require('./onboarding').ACESSO_LIVRE) {
+    assinatura = await require('./assinatura').situacaoDe(cu.user.id).catch((e) => { console.error('[painel]', e.message); return null; });
+    if (ob.linha && assinatura) {
+      const a = assinatura;
+      ob.linha.dados = { ...(ob.linha.dados || {}), plano: a.acesso ? { id: a.plano, escolhido: a.plano, status: 'ativo', ciclo: a.ciclo, basicContas: a.contas } : { status: a.aguardando ? 'aguardando_pagamento' : 'depois' } };
+    }
+  }
   const m = cu.user.user_metadata || {};
   const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { metricas: 'metricas', conteudos: 'postados', planos: 'planos', agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'novo'; })(new URL(req.url, 'http://x'));
   if (pag === 'agentes' && require('./agentes').vaiParaConversa(ob.linha && ob.linha.dados, new URL(req.url, 'http://x').searchParams)) return redirect(res, '/painel/chat?agentes=1', cookies(ob.ok));
   const html = require('./painel').render({
     tiktok: tiktok || [],
+    assinatura,
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
@@ -396,4 +406,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, origin, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };

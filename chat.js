@@ -7,6 +7,7 @@
 //   { tipo: 'permissao', contas }  falta a pessoa liberar a publicação nessas contas (permissoes.js)
 // Variáveis: GEMINI_API_KEY (obrigatória) e GEMINI_MODEL (opcional; padrão gemini-3.5-flash).
 const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou } = require('./auth');
+const { podeUsar, SEM_PLANO } = require('./assinatura');
 const { instrucoes } = require('./chat-instrucoes');
 const ACOES = require('./chat-acoes');
 const { contasDe } = require('./tiktok');
@@ -125,7 +126,9 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   } else {
     cu = await currentUser(req);
     if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
-    const [ob, tiktok] = await Promise.all([lerOnboarding(cu), contasDe(cu.user.id).catch(() => null)]);
+    const [ob, tiktok, pode] = await Promise.all([lerOnboarding(cu), contasDe(cu.user.id).catch(() => null), podeUsar(cu.user.id).catch(() => null)]);
+    if (pode === null) return json(503, { erro: 'Não consegui conferir o seu plano agora. Tente de novo.' });
+    if (!pode) return json(402, { erro: SEM_PLANO });
     semLeitura = !tiktok;
     contas = (tiktok || []).map((c) => ({ open_id: c.open_id, nome: c.nome }));
     dados = (ob.ok && ob.linha && ob.linha.dados) || {};

@@ -504,7 +504,7 @@ function paginaConfig({ nome, foto, email, ws, marca, plano, base }) {
     </script>`;
 }
 
-function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok }) {
+function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok, assinatura }) {
   dados = dados || {};
   // O nome escrito em Configurações vale mais que o do login (que, no login por e-mail, é só o e-mail)
   if (dados.perfil && dados.perfil.nome) nome = dados.perfil.nome;
@@ -557,6 +557,8 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   const pendencias = [];
   if (!redesConectadas) pendencias.push(['Conectar uma rede', 'Sem isso a Lia não consegue publicar', 'PENDENTE']);
   if (plano.status === 'aguardando_pagamento') pendencias.push(['Pagamento do plano ' + (NOMES_PLANO[plano.escolhido] || ''), 'Plano reservado, pagamento ainda não feito', 'PENDENTE']);
+  const avisoPagamento = require('./painel-pagamento').pendencia(assinatura);
+  if (avisoPagamento) pendencias.push(avisoPagamento);
   if (!plano.escolhido) pendencias.push(['Escolher um plano', 'Você pulou essa etapa na criação da conta', 'PENDENTE']);
   if (contasPedidas.length) pendencias.push([contasPedidas.length + ' contas Hosted pedidas', 'Aguardando criação pela equipe', 'AGUARDANDO']);
 
@@ -998,7 +1000,7 @@ ${centro === 'subir' ? `
   // Métricas (painel-metricas.js)
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
   const pagPostados = postados ? require('./painel-postados').paginaPostados({ email, base }) : null;
-  const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./onboarding').ACESSO_LIVRE, base }) : null;
+  const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./onboarding').ACESSO_LIVRE, base, assinatura, nome: nome === email ? '' : nome }) : null;
   const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));
   // Chat (painel-chat.js): todos os agentes e a conversa com cada um
   const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
