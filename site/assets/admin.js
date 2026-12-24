@@ -37,7 +37,7 @@
     atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
     usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.', ic: 'pessoas' },
     receita: { tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', ic: 'cartao', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
-    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano já terminou no pedido; aqui vocês reembolsam o valor.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
+    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano continua até vocês clicarem em Reembolsar e termina na devolução.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
     videos: { tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.', ic: 'video' },
     uso: { tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', ic: 'chat', periodo: true },
     visitas: { tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', ic: 'olho', periodo: true, abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },

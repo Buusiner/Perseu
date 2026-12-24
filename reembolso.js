@@ -1,5 +1,5 @@
 // Reembolso da assinatura: até 7 dias depois do primeiro pagamento da pessoa. Depois disso, só o cancelamento.
-// Ao pedir, o plano termina na hora e nada mais é cobrado. O dinheiro só volta quando um admin confirma em /admin.
+// Ao pedir, nada mais é cobrado, mas o plano continua. Ele termina quando um admin devolve o dinheiro em /admin.
 // Uma linha por pedido (supabase/reembolsos.sql): pedido → andamento (o Asaas está devolvendo) → reembolsado.
 const { banco } = require('./tiktok');
 const { asaas } = require('./asaas');
@@ -40,7 +40,7 @@ async function cobranca(id) {
 
 /* ---------- Pedido da pessoa ---------- */
 async function solicita(user) {
-  const { conferidas, cobrancas, termina, PAGOS } = require('./assinatura'); // aqui dentro porque assinatura.js usa este arquivo
+  const { conferidas, cobrancas, naoRenova, PAGOS } = require('./assinatura'); // aqui dentro porque assinatura.js usa este arquivo
   const ls = await conferidas(user.id);
   if (!prazo(ls)) throw falha(409, `O reembolso só pode ser pedido até ${PRAZO_DIAS} dias depois da primeira assinatura. Você ainda pode cancelar.`);
   const pagas = [];
@@ -52,7 +52,7 @@ async function solicita(user) {
   if (!(await tabela('POST', '', { user_id: user.id, ...dados })) && !(await tabela('PATCH', `?user_id=eq.${encodeURIComponent(user.id)}&estado=eq.pedido`, dados)).length) {
     throw falha(409, 'Já estamos devolvendo um pagamento seu. Espere terminar para pedir outro.');
   }
-  await termina(ls);
+  await naoRenova(ls);
   return { ok: true };
 }
 
@@ -62,11 +62,6 @@ async function devolve(id, admin) {
   const [l] = await tabela('PATCH', `?id=eq.${id}&estado=eq.pedido`, { estado: 'andamento', aprovado_por: admin, erro: '' });
   if (!l) throw falha(409, 'Esse pedido já foi atendido. Atualize a página.');
   try {
-    // Se o encerramento parou no meio na hora do pedido, termina agora. O que foi assinado depois do pedido fica.
-    if (l.user_id) {
-      const { daPessoa, termina } = require('./assinatura');
-      await termina((await daPessoa(l.user_id)).filter((x) => Date.parse(x.criado_em) <= Date.parse(l.pedido_em)));
-    }
     let falta = false;
     for (const c of l.cobrancas) {
       const p = await cobranca(c);
@@ -75,6 +70,11 @@ async function devolve(id, admin) {
       const r = await asaas('POST', `/payments/${encodeURIComponent(c)}/refund`, { description: 'Reembolso pedido no Perseu' });
       if (!r.ok) throw falha(502, 'O Asaas não devolveu: ' + r.erro);
       if (!devolvida(r.body)) falta = true;
+    }
+    // Só depois de o Asaas aceitar: sem a devolução, a pessoa não perde o plano. O que foi assinado depois do pedido fica.
+    if (l.user_id) {
+      const { daPessoa, termina } = require('./assinatura');
+      await termina((await daPessoa(l.user_id)).filter((x) => Date.parse(x.criado_em) <= Date.parse(l.pedido_em)));
     }
     if (!falta) await conclui(id);
     return { ok: true };

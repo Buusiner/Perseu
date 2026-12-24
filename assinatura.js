@@ -186,6 +186,8 @@ async function assinar(req, user, b) {
   const ls = await conferidas(user.id), v = vigente(ls), paga = v && v.estado !== 'cortesia' ? v : null;
   const sobe = !paga || mensalDe(p) > mensalDe(paga) || (mensalDe(p) === mensalDe(paga) && p.ciclo === 'anual' && paga.ciclo === 'mensal');
 
+  // O desconto da troca sairia de um pagamento que vai ser devolvido
+  if (paga && ((await reembolso.doUsuario(user.id)) || {}).estado === 'pedido') throw falha(409, 'O seu reembolso está em andamento. Depois dele, dá para assinar de novo.');
   if (paga && paga.estado === 'ativa') {
     const igual = p.plano === paga.plano && p.ciclo === paga.ciclo && p.contas === paga.contas;
     if (igual && !paga.proximo) throw falha(409, 'Esse já é o seu plano.');
@@ -293,8 +295,12 @@ async function pagar(req, user, b) {
 async function cancelar(uid) {
   const abertas = (await conferidas(uid)).filter((x) => ['ativa', 'aguardando'].includes(x.estado));
   if (!abertas.length) throw falha(404, 'Não há assinatura para cancelar.');
-  for (const l of abertas) { await encerra(l.id); await grava(l.id, { estado: l.estado === 'ativa' ? 'cancelada' : 'substituida', proximo: null }); }
+  await naoRenova(abertas);
   return { ok: true };
+}
+// Para de cobrar; o que já foi pago vale até o fim do período
+async function naoRenova(ls) {
+  for (const l of ls.filter((x) => ['ativa', 'aguardando'].includes(x.estado))) { await encerra(l.id); await grava(l.id, { estado: l.estado === 'ativa' ? 'cancelada' : 'substituida', proximo: null }); }
 }
 
 // Termina já, sem esperar o fim do período pago (reembolso)
@@ -370,4 +376,4 @@ async function webhook(req, res) {
   } catch (e) { console.error('[asaas webhook]', e.message); fim(503); }
 }
 
-module.exports = { api, webhook, cancelar, conferidas, cobrancas, daPessoa, vigente, termina, PAGOS, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };
+module.exports = { api, webhook, cancelar, conferidas, cobrancas, daPessoa, vigente, termina, naoRenova, PAGOS, emVigor, situacao, situacaoDe, podeUsar, SEM_PLANO, proximoVencimento, documentoValido };
