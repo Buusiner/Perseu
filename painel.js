@@ -1755,7 +1755,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
     bL.addEventListener('keydown',function(e){if(e.key==='Escape'){bL.value='';filtraLado();bL.blur();}
       else if(e.key==='Enter'){e.preventDefault();var l=filtraLado(),q=bL.value.trim();if(!q)return;if(l.length)l[0].click();else location.href=${JSON.stringify(base + '/videos')}+'?busca='+encodeURIComponent(q);}});
     document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')&&!document.querySelector('#vid-busca,#cal-busca')){e.preventDefault();abreBusca();}});}
-${scriptChats(email, base)}
+${require('./painel-conversas').script(email, agsChat)}${scriptChats(email, base)}
 ${scriptOlhar}
   // Menus que abrem num clique (o do projeto na lateral e o de mais opções): fecham ao clicar fora ou no Esc
   [$('#topo-conta'),$('#ws-menu')].forEach(function(conta){if(!conta)return;

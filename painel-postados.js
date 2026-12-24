@@ -175,9 +175,9 @@ function paginaPostados({ email, base }) {
   // Vídeos enviados juntos viram uma linha só
   function envios(l){var g={};l.forEach(function(v){if(v.criado){var k=Math.floor(v.criado/6e4);(g[k]=g[k]||[]).push(v);}});
     return Object.keys(g).map(function(k){var x=g[k];return {id:'e'+k,em:x[0].criado,tipo:'envio',t:x.length>1?x.length+' vídeos enviados':'Vídeo enviado: '+perseuPosts.nome(x[0])};});}
-  function conversas(){var l=[];try{l=JSON.parse(localStorage.getItem(KC))||[]}catch(e){}
-    return (Array.isArray(l)?l:[]).filter(function(c){return c&&c.em&&c.msgs&&c.msgs.length}).map(function(c){var ok=c.msgs[c.msgs.length-1].p!=='u',ag=c.ag||'Perseu';
-      return {id:'c'+c.id,em:c.em,tipo:ok?'agente':'pedido',t:ok?ag+' respondeu no chat: '+(c.titulo||'Conversa'):'Pedido para '+ag+': '+(c.titulo||'Conversa'),href:BASE+'/chat?c='+encodeURIComponent(c.id)};});}
+  function conversas(){return perseuChats.lista().map(function(c){var m=c.msgs[c.msgs.length-1],ok=m.p!=='u',ag=perseuChats.dono(c.id).nome,t=String(m.t||'').replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').trim();
+      if(t.length>60)t=t.slice(0,57)+'…';
+      return {id:'c'+c.id,em:c.em,tipo:ok?'agente':'pedido',t:(ok?ag+' respondeu no chat':'Pedido para '+ag)+(t?': '+t:''),href:BASE+'/chat?c='+encodeURIComponent(c.id)};});}
   function deExemplo(){var hoje=meia(Date.now()),agora=Date.now(),fim=maisDias(hoje,1);
     return EXEMPLO.map(function(x,i){var h=x[1],em;
       if(typeof h==='string'){h=h.split(':');em=new Date(maisDias(hoje,x[0])).setHours(+h[0],+h[1]);}

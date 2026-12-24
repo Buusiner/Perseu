@@ -1,19 +1,12 @@
 // Coluna da esquerda do chat (/painel/chat): o histórico de conversas e os agentes ainda sem conversa.
 // As linhas vêm de painel-lateral.js (secaoChats), as mesmas da lateral nas outras páginas.
-// Cada agente tem uma conversa só dele, guardada com o id "ag-<id do agente>" junto das outras (ver painel-chat.js).
+// O Perseu e cada agente têm uma conversa só, para sempre (ver painel-conversas.js).
 
-// Roda no navegador: conversas guardadas, datas e o desenho do agente
-function ferramentas(C) {
+// Roda no navegador: datas e o desenho do agente
+function ferramentas() {
   var DIA = 864e5, n = 0;
   function meia(t) { return new Date(t).setHours(0, 0, 0, 0); }
   var F = {
-    todas: function () { try { var l = JSON.parse(localStorage.getItem(C.chave) || '[]'); return Array.isArray(l) ? l.filter(function (c) { return c && c.id; }) : []; } catch (e) { return []; } },
-    // Guarda as 40 conversas avulsas mais recentes; as dos agentes ficam sempre.
-    salva: function (l) {
-      var soltas = l.filter(function (c) { return !F.idAgente(c.id); }), fora = soltas.slice(0, Math.max(0, soltas.length - 40));
-      localStorage.setItem(C.chave, JSON.stringify(l.filter(function (c) { return fora.indexOf(c) < 0; })));
-      dispatchEvent(new Event('perseu:chats'));
-    },
     idAgente: function (id) { return String(id).indexOf('ag-') === 0 ? String(id).slice(3) : ''; },
     el: function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; },
     // O desenho do agente usa ids de recorte: cada cópia na página precisa dos seus.

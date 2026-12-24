@@ -1,7 +1,7 @@
 // Chat (/painel/chat): o histórico de conversas à esquerda (painel-chat-lista.js) e a conversa ?c=<id> ao lado.
 // Sem ?c, abre a conversa mais recente (no celular, só a lista); com ?agentes=1, a mais recente com um agente.
-// "ag-<id do agente>" é a conversa fixa de cada agente; as outras nascem na caixa do Novo chat. &t=<texto> já preenche a caixa.
-// Ficam guardadas neste navegador (localStorage "perseu:chats:<email>"); a IA responde por /api/chat (chat.js).
+// O Perseu e cada agente têm uma conversa só, para sempre (painel-conversas.js): "perseu" e "ag-<id do agente>".
+// &t=<texto> já preenche a caixa. A IA responde por /api/chat (chat.js).
 const L = require('./painel-chat-lista');
 const IMG = require('./painel-chat-imagens');
 const TOPO = require('./painel-chat-topo');
@@ -16,9 +16,7 @@ const IC = {
   sobe: '<svg class="i-sobe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   parar: '<svg class="i-parar" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>',
   chev: SVG('<path d="m7 10 5 5 5-5"/>'),
-  novo: SVG('<path d="M12 3.5H6.5a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3V12"/><path d="M18.3 3.2a2 2 0 0 1 2.8 2.8L13 14.1l-3.6.9.9-3.6Z"/>'),
   lixo: SVG('<path d="M4 6.5h16M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7M18 6.5l-.8 12.1a2 2 0 0 1-2 1.9H8.8a2 2 0 0 1-2-1.9L6 6.5"/>'),
-  conversa: SVG('<path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/>'),
   copiar: SVG('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>'),
   ok: SVG('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   bom: SVG('<path d="M7 10.5v10"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>'),
@@ -105,25 +103,27 @@ function md(src) {
 
 // Uma conversa dentro da tela dela (raiz). Devolve null se a conversa não existe mais.
 function conversa(C, F, raiz, id) {
-  var $ = function (s) { return raiz.querySelector(s); }, el = F.el, todas = F.todas;
+  var $ = function (s) { return raiz.querySelector(s); }, el = F.el;
   var lista = $('#ch-lista'), rolo = $('#ch-rolo'), form = $('#ch-form'), ta = $('#ch-txt'), env = $('#ch-env');
 
+  function guardada() { return perseuChats.le().filter(function (x) { return x.id === id; })[0]; }
+  // As mensagens que esta tela já conhece. O que outra aba escreveu na mesma conversa entra na hora de gravar, em vez de sumir.
+  function conhece() { conv.msgs.forEach(function (m) { sei[m.p + m.em] = 1; }); }
   function grava(cv) {
-    var l = todas().filter(function (x) { return x.id !== cv.id; });
-    cv.em = Date.now(); l.push(cv);
-    // Se o navegador ficar sem espaço, apaga as conversas mais antigas até caber.
-    for (var k = 0; k < 40 && l.length; k++) { try { F.salva(l); return; } catch (e) { if (l.length < 2) return; l.shift(); } }
+    var antes = guardada(), novas = (antes ? antes.msgs : []).filter(function (m) { return !sei[m.p + m.em]; });
+    if (novas.length) cv.msgs = cv.msgs.concat(novas).sort(function (a, b) { return a.em - b.em; });
+    cv.em = Date.now(); conhece();
+    try { perseuChats.salva(perseuChats.le().filter(function (x) { return x.id !== id; }).concat(cv)); } catch (e) {}
   }
-  var conv = todas().filter(function (x) { return x.id === id; })[0], agId = F.idAgente(id);
-  // O agente da conversa: o dono dela ou, nas avulsas, quem foi escolhido na caixa do Novo chat.
-  var ag = C.ags.filter(function (a) { return agId ? a.id === agId : conv && a.nome === conv.ag; })[0];
-  if (agId ? !ag : !conv || !conv.msgs || !conv.msgs.length) return null;
-  if (agId) { conv = conv || { id: id, msgs: [] }; conv.ag = ag.nome; conv.titulo = 'Conversa com ' + ag.nome; }
+  var agId = F.idAgente(id), ag = C.ags.filter(function (a) { return a.id === agId; })[0];
+  if (!ag && id !== perseuChats.PERSEU) return null;
+  var conv = guardada() || { id: id, msgs: [] }, sei = {};
+  conv.ag = ag ? ag.nome : ''; conhece();
   var quem = ag ? ag.nome : 'Perseu';
   raiz.hidden = false;
 
-  // Topo: o desenho e o nome do agente (nas avulsas, o começo da primeira mensagem)
-  var nomeTopo = agId ? ag.nome : conv.titulo || 'Conversa';
+  // Topo: o desenho e o nome do agente
+  var nomeTopo = quem;
   $('#ch-tit-txt').textContent = nomeTopo;
   if (ag) {
     // As suas mensagens e o botão de enviar usam a cor do agente
@@ -131,17 +131,15 @@ function conversa(C, F, raiz, id) {
     raiz.style.setProperty('--fala-pessoa', ag.fala.fundo); raiz.style.setProperty('--fala-pessoa-texto', ag.fala.texto);
     raiz.style.setProperty('--cor-ag', fig.style.getPropertyValue('--cor')); raiz.style.setProperty('--sobre-ag', fig.style.getPropertyValue('--olho'));
   } else {
-    // Conversa sem agente: é o chat principal, com o Perseu
     raiz.style.setProperty('--fala-pessoa', 'var(--bg-elev)');
     var pm = el('span'); pm.innerHTML = C.mascote; $('#ch-tit').insertBefore(pm.firstChild, $('#ch-tit').firstChild);
     quem = 'o Perseu';
   }
   var topoIa = TOPO(C, $('#ch-tit')); topoIa.lembra(conv.videos);
   ta.placeholder = 'Mensagem para ' + quem; $('label[for=ch-txt]').textContent = 'Mensagem para ' + quem;
-  if (agId) {
-    $('#ch-inicio-tit').textContent = 'Converse com ' + ag.nome;
+  $('#ch-inicio-tit').textContent = 'Converse com ' + quem;
+  if (ag) {
     [$('#ch-ver'), $('#ch-ver-menu')].forEach(function (a) { a.hidden = false; a.href = C.base + '/agentes?a=' + encodeURIComponent(ag.id); });
-    $('#ch-apagar span').textContent = 'Limpar conversa';
   }
 
   function bt(ic, rot, cls) { var b = el('button', cls || ''); b.type = 'button'; b.innerHTML = C.ic[ic]; b.title = rot; b.setAttribute('aria-label', rot); return b; }
@@ -268,14 +266,15 @@ function conversa(C, F, raiz, id) {
   // Nas que ficam de fora vai só um aviso no texto.
   var ORCAMENTO = 3e6;
   function paraEnviar() {
-    var com = conv.msgs.filter(function (m) { return m.p === 'u' && m.imgs && m.imgs.length; }).slice(-3);
+    var ultimas = conv.msgs.slice(-30); // o limite de chat.js
+    var com = ultimas.filter(function (m) { return m.p === 'u' && m.imgs && m.imgs.length; }).slice(-3);
     return Promise.all(com.map(urlsDe)).then(function (urls) {
       var resta = ORCAMENTO, cabem = new Map();
       for (var k = com.length - 1; k >= 0; k--) {
         var us = urls[k].filter(Boolean), soma = us.reduce(function (s, u) { return s + u.length; }, 0);
         if (us.length && soma <= resta) { resta -= soma; cabem.set(com[k], us); }
       }
-      return conv.msgs.map(function (m) {
+      return ultimas.map(function (m) {
         var o = { p: m.p, t: m.t };
         if (cabem.has(m)) o.imgs = cabem.get(m);
         else if (m.imgs && m.imgs.length) o.t = (m.t ? m.t + '\n' : '') + '[imagem enviada antes]';
@@ -408,19 +407,12 @@ function conversa(C, F, raiz, id) {
     };
   }
 
-  // Menu do título: conversas recentes, nova conversa e apagar
+  // Menu do título: ver o agente, publicação pelos agentes e limpar
   var tit = $('#ch-tit'), menu = $('#ch-menu');
   function fechaMenu() { menu.hidden = true; tit.setAttribute('aria-expanded', 'false'); }
   tit.onclick = function (e) {
     e.stopPropagation();
     if (!menu.hidden) return fechaMenu();
-    var box = $('#ch-recentes'); box.replaceChildren();
-    var outras = agId ? [] : todas().filter(function (x) { return x.id !== conv.id && !F.idAgente(x.id) && x.msgs && x.msgs.length; }).reverse().slice(0, 6);
-    $('#ch-rot-recentes').hidden = !outras.length;
-    outras.forEach(function (x) {
-      var a = el('a'); a.href = C.base + '/chat?c=' + encodeURIComponent(x.id); a.setAttribute('role', 'menuitem');
-      a.innerHTML = C.ic.conversa; a.appendChild(el('span', '', x.titulo || 'Conversa')); box.appendChild(a);
-    });
     menu.hidden = false; tit.setAttribute('aria-expanded', 'true');
     var f = menu.querySelector('a,button'); if (f) f.focus();
   };
@@ -432,11 +424,11 @@ function conversa(C, F, raiz, id) {
   });
   $('#ch-permissao').onclick = function () { fechaMenu(); PERMISSAO.abre(); };
   $('#ch-apagar').onclick = function () {
-    if (!confirm((agId ? 'Limpar a conversa com ' + ag.nome : 'Apagar esta conversa') + '? As mensagens somem deste navegador e não dá para recuperar.')) return;
+    if (!confirm('Limpar a conversa com ' + quem + '? As mensagens somem deste navegador e não dá para recuperar.')) return;
     if (ctl) ctl.abort();
-    try { F.salva(todas().filter(function (x) { return x.id !== conv.id; })); } catch (e) {}
+    try { perseuChats.salva(perseuChats.le().filter(function (x) { return x.id !== conv.id; })); } catch (e) {}
     IM.apaga(conv.msgs.reduce(function (l, m) { return l.concat(m.imgs || []); }, []));
-    location.href = C.base + '/chat' + (agId ? '?c=' + encodeURIComponent(id) : '');
+    location.href = C.base + '/chat?c=' + encodeURIComponent(id);
   };
 
   // Mostra a conversa; se a última mensagem é do usuário (acabou de chegar do Novo chat), pede a resposta.
@@ -447,7 +439,8 @@ function conversa(C, F, raiz, id) {
   var rolagem = 0;
   return {
     raiz: raiz, titulo: nomeTopo, doAgente: !!agId, escreve: escreve,
-    ocupada: function () { return !!ctl; },
+    ocupada: function () { return !!ctl; }, comAnexo: anexos.tem,
+    rascunho: function () { return ta.value; },
     // Hora da última gravação: muda se a conversa andou em outra aba
     gravada: function () { return conv.em; },
     entra: function () {
@@ -467,16 +460,14 @@ function trocaConversas(C, F, conversa) {
   var molde = document.getElementById('ch'), duo = molde.parentNode, CHAT = C.base + '/chat', telas = {}, atual = null;
   molde.remove();
 
-  // Sem conversa escolhida: a mais recente ou, sem nenhuma, a do agente mais novo
+  // Sem conversa escolhida: a mais recente ou, sem nenhuma, a do Perseu (ou a do agente mais novo)
   function padrao(soAgentes) {
-    var ultima = F.todas().filter(function (c) {
-      var dono = F.idAgente(c.id);
-      return c.msgs && c.msgs.length && (dono ? C.ags.some(function (a) { return a.id === dono; }) : !soAgentes);
-    }).sort(function (x, y) { return (x.em || 0) - (y.em || 0); }).pop(), novo = C.ags[C.ags.length - 1];
-    return ultima ? ultima.id : novo ? 'ag-' + novo.id : '';
+    var ultima = perseuChats.lista().filter(function (c) { return !soAgentes || F.idAgente(c.id); })[0], novo = C.ags[C.ags.length - 1];
+    return ultima ? ultima.id : !soAgentes ? perseuChats.PERSEU : novo ? 'ag-' + novo.id : '';
   }
+  function daConversa(id) { return perseuChats.le().filter(function (c) { return c.id === id; })[0]; }
   function tela(id) {
-    var salva = F.todas().filter(function (c) { return c.id === id; })[0], t = telas[id];
+    var salva = daConversa(id), t = telas[id];
     if (t && (t.ocupada() || t.gravada() === (salva && salva.em))) { duo.appendChild(t.raiz); return t; }
     var raiz = molde.cloneNode(true);
     duo.appendChild(raiz);
@@ -490,7 +481,7 @@ function trocaConversas(C, F, conversa) {
     atual = tela(id);
     if (!atual) { location.replace(CHAT); return; }
     duo.classList.add('aberta'); atual.entra();
-    document.title = atual.titulo + ' · Perseu';
+    document.title = (atual.doAgente ? atual.titulo : 'Chat') + ' · Perseu';
     var item = document.querySelector('.lado [data-item=agente]');
     item.classList.toggle('ativo', atual.doAgente);
     if (atual.doAgente) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
@@ -501,6 +492,16 @@ function trocaConversas(C, F, conversa) {
     if (id === new URLSearchParams(location.search).get('c')) return;
     history.pushState(null, '', endereco(id)); abre(id);
   }
+  // A conversa andou em outra aba, ou esta página voltou da memória do navegador. Se a última mensagem é da pessoa,
+  // a outra aba ainda está respondendo: abrir de novo aqui pediria a mesma resposta duas vezes.
+  function atualiza() {
+    if (!atual || atual.ocupada() || atual.comAnexo()) return;
+    var id = new URLSearchParams(location.search).get('c'), c = daConversa(id), texto = atual.rascunho();
+    if ((c && c.em) === atual.gravada() || (c && c.msgs.length && c.msgs[c.msgs.length - 1].p === 'u')) return;
+    abre(id); if (atual && texto) atual.escreve(texto);
+  }
+  addEventListener('storage', function (e) { if (e.key === C.chave) atualiza(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) atualiza(); });
   function lista() { fecha(); duo.classList.remove('aberta'); dispatchEvent(new Event('perseu:chats')); }
 
   function simples(e) { return !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
@@ -541,7 +542,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
     videos: base === '/painel' ? '/api/videos' : '/api/videos-previa',
-    ic: { ir: IC.ir, semData: IC.semData, copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, conversa: IC.conversa, fechar: IC.fechar },
+    ic: { ir: IC.ir, semData: IC.semData, copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, fechar: IC.fechar },
   };
 
   const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
@@ -557,12 +558,8 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
           <button class="ch-tit" id="ch-tit" type="button" aria-haspopup="menu" aria-expanded="false"><span id="ch-tit-txt">Conversa</span>${IC.chev}</button>
           <div class="ch-menu" id="ch-menu" role="menu" hidden>
             <a id="ch-ver-menu" target="_top" role="menuitem" hidden>${IC.pessoa}<span>Ver agente</span></a>
-            <a href="${base}" target="_top" role="menuitem">${IC.novo}<span>Novo chat</span></a>
-            <p id="ch-rot-recentes" hidden>Recentes</p>
-            <div id="ch-recentes"></div>
-            <hr>
             <button type="button" role="menuitem" id="ch-permissao">${IC.escudo}<span>Publicação pelos agentes</span></button>
-            <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Apagar conversa</span></button>
+            <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Limpar conversa</span></button>
           </div>
         </div>
         <div class="ch-lado"><a class="ch-ver" id="ch-ver" target="_top" hidden>Ver agente</a></div>
@@ -605,8 +602,6 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0 }) {
 .ch-tit:hover,.ch-tit[aria-expanded=true]{background:var(--bg-elev-2)}
 .ch-menu{position:absolute;top:calc(100% + 6px);left:50%;z-index:40;width:260px;margin-left:-130px;padding:6px;border-radius:var(--r-card);background:var(--bg-modal);box-shadow:0 14px 34px -12px rgba(0,0,0,.6);animation:ch-abre .16s var(--ease-entrada)}
 @keyframes ch-abre{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-.ch-menu p{margin:0;padding:8px 10px 4px;font-size:12px;font-weight:500;color:var(--text-3)}
-.ch-menu hr{height:0;margin:3px;border:0}
 .ch-menu a,.ch-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border-radius:var(--r-botao);font-size:var(--t-apoio);color:var(--text);text-align:left}
 .ch-menu a:hover,.ch-menu button:hover,.ch-menu a:focus-visible,.ch-menu button:focus-visible{background:var(--bg-elev-2);outline:0}
 .ch-menu .ic{width:17px;height:17px;flex:none;color:var(--text-3)}
@@ -703,9 +698,9 @@ var IM=(${IMG.imagens.toString()})(),ANEXOS=${IMG.anexos.toString()};
 var TOPO=${TOPO.topo.toString()};
 var PASSOS=${PASSOS.passos.toString()};
 var PERMISSAO=(${PERMISSAO.janela.toString()})(${J(base !== '/painel')});
-var C=${J(cfg)},F=(${L.ferramentas.toString()})(C);
+var C=${J(cfg)},F=(${L.ferramentas.toString()})();
 // Imagens que nenhuma conversa guardada usa mais saem do navegador
-IM.limpa(F.todas().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));
+IM.limpa(perseuChats.le().reduce(function(l,c){(c.msgs||[]).forEach(function(m){l=l.concat(m.imgs||[])});return l},[]));
 (${L.menuAgente.toString()})(C);
 (${trocaConversas.toString()})(C,F,${conversa.toString()});
 })();

@@ -131,7 +131,7 @@ const css = `
 // Abre a lateral compacta: fica no topo da página, em Agentes e no chat.
 const botaoAbrir = `<button class="topo-bt" id="bt-mostrar" type="button" aria-label="Abrir a barra lateral" title="Abrir a barra lateral">${ic('barra')}</button>`;
 
-// Histórico de conversas: as do Novo chat e as de cada agente, da mais recente para a mais antiga.
+// Histórico de conversas: a do Perseu e a de cada agente (uma só por agente, painel-conversas.js), da mais recente para a mais antiga.
 // Fica na lateral e, dentro do chat, vira a coluna da esquerda (painel-chat-lista.js), que segue com os
 // agentes ainda sem conversa (comParados), o + para criar um agente e os 3 pontinhos de cada um (menu em painel-chat-lista.js).
 const secaoChats = ({ base, links, agentes, comParados = false }) => `
@@ -141,11 +141,10 @@ const secaoChats = ({ base, links, agentes, comParados = false }) => `
     : `<a class="rot-mais" href="${links.novo}" target="_top" aria-label="Novo chat" title="Novo chat">${ic('novo')}</a>`}</p>
       <div class="lado-conversas" id="lado-historico"></div>
       <p class="lado-nota">Suas conversas aparecem aqui.</p>
-      <div class="lado-conversas" id="lado-parados"${comParados ? '' : ' hidden'}>${[...agentes].reverse().map((a) => {
-    const linha = `<a class="nav conversa" data-agente="${esc(a.id)}" href="${base}/chat?c=ag-${esc(a.id)}" target="_top">${a.av}<span class="conversa-txt"><b>${esc(a.nome)}</b><small></small></span></a>`;
+      <div class="lado-conversas" id="lado-parados"${comParados ? '' : ' hidden'}><a class="nav conversa" data-chat="perseu" href="${base}/chat?c=perseu" target="_top">${MASCOTE.avatar()}<span class="conversa-txt"><b>Perseu</b><small></small></span></a>${[...agentes].reverse().map((a) => {
+    const linha = `<a class="nav conversa" data-agente="${esc(a.id)}" data-chat="ag-${esc(a.id)}" href="${base}/chat?c=ag-${esc(a.id)}" target="_top">${a.av}<span class="conversa-txt"><b>${esc(a.nome)}</b><small></small></span></a>`;
     return comParados ? `<div class="conversa-linha">${linha}<button class="conversa-mais" type="button" popovertarget="cl-menu" data-id="${esc(a.id)}" data-nome="${esc(a.nome)}" aria-haspopup="menu" aria-label="Opções de ${esc(a.nome)}">${ic('opcoes')}</button></div>` : linha;
   }).join('')}</div>
-      <template id="lado-sem-agente">${MASCOTE.avatar()}</template>
     </div>`;
 
 // Desenho, nome e o começo da última mensagem de cada conversa. Roda no navegador, porque elas
@@ -154,33 +153,33 @@ const secaoChats = ({ base, links, agentes, comParados = false }) => `
 const scriptChats = (email, base) => `
   (function(){var KC=${JSON.stringify('perseu:chats:' + String(email || '')).replace(/</g, '\\u003c')},KV=KC.replace('chats','chats-vistos'),IR=${JSON.stringify(base + '/chat?c=')},atual,vistos={},copias=0,
       g=document.getElementById('lado-chats'),historico=document.getElementById('lado-historico'),parados=document.getElementById('lado-parados'),
-      comParados=!parados.hidden,nota=g.querySelector('.lado-nota'),semAgente=document.getElementById('lado-sem-agente').innerHTML;
+      comParados=!parados.hidden,nota=g.querySelector('.lado-nota');
     function marca(a,id){var on=id===atual;a.classList.toggle('ativo',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
     function ve(c){if(!atual||document.hidden||vistos[atual]>=(c?c.em||1:1))return;vistos[atual]=Date.now();try{localStorage.setItem(KV,JSON.stringify(vistos))}catch(e){}}
     function ponto(a,id,c){var i=a.querySelector('.por-ver'),novo=id!==atual&&(c?c.msgs[c.msgs.length-1].p==='m'&&c.em>vistos[id]:!vistos[id]);
       if(i)i.remove();if(novo){i=document.createElement('i');i.className='por-ver';i.setAttribute('role','img');i.setAttribute('aria-label','Não vista');a.appendChild(i);}}
     function ultima(c){var m=c.msgs[c.msgs.length-1];return (m.p==='u'?'Você: ':'')+String(m.t||(m.plano&&m.plano.frase)||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_>|]/g,'').replace(/\\s+/g,' ').trim().slice(0,80);}
     // O desenho do agente usa ids de recorte: cada cópia na página precisa dos seus.
-    function desenho(ag){copias++;return ag?ag.querySelector('.ag-av').outerHTML.replace(/(<(?:svg|g)[^>]*?) style="[^"]*"/g,'$1').replace(/(id="|url\\(#)([\\w-]+)/g,'$1$2-h'+copias):semAgente;}
+    function desenho(ag){copias++;return ag.querySelector('.ag-av').outerHTML.replace(/(<(?:svg|g)[^>]*?) style="[^"]*"/g,'$1').replace(/(id="|url\\(#)([\\w-]+)/g,'$1$2-h'+copias);}
     // Linha que não mudou continua a mesma na página: só o destaque e o ponto se atualizam
     var linhas={};
-    function linha(c,ag){var chave=ultima(c)+'|'+c.titulo,l=linhas[c.id];
+    function linha(c,ag){var chave=ultima(c),l=linhas[c.id];
       if(!l||l.chave!==chave)l=linhas[c.id]={chave:chave,no:novaLinha(c,ag)};
       var a=l.no.matches('a')?l.no:l.no.firstChild;marca(a,c.id);ponto(a,c.id,c);return l.no;}
     function novaLinha(c,ag){var a=document.createElement('a'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');
       a.className='nav conversa';a.target='_top';a.href=IR+encodeURIComponent(c.id);a.innerHTML=desenho(ag);t.className='conversa-txt';
-      b.textContent=a.title=String(c.id).indexOf('ag-')===0?ag.querySelector('b').textContent:c.titulo||'Conversa';s.textContent=ultima(c);
+      b.textContent=a.title=ag.querySelector('b').textContent;s.textContent=ultima(c);
       t.append(b,s);a.appendChild(t);
-      var mais=String(c.id).indexOf('ag-')===0&&ag.parentNode.querySelector('.conversa-mais'),d;if(!mais)return a;
+      var dela=ag.closest('.conversa-linha'),mais=dela&&dela.querySelector('.conversa-mais'),d;if(!mais)return a;
       d=document.createElement('div');d.className='conversa-linha';d.append(a,mais.cloneNode(true));return d;}
-    function pinta(){var l=[],ags=[].slice.call(parados.querySelectorAll('[data-agente]'));atual=new URLSearchParams(location.search).get('c');
-      try{vistos=JSON.parse(localStorage.getItem(KV))||{};l=JSON.parse(localStorage.getItem(KC)||'[]')}catch(e){}
-      function dono(c){var fixa=String(c.id).indexOf('ag-')===0;return ags.filter(function(a){return fixa?c.id==='ag-'+a.dataset.agente:a.querySelector('b').textContent===c.ag})[0];}
-      l=(Array.isArray(l)?l:[]).filter(function(c){return c&&c.id&&c.msgs&&c.msgs.length&&(String(c.id).indexOf('ag-')!==0||dono(c))}).sort(function(x,y){return (y.em||0)-(x.em||0)});
+    function pinta(){var ags=[].slice.call(parados.querySelectorAll('[data-chat]')),l=perseuChats.lista();atual=new URLSearchParams(location.search).get('c');
+      try{vistos=JSON.parse(localStorage.getItem(KV))||{}}catch(e){}
+      function dono(c){return ags.filter(function(a){return a.dataset.chat===c.id})[0];}
+      l=l.filter(dono);
       ve(l.filter(function(c){return c.id===atual})[0]);
       var nos=l.map(function(c){return linha(c,dono(c))});
       if(nos.length!==historico.children.length||nos.some(function(n,i){return n!==historico.children[i]}))historico.replaceChildren.apply(historico,nos);
-      var livres=ags.filter(function(a){var id='ag-'+a.dataset.agente;a.hidden=l.some(function(c){return c.id===id});marca(a,id);ponto(a,id);a.querySelector('small').textContent='Comece a conversa';return !a.hidden});
+      var livres=ags.filter(function(a){var id=a.dataset.chat;a.hidden=l.some(function(c){return c.id===id});marca(a,id);ponto(a,id);a.querySelector('small').textContent='Comece a conversa';return !a.hidden});
       parados.hidden=!comParados||!livres.length;nota.hidden=!!l.length||!parados.hidden;}
     pinta();addEventListener('perseu:chats',pinta);addEventListener('storage',function(e){if(e.key===KC||e.key===KV)pinta()});document.addEventListener('visibilitychange',pinta);})();`;
 

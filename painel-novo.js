@@ -171,7 +171,7 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
   var raiz=document.getElementById('boas-vindas');if(!raiz)return;
   var $=function(s){return raiz.querySelector(s)},$$=function(s){return Array.prototype.slice.call(raiz.querySelectorAll(s))};
   var DONO=${J(String(email || ''))},BASE=${J(base)},PNOME=${J(pnome)},KN='perseu:nome:'+${J(String(email || ''))},IC=${J({ check: IC.check, arquivo: IC.arquivo, fechar: IC.fechar })},IM=(${IMG.imagens.toString()})();
-  var CH='perseu:pedidos:'+DONO,KC='perseu:chats:'+DONO,KF='perseu:ln-feitas:'+DONO;
+  var CH='perseu:pedidos:'+DONO,KF='perseu:ln-feitas:'+DONO;
   var PERSEU=${J(PERSEU)},AGS=[PERSEU].concat(${J(ags.map((a) => ({ id: a.id, nome: a.nome, av: a.av })))});
   var FMT0=${J(fmt0.nome)},fmt=FMT0,ag='',ta=$('#ln-txt'),calma=matchMedia('(prefers-reduced-motion: reduce)');
   function le(k){try{var l=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
@@ -192,19 +192,16 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia();}});
   $('#ln-form').addEventListener('submit',function(e){e.preventDefault();envia();});
   var tOk;function avisa(t){var ok=$('#ln-ok');ok.textContent=t;ok.classList.add('on');clearTimeout(tOk);tOk=setTimeout(function(){ok.classList.remove('on')},4200);}
-  // Enviar abre a página do chat: a conversa nasce aqui (guardada neste navegador) e o chat pede a resposta.
-  // Conversa com ag vazio é com o Perseu: a página do chat e a lateral mostram a marca dele.
+  // Enviar põe o pedido na conversa de quem foi escolhido (uma só por agente, painel-conversas.js) e abre o chat, que pede a resposta.
   // O pedido também entra na lista de pedidos (a mesma do pipeline).
   var indo=false;
   function envia(){var t=ta.value.trim();if(!t&&!anexos.tem())return ta.focus();if(indo||!anexos.prontos())return;
-    indo=true;(anexos.tem()?IM.guarda(anexos.esvazia()):Promise.resolve([])).then(function(imgs){nasce(t,imgs);},function(){indo=false;avisa('Não consegui guardar a imagem: o navegador está sem espaço.');});}
-  function nasce(t,imgs){
-    var a=agAtual(),em=Date.now(),id=em.toString(36)+Math.random().toString(36).slice(2,7),tt=t.replace(/\\s+/g,' ')||'Imagem',msg={p:'u',t:t};if(imgs.length)msg.imgs=imgs;
-    if(t)grava(CH,le(CH).concat({t:t,f:fmt,ag:a.nome,em:em}).slice(-50));
-    if(!grava(KC,le(KC).concat({id:id,titulo:tt.length>60?tt.slice(0,57).replace(/\\s+\\S*$/,'')+'…':tt,ag:a.id?a.nome:'',f:fmt,msgs:[msg],em:em}).filter(function(c,i,l){return String(c.id).indexOf('ag-')===0||i>=l.length-40})))
-      {indo=false;return avisa('Não consegui abrir a conversa: o navegador está sem espaço.');}
+    indo=true;(anexos.tem()?IM.guarda(anexos.esvazia()):Promise.resolve([])).then(function(imgs){manda(t,imgs);},function(){indo=false;avisa('Não consegui guardar a imagem: o navegador está sem espaço.');});}
+  function manda(t,imgs){var a=agAtual(),msg={p:'u',t:t,em:Date.now()},id;if(imgs.length)msg.imgs=imgs;
+    if(t)grava(CH,le(CH).concat({t:t,f:fmt,ag:a.nome,em:msg.em}).slice(-50));
+    try{id=perseuChats.escreve(a.id,msg,fmt);}catch(e){indo=false;return avisa('Não consegui guardar a mensagem: o navegador está sem espaço.');}
     location.href=BASE+'/chat?c='+encodeURIComponent(id);}
-  // Quem abre um chat novo quer escrever: o cursor já fica na caixa (no celular não, para o teclado não subir sozinho)
+  // Quem abre esta página quer escrever: o cursor já fica na caixa (no celular não, para o teclado não subir sozinho)
   if(!location.hash&&matchMedia('(hover:hover)').matches)ta.focus();
 
   // Menus de agente e de formato
@@ -245,17 +242,17 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
   function tarefas(){return Array.prototype.map.call(document.querySelectorAll('#lado-passos li:not(.feito)'),function(li){var a=li.querySelector('a');
     return {id:li.dataset.passo,t:a.textContent.trim(),sub:a.title,href:a.getAttribute('href'),g:'voce',av:PERSEU.av};});}
   function video(v,atraso){return {id:v.id,t:nomeVideo(v),sub:atraso?'Era para '+quando(v.agendado)+' e não foi publicado.':'Agendado para '+quando(v.agendado)+'.',href:BASE+'/calendario',g:atraso?'voce':'rodando',av:PERSEU.av,video:v};}
-  function conversa(c,feitas){var m=c.msgs[c.msgs.length-1],a=c.ag&&AGS.filter(function(x){return x.id&&x.nome===c.ag})[0]||PERSEU;
-    return {id:c.id,t:c.titulo||'Conversa',sub:String(m.t||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').slice(0,160),href:BASE+'/chat?c='+encodeURIComponent(c.id),g:'chat',av:a.av,feita:feitas.indexOf(c.id)>-1};}
+  function conversa(c,feitas){var m=c.msgs[c.msgs.length-1],dono=perseuChats.dono(c.id).id,a=AGS.filter(function(x){return x.id===dono})[0],marca=c.id+'@'+c.em; // mensagem nova desmarca
+    return {id:marca,t:'Conversa com '+(dono?a.nome:'o Perseu'),sub:String(m.t||(m.imgs&&m.imgs.length?'Imagem':'')).replace(/[*#\`_]/g,'').replace(/\\s+/g,' ').slice(0,160),href:BASE+'/chat?c='+encodeURIComponent(c.id),g:'chat',av:a.av,feita:feitas.indexOf(marca)>-1};}
 
   function dados(){var agora=Date.now(),feitas=le(KF),marcados=vids.filter(function(v){return v.agendado&&!v.publicado}).sort(function(a,b){return a.agendado-b.agendado});
     return {tarefas:tarefas(),atrasados:marcados.filter(function(v){return v.agendado<=agora}),proximos:marcados.filter(function(v){return v.agendado>agora}),
       semData:vids.filter(function(v){return !v.agendado&&!v.publicado}),
-      chats:le(KC).filter(function(c){return c&&c.id&&c.msgs&&c.msgs.length}).reverse().map(function(c){return conversa(c,feitas)}).sort(function(a,b){return a.feita-b.feita})};}
+      chats:perseuChats.lista().map(function(c){return conversa(c,feitas)}).sort(function(a,b){return a.feita-b.feita})};}
 
   // Só conversas têm caixinha de marcar: tarefa e post se resolvem de verdade na página deles, então a caixinha leva para lá.
   function linha(x){var li=cria('li','ln-item'+(x.feita?' feita':'')),cx,a=liga(x.href,'ln-link');
-    if(x.g==='chat'){cx=cria('button','ln-cx');cx.type='button';cx.setAttribute('role','checkbox');cx.setAttribute('aria-checked',!!x.feita);cx.setAttribute('aria-label','Concluir a conversa '+x.t);cx.innerHTML=IC.check;
+    if(x.g==='chat'){cx=cria('button','ln-cx');cx.type='button';cx.setAttribute('role','checkbox');cx.setAttribute('aria-checked',!!x.feita);cx.setAttribute('aria-label','Concluir: '+x.t);cx.innerHTML=IC.check;
       cx.onclick=function(){x.feita=!x.feita;li.classList.toggle('feita',x.feita);cx.setAttribute('aria-checked',x.feita);
         grava(KF,le(KF).filter(function(i){return i!==x.id}).concat(x.feita?x.id:[]).slice(-40));};}
     else{cx=liga(x.href,'ln-cx');cx.tabIndex=-1;cx.setAttribute('aria-hidden','true');}
