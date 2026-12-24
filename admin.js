@@ -26,12 +26,13 @@ async function comAssinaturas(ob, avisos) {
   }
 }
 
-// O Supabase entrega no máximo 1.000 linhas por pedido: busca as visitas em partes, até 20 mil
+// O Supabase entrega no máximo 1.000 linhas por pedido: busca as visitas em partes, até 20 mil.
+// As páginas -previa só existem no computador de quem programa: não são visitas de verdade
 const PARTE = 1000, PARTES = 20;
 async function lerVisitas() {
   const tudo = [];
   for (let i = 0; i < PARTES; i++) {
-    const l = await servico(`/rest/v1/page_views?select=criado_em,caminho,origem,utm,visitante,email,pais&order=criado_em.desc,id.desc&limit=${PARTE}&offset=${i * PARTE}`);
+    const l = await servico(`/rest/v1/page_views?select=criado_em,caminho,origem,utm,visitante,email,pais&caminho=not.like.*-previa*&order=criado_em.desc,id.desc&limit=${PARTE}&offset=${i * PARTE}`);
     if (!Array.isArray(l)) return i ? tudo : l;
     tudo.push(...l);
     if (l.length < PARTE) break;
@@ -87,7 +88,7 @@ function render(dados, email) {
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=4">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=5">
 </head><body>
 <div class="app">
   <aside class="lado" id="lado">
@@ -99,18 +100,19 @@ function render(dados, email) {
     <header class="topo"><button class="abre" id="abre" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="lado"></button>
       <div class="eu"><span class="av" id="eu-av" aria-hidden="true"></span><span><b>${esc(email)}</b><small>Administrador</small></span></div></header>
     <main>
-      <div class="cab"><div><h1 id="titulo"></h1><p id="sub"></p></div><button class="bt cheio" id="bt-csv" type="button"></button></div>
+      <div class="cab"><div><h1 id="titulo" tabindex="-1"></h1><p id="sub"></p></div><div class="acoes"><span id="periodo"></span><button class="bt cheio" id="bt-csv" type="button"></button></div></div>
       <p class="avisos" id="avisos" role="status"></p>
       <div class="cards" id="cards"></div>
-      <div class="filtros"><label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search"></label><div id="selects"></div></div>
-      <section class="quadro"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Tabela"></div>
+      <div id="quadros"></div>
+      <div class="filtros" id="filtros"><label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search"></label><div id="selects"></div></div>
+      <section class="quadro" id="quadro"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Tabela"></div>
         <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
     </main>
   </div>
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=3"></script>
+<script src="/assets/admin.js?v=4"></script>
 </body></html>`;
 }
 
