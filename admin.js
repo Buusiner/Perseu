@@ -135,7 +135,7 @@ function render(dados, email) {
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=6">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=7">
 </head><body>
 <div class="app">
   <aside class="lado" id="lado">
@@ -160,7 +160,7 @@ function render(dados, email) {
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=5"></script>
+<script src="/assets/admin.js?v=6"></script>
 </body></html>`;
 }
 
