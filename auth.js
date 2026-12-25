@@ -246,7 +246,7 @@ async function painel(req, res) {
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
   if (ob.ok && !(ob.linha && ob.linha.concluido_em)) {
     // Acesso livre: quem já respondeu o quiz e chegou nos planos entra direto, com o plano marcado liberado de graça.
-    if (!(require('./onboarding').ACESSO_LIVRE && ob.linha && ob.linha.passo >= 11)) return redirect(res, '/comecar', cookies(false));
+    if (!(require('./configuracoes').acessoLivre() && ob.linha && ob.linha.passo >= 11)) return redirect(res, '/comecar', cookies(false));
     const dados = ob.linha.dados || {}, pl = dados.plano || {};
     dados.plano = Object.assign({}, pl, { escolhido: pl.escolhido || pl.id || 'pro', status: 'ativo', gratis: true, liberado_em: pl.liberado_em || new Date().toISOString() });
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados, concluir: true });
@@ -256,7 +256,7 @@ async function painel(req, res) {
   }
   // Com a cobrança ligada, o plano que vale é o da assinatura; o do cadastro é só o que a pessoa marcou
   let assinatura = null;
-  if (!require('./onboarding').ACESSO_LIVRE) {
+  if (!require('./configuracoes').acessoLivre()) {
     assinatura = await require('./assinatura').situacaoDe(cu.user.id).catch((e) => { console.error('[painel]', e.message); return null; });
     if (ob.linha && assinatura) {
       const a = assinatura;

@@ -12,7 +12,7 @@ const { currentUser, readBody } = require('./auth');
 const { banco } = require('./tiktok');
 const { asaas, configurado } = require('./asaas');
 const { pedidoDe, mensalDe, valorDe, PLANOS } = require('./planos');
-const { ACESSO_LIVRE } = require('./onboarding');
+const { valor, acessoLivre } = require('./configuracoes');
 const reembolso = require('./reembolso');
 
 const PAGOS = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];
@@ -75,7 +75,7 @@ async function situacaoDe(uid) {
   return { ...situacao(ls), ...(pedido && { reembolso: pedido }) };
 }
 // true se a conta pode publicar e usar os agentes. Lança erro se o banco não responder: quem chama decide.
-const podeUsar = async (uid) => ACESSO_LIVRE || !!vigente(await daPessoa(uid));
+const podeUsar = async (uid) => acessoLivre() || !!vigente(await daPessoa(uid));
 const SEM_PLANO = 'Seu plano não está ativo. Escolha um plano ou pague a fatura em aberto na página Planos.';
 
 /* ---------- Cobranças ---------- */
@@ -316,7 +316,7 @@ async function api(req, res) {
   const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie && { 'set-cookie': cu.cookie }) }); res.end(JSON.stringify(o)); };
   if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
   if (!['GET', 'POST'].includes(req.method)) return json(405, {});
-  if (ACESSO_LIVRE || !configurado()) return json(503, { erro: 'O pagamento ainda não está no ar.' });
+  if (acessoLivre() || !configurado()) return json(503, { erro: 'O pagamento ainda não está no ar.' });
   try {
     if (req.method === 'GET') {
       if (new URL(req.url, 'http://x').searchParams.has('conferir')) {
@@ -356,7 +356,7 @@ async function conferidas(uid) {
 
 async function webhook(req, res) {
   const fim = (st) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end('{}'); };
-  const certo = Buffer.from((process.env.ASAAS_WEBHOOK_TOKEN || '').trim()), veio = Buffer.from(String(req.headers['asaas-access-token'] || ''));
+  const certo = Buffer.from(valor('ASAAS_WEBHOOK_TOKEN')), veio = Buffer.from(String(req.headers['asaas-access-token'] || ''));
   if (req.method !== 'POST') return fim(405);
   if (!certo.length || !configurado()) return fim(503);
   if (veio.length !== certo.length || !crypto.timingSafeEqual(veio, certo)) return fim(401);

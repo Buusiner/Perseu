@@ -2,7 +2,7 @@
 // Conta igual na publicação à mão, no horário marcado e no chat: um vídeo que vai para várias contas gasta uma vaga só.
 const { banco } = require('./tiktok');
 const { limitesDe } = require('./planos');
-const { ACESSO_LIVRE } = require('./onboarding');
+const { acessoLivre } = require('./configuracoes');
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const TEXTO = {
@@ -14,7 +14,7 @@ const TEXTO = {
 // Os limites da pessoa. Com a cobrança ligada vale a assinatura; sem ela, o plano marcado no cadastro.
 // Lança erro se o banco não responder: quem chama decide.
 async function limites(uid) {
-  if (!ACESSO_LIVRE) {
+  if (!acessoLivre()) {
     const { daPessoa, vigente } = require('./assinatura'); // aqui dentro porque assinatura.js usa tiktok.js, que usa este arquivo
     const l = vigente(await daPessoa(uid));
     return limitesDe(l && { escolhido: l.plano, basicContas: l.contas });

@@ -1,10 +1,10 @@
 // Área de admin (/admin): usuários, criação de conta, tráfego e pedidos.
 // Só abre para os e-mails em ADMIN_EMAILS. Lê tudo com a chave secreta (SUPABASE_SERVICE_ROLE_KEY), só no servidor.
 const { currentUser, readBody, bloqueado, page, send, redirect, env } = require('./auth');
-const { ACESSO_LIVRE } = require('./onboarding');
+const { adminEmails, acessoLivre } = require('./configuracoes');
 const { PLANOS } = require('./planos');
 
-const admins = () => (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const admins = () => adminEmails().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ehAdmin = (email) => admins().includes(String(email || '').toLowerCase());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -62,11 +62,11 @@ async function coletar() {
     id: x.id, email: x.email, nome: (x.user_metadata && (x.user_metadata.full_name || x.user_metadata.name)) || '',
     provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email), bloqueado: bloqueado(x),
   }));
-  if (!ACESSO_LIVRE && Array.isArray(ob) && Array.isArray(as)) comAssinaturas(ob, as);
+  if (!acessoLivre() && Array.isArray(ob) && Array.isArray(as)) comAssinaturas(ob, as);
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !ACESSO_LIVRE, avisos };
+  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
 }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

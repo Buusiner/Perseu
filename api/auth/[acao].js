@@ -9,10 +9,10 @@ const ACOES = { google: auth.google, session: auth.session, senha: auth.senha, s
   'tiktok-agendados': agendados, 'tiktok-permissao': require('../../permissoes').api, videos: require('../../videos').api,
   assinatura: assinatura.api, asaas: assinatura.webhook, 'admin-usuario': require('../../admin').mudaUsuario, 'admin-reembolso': require('../../admin').mudaReembolso };
 
-module.exports = (req, res) => {
+module.exports = require('../../configuracoes').comConfiguracoes((req, res) => {
   const p = new URL(req.url, 'http://x').pathname;
   const acao = /\/tiktok\/callback\/?$/.test(p) ? 'tiktok-callback' : p.split('/').filter(Boolean).pop();
   const fn = Object.prototype.hasOwnProperty.call(ACOES, acao) && ACOES[acao];
   if (!fn) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Não encontrado'); }
   return fn(req, res);
-};
+});

@@ -1,2 +1,2 @@
 // /comecar (via rewrite em vercel.json) — ver auth.js
-module.exports = require('../auth').comecar;
+module.exports = require('../configuracoes').comConfiguracoes(require('../auth').comecar);

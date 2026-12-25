@@ -1,0 +1,20 @@
+-- Perseu — chaves e ajustes do site (ver configuracoes.js).
+-- Rodar uma vez no Supabase: SQL Editor → New query → colar tudo → Run.
+-- Depois, preencher a coluna "valor" em Table Editor → configuracoes. A troca vale no site em até um minuto.
+-- Só o servidor lê, com a chave secreta. Quem tem acesso ao painel do Supabase também vê os valores.
+
+create table if not exists public.configuracoes (
+  nome   text primary key check (nome in ('ADMIN_EMAILS', 'ASAAS_API_KEY', 'ASAAS_WEBHOOK_TOKEN', 'COBRAR_PLANOS')),
+  valor  text not null default ''
+);
+
+alter table public.configuracoes enable row level security;
+revoke all on public.configuracoes from anon, authenticated, service_role;
+grant select on public.configuracoes to service_role;
+
+insert into public.configuracoes (nome, valor) values
+  ('ADMIN_EMAILS', ''),         -- separados por vírgula
+  ('ASAAS_API_KEY', ''),
+  ('ASAAS_WEBHOOK_TOKEN', ''),  -- 32 a 255 caracteres, sem espaços
+  ('COBRAR_PLANOS', '0')        -- 1 liga a cobrança
+on conflict (nome) do nothing;

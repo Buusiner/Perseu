@@ -1,2 +1,2 @@
 // /api/eu — ver admin.js
-module.exports = require('../admin').eu;
+module.exports = require('../configuracoes').comConfiguracoes(require('../admin').eu);

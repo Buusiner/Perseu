@@ -2,14 +2,14 @@
 const SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
 
 // Enquanto o Perseu não cobra, qualquer conta escolhe um plano e entra sem pagar.
-// Para começar a cobrar, defina COBRAR_PLANOS=1 nas variáveis de ambiente (Vercel e .env).
-const ACESSO_LIVRE = process.env.COBRAR_PLANOS !== '1';
+// Para começar a cobrar, COBRAR_PLANOS passa a 1 (ver configuracoes.js).
+const { acessoLivre } = require('./configuracoes');
 
 // Endereço do Instagram do Perseu. Vazio, a tela de planos mostra "Em breve"; preenchido, vira o botão de seguir.
 const INSTAGRAM = '';
 
 function render({ nome, email, estado, salvaNoServidor }) {
-  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: ACESSO_LIVRE, instagram: INSTAGRAM, termosVersao: require('./auth').TERMOS_VERSAO })
+  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: acessoLivre(), instagram: INSTAGRAM, termosVersao: require('./auth').TERMOS_VERSAO })
     .replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
@@ -47,4 +47,4 @@ function render({ nome, email, estado, salvaNoServidor }) {
 </body></html>`;
 }
 
-module.exports = { render, ACESSO_LIVRE };
+module.exports = { render };

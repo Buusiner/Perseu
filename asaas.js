@@ -1,5 +1,6 @@
 // Chamadas à API do Asaas (https://docs.asaas.com). O ambiente sai da própria chave: as do Sandbox começam com $aact_hmlg_.
-const chave = () => (process.env.ASAAS_API_KEY || '').trim();
+const { valor } = require('./configuracoes');
+const chave = () => valor('ASAAS_API_KEY');
 const base = () => process.env.ASAAS_URL || (chave().startsWith('$aact_hmlg_') ? 'https://api-sandbox.asaas.com/v3' : 'https://api.asaas.com/v3');
 
 async function asaas(metodo, caminho, corpo, espera = 20e3) {
