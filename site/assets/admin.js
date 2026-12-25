@@ -37,7 +37,7 @@
     atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
     usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.', ic: 'pessoas' },
     receita: { tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', ic: 'cartao', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
-    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. O plano continua até vocês clicarem em Reembolsar e termina na devolução.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados' } },
+    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. Ao reembolsar, o plano termina. Ao negar, ele vale até o fim do período pago.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados', negados: 'Negados' } },
     videos: { tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.', ic: 'video' },
     uso: { tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', ic: 'chat', periodo: true },
     visitas: { tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', ic: 'olho', periodo: true, abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
@@ -209,6 +209,7 @@
     pedidos_reembolso: function () { return reembolsos('pedido', [['Última tentativa', 'longo'], ['Reembolso', 'acao']], function (r) { return [r.erro, r.id]; }); },
     andamento: function () { return reembolsos('andamento', [['Aprovado por'], ['Reembolso', 'acao']], function (r) { return [r.aprovado_por, r.id]; }); },
     reembolsados: function () { return reembolsos('reembolsado', [['Reembolsado em', 'd'], ['Aprovado por']], function (r) { return [r.reembolsado_em, r.aprovado_por]; }); },
+    negados: function () { return reembolsos('negado', [['Negado em', 'd'], ['Negado por']], function (r) { return [r.negado_em, r.negado_por]; }); },
     videos: function () { return { col: [['E-mail'], ['Vídeo'], ['Situação'], ['Conta'], ['Motivo'], ['Agendado para', 'd'], ['Enviado em', 'd', true]], lin: linhasVideos() }; },
     uso: function () {
       var g = {};
@@ -243,7 +244,10 @@
   }
   function celula(v, tipo, l, max) {
     var txt = texto(v, tipo);
-    if (tipo === 'acao') return '<button type="button" class="bt" data-reembolso="' + v + '">' + (aba === 'andamento' ? 'Conferir' : 'Reembolsar') + '</button>';
+    if (tipo === 'acao') {
+      var bt = function (classe, acao, nome) { return '<button type="button" class="bt' + classe + '" data-reembolso="' + v + '" data-faz="' + acao + '">' + nome + '</button>'; };
+      return '<span class="dupla">' + (aba === 'andamento' ? bt('', 'conferir', 'Conferir') : bt(' sim', 'devolver', 'Reembolsar') + bt(' nao', 'negar', 'Negar')) + '</span>';
+    }
     if (txt === '') return '<span class="vazio">—</span>';
     if (tipo === 'barra') return '<span class="medida">' + barra(v, max) + '<b>' + num(v) + '</b></span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<span><button type="button" data-ficha="' + esc(l.id) + '">' + esc(txt) + '</button><small>' + esc(l[1]) + '</small></span></span>';
@@ -522,11 +526,15 @@
     if (acao === 'bloquear' && !b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar bloqueio'; return; }
     envia('/api/auth/admin-usuario', { id: id, acao: acao, plano: $('#gratis').value }, b, txt, erro);
   }
-  // Devolver dinheiro também pede um segundo clique, já com o valor
+  // Devolver e negar também pedem um segundo clique; o de devolver já mostra o valor
   function mudaReembolso(b) {
-    var id = +b.dataset.reembolso, devolver = aba !== 'andamento', txt = b.textContent;
-    if (devolver && !b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar ' + reais(Number(REEMBOLSOS.filter(function (r) { return r.id === id; })[0].valor)); return; }
-    envia('/api/auth/admin-reembolso', { id: id, acao: devolver ? 'devolver' : 'conferir' }, b, txt, $('#avisos'));
+    var id = +b.dataset.reembolso, faz = b.dataset.faz, txt = b.textContent;
+    if (faz !== 'conferir' && !b.dataset.certeza) {
+      b.dataset.certeza = '1';
+      b.textContent = faz === 'negar' ? 'Confirmar negação' : 'Confirmar ' + reais(Number(REEMBOLSOS.filter(function (r) { return r.id === id; })[0].valor));
+      return;
+    }
+    envia('/api/auth/admin-reembolso', { id: id, acao: faz }, b, txt, $('#avisos'));
   }
   function envia(url, corpo, b, txt, erro) {
     b.disabled = true; b.textContent = 'Um momento…'; erro.textContent = '';

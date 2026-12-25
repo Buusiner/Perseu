@@ -125,11 +125,12 @@ const js = (assinatura, planos) => `
       else if(S.estado==='cancelada')t='Assinatura cancelada. O plano '+N[S.plano].nome+' vale até '+dataBr(S.pagoAte)+'.';
       else if(S.estado==='vencida'){t='O plano '+N[S.plano].nome+' venceu em '+dataBr(S.pagoAte)+' e está pausado.';bs.push(['Pagar agora','fatura'],['Cancelar assinatura','cancelar']);}
       else if(!S.aguardando)t='Escolha um plano para publicar e usar os agentes.';
-      var R=S.reembolso,aberto=R&&R.estado!=='reembolsado';
+      var R=S.reembolso,aberto=R&&(R.estado==='pedido'||R.estado==='andamento');
       if(S.reembolsoAte&&!aberto){t+=' Dá para pedir reembolso até '+dataBr(S.reembolsoAte)+'.';bs.push(['Pedir reembolso','reembolso']);}
       if(aberto&&R.estado==='pedido'&&S.acesso&&S.estado!=='cortesia')t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O plano '+N[S.plano].nome+' continua até o dinheiro ser devolvido, e nada mais será cobrado.';
       else if(aberto)t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O dinheiro volta pelo mesmo meio do pagamento. '+t;
-      else if(R&&!S.acesso)t='Reembolso de '+reais.format(R.valor)+' feito em '+dataBr(R.em)+'. No cartão, pode levar até 10 dias úteis para aparecer. '+t;
+      else if(R&&R.estado==='negado'&&S.estado==='cancelada')t='O pedido de reembolso de '+reais.format(R.valor)+' foi negado em '+dataBr(R.em)+'. '+t;
+      else if(R&&R.estado==='reembolsado'&&!S.acesso)t='Reembolso de '+reais.format(R.valor)+' feito em '+dataBr(R.em)+'. No cartão, pode levar até 10 dias úteis para aparecer. '+t;
       if(S.aguardando){t+=(t?' ':'')+'Pagamento do '+N[S.aguardando.plano].nome+' em aberto.';bs=bs.filter(function(b){return b[1]!=='fatura'});bs.unshift(['Continuar o pagamento','fatura']);}
       sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):x[1]==='reembolso'?reembolsa(b):cancela(b)};sit.append(b);});
       sit.hidden=!t;}

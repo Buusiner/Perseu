@@ -49,7 +49,7 @@ async function coletar() {
     servico('/rest/v1/tiktok_publicacoes?select=user_id,video_id,nome,usuario,estado,erro,agendado,criado_em&order=criado_em.desc&limit=1000'),
     lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,proximo,criado_em&order=criado_em.desc,id.desc'),
     lerTudo('uso_ia?select=user_id,criado_em,entrada,saida&order=criado_em.desc,id.desc'),
-    lerTudo('reembolsos?select=id,user_id,email,valor,estado,erro,aprovado_por,pedido_em,reembolsado_em&order=pedido_em.desc,id.desc'),
+    lerTudo('reembolsos?select=id,user_id,email,valor,estado,erro,aprovado_por,negado_por,pedido_em,reembolsado_em,negado_em&order=pedido_em.desc,id.desc'),
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');
@@ -88,14 +88,14 @@ async function soAdmin(req, res) {
   return { json, corpo: (await readBody(req)) || {}, email: cu.user.email };
 }
 
-// POST /api/auth/admin-reembolso { id, acao: 'devolver' | 'conferir' } — ver reembolso.js
+// POST /api/auth/admin-reembolso { id, acao: 'devolver' | 'negar' | 'conferir' } — ver reembolso.js
 async function mudaReembolso(req, res) {
   const quem = await soAdmin(req, res);
   if (!quem) return;
-  const { id, acao } = quem.corpo, { devolve, conferePedido } = require('./reembolso');
-  if (!Number.isSafeInteger(id) || !['devolver', 'conferir'].includes(acao)) return quem.json(400, { erro: 'Pedido inválido.' });
+  const { id, acao } = quem.corpo, { devolve, nega, conferePedido } = require('./reembolso');
+  if (!Number.isSafeInteger(id) || !['devolver', 'negar', 'conferir'].includes(acao)) return quem.json(400, { erro: 'Pedido inválido.' });
   try {
-    const r = acao === 'devolver' ? await devolve(id, quem.email) : await conferePedido(id);
+    const r = acao === 'devolver' ? await devolve(id, quem.email) : acao === 'negar' ? await nega(id, quem.email) : await conferePedido(id);
     console.log('[admin]', quem.email, acao, 'reembolso', id);
     quem.json(200, r);
   } catch (e) {
@@ -160,7 +160,7 @@ function render(dados, email) {
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=8">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=9">
 </head><body>
 <div class="app">
   <aside class="lado" id="lado">
@@ -185,7 +185,7 @@ function render(dados, email) {
 </div>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=8"></script>
+<script src="/assets/admin.js?v=9"></script>
 </body></html>`;
 }
 

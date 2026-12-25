@@ -1,6 +1,7 @@
 // Reembolso da assinatura: até 7 dias depois do primeiro pagamento da pessoa. Depois disso, só o cancelamento.
 // Ao pedir, nada mais é cobrado, mas o plano continua. Ele termina quando um admin devolve o dinheiro em /admin.
 // Uma linha por pedido (supabase/reembolsos.sql): pedido → andamento (o Asaas está devolvendo) → reembolsado.
+// O admin também pode negar (negado). Aí a pessoa pode pedir de novo, dentro do prazo.
 const { banco } = require('./tiktok');
 const { asaas } = require('./asaas');
 
@@ -26,7 +27,7 @@ async function tabela(metodo, filtro, corpo) {
 // O pedido mais recente da pessoa, para a página Planos
 async function doUsuario(uid) {
   const [l] = await tabela('GET', `?user_id=eq.${encodeURIComponent(uid)}&order=pedido_em.desc&limit=1`);
-  return l ? { estado: l.estado, valor: Number(l.valor), em: dia(l.reembolsado_em || l.pedido_em) } : null;
+  return l ? { estado: l.estado, valor: Number(l.valor), em: dia(l.reembolsado_em || l.negado_em || l.pedido_em) } : null;
 }
 
 /* ---------- Asaas ---------- */
@@ -83,6 +84,18 @@ async function devolve(id, admin) {
     throw e;
   }
 }
+// Nega o pedido: nada é devolvido e o plano segue até o fim do período pago
+async function nega(id, admin) {
+  const [l] = await tabela('GET', '?id=eq.' + id);
+  if (!l || l.estado !== 'pedido') throw falha(409, 'Esse pedido já foi atendido. Atualize a página.');
+  for (const c of l.cobrancas) {
+    const p = await cobranca(c);
+    if (devolvida(p) || devolvendo(p)) throw falha(409, 'Parte do dinheiro já foi devolvida. Clique em Reembolsar para terminar.');
+  }
+  const feito = await tabela('PATCH', `?id=eq.${id}&estado=eq.pedido`, { estado: 'negado', erro: '', negado_por: admin, negado_em: new Date().toISOString() });
+  if (!feito.length) throw falha(409, 'Esse pedido já foi atendido. Atualize a página.');
+  return { ok: true };
+}
 const conclui = (id) => tabela('PATCH', '?id=eq.' + id, { estado: 'reembolsado', erro: '', reembolsado_em: new Date().toISOString() });
 
 // Pergunta ao Asaas como está a devolução. Se ela foi negada, o pedido volta para a fila.
@@ -96,12 +109,12 @@ async function confere(l) {
 async function conferePedido(id) {
   const [l] = await tabela('GET', '?id=eq.' + id);
   if (!l) throw falha(404, 'Não achei esse pedido.');
-  return l.estado === 'reembolsado' ? { ok: true } : confere(l);
+  return ['pedido', 'andamento'].includes(l.estado) ? confere(l) : { ok: true };
 }
 // O aviso do Asaas chega por cobrança: acha o pedido aberto dela, se houver
 async function avisoDe(uid, cobrancaId) {
-  const [l] = await tabela('GET', `?user_id=eq.${encodeURIComponent(uid)}&estado=neq.reembolsado&limit=1`);
+  const [l] = await tabela('GET', `?user_id=eq.${encodeURIComponent(uid)}&estado=in.(pedido,andamento)&limit=1`);
   if (l && l.cobrancas.includes(cobrancaId)) await confere(l);
 }
 
-module.exports = { prazo, doUsuario, solicita, devolve, conferePedido, avisoDe };
+module.exports = { prazo, doUsuario, solicita, devolve, nega, conferePedido, avisoDe };
