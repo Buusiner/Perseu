@@ -16,7 +16,7 @@ function pedidoDe(b) {
   return { plano, ciclo, contas };
 }
 const mensalDe = (p) => PLANOS[p.plano].mensal * p.contas;
-const valorDe = (p) => mensalDe(p) * (p.ciclo === 'anual' ? MESES_ANUAL : 1);
+const valorDe = (p, mensal = mensalDe(p)) => mensal * (p.ciclo === 'anual' ? MESES_ANUAL : 1);
 
 // Contas, vídeos por dia e agentes do plano marcado ({ escolhido, basicContas }). Sem plano, vale o mínimo.
 function limitesDe(plano) {

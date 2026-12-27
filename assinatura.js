@@ -12,7 +12,7 @@ const { currentUser, readBody } = require('./auth');
 const { banco } = require('./tiktok');
 const { asaas, configurado } = require('./asaas');
 const { pedidoDe, mensalDe, valorDe, PLANOS } = require('./planos');
-const { valor, acessoLivre } = require('./configuracoes');
+const { valor, acessoLivre, precoTeste } = require('./configuracoes');
 const reembolso = require('./reembolso');
 
 const PAGOS = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];
@@ -207,7 +207,7 @@ async function assinar(req, user, b) {
   if (cartao && ls.filter((l) => Date.now() - Date.parse(l.criado_em) < 36e5).length >= TENTATIVAS) throw falha(429, 'Muitas tentativas seguidas. Espere uma hora ou pague com Pix.');
 
   // Quem sobe paga hoje, com desconto do que não usou; quem cancelou e volta ao mesmo plano (ou menor) paga quando o período acabar
-  const desconto = sobe ? credito(paga) : 0, inicio = sobe ? hoje() : paga.pago_ate, valor = valorDe(p);
+  const desconto = sobe ? credito(paga) : 0, inicio = sobe ? hoje() : paga.pago_ate, valor = valorDe(p, (p.plano === 'ultra' && precoTeste(user.email)) || undefined);
   if (desconto && valor - desconto < MINIMO) throw falha(409, 'O que você já pagou cobre essa troca. Fale com a gente pela Ajuda para mudar sem pagar de novo.');
 
   // Tentativas anteriores que não foram pagas saem do Asaas, para não sobrar fatura em aberto

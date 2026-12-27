@@ -21,7 +21,8 @@ const ICONES = {
 };
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg>';
 
-function paginaPlanos({ plano, livre, base, assinatura, nome }) {
+function paginaPlanos({ plano, livre, base, assinatura, nome, precoTeste }) {
+  const planos = precoTeste ? PLANOS.map((p) => (p.id === 'ultra' ? { ...p, preco: precoTeste } : p)) : PLANOS;
   const atual = plano.escolhido || '';
   const anual = plano.ciclo === 'anual';
   const preco = (p) => `<p class="pn-preco"><sup>R$</sup><b data-preco="${p.id}">${p.preco}</b><span>${p.por}</span><small data-ano="${p.id}"></small></p>`;
@@ -51,7 +52,7 @@ function paginaPlanos({ plano, livre, base, assinatura, nome }) {
         </div>
         <p class="pn-ok" id="pn-ok" role="status">${atual === 'basic' ? 'Hoje você está no plano Basic.' : ''}</p>
         ${livre ? '' : pagamento.situacao}
-        <div class="pn-cards">${PLANOS.map(cartao).join('')}</div>
+        <div class="pn-cards">${planos.map(cartao).join('')}</div>
         <p class="pn-nota">A publicação e as respostas começam quando a conexão da sua conta for liberada.${livre ? '<br>O pagamento online ainda não está no ar. Nada é cobrado agora.' : ''}</p>
       </div>
     </div>${livre ? '' : pagamento.janela(nome)}`;
@@ -110,7 +111,7 @@ function paginaPlanos({ plano, livre, base, assinatura, nome }) {
   const js = `<script>
 (function(){
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))},ok=document.querySelector('#pn-ok');
-  var P=${J(PLANOS.map(({ id, nome, preco: v }) => ({ id, nome, v })))},atual=${J(atual)},cicloAtual=${J(anual ? 'anual' : 'mensal')},ciclo=cicloAtual,LIVRE=${J(!!livre)},PREVIA=${J(base !== '/painel')},indo='';
+  var P=${J(planos.map(({ id, nome, preco: v }) => ({ id, nome, v })))},atual=${J(atual)},cicloAtual=${J(anual ? 'anual' : 'mensal')},ciclo=cicloAtual,LIVRE=${J(!!livre)},PREVIA=${J(base !== '/painel')},indo='';
   var brl=new Intl.NumberFormat('pt-BR');
   function pinta(){var ano=ciclo==='anual';
     P.forEach(function(p){
@@ -129,7 +130,7 @@ function paginaPlanos({ plano, livre, base, assinatura, nome }) {
       d.plano=Object.assign({basicContas:1},d.plano,{id:id,escolhido:id,ciclo:ciclo,status:'ativo',gratis:true,liberado_em:new Date().toISOString()});
       return fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({passo:o.linha.passo,dados:d})});
     }).then(function(r){if(!r.ok)throw 0;});}
-  if(!LIVRE){${livre ? '' : pagamento.js(assinatura, PLANOS)}return;}
+  if(!LIVRE){${livre ? '' : pagamento.js(assinatura, planos)}return;}
   $$('[data-plano]').forEach(function(b){b.onclick=function(){
     var p=P.filter(function(x){return x.id===b.dataset.plano})[0];indo=p.id;ok.textContent='';pinta();
     salva(p.id).then(function(){atual=p.id;ok.textContent='Pronto: agora você está no plano '+p.nome+'.'+(PREVIA?' (Na prévia, a troca não é salva.)':'');

@@ -25,7 +25,13 @@ const adminEmails = () => [process.env.ADMIN_EMAILS, tabela.ADMIN_EMAILS].filter
 // Enquanto COBRAR_PLANOS não é 1, ninguém paga e o plano escolhido vale
 const acessoLivre = () => valor('COBRAR_PLANOS') !== '1';
 
+// PRECO_TESTE ("e-mail valor"): o Business por esse valor ao mês, só para esse e-mail. Vazio, todos pagam o normal.
+function precoTeste(email) {
+  const [, dono, preco] = valor('PRECO_TESTE').match(/^(\S+@\S+)\s+(\d+(?:\.\d{1,2})?)$/) || [];
+  return dono && dono.toLowerCase() === String(email || '').toLowerCase() ? Number(preco) : 0;
+}
+
 // Embrulha uma função de api/: ela só começa com as configurações lidas
 const comConfiguracoes = (fn) => async (req, res) => { await carrega(); return fn(req, res); };
 
-module.exports = { valor, adminEmails, acessoLivre, comConfiguracoes };
+module.exports = { valor, adminEmails, acessoLivre, precoTeste, comConfiguracoes };
