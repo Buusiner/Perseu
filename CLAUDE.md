@@ -7,10 +7,17 @@
 - Não copiar marca, texto ou assets da OpenAI, do Skydive ou de qualquer referência. Não inventar números, depoimentos, logos de clientes ou funções.
 - O Perseu cria e publica conteúdo para apps no TikTok e no Instagram. A Lia cria os posts e o Téo responde comentários e DMs. A conexão oficial com TikTok e Instagram e o pagamento online ainda não estão no ar: não mostrar como se estivessem.
 
-## Quando usar cada skill
-- Visual, layout, hierarquia e movimento: `frontend-design`, sempre dentro dos tokens. Ela nunca troca cor, fonte, raio, degradê ou logo.
-- Antes de entregar cada parte: `web-design-guidelines` nos arquivos alterados. Corrigir acessibilidade, foco e movimento.
-- Depois de cada parte: `code-simplifier` só nos arquivos alterados e `/code-review` antes do commit.
+## Skills (regra ativa)
+Usar sempre as skills que combinam com a tarefa, até o usuário dizer "desativar skills". Só as que a tarefa pede: carregar todas gasta mais. As regras deste arquivo e o design system valem mais que qualquer skill.
+- Tela, layout e movimento: `impeccable`, sempre dentro dos tokens. Ela nunca troca cor, fonte, raio, degradê ou logo.
+- Antes de entregar uma tela: `web-design-guidelines` nos arquivos alterados. Corrigir acessibilidade, foco e movimento.
+- Escrever ou mudar código: `ponytail`.
+- Erro ou lentidão: `diagnosing-bugs`, antes de tentar corrigir.
+- Tabela, SQL ou permissão no Supabase: `supabase-postgres-best-practices`.
+- Login, pagamento ou admin: `security-review` antes do commit.
+- Decisão grande, cara ou difícil de desfazer: `grilling`, com perguntas curtas em português. No resto, decidir e relatar.
+- Antes de cada commit de código: `code-review` no nível `low`.
+- Se uma skill pedir subagente, fazer aqui mesmo, a menos que o usuário peça um.
 - Prints e erros de console: `webapp-testing` não está instalada (falta Playwright). Usar o navegador do app ou o Chrome sem janela. Para 375px reais, carregar a página num iframe de 375px, porque o Chrome sem janela não abre janelas tão estreitas.
 
 ## Economia (tokens e custo)
