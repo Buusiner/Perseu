@@ -114,7 +114,10 @@ async function acompanha(p) {
   const st = r && r.ok ? r.data.status : '';
   if (st === 'PUBLISH_COMPLETE') {
     const post = (r.data.publicaly_available_post_id || [])[0];
-    return anota(p, { estado: 'publicado', url: post && p.usuario ? `https://www.tiktok.com/@${p.usuario}/video/${post}` : '' });
+    // O envio feito na página Vídeos não passa por envia(), então o @ ainda falta. A página Métricas liga o vídeo ao post por esta url.
+    const info = post && !p.usuario ? await chama(tok, '/post/publish/creator_info/query/') : null;
+    const usuario = p.usuario || String((info && info.data.creator_username) || '').slice(0, 80);
+    return anota(p, { estado: 'publicado', usuario, url: post && usuario ? `https://www.tiktok.com/@${usuario}/video/${post}` : '' });
   }
   if (st === 'FAILED') return falhou(p, motivoFalha(r.data.fail_reason));
   if (st === 'SEND_TO_USER_INBOX') return falhou(p, 'O TikTok mandou o vídeo para a caixa de entrada do app. Termine de publicar por lá.');

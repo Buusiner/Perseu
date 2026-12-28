@@ -68,4 +68,4 @@ async function contasCobertas(uid, max) {
   return l.slice(0, max).map((c) => c.open_id);
 }
 
-module.exports = { limites, noDia, cabe, coube, contasCobertas, TEXTO };
+module.exports = { limites, diaDe, noDia, cabe, coube, contasCobertas, TEXTO };
