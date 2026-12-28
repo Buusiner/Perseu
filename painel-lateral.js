@@ -144,6 +144,7 @@ const secaoChats = ({ base, links, agentes, comParados = false }) => `
       <p class="rot rot-chat">${comParados ? botaoAbrir : ''}<a href="${base}/chat" target="_top">Chat</a>${comParados
     ? `<a class="rot-mais" href="${base}/agentes?criar=1" target="_top" aria-label="Novo agente" title="Novo agente">${ic('novo')}</a>`
     : `<a class="rot-mais" href="${links.novo}" target="_top" aria-label="Novo chat" title="Novo chat">${ic('novo')}</a>`}</p>
+      <div class="lado-conversas" id="lado-suporte"></div>
       <div class="lado-conversas" id="lado-historico"></div>
       <p class="lado-nota">Suas conversas aparecem aqui.</p>
       <div class="lado-conversas" id="lado-parados"${comParados ? '' : ' hidden'}><a class="nav conversa" data-chat="perseu" href="${base}/chat?c=perseu" target="_top">${MASCOTE.avatar()}<span class="conversa-txt"><b>Perseu</b><small></small></span></a>${[...agentes].reverse().map((a) => {

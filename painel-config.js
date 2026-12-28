@@ -4,6 +4,7 @@ const { limitesDe } = require('./planos');
 const { noDia } = require('./limites');
 const { TONS, avisosDe } = require('./ajustes');
 const script = require('./painel-config-script');
+const SUPORTE = require('./painel-config-suporte');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const EMAIL_SUPORTE = 'xavierluisfelipe17@gmail.com'; // o mesmo dos Termos de uso
@@ -31,7 +32,7 @@ const css = `
 .cj::backdrop{background:color-mix(in srgb,var(--bg-lista) 72%,transparent);backdrop-filter:blur(2px)}
 .cj h2,.cj h3,.cj p{margin:0}.cj [hidden]{display:none}
 .cj .ic{width:20px;height:20px}
-.cj :is(button,a,input,textarea):focus-visible{outline:0;box-shadow:var(--anel-foco)}
+.cj :is(button,a,input,textarea,select):focus-visible{outline:0;box-shadow:var(--anel-foco)}
 .cj-menu{padding:var(--s-5) 20px;overflow-y:auto}
 .cj-marca{display:flex;align-items:center;gap:var(--s-2);height:28px;padding-left:14px;font-size:15px;font-weight:600;letter-spacing:-.01em}.cj-marca img{width:18px;height:18px;object-fit:contain}
 .cj-menu p{margin:var(--s-5) 0 var(--s-2);padding-left:14px;font-size:12px;line-height:16px;color:var(--text-3)}
@@ -72,8 +73,6 @@ const css = `
 .cj-tira{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--text-forte);font-size:12px;line-height:1}.cj-tira::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;background:var(--bg-elev-2);box-shadow:0 0 0 1px var(--line-strong)}.cj-cor{isolation:isolate}
 .cj-mais{width:32px;height:32px;border:1px dashed var(--text-3);border-radius:50%;color:var(--text-2);font-size:16px;line-height:1}.cj-mais:hover{color:var(--text-forte)}
 .cj-tom{min-height:32px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-chip);color:var(--text-2);font-size:13px;font-weight:500}.cj-tom:hover{background:var(--bg-elev-2)}.cj-tom[aria-pressed=true]{border-color:var(--text-forte);background:var(--text-forte);color:var(--bg)}
-.cj-carta{display:grid;gap:var(--s-3);padding:20px 28px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg)}.cj-carta label{font-weight:600}
-.cj-carta textarea{width:100%;min-height:120px;padding:var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-botao);background:var(--bg-fundo);color:var(--text-forte);font:inherit;resize:vertical;outline:0}.cj-carta textarea::placeholder{color:var(--text-3)}
 @keyframes cj-entra{from{opacity:0;transform:translateY(8px) scale(.985)}}
 /* Esqueleto da abertura: cobre os próprios textos, então nada muda de lugar quando ele sai */
 .cj.carregando .cj-corpo{pointer-events:none}
@@ -93,11 +92,11 @@ const css = `
 .cj-fecha{top:14px;right:var(--s-3)}
 .cj-corpo{padding:var(--s-4) var(--s-4) var(--s-7)}.cj-corpo h2{font-size:30px;line-height:38px}.cj-corpo h2+p{margin-bottom:var(--s-5)}
 .cj-linha{grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-3);padding:var(--s-3) var(--s-4)}.cj-linha>b{grid-column:1}.cj-linha>span{grid-column:1}.cj-linha>:nth-child(3){grid-area:1/2/span 2}
-.cj-linha input{grid-column:1/-1;font-size:16px}.cj-carta{padding:var(--s-4)}.cj-carta textarea{font-size:16px}
+.cj-linha input{grid-column:1/-1;font-size:16px}
 .cj-quem{flex-wrap:wrap;padding:var(--s-4)}.cj-quem>div:not(.cj-bts){flex-basis:calc(100% - 62px)}.cj-tres{grid-template-columns:minmax(0,1fr)}.cj-tres>div{padding:var(--s-3) var(--s-4);gap:2px}
 .cj-salva{flex-wrap:wrap}
 }
-@media (prefers-reduced-motion:reduce){.cj[open],.cj:not(.carregando) .cj-corpo>section{animation:none}.cj-menu button,.cj-chave,.cj-chave::after{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.cj[open],.cj:not(.carregando) .cj-corpo>section{animation:none}.cj-menu button,.cj-chave,.cj-chave::after{transition:none}}${SUPORTE.css}`;
 
 const reais = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBr = (d) => { const t = new Date(/^\d{4}-\d\d-\d\d$/.test(d || '') ? d + 'T12:00:00-03:00' : d || NaN); return isNaN(t) ? '' : new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', year: 'numeric' }).format(t); };
@@ -159,13 +158,7 @@ function secoes(o) {
       ${uso('Vídeos hoje', noDia(Array.isArray(dados.videos) ? dados.videos : [], Date.now()), max.videos, links.calendario)}
       ${uso('Agentes', agentes, max.agentes, links.agente)}
       ${nota('Os vídeos contam por dia, no horário de Brasília, somando os publicados e os agendados.')}`],
-    suporte: ['Suporte', 'Tire dúvidas ou fale com a gente.', `
-      ${linha('Ajuda', 'Respostas para as dúvidas mais comuns.', link('/ajuda', 'Abrir'))}
-      ${linha('E-mail', EMAIL_SUPORTE, '<button type="button" class="cj-bt" id="cj-copia">Copiar</button>')}
-      <div class="cj-carta"><label for="cj-msg">Escreva a sua mensagem</label><textarea id="cj-msg" maxlength="1500" placeholder="Conte o que aconteceu e em qual página."></textarea>
-        <div class="cj-lista"><a class="cj-bt" id="cj-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir no Gmail</a><a class="cj-bt" id="cj-app" href="mailto:${EMAIL_SUPORTE}">Abrir no app de e-mail</a></div></div>
-      <p class="cj-recado" id="cj-su-recado" role="status"></p>
-      ${nota('A mensagem abre pronta no seu e-mail, e você confirma o envio por lá.')}`],
+    suporte: ['Suporte', 'Abra um atendimento e acompanhe as respostas do time do Perseu.', SUPORTE.html(EMAIL_SUPORTE)],
     projeto: ['Meu projeto', 'A marca que aparece no painel e que os seus agentes conhecem.', `
       ${imagemDe(marca.logo, 'logo', `<b id="cj-marca">${esc(marca.nome) || 'Seu projeto'}</b>`, 'Logo do projeto', ' cj-logo')}
       ${editavel('nome', 'Nome', marca.nome, 'Dê um nome ao projeto', 'maxlength="40" autocomplete="off"')}
@@ -207,7 +200,7 @@ function janela(o) {
   </div>
   <button type="button" class="cj-fecha" aria-label="Fechar">${ic('fechar')}</button>
 </dialog>
-<script>${script({ ...o, perfil, marca, avisos: avisosDe(o.dados), suporte: EMAIL_SUPORTE })}</script>`;
+<script>${script({ ...o, perfil, marca, avisos: avisosDe(o.dados) })}</script>`;
 }
 
 module.exports = { css, janela };

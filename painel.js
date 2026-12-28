@@ -6,6 +6,7 @@ const { css: cssTransicoes, cabeca: cabecaTransicoes, script: scriptTransicoes }
 const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
 const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
+const SUPORTE = require('./painel-suporte-vigia');
 const { script: scriptNuvem, MAX_NUVEM, MAX_ENTRADA } = require('./painel-nuvem');
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const { FORMAS, bicho, css: cssBicho, defs: tintasBicho } = require('./painel-bicho');
@@ -473,8 +474,9 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   const contasPag = pagina === 'contas';
   const chatPag = pagina === 'chat';
   const cal = pagina === 'calendario';
+  const suporte = pagina === 'suporte';
   const metricas = pagina === 'metricas', planosPag = pagina === 'planos', postados = pagina === 'postados';
-  const novoChat = !agentes && !videos && !contasPag && !chatPag && !cal && !metricas && !planosPag && !postados; // a tela inicial
+  const novoChat = !agentes && !videos && !contasPag && !chatPag && !cal && !suporte && !metricas && !planosPag && !postados; // a tela inicial
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
   const ws = esc(marca ? marca.nome : 'Seu projeto');
   const auto = dados.automacao || {};
@@ -961,6 +963,7 @@ ${centro === 'subir' ? `
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
   const pagPostados = postados ? require('./painel-postados').paginaPostados({ email, base }) : null;
   const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./configuracoes').acessoLivre(), base, assinatura, nome: nome === email ? '' : nome, precoTeste: require('./configuracoes').precoTeste(email) }) : null;
+  const pagSuporte = suporte ? require('./painel-suporte').paginaSuporte({ base }) : null;
   const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));
   // Chat (painel-chat.js): todos os agentes e a conversa com cada um
   const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
@@ -971,7 +974,7 @@ ${centro === 'subir' ? `
 <link rel="preload" href="/assets/fonts/yameno.otf" as="font" type="font/otf" crossorigin>` : ''}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${cabecaTransicoes}
-<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Chat' : cal ? 'Calendário' : novoChat ? 'Novo chat' : planosPag ? 'Planos' : postados ? 'Conteúdos postados' : 'Métricas'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
+<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Chat' : suporte ? 'Suporte' : cal ? 'Calendário' : novoChat ? 'Novo chat' : planosPag ? 'Planos' : postados ? 'Conteúdos postados' : 'Métricas'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/landing/perseu-system.css">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -1581,14 +1584,14 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .voltar:hover{color:var(--txt);border-color:var(--txt3);transform:translateX(-2px)}.voltar svg{width:18px;height:18px}
 
 .topo-menu{animation:pop-entra .16s ease-out}
-${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${CONFIG.css}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
+${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${SUPORTE.css}${CONFIG.css}${pagSuporte ? pagSuporte.css : ''}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
 </style><script>${scriptNuvem(email, base)}</script></head>
 <body>${tintasMascote}${tintasBicho}
-<div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${agentes || chatPag ? ' compacta' : ''}">
+<div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${suporte ? ' suporte' : ''}${agentes || chatPag ? ' compacta' : ''}">
   ${lateral({
     base, links: LINKS, ws, email, icl,
-    pagina: agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : planosPag ? 'planos' : cal ? 'calendario' : chatPag ? 'chat' : novoChat ? 'novo' : postados ? 'postados' : 'metricas',
+    pagina: agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : planosPag ? 'planos' : cal ? 'calendario' : chatPag ? 'chat' : suporte ? 'suporte' : novoChat ? 'novo' : postados ? 'postados' : 'metricas',
     rodape: cartaoPassos(tarefas), agentes: agsChat, admin,
     logo: marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU,
     plano: plano.escolhido ? NOMES_PLANO[plano.escolhido] || '' : '',
@@ -1603,7 +1606,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
+    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : suporte ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Suporte')}</header>` + pagSuporte.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
@@ -1638,6 +1641,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
 </div>
 <script>${scriptPassos(email)}</script>
 <script>${scriptAvisos(email, LINKS.postados, avisosDe(dados))}</script>
+<script>${SUPORTE.script({ base, email, assuntos: require('./suporte').ASSUNTOS })}</script>
 <script data-pagina>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -1716,7 +1720,7 @@ ${scriptOlhar}
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}
+${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}${pagSuporte ? pagSuporte.js : ''}
 ${CONFIG.janela({
     base, links: LINKS, aberta: configAberta, email, foto, nome: nome === email ? '' : nome, telefone: perfil.telefone, criada, acesso, admin, logo: marca && logoValido(marca.logo) ? marca.logo : '', dados, tiktok: tiktok || [], agentes: agentesDe(dados).length,
     plano, nomePlano: NOMES_PLANO[plano.escolhido], assinatura, livre: require('./configuracoes').acessoLivre(),

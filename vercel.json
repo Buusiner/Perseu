@@ -68,6 +68,10 @@
       "destination": "/api/painel?p=configuracoes"
     },
     {
+      "source": "/painel/suporte",
+      "destination": "/api/painel?p=suporte"
+    },
+    {
       "source": "/painel/agentes",
       "destination": "/api/painel?p=agentes"
     },

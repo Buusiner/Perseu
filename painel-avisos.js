@@ -46,18 +46,20 @@ const script = (email, link, ajustes) => `
 
   function quer(tipo){return AJ[tipo==='parcial'?'erro':tipo]}
   var pilha;
-  function mostra(tipo,v){var t=AVISA[tipo],txt=nome(v)+(tipo==='publicado'?'':'. '+motivo(v));
+  // o = { titulo, cor, texto, link, rotulo, id }: cartão na tela ou, com o Perseu em outra aba, aviso do navegador
+  function aviso(o){
     if(document.visibilityState!=='visible'){
-      if(AJ.navegador&&'Notification' in window&&Notification.permission==='granted')try{var n=new Notification(t[0],{body:txt,icon:'/icon.svg',tag:'perseu-'+v.id+tipo});n.onclick=function(){focus();location.href=LINK;};}catch(e){}
+      if(AJ.navegador&&'Notification' in window&&Notification.permission==='granted')try{var n=new Notification(o.titulo,{body:o.texto,icon:'/icon.svg',tag:'perseu-'+o.id});n.onclick=function(){focus();location.href=o.link;};}catch(e){}
       return;}
     if(!AJ.painel)return;
     if(!pilha){pilha=document.createElement('div');pilha.className='av';pilha.setAttribute('role','status');document.body.appendChild(pilha);}
     var c=document.createElement('div'),b=document.createElement('b'),x=document.createElement('button'),p=document.createElement('p'),a=document.createElement('a');
-    c.className='av-card';c.style.setProperty('--c',t[1]);b.textContent=t[0];p.textContent=txt;a.href=LINK;a.textContent='Ver em Conteúdos postados';
+    c.className='av-card';c.style.setProperty('--c',o.cor);b.textContent=o.titulo;p.textContent=o.texto;a.href=o.link;a.textContent=o.rotulo;
     x.type='button';x.setAttribute('aria-label','Fechar o aviso');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-    x.onclick=function(){c.remove();};(location.pathname===LINK?[b,x,p]:[b,x,p,a]).forEach(function(e){c.appendChild(e)});pilha.appendChild(c);
+    x.onclick=function(){c.remove();};(location.pathname===o.link?[b,x,p]:[b,x,p,a]).forEach(function(e){c.appendChild(e)});pilha.appendChild(c);
     while(pilha.children.length>3)pilha.firstChild.remove();
     setTimeout(function(){c.remove();},12000);}
+  function mostra(tipo,v){aviso({titulo:AVISA[tipo][0],cor:AVISA[tipo][1],texto:nome(v)+(tipo==='publicado'?'':'. '+motivo(v)),link:LINK,rotulo:'Ver em Conteúdos postados',id:v.id+tipo});}
 
   function selo(){var a=document.querySelector('.lado a.nav[href="'+LINK+'"]');if(!a)return;var g=guardado(),n=g&&g.novos||0,s=a.querySelector('.nav-novos');
     if(location.pathname===LINK&&n){g.novos=n=0;grava(g);}
@@ -72,6 +74,7 @@ const script = (email, link, ajustes) => `
     avisos.slice(-3).forEach(function(a){mostra(a[0],a[1])});selo();
     dispatchEvent(new CustomEvent('perseu:posts',{detail:l}));});}
 
+  window.perseuAviso=aviso;
   window.perseuPosts={estado:estado,motivo:motivo,nome:nome,confere:confere,ajustes:function(){return AJ}};
   selo();confere();setInterval(confere,20000);
   addEventListener('perseu:passos',confere);

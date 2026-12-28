@@ -264,7 +264,7 @@ async function painel(req, res) {
     }
   }
   const m = cu.user.user_metadata || {};
-  const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { metricas: 'metricas', conteudos: 'postados', planos: 'planos', agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario' }[p] || 'novo'; })(new URL(req.url, 'http://x'));
+  const pag = ((u) => { const p = u.searchParams.get('p') || u.pathname.split('/').pop(); return { metricas: 'metricas', conteudos: 'postados', planos: 'planos', agentes: 'agentes', videos: 'videos', contas: 'contas', chat: 'chat', configuracoes: 'config', calendario: 'calendario', suporte: 'suporte' }[p] || 'novo'; })(new URL(req.url, 'http://x'));
   if (pag === 'agentes' && require('./agentes').vaiParaConversa(ob.linha && ob.linha.dados, new URL(req.url, 'http://x').searchParams)) return redirect(res, '/painel/chat?agentes=1', cookies(ob.ok));
   const html = require('./painel').render({
     tiktok: tiktok || [],

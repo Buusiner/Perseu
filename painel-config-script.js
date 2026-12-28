@@ -1,7 +1,8 @@
 // O que roda no navegador na janela de Configurações (o HTML e o CSS ficam em painel-config.js).
+const SUPORTE = require('./painel-config-suporte');
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-module.exports = ({ base, aberta, links, email, perfil, marca, avisos, suporte }) => `
+module.exports = ({ base, aberta, links, email, perfil, marca, avisos }) => `
 (function(){
   var API=${J(base === '/painel' ? '/api/onboarding' : '/api/onboarding-previa')},LINK=${J(links.config)},EMAIL=${J(email || '')},ANTIGO='perseu:nome:'+EMAIL;
   var d=document.getElementById('config'),$=function(s){return d.querySelector(s)},corpo=$('.cj-corpo');
@@ -15,12 +16,12 @@ module.exports = ({ base, aberta, links, email, perfil, marca, avisos, suporte }
   /* ---------- Abrir, fechar e trocar de seção ---------- */
   function secao(id){d.querySelectorAll('.cj-menu button').forEach(function(b){if(b.dataset.secao===id){b.setAttribute('aria-current','page');b.scrollIntoView({block:'nearest',inline:'nearest'});}else b.removeAttribute('aria-current');});
     d.querySelectorAll('.cj-corpo>section').forEach(function(s){s.hidden=s.id!=='cj-'+id});corpo.scrollTop=0;
-    if(id==='uso'||id==='plano')atualiza();if(id==='notificacoes')pintaAvisos();}
+    if(id==='uso'||id==='plano')atualiza();if(id==='notificacoes')pintaAvisos();if(id==='suporte')atendimentos();}
   // Os dados já vêm na página: o esqueleto é só a entrada, e não aparece para quem veio editar o nome ou pediu menos movimento
   var espera=0,calmo=matchMedia('(prefers-reduced-motion:reduce)');
   function esqueleto(sim){clearTimeout(espera);d.classList.toggle('carregando',sim);corpo.setAttribute('aria-busy',String(sim));if(sim)espera=setTimeout(function(){esqueleto(false);},900);}
   function abre(hash){var m=document.getElementById('ws-menu');if(m)m.open=false;
-    secao('perfil');if(!d.open){esqueleto(!hash&&!calmo.matches);d.showModal();}
+    secao(hash==='#suporte'?'suporte':'perfil');if(!d.open){esqueleto(!hash&&!calmo.matches);d.showModal();}
     if(hash==='#cfg-nome')pf.edita('nome');else $('.cj-menu [aria-current]').focus();}
   d.addEventListener('click',function(e){
     if(e.target===d||e.target.closest('.cj-fecha'))return d.close();
@@ -129,12 +130,6 @@ module.exports = ({ base, aberta, links, email, perfil, marca, avisos, suporte }
     catch(e){recado(recadoAv,'Este navegador não mostra avisos. Use o Perseu no computador.',true);}};
   pintaAvisos();
 
-  /* ---------- Suporte ---------- */
-  var PARA=${J(suporte)},msg=$('#cj-msg'),recadoSu=$('#cj-su-recado');
-  function carta(){var t=encodeURIComponent(msg.value.trim()),a=encodeURIComponent('Ajuda com o Perseu');
-    $('#cj-gmail').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(PARA)+'&su='+a+'&body='+t;$('#cj-app').href='mailto:'+PARA+'?subject='+a+'&body='+t;}
-  msg.oninput=carta;carta();
-  $('#cj-copia').onclick=function(){Promise.resolve().then(function(){return navigator.clipboard.writeText(PARA)}).then(function(){recado(recadoSu,'E-mail copiado.');}).catch(function(){recado(recadoSu,'Não deu para copiar. O e-mail está escrito acima.',true);});};
-
+${SUPORTE.script(base)}
   if(${!!aberta}){var h=location.hash;history.replaceState(null,'',${J(base)});abre(h);}
 })();`;
