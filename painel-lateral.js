@@ -136,15 +136,18 @@ const css = `
 // Abre a lateral compacta: fica no topo da página, em Agentes e no chat.
 const botaoAbrir = `<button class="topo-bt" id="bt-mostrar" type="button" aria-label="Abrir a barra lateral" title="Abrir a barra lateral">${ic('barra')}</button>`;
 
+// Os atendimentos abertos, preenchidos por painel-suporte-vigia.js. No celular não há lateral: a lista do chat leva uma cópia.
+const secaoSuporte = `
+    <div class="grupo lado-suporte" hidden><p class="rot">Suporte</p><div class="lado-conversas"></div></div>`;
+
 // Histórico de conversas: a do Perseu e a de cada agente (uma só por agente, painel-conversas.js), da mais recente para a mais antiga.
 // Fica na lateral e, dentro do chat, vira a coluna da esquerda (painel-chat-lista.js), que segue com os
 // agentes ainda sem conversa (comParados), o + para criar um agente e os 3 pontinhos de cada um (menu em painel-chat-lista.js).
-const secaoChats = ({ base, links, agentes, comParados = false }) => `
+const secaoChats = ({ base, links, agentes, comParados = false }) => `${comParados ? secaoSuporte : ''}
     <div class="grupo" id="lado-chats">
       <p class="rot rot-chat">${comParados ? botaoAbrir : ''}<a href="${base}/chat" target="_top">Chat</a>${comParados
     ? `<a class="rot-mais" href="${base}/agentes?criar=1" target="_top" aria-label="Novo agente" title="Novo agente">${ic('novo')}</a>`
     : `<a class="rot-mais" href="${links.novo}" target="_top" aria-label="Novo chat" title="Novo chat">${ic('novo')}</a>`}</p>
-      <div class="lado-conversas" id="lado-suporte"></div>
       <div class="lado-conversas" id="lado-historico"></div>
       <p class="lado-nota">Suas conversas aparecem aqui.</p>
       <div class="lado-conversas" id="lado-parados"${comParados ? '' : ' hidden'}><a class="nav conversa" data-chat="perseu" href="${base}/chat?c=perseu" target="_top">${MASCOTE.avatar()}<span class="conversa-txt"><b>Perseu</b><small></small></span></a>${[...agentes].reverse().map((a) => {
@@ -230,7 +233,7 @@ function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, age
     ferramenta('contas', links.contas, 'Contas'),
     ferramenta('tarefas', links.novo + '#precisa', 'Tarefas'),
     ...(admin ? [ferramenta('admin', '/admin', 'Admin')] : []),
-  ])}${pagina === 'chat' ? '' : secaoChats({ base, links, agentes })}
+  ])}${secaoSuporte}${pagina === 'chat' ? '' : secaoChats({ base, links, agentes })}
     </div>${rodape}
   </aside>`;
 }

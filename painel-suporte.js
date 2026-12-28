@@ -40,7 +40,7 @@ const html = (base) => `
 // Roda no navegador
 function conversa(INTERVALO) {
   var S = window.perseuSuporte, $ = function (id) { return document.getElementById(id); }, partes = document.querySelectorAll('#sp>:not(.sp-vazio)');
-  var id = new URLSearchParams(location.search).get('p'), ultima = 0, antes = null, enviando = false, relogio, nota = document.createElement('p');
+  var id = new URLSearchParams(location.search).get('p'), estado, ultima = 0, antes = null, enviando = false, relogio, nota = document.createElement('p');
   nota.className = 'sp-nota';
 
   function vazio(tit, txt, novo) {
@@ -60,7 +60,8 @@ function conversa(INTERVALO) {
     e.append(p, h); $('sp-lista').append(e); antes = m;
   }
   function pinta(j) {
-    var p = j.pedido, rolo = $('sp-rolo'), noFim = !antes || rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80, chegou = j.mensagens.some(function (m) { return m.id > ultima; });
+    var p = j.pedido, rolo = $('sp-rolo'), noFim = !antes || rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80, chegou = j.mensagens.some(function (m) { return m.id > ultima; }), mudou = chegou || p.estado !== estado;
+    estado = p.estado;
     $('sp-vazio').hidden = true; partes.forEach(function (e) { e.hidden = false; });
     $('sp-tit').textContent = p.titulo;
     $('sp-meta').textContent = [S.assunto(p), S.dia(p.criado_em), S.numero(p), p.estado === 'aberto' ? 'Aberto' : 'Resolvido'].join(' · ');
@@ -69,12 +70,12 @@ function conversa(INTERVALO) {
     nota.textContent = p.estado === 'resolvido' ? 'Atendimento resolvido. Se você escrever de novo, ele volta a abrir.' : p.ultima_de === 'pessoa' ? 'Recebemos a sua mensagem. A resposta chega aqui, e você pode sair desta página.' : '';
     if (chegou || nota.parentNode !== $('sp-lista')) $('sp-lista').append(nota);
     if (chegou && noFim) rolo.scrollTop = rolo.scrollHeight;
-    return chegou;
+    return mudou;
   }
   function busca() {
     clearTimeout(relogio);
     return S.pede('?id=' + encodeURIComponent(id) + '&desde=' + ultima).then(function (j) {
-      // A lateral acompanha a última mensagem e deixa de marcar a resposta como nova
+      // A lateral acompanha a última mensagem, some quando o atendimento é resolvido e deixa de marcar a resposta como nova
       if (pinta(j)) S.busca().catch(function () {});
     }, function (e) {
       if (e.st === 404) { id = null; return vazio('Não achei esse atendimento', 'Ele pode ser de outra conta. Os seus ficam em Configurações, na seção Suporte.', true); }
