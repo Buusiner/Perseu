@@ -1,6 +1,6 @@
 // Página do atendimento (/painel/suporte?p=<id>): a conversa com a equipe do Perseu. Quem responde é gente, pelo /admin; a IA não entra aqui.
 const { MAX_TEXTO } = require('./suporte');
-const { FONE } = require('./painel-suporte-vigia');
+const { azulejo } = require('./painel-lateral');
 
 const css = `
 .app.suporte{height:100dvh}.app.suporte .principal{overflow:hidden}
@@ -23,14 +23,14 @@ const css = `
 .sp-env{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--azul-fundo);color:var(--text-forte)}.sp-env svg{width:19px;height:19px}.sp-env:hover:not(:disabled){opacity:.88}.sp-env:disabled{background:var(--bg-elev-2);color:var(--text-3);cursor:default}
 .sp-recado{max-width:var(--coluna);margin:0 auto;padding:0 var(--s-3) var(--s-2);color:var(--erro);font-size:13px;line-height:18px}.sp-recado:empty{display:none}
 .sp-vazio{display:grid;place-content:center;justify-items:center;gap:var(--s-3);flex:1;padding:var(--s-5);text-align:center;color:var(--text-2)}
-.sp-vazio .su-av{width:56px;height:56px}.sp-vazio .su-av .ic{width:28px;height:28px}.sp-vazio h2{margin:0;color:var(--text-forte);font-size:20px;font-weight:600;line-height:26px}.sp-vazio p{max-width:340px;margin:0;line-height:21px;text-wrap:balance}
+.sp-vazio .su-av{width:56px;height:56px}.sp-vazio h2{margin:0;color:var(--text-forte);font-size:20px;font-weight:600;line-height:26px}.sp-vazio p{max-width:340px;margin:0;line-height:21px;text-wrap:balance}
 .sp :is(.sp-bt,.sp-env):focus-visible{outline:0;box-shadow:var(--anel-foco)}
 @media (max-width:800px){.app.suporte .principal{height:100dvh}.sp-cab{flex-wrap:wrap;gap:var(--s-2) var(--s-3);padding:var(--s-2) var(--s-4) var(--s-3)}.sp-cab>div{flex-basis:calc(100% - 60px)}.sp-cab .sp-bt{margin-left:46px}.sp-lista{padding:var(--s-2) var(--s-4) var(--s-4)}.sp-fala{max-width:88%}.sp-pe{padding:0 10px 10px}.sp-pe textarea{font-size:16px}}`;
 
 const html = (base) => `
     <div class="sp" id="sp">
-      <div class="sp-vazio" id="sp-vazio"><span class="su-av">${FONE}</span><h2 id="sp-vazio-tit" role="status">Carregando…</h2><p id="sp-vazio-txt"></p><a class="sp-bt" id="sp-novo" href="${base}/configuracoes#suporte" target="_top" hidden>Abrir um atendimento</a></div>
-      <header class="sp-cab" hidden><span class="su-av">${FONE}</span><div><h1 id="sp-tit"></h1><p id="sp-meta"></p></div><button class="sp-bt" id="sp-resolve" type="button">Marcar como resolvido</button></header>
+      <div class="sp-vazio" id="sp-vazio"><span class="su-av">${azulejo('suporte', 'sp-vazio')}</span><h2 id="sp-vazio-tit" role="status">Carregando…</h2><p id="sp-vazio-txt"></p><a class="sp-bt" id="sp-novo" href="${base}/configuracoes#suporte" target="_top" hidden>Abrir um atendimento</a></div>
+      <header class="sp-cab" hidden><span class="su-av">${azulejo('suporte', 'sp-cab')}</span><div><h1 id="sp-tit"></h1><p id="sp-meta"></p></div><button class="sp-bt" id="sp-resolve" type="button">Marcar como resolvido</button></header>
       <div class="sp-rolo" id="sp-rolo" tabindex="-1" hidden><div class="sp-lista" id="sp-lista" role="log" aria-label="Mensagens do atendimento"></div></div>
       <div class="sp-pe" hidden><p class="sp-recado" id="sp-recado" role="alert"></p>
         <form id="sp-forma"><textarea id="sp-texto" rows="1" maxlength="${MAX_TEXTO}" placeholder="Mensagem para a equipe" aria-label="Mensagem para a equipe"></textarea>
