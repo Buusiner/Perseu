@@ -68,7 +68,12 @@ window.AdminTopo = function (A) {
   });
   document.querySelectorAll('[data-ic]').forEach(function (i) { i.outerHTML = A.ic(i.dataset.ic); });
   $('#m-exportar').innerHTML = Object.keys(A.exportar).map(function (id) { return '<button type="button" data-exporta="' + id + '">' + A.exportar[id] + '</button>'; }).join('');
-  var n = A.pendentes('atencao');
-  $('#sino').setAttribute('aria-label', 'Atenção: ' + (n ? n + ' para resolver' : 'nada para resolver'));
-  if (n) $('#sino').insertAdjacentHTML('beforeend', '<span class="conta" aria-hidden="true">' + (n > 99 ? '99+' : n) + '</span>');
+  function sino() {
+    var n = A.pendentes('atencao'), conta = $('#sino .conta');
+    $('#sino').setAttribute('aria-label', 'Atenção: ' + (n ? n + ' para resolver' : 'nada para resolver'));
+    if (conta) conta.remove();
+    if (n) $('#sino').insertAdjacentHTML('beforeend', '<span class="conta" aria-hidden="true">' + (n > 99 ? '99+' : n) + '</span>');
+  }
+  sino();
+  return { sino: sino };
 };

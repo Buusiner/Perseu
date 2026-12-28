@@ -3,6 +3,7 @@
 const { currentUser, readBody, bloqueado, page, send, redirect, env } = require('./auth');
 const { adminEmails, acessoLivre } = require('./configuracoes');
 const { PLANOS, valorDe } = require('./planos');
+const { ASSUNTOS, CAMPOS } = require('./suporte');
 
 const admins = () => adminEmails().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ehAdmin = (email) => admins().includes(String(email || '').toLowerCase());
@@ -45,7 +46,7 @@ async function lerTudo(caminho) {
 const semPerfil = ({ dados, ...o }) => { const { perfil, ...resto } = dados || {}; return { ...o, dados: resto }; };
 
 async function coletar() {
-  const [u, ob, pv, ct, pb, as, ia, rb] = await Promise.all([
+  const [u, ob, pv, ct, pb, as, ia, rb, su] = await Promise.all([
     servico('/auth/v1/admin/users?per_page=1000'),
     servico('/rest/v1/onboarding?select=user_id,passo,dados,concluido_em,criado_em,atualizado_em'),
     // As páginas -previa só existem no computador de quem programa: não são visitas de verdade
@@ -56,6 +57,7 @@ async function coletar() {
     lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,pago_em,proximo,criado_em&order=criado_em.desc,id.desc'),
     lerTudo('uso_ia?select=user_id,criado_em,entrada,saida&order=criado_em.desc,id.desc'),
     lerTudo('reembolsos?select=id,user_id,email,valor,estado,erro,aprovado_por,negado_por,pedido_em,reembolsado_em,negado_em&order=pedido_em.desc,id.desc'),
+    lerTudo(`suporte_pedidos?select=${CAMPOS}&order=ultima_em.desc,id.desc`),
   ]);
   const avisos = [];
   if (!u || u.erro) avisos.push('Não consegui ler os usuários (confira a SUPABASE_SERVICE_ROLE_KEY).');
@@ -72,7 +74,7 @@ async function coletar() {
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob).map(semPerfil), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
+  return { usuarios, onboarding: lista(ob).map(semPerfil), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, suporte: Array.isArray(su) ? su : null, cobranca: !acessoLivre(), avisos };
 }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -162,12 +164,12 @@ async function admin(req, res) {
 }
 
 function render(dados, email) {
-  const json = JSON.stringify(dados).replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
+  const json = JSON.stringify({ ...dados, assuntos: ASSUNTOS }).replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
 <html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=12">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=13">
 </head><body>
 <a class="pula" href="#titulo">Pular para o conteúdo</a>
 <header class="topo">
@@ -198,12 +200,14 @@ function render(dados, email) {
     <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
 </main>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
+<dialog id="conversa" aria-labelledby="cv-tit"></dialog>
 <script>window.__ADMIN__=${json};</script>
 <script src="/assets/admin-linhas.js?v=1"></script>
 <script src="/assets/admin-graficos.js?v=1"></script>
-<script src="/assets/admin-lado.js?v=2"></script>
-<script src="/assets/admin-topo.js?v=2"></script>
-<script src="/assets/admin.js?v=11"></script>
+<script src="/assets/admin-lado.js?v=3"></script>
+<script src="/assets/admin-topo.js?v=3"></script>
+<script src="/assets/admin-suporte.js?v=1"></script>
+<script src="/assets/admin.js?v=12"></script>
 </body></html>`;
 }
 
@@ -215,4 +219,4 @@ async function eu(req, res) {
   res.end(JSON.stringify({ logado: !!cu, admin }));
 }
 
-module.exports = { admin, mudaUsuario, mudaReembolso, ehAdmin, render, eu };
+module.exports = { admin, soAdmin, mudaUsuario, mudaReembolso, ehAdmin, render, eu };

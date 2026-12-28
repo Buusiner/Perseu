@@ -12,12 +12,13 @@ window.AdminLado = function (A) {
     videos: '<path fill="none"' + MACIO + '1.35" d="M15.6 9.2A6.6 6.6 0 1 1 13.3 4"/><path' + MACIO + '.8" d="M14.9 2.3v3.3l-3.3-.3z"/><path' + MACIO + '1.2" d="M7.6 6.9v4.2L11.1 9z"/>',
     receita: '<path fill="none"' + MACIO + '1.3" d="M6.2 6V4.3a1.3 1.3 0 0 1 1.3-1.3h3a1.3 1.3 0 0 1 1.3 1.3V6"/><path d="M3.9 5.5h10.2a2.4 2.4 0 0 1 2.4 2.4v5.7a2.4 2.4 0 0 1-2.4 2.4H3.9a2.4 2.4 0 0 1-2.4-2.4V7.9a2.4 2.4 0 0 1 2.4-2.4zM4.7 7.9l-.4 1.05q2.05.85 4.1 1v1.15h1.2V9.95q2.05-.15 4.1-1L13.3 7.9Q9 9.55 4.7 7.9z"/>',
     reembolsos: '<path' + MACIO + '.6" d="M4.7 2.1h8.6a1.6 1.6 0 0 1 1.6 1.6v11.9l-1.97-1.25-1.96 1.25L9 14.35 7.03 15.6l-1.96-1.25L3.1 15.6V3.7a1.6 1.6 0 0 1 1.6-1.6zM8 4.1 4.9 7 8 9.9V7.95h2a1.15 1.15 0 0 1 0 2.3H8.9v1.9H10a3.05 3.05 0 0 0 0-6.1H8z"/>',
+    suporte: '<path fill="none"' + MACIO + '1.35" d="M3.2 9.6V8.4a5.8 5.8 0 0 1 11.6 0v1.2M14.4 13c-.3 1.5-1.6 2.4-3.6 2.5"/><rect x="1.9" y="8.8" width="3.7" height="5" rx="1.5"/><rect x="12.4" y="8.8" width="3.7" height="5" rx="1.5"/><circle cx="9.9" cy="15.5" r="1.25"/>',
     visitas: '<path d="M4 2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM5.5 8.6a.65.65 0 0 0-.65.65v2.9a.65.65 0 0 0 1.3 0v-2.9a.65.65 0 0 0-.65-.65zM9 5a.65.65 0 0 0-.65.65v6.5a.65.65 0 0 0 1.3 0v-6.5A.65.65 0 0 0 9 5zM12.5 7.5a.65.65 0 0 0-.65.65v4a.65.65 0 0 0 1.3 0v-4a.65.65 0 0 0-.65-.65z"/>',
     uso: '<path' + MACIO + '.7" d="M11.3 1.9q.75 3.85 4.6 4.6-3.85.75-4.6 4.6-.75-3.85-4.6-4.6 3.85-.75 4.6-4.6zM5.6 8.9q.55 2.85 3.4 3.4-2.85.55-3.4 3.4-.55-2.85-3.4-3.4 2.85-.55 3.4-3.4z"/>',
     painel: '<rect x="2" y="2" width="6.25" height="6.25" rx="1.4"/><rect x="9.75" y="2" width="6.25" height="6.25" rx="1.4"/><rect x="2" y="9.75" width="6.25" height="6.25" rx="1.4"/><rect x="9.75" y="9.75" width="6.25" height="6.25" rx="1.4"/>',
     ajuda: '<path d="M4 2.3h10a2.2 2.2 0 0 1 2.2 2.2v6.4a2.2 2.2 0 0 1-2.2 2.2H9.3l-3.2 2.6a.6.6 0 0 1-1-.45V13.1H4a2.2 2.2 0 0 1-2.2-2.2V4.5A2.2 2.2 0 0 1 4 2.3zM5.5 5.4a.65.65 0 0 0 0 1.3h4.3a.65.65 0 0 0 0-1.3zM12.4 5.4a.65.65 0 0 0 0 1.3h.1a.65.65 0 0 0 0-1.3zM5.5 8.5a.65.65 0 0 0 0 1.3h.1a.65.65 0 0 0 0-1.3zM8.2 8.5a.65.65 0 0 0 0 1.3h4.3a.65.65 0 0 0 0-1.3z"/>',
   };
-  var GRUPOS = [['geral', 'atencao', 'usuarios', 'videos'], ['receita', 'reembolsos', 'visitas', 'uso']];
+  var GRUPOS = [['geral', 'atencao', 'usuarios', 'videos'], ['suporte', 'receita', 'reembolsos', 'visitas', 'uso']];
   var LINKS = [['painel', '/painel', 'Painel do Perseu'], ['ajuda', '/ajuda', 'Ajuda']];
 
   function cheio(n) { return '<svg class="ic" viewBox="0 0 18 18" fill="currentColor" fill-rule="evenodd" aria-hidden="true">' + CHEIOS[n] + '</svg>'; }
@@ -52,5 +53,5 @@ window.AdminLado = function (A) {
     b.setAttribute('aria-expanded', String(abertos[id])); $('#sub-' + id).hidden = !abertos[id];
   });
 
-  return { mostra: function (v, a) { if (v !== vista) abertos[v] = true; vista = v; aba = a; desenha(); gaveta(false); } };
+  return { mostra: function (v, a) { if (v !== vista) abertos[v] = true; vista = v; aba = a; desenha(); gaveta(false); }, atualiza: function () { if (!$('#menu').contains(document.activeElement)) desenha(); } };
 };

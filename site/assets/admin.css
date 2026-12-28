@@ -140,6 +140,17 @@ dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:var(--s-
 .vezes{flex:none;min-width:32px;padding:0 6px;border-radius:4px;background:var(--acento-soft);color:var(--acento);font-size:12px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .muda{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}.muda+.muda{margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}.muda>:first-child{flex:1;min-width:180px;font-weight:500}.muda small{display:block;font-size:12px;font-weight:400;line-height:16px;color:var(--text-3)}.muda~.erro{margin-top:var(--s-3)}
 
+/* Atendimento do suporte: a conversa rola e a resposta fica presa embaixo */
+#conversa[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.cv-topo{display:flex;gap:var(--s-3);padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.cv-topo>div{min-width:0}.cv-topo h2{font-size:15px;font-weight:600;line-height:20px;color:var(--text-forte);overflow-wrap:anywhere}#cv-meta{color:var(--text-3);font-size:12px;line-height:18px;overflow-wrap:anywhere}
+.cv-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-top:var(--s-3)}
+.cv-falas{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5);overflow-y:auto;overscroll-behavior:contain;background:var(--bg-fundo)}.cv-falas:focus-visible{outline-offset:-2px}
+.fala{display:grid;justify-items:start;gap:2px;align-self:flex-start;max-width:85%}.fala.nossa{align-self:flex-end;justify-items:end}
+.fala p{padding:var(--s-2) var(--s-3);border:1px solid var(--line);border-radius:var(--r-campo);background:var(--bg);font-size:14px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere}.fala.nossa p{border-color:transparent;background:var(--acento);color:var(--bg)}
+.fala small{color:var(--text-3);font-size:12px;line-height:16px;overflow-wrap:anywhere}
+.cv-pe{padding:var(--s-4) var(--s-5);border-top:1px solid var(--line)}.cv-pe textarea{display:block;width:100%;min-height:72px;max-height:40dvh;padding:var(--s-2) var(--s-3);border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:inherit;font:inherit;font-size:14px;line-height:21px;resize:vertical}.cv-pe textarea::placeholder{color:var(--text-3);opacity:1}
+.cv-pe>div{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3)}.cv-pe .erro{flex:1}.cv-pe .bt{height:32px;margin-left:auto;padding:0 var(--s-4)}
+
 .estreita{display:none!important}
 /* Sem espaço para a lateral, ela vira gaveta e a página rola inteira */
 @media (max-width:1000px){
@@ -152,7 +163,7 @@ dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:var(--s-
 @media (max-width:640px){
   .larga,.marca b,.pilula span,.pilula .ic:last-child,.chave span{display:none}.estreita{display:flex!important}.pilula .ic:first-child,.chave .ic{display:block}.pilula{width:32px;height:32px;margin:0;padding:0;justify-content:center}.chave .ic{width:18px;height:18px}.chave{gap:var(--s-2)}
   .topo{grid-template-columns:auto 1fr auto;gap:var(--s-2)}.atalhos{gap:var(--s-1)}.procura{position:static}.procura input{padding-inline:var(--s-2)}.procura>.ic{display:none}#achados{left:var(--s-4);right:var(--s-4);top:100%}
-  main{padding:var(--s-5) var(--s-4) var(--s-8)}.item{height:40px}input,select,.bt,.busca input,.procura input{height:36px}input,select{font-size:16px}
+  main{padding:var(--s-5) var(--s-4) var(--s-8)}.item{height:40px}input,select,.bt,.busca input,.procura input{height:36px}input,select,.cv-pe textarea{font-size:16px}
   .cab:has(#sub:not(:empty)){align-items:flex-start;flex-direction:column}.barra .fim{margin-left:0}.busca{max-width:none}.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dia-topo{gap:var(--s-4)}.dia-topo>div{width:auto}.dia select{font-size:14px}.numeros div:nth-child(odd){padding-left:calc(var(--s-1) + 1px)}#m-datas{left:auto;right:0}.menu :is(a,button:not(.bt),label){min-height:40px}.dir#m-graficos{right:auto;left:0}
 }
