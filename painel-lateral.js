@@ -203,10 +203,10 @@ function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, age
   return `<aside class="lado">
     <div class="lado-topo">
       <details class="topo-conta ws-menu" id="ws-menu">
-        <summary title="${ws}" aria-label="Opções do projeto ${ws}"><span class="topo-logo">${logo}</span><b>${ws}</b>${ic('seta')}</summary>
+        <summary title="${ws}" aria-label="Opções do projeto ${ws}"><span class="topo-logo">${logo}</span><b data-ws>${ws}</b>${ic('seta')}</summary>
         <div class="topo-menu ws-pop">
           <p>${esc(email)}</p>
-          <a class="ws-atual" href="${base}" target="_top" aria-current="true"><span class="topo-logo">${logo}</span><span class="topo-nome"><b>${ws}</b><small>${plano ? 'Plano ' + plano : 'Sem plano'}</small></span><i class="ws-ok">${icl('check')}</i></a>
+          <a class="ws-atual" href="${base}" target="_top" aria-current="true"><span class="topo-logo">${logo}</span><span class="topo-nome"><b data-ws>${ws}</b><small>${plano ? 'Plano ' + plano : 'Sem plano'}</small></span><i class="ws-ok">${icl('check')}</i></a>
           <hr>
           <a href="${links.config}" target="_top">${ic('config')}<span>Configurações</span></a>
           <a href="/ajuda" target="_top">${ic('ajuda')}<span>Ajuda</span></a>

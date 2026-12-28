@@ -251,10 +251,10 @@ function paginaPostados({ email, base }) {
   function mes(){var t=$('#at').getBoundingClientRect().top+80,s=$$('.at-dia').filter(function(x){return x.getBoundingClientRect().bottom>t})[0];
     $('#at-mes').textContent=new Date(s?+s.dataset.dia:Date.now()).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ',' ');}
 
-  function avisos(){var b=$('#at-avisos'),p='Notification' in window?Notification.permission:'sem';b.hidden=p==='sem';b.classList.toggle('ligado',p==='granted');b.disabled=p!=='default';
-    b.querySelector('span').textContent=p==='granted'?'Avisos ligados':p==='denied'?'Avisos bloqueados':'Ligar avisos';
-    b.title=p==='denied'?'Libere as notificações do Perseu nas configurações do navegador.':'Avisa quando um vídeo sai ou dá erro, com o painel aberto em alguma aba.';}
-  $('#at-avisos').onclick=function(){Notification.requestPermission().then(avisos);};avisos();
+  function avisos(){var b=$('#at-avisos'),p='Notification' in window?Notification.permission:'sem',sim=p==='granted'&&perseuPosts.ajustes().navegador;b.hidden=p==='sem';b.classList.toggle('ligado',sim);b.disabled=p!=='default';
+    b.querySelector('span').textContent=sim?'Avisos ligados':p==='granted'?'Avisos desligados':p==='denied'?'Avisos bloqueados':'Ligar avisos';
+    b.title=p==='denied'?'Libere as notificações do Perseu nas configurações do navegador.':p==='granted'&&!sim?'Você desligou os avisos do navegador em Configurações.':'Avisa quando um vídeo sai ou dá erro, com o painel aberto em alguma aba.';}
+  $('#at-avisos').onclick=function(){Notification.requestPermission().then(avisos);};addEventListener('perseu:avisos',avisos);avisos();
 
   $$('[data-filtro]').forEach(function(b){b.onclick=function(){filtro=b.dataset.filtro;$$('[data-filtro]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});pinta(true);};});
   $('#at-antes').onclick=function(){antes=!antes;pinta(true);};

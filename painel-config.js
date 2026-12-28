@@ -1,10 +1,11 @@
 // Configurações: uma janela por cima de qualquer página do painel. Só mostra o que a conta tem de verdade.
-// Nome, telefone e foto são gravados no cadastro (dados.perfil) por /api/onboarding; o resto é só leitura.
+// Perfil, avisos e marca são gravados no cadastro (ajustes.js) por /api/onboarding. O que roda no navegador fica em painel-config-script.js.
 const { limitesDe } = require('./planos');
 const { noDia } = require('./limites');
+const { TONS, avisosDe } = require('./ajustes');
+const script = require('./painel-config-script');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const EMAIL_SUPORTE = 'xavierluisfelipe17@gmail.com'; // o mesmo dos Termos de uso
 
 const DESENHOS = {
@@ -30,7 +31,7 @@ const css = `
 .cj::backdrop{background:color-mix(in srgb,var(--bg-lista) 72%,transparent);backdrop-filter:blur(2px)}
 .cj h2,.cj h3,.cj p{margin:0}.cj [hidden]{display:none}
 .cj .ic{width:20px;height:20px}
-.cj :is(button,a,input):focus-visible{outline:0;box-shadow:var(--anel-foco)}
+.cj :is(button,a,input,textarea):focus-visible{outline:0;box-shadow:var(--anel-foco)}
 .cj-menu{padding:var(--s-5) 20px;overflow-y:auto}
 .cj-marca{display:flex;align-items:center;gap:var(--s-2);height:28px;padding-left:14px;font-size:15px;font-weight:600;letter-spacing:-.01em}.cj-marca img{width:18px;height:18px;object-fit:contain}
 .cj-menu p{margin:var(--s-5) 0 var(--s-2);padding-left:14px;font-size:12px;line-height:16px;color:var(--text-3)}
@@ -60,8 +61,19 @@ const css = `
 .cj-nota{display:flex;gap:10px;font-size:13px;color:var(--text-3)}.cj-corpo .cj-nota{margin-top:var(--s-4)}.cj-nota .ic{flex:none;width:18px;height:18px;margin-top:1px}
 .cj-salva{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-4);margin-top:var(--s-6)}.cj-salva p{color:var(--text-3)}.cj-salva p.erro{color:var(--erro)}
 .cj-salva button{height:40px;padding:0 20px;border-radius:var(--r-botao);background:var(--text-forte);color:var(--bg);font-weight:500}.cj-salva button:hover{background:var(--text)}.cj-salva button:disabled{background:var(--bg-elev-2);color:var(--text-3);cursor:default}
-.cj-barra{display:block;height:6px;margin-top:var(--s-2);border-radius:var(--r-chip);background:var(--line-strong);overflow:hidden}.cj-barra i{display:block;height:100%;border-radius:inherit;background:var(--acento)}
-.cj-cores{display:flex;gap:6px}.cj-cores i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.cj-barra{display:block;height:6px;margin-top:var(--s-2);border-radius:var(--r-chip);background:var(--line-strong);overflow:hidden}.cj-barra i{display:block;height:100%;border-radius:inherit;background:var(--azul-fundo)}
+.cj-logo{border-radius:var(--r-campo)}
+.cj-acao{display:flex;align-items:center;gap:var(--s-3)}
+.cj-chave{position:relative;flex:none;width:40px;height:24px;border-radius:var(--r-chip);background:var(--text-3);transition:background var(--dur-botao) var(--ease-botao)}.cj-chave::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--text-forte);transition:transform var(--dur-botao) var(--ease-botao)}
+.cj-chave[aria-checked=true]{background:var(--azul-fundo)}.cj-chave[aria-checked=true]::after{transform:translateX(16px)}.cj-chave:disabled{opacity:.5;cursor:default}
+.cj-recado{min-height:20px;margin-top:var(--s-3);color:var(--text-3)}.cj-corpo .cj-recado{margin-top:var(--s-3)}.cj-recado.erro{color:var(--erro)}
+.cj-lista{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.cj-cor{position:relative;display:block;width:32px;height:32px}.cj-linha .cj-cor input{display:block;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.cj-cor input::-webkit-color-swatch-wrapper{padding:0}.cj-cor input::-webkit-color-swatch{border:1px solid var(--line-strong);border-radius:50%}.cj-cor input::-moz-color-swatch{border:1px solid var(--line-strong);border-radius:50%}
+.cj-tira{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--text-forte);font-size:12px;line-height:1}.cj-tira::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;background:var(--bg-elev-2);box-shadow:0 0 0 1px var(--line-strong)}.cj-cor{isolation:isolate}
+.cj-mais{width:32px;height:32px;border:1px dashed var(--text-3);border-radius:50%;color:var(--text-2);font-size:16px;line-height:1}.cj-mais:hover{color:var(--text-forte)}
+.cj-tom{min-height:32px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-chip);color:var(--text-2);font-size:13px;font-weight:500}.cj-tom:hover{background:var(--bg-elev-2)}.cj-tom[aria-pressed=true]{border-color:var(--text-forte);background:var(--text-forte);color:var(--bg)}
+.cj-carta{display:grid;gap:var(--s-3);padding:20px 28px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg)}.cj-carta label{font-weight:600}
+.cj-carta textarea{width:100%;min-height:120px;padding:var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-botao);background:var(--bg-fundo);color:var(--text-forte);font:inherit;resize:vertical;outline:0}.cj-carta textarea::placeholder{color:var(--text-3)}
 @keyframes cj-entra{from{opacity:0;transform:translateY(8px) scale(.985)}}
 /* Esqueleto da abertura: cobre os próprios textos, então nada muda de lugar quando ele sai */
 .cj.carregando .cj-corpo{pointer-events:none}
@@ -81,20 +93,20 @@ const css = `
 .cj-fecha{top:14px;right:var(--s-3)}
 .cj-corpo{padding:var(--s-4) var(--s-4) var(--s-7)}.cj-corpo h2{font-size:30px;line-height:38px}.cj-corpo h2+p{margin-bottom:var(--s-5)}
 .cj-linha{grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-3);padding:var(--s-3) var(--s-4)}.cj-linha>b{grid-column:1}.cj-linha>span{grid-column:1}.cj-linha>:nth-child(3){grid-area:1/2/span 2}
-.cj-linha input{grid-column:1/-1;font-size:16px}
+.cj-linha input{grid-column:1/-1;font-size:16px}.cj-carta{padding:var(--s-4)}.cj-carta textarea{font-size:16px}
 .cj-quem{flex-wrap:wrap;padding:var(--s-4)}.cj-quem>div:not(.cj-bts){flex-basis:calc(100% - 62px)}.cj-tres{grid-template-columns:minmax(0,1fr)}.cj-tres>div{padding:var(--s-3) var(--s-4);gap:2px}
 .cj-salva{flex-wrap:wrap}
 }
-@media (prefers-reduced-motion:reduce){.cj[open],.cj:not(.carregando) .cj-corpo>section{animation:none}.cj-menu button{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.cj[open],.cj:not(.carregando) .cj-corpo>section{animation:none}.cj-menu button,.cj-chave,.cj-chave::after{transition:none}}`;
 
 const reais = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBr = (d) => { const t = new Date(/^\d{4}-\d\d-\d\d$/.test(d || '') ? d + 'T12:00:00-03:00' : d || NaN); return isNaN(t) ? '' : new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', year: 'numeric' }).format(t); };
 const foneBr = (t) => String(t || '').replace(/^(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
 
 const linha = (rotulo, valor, acao = '') => `<div class="cj-linha"><b>${rotulo}</b><span>${valor}</span>${acao}</div>`;
-const link = (href, texto) => `<a class="cj-bt" href="${esc(href)}" target="_top">${texto}</a>`;
+const link = (href, texto, oque) => `<a class="cj-bt" href="${esc(href)}" target="_top"${oque ? ` aria-label="${texto} ${oque}"` : ''}>${texto}</a>`;
 const nota = (texto) => `<p class="cj-nota">${ic('info')}<span>${texto}</span></p>`;
-const editavel = (id, rotulo, valor, vazio, extra) => `<div class="cj-linha" data-campo="${id}"><b id="cj-r-${id}">${rotulo}</b><span data-vazio="${vazio}">${esc(valor) || vazio}</span><button type="button" class="cj-lapis" aria-label="Editar ${rotulo.toLowerCase()}">${ic('lapis')}</button><input aria-labelledby="cj-r-${id}" value="${esc(valor)}" ${extra}></div>`;
+const editavel = (id, rotulo, valor, vazio, extra) => `<div class="cj-linha" data-campo="${id}"><b>${rotulo}</b><span data-vazio="${vazio}">${esc(valor) || vazio}</span><button type="button" class="cj-lapis" aria-label="Editar ${rotulo.toLowerCase()}">${ic('lapis')}</button><input aria-label="${rotulo}" value="${esc(valor)}" ${extra}></div>`;
 
 function situacaoDoPlano({ assinatura: a, nomePlano, livre }) {
   if (livre) return nomePlano ? 'Liberado, sem cobrança' : 'Nenhum plano escolhido';
@@ -105,45 +117,64 @@ function situacaoDoPlano({ assinatura: a, nomePlano, livre }) {
   return { cortesia: 'Cortesia, sem cobrança', cancelada: `Cancelado. Vale até ${ate}`, vencida: 'Pagamento em aberto' }[a.estado] || (ate ? `Ativo. Renova em ${ate}` : 'Ativo');
 }
 
+const chave = (id, rotulo) => `<button type="button" class="cj-chave" role="switch" aria-checked="false" data-aviso="${id}" aria-label="${rotulo}"></button>`;
+const imagemDe = (src, rotulo, titulo, texto, classe = '') => `<div class="cj-quem"><span class="cj-foto${classe}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : ''}</span><div>${titulo}<span>${texto}</span></div>
+        <div class="cj-bts"><button type="button" class="cj-bt" data-envia>Enviar ${rotulo}</button><button type="button" class="cj-bt" data-remove>Remover</button><input type="file" accept="image/*" aria-label="Enviar ${rotulo}" hidden></div></div>`;
+const SALVA = '<div class="cj-salva"><p role="status"></p><button type="button" disabled>Salvar alterações</button></div>';
+const plural = (n, um, varios) => (Number.isFinite(n) ? `${n} ${n === 1 ? um : varios}` : `${varios} sem limite`);
+const NOME_TOM = { próximo: 'Próximo', direto: 'Direto', leve: 'Leve' };
+
 function secoes(o) {
   const { nome, foto, email, telefone, marca, dados, plano, nomePlano, assinatura, tiktok, agentes, admin, criada, acesso, links } = o;
   const max = limitesDe(plano), sit = situacaoDoPlano(o), paga = !o.livre && assinatura && assinatura.valor && assinatura.estado !== 'cortesia';
-  const uso = (rotulo, n, limite) => linha(rotulo, Number.isFinite(limite) ? `${n} de ${limite}<i class="cj-barra" aria-hidden="true"><i style="width:${Math.min(100, n / limite * 100)}%"></i></i>` : `${n}, sem limite`);
-  const cores = marca && Array.isArray(marca.cores) ? marca.cores.filter((c) => /^#[0-9a-f]{3,8}$/i.test(c)) : [];
-  const tom = marca && Array.isArray(marca.tom) ? marca.tom.join(', ') : '';
+  const devendo = !o.livre && assinatura && (assinatura.estado === 'vencida' || (assinatura.aguardando && !assinatura.acesso));
+  const uso = (rotulo, n, limite, href) => linha(rotulo, Number.isFinite(limite) ? `${n} de ${limite}<i class="cj-barra" aria-hidden="true"><i style="width:${Math.min(100, n / limite * 100)}%"></i></i>` : `${n}, sem limite`, link(href, 'Abrir', rotulo));
   return {
     perfil: ['Perfil', 'Seus dados de contato e como você aparece no Perseu.', `
-      <div class="cj-quem"><span class="cj-foto" id="cj-foto">${foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : ''}</span><div><b id="cj-nome">${esc(nome || email)}</b><span>${esc(email)}</span></div>
-        <div class="cj-bts"><button type="button" class="cj-bt" id="cj-envia">Enviar foto</button><button type="button" class="cj-bt" id="cj-remove">Remover</button><input type="file" id="cj-arquivo" accept="image/*" hidden></div></div>
+      ${imagemDe(foto, 'foto', `<b id="cj-nome">${esc(nome || email)}</b>`, esc(email))}
       ${editavel('nome', 'Nome', nome, 'Adicione o seu nome', 'maxlength="60" autocomplete="name"')}
       ${editavel('telefone', 'Telefone', foneBr(telefone), 'Adicione o seu telefone', 'type="tel" maxlength="16" placeholder="(00) 00000-0000" autocomplete="tel-national"')}
       ${linha('E-mail', esc(email))}
       <div class="cj-tres"><div><b>Plano</b><span>${nomePlano || 'Sem plano'}</span></div><div><b>Conta criada em</b><span>${dataBr(criada) || 'Sem registro'}</span></div><div><b>Acesso</b><span>${acesso === 'google' ? 'Google' : 'E-mail e senha'}</span></div></div>
       ${nota('A foto é cortada em quadrado. O telefone serve para falarmos com você sobre a conta. O e-mail é o do seu login e não muda por aqui.')}
-      <div class="cj-salva"><p id="cj-aviso" role="status"></p><button type="button" id="cj-salvar" disabled>Salvar alterações</button></div>
+      ${SALVA}
       ${admin ? `<h3>Administração</h3>${linha('Painel admin', 'Usuários, receita, reembolsos e visitas.', link('/admin', 'Abrir'))}` : ''}`],
     notificacoes: ['Notificações', 'Como o Perseu avisa você sobre os seus vídeos.', `
-      ${linha('No navegador', '<span id="cj-av-txt"></span>', '<button type="button" class="cj-bt" id="cj-av">Ligar</button>')}
-      ${linha('No painel', 'Sempre ligados: aparecem no canto da tela.')}
-      ${nota('Os avisos contam quando um vídeo é publicado, dá erro ou passa do horário. Eles só chegam com o Perseu aberto em alguma aba.')}`],
+      ${linha('No navegador', '<span id="cj-av-txt"></span>', `<div class="cj-acao"><button type="button" class="cj-bt" id="cj-av-teste" hidden>Testar</button>${chave('navegador', 'Avisos no navegador')}</div>`)}
+      ${linha('No painel', 'Cartões no canto da tela, com o Perseu à vista.', chave('painel', 'Avisos no painel'))}
+      <h3>O que avisar</h3>
+      ${linha('Publicado', 'Quando um vídeo sai.', chave('publicado', 'Avisar quando um vídeo sai'))}
+      ${linha('Com erro', 'Quando um vídeo falha em alguma conta.', chave('erro', 'Avisar quando um vídeo falha'))}
+      ${linha('Fora do horário', 'Quando passa da hora e o vídeo não saiu.', chave('perdido', 'Avisar quando um vídeo não sai no horário'))}
+      <p class="cj-recado" id="cj-av-recado" role="status"></p>
+      ${nota('Os avisos só chegam com o Perseu aberto em alguma aba.')}`],
     plano: ['Plano', 'O seu plano e a cobrança.', `
-      ${linha('Plano', nomePlano || 'Sem plano', link(links.planos, nomePlano ? 'Ver planos' : 'Escolher plano'))}
+      ${linha('Plano', nomePlano || 'Sem plano', link(links.planos, devendo ? 'Ver pagamento' : nomePlano ? 'Ver planos' : 'Escolher plano'))}
+      ${nomePlano ? linha('Inclui', `${plural(max.contas, 'conta', 'contas')} do TikTok, ${plural(max.videos, 'vídeo', 'vídeos')} por dia e ${plural(max.agentes, 'agente', 'agentes')}`) : ''}
       ${linha('Situação', sit)}
       ${paga ? linha('Valor', `${reais(assinatura.valor)} por ${assinatura.ciclo === 'anual' ? 'ano' : 'mês'}`) + linha('Pagamento', assinatura.forma === 'pix' ? 'Pix' : 'Cartão') : ''}
       ${nota('Para trocar de plano, pagar uma fatura ou cancelar, use a página Planos.')}`],
     uso: ['Uso', 'Quanto do seu plano você já usa.', `
-      ${uso('Contas do TikTok', tiktok.length, max.contas)}
-      ${uso('Vídeos hoje', noDia(Array.isArray(dados.videos) ? dados.videos : [], Date.now()), max.videos)}
-      ${uso('Agentes', agentes, max.agentes)}
+      ${uso('Contas do TikTok', tiktok.length, max.contas, links.contas)}
+      ${uso('Vídeos hoje', noDia(Array.isArray(dados.videos) ? dados.videos : [], Date.now()), max.videos, links.calendario)}
+      ${uso('Agentes', agentes, max.agentes, links.agente)}
       ${nota('Os vídeos contam por dia, no horário de Brasília, somando os publicados e os agendados.')}`],
     suporte: ['Suporte', 'Tire dúvidas ou fale com a gente.', `
       ${linha('Ajuda', 'Respostas para as dúvidas mais comuns.', link('/ajuda', 'Abrir'))}
-      ${linha('E-mail', EMAIL_SUPORTE, link('mailto:' + EMAIL_SUPORTE, 'Escrever'))}`],
-    projeto: ['Meu projeto', 'A marca que os seus agentes usam.', marca ? `
-      ${linha('Nome', esc(marca.nome))}
-      ${linha('Cores', cores.length ? `<span class="cj-cores">${cores.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</span>` : 'Nenhuma cor escolhida')}
-      ${linha('Tom de voz', esc(tom) || 'Nenhum tom escolhido')}
-      ${nota('Estes dados vêm da criação da sua conta.')}` : linha('Marca', 'Você ainda não criou a sua marca.')],
+      ${linha('E-mail', EMAIL_SUPORTE, '<button type="button" class="cj-bt" id="cj-copia">Copiar</button>')}
+      <div class="cj-carta"><label for="cj-msg">Escreva a sua mensagem</label><textarea id="cj-msg" maxlength="1500" placeholder="Conte o que aconteceu e em qual página."></textarea>
+        <div class="cj-lista"><a class="cj-bt" id="cj-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir no Gmail</a><a class="cj-bt" id="cj-app" href="mailto:${EMAIL_SUPORTE}">Abrir no app de e-mail</a></div></div>
+      <p class="cj-recado" id="cj-su-recado" role="status"></p>
+      ${nota('A mensagem abre pronta no seu e-mail, e você confirma o envio por lá.')}`],
+    projeto: ['Meu projeto', 'A marca que aparece no painel e que os seus agentes conhecem.', `
+      ${imagemDe(marca.logo, 'logo', `<b id="cj-marca">${esc(marca.nome) || 'Seu projeto'}</b>`, 'Logo do projeto', ' cj-logo')}
+      ${editavel('nome', 'Nome', marca.nome, 'Dê um nome ao projeto', 'maxlength="40" autocomplete="off"')}
+      ${editavel('frase', 'O que faz', marca.frase, 'Conte em uma frase', 'maxlength="160" autocomplete="off"')}
+      ${editavel('link', 'Site', marca.link, 'Adicione o link do site ou do app', 'type="url" inputmode="url" maxlength="300" placeholder="https://" autocomplete="off"')}
+      ${linha('Cores', '<span class="cj-lista" id="cj-cores"></span>')}
+      ${linha('Tom de voz', `<span class="cj-lista" id="cj-tons">${TONS.map((t) => `<button type="button" class="cj-tom" data-tom="${t}" aria-pressed="false">${NOME_TOM[t]}</button>`).join('')}</span>`)}
+      ${nota('O Perseu e os seus agentes usam o nome, a frase e o tom de voz nas conversas.')}
+      ${SALVA}`],
     seguranca: ['Segurança', 'Como você entra na sua conta.', `
       ${linha('Acesso', acesso === 'google' ? 'Conta do Google' : 'E-mail e senha')}
       ${linha('E-mail do login', esc(email))}
@@ -153,8 +184,20 @@ function secoes(o) {
 
 const GRUPOS = [['Conta', ['perfil', 'notificacoes', 'plano', 'uso', 'suporte']], ['Configurações', ['projeto', 'seguranca']]];
 
+// A marca como a janela edita: campos sempre presentes e cores em #rrggbb, que é o que o seletor de cor aceita
+function marcaDe(m, logo) {
+  const cor = (c) => (/^#[0-9a-f]{3}$/i.test(c) ? c.replace(/[0-9a-f]/gi, '$&$&') : c);
+  return {
+    nome: String(m.nome || ''), frase: String(m.frase || ''), link: String(m.link || ''), logo,
+    cores: (Array.isArray(m.cores) ? m.cores : []).map(cor).filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5),
+    tom: TONS.filter((t) => Array.isArray(m.tom) && m.tom.includes(t)),
+  };
+}
+
 function janela(o) {
-  const s = secoes(o);
+  const marca = marcaDe(o.dados.marca || {}, o.logo);
+  const s = secoes({ ...o, marca });
+  const perfil = { nome: o.nome || '', telefone: foneBr(o.telefone), foto: o.foto || '' };
   return `<dialog class="cj" id="config" aria-labelledby="cj-t">
   <nav class="cj-menu" aria-label="Configurações"><div class="cj-marca" id="cj-t"><img src="/assets/perseu-simbolo-azul.png" alt=""><span>Configurações</span></div>
     ${GRUPOS.map(([g, ids]) => `<p>${g}</p>${ids.map((id) => `<button type="button" data-secao="${id}"${id === 'perfil' ? ' aria-current="page"' : ''}>${ic(id)}<span>${s[id][0]}</span></button>`).join('')}`).join('\n    ')}
@@ -164,82 +207,7 @@ function janela(o) {
   </div>
   <button type="button" class="cj-fecha" aria-label="Fechar">${ic('fechar')}</button>
 </dialog>
-<script>${script(o)}</script>`;
+<script>${script({ ...o, perfil, marca, avisos: avisosDe(o.dados), suporte: EMAIL_SUPORTE })}</script>`;
 }
-
-const script = ({ base, aberta, links, email, nome, telefone }) => `
-(function(){
-  var API=${J(base === '/painel' ? '/api/onboarding' : '/api/onboarding-previa')},LINK=${J(links.config)},EMAIL=${J(email || '')},ANTIGO='perseu:nome:'+EMAIL;
-  var d=document.getElementById('config'),$=function(s){return d.querySelector(s)},corpo=$('.cj-corpo'),img=$('#cj-foto img');
-  var salvo=${J({ nome: nome || '', telefone: foneBr(telefone) })},atual,enviando=false;
-  salvo.foto=img?img.getAttribute('src'):'';atual=Object.assign({},salvo);
-
-  /* ---------- Abrir, fechar e trocar de seção ---------- */
-  function secao(id){d.querySelectorAll('.cj-menu button').forEach(function(b){if(b.dataset.secao===id){b.setAttribute('aria-current','page');b.scrollIntoView({block:'nearest',inline:'nearest'});}else b.removeAttribute('aria-current');});
-    d.querySelectorAll('.cj-corpo>section').forEach(function(s){s.hidden=s.id!=='cj-'+id});corpo.scrollTop=0;}
-  // Os dados já vêm na página: o esqueleto é só a entrada, e não aparece para quem veio editar o nome ou pediu menos movimento
-  var espera=0,calmo=matchMedia('(prefers-reduced-motion:reduce)');
-  function esqueleto(sim){clearTimeout(espera);d.classList.toggle('carregando',sim);corpo.setAttribute('aria-busy',String(sim));if(sim)espera=setTimeout(function(){esqueleto(false);},900);}
-  function abre(hash){var m=document.getElementById('ws-menu');if(m)m.open=false;
-    secao('perfil');avisos();if(!d.open){esqueleto(!hash&&!calmo.matches);d.showModal();}
-    if(hash==='#cfg-nome')edita(d.querySelector('[data-campo=nome]'));else $('.cj-menu [aria-current]').focus();}
-  d.addEventListener('click',function(e){
-    if(e.target===d||e.target.closest('.cj-fecha'))return d.close();
-    var b=e.target.closest('[data-secao]');if(b)secao(b.dataset.secao);});
-  document.addEventListener('click',function(e){
-    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||window!==top)return;
-    var a=e.target.closest&&e.target.closest('a[href]');
-    if(!a||a.origin!==location.origin||a.pathname!==LINK)return;
-    e.preventDefault();abre(a.hash);});
-
-  /* ---------- Perfil ---------- */
-  var salvar=$('#cj-salvar'),aviso=$('#cj-aviso');
-  function diz(t,erro){aviso.textContent=t;aviso.classList.toggle('erro',!!erro);}
-  function iniciais(n){var p=(n||EMAIL||'?').trim().split(/\\s+/);return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase();}
-  function pintaFoto(){var f=$('#cj-foto'),i;
-    if(!atual.foto)f.textContent=iniciais(atual.nome);
-    else if(!f.firstElementChild||f.firstElementChild.getAttribute('src')!==atual.foto){i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.src=atual.foto;f.replaceChildren(i);}
-    $('#cj-remove').disabled=!atual.foto;}
-  function mudou(){pintaFoto();salvar.disabled=enviando||['nome','telefone','foto'].every(function(k){return atual[k]===salvo[k]});}
-  function campo(l){return {v:l.querySelector('span'),i:l.querySelector('input'),b:l.querySelector('button')};}
-  function edita(l){l.classList.add('editando');var i=campo(l).i;i.focus();i.select();}
-  function mostra(l){var c=campo(l),k=l.dataset.campo;l.classList.remove('editando');c.i.value=atual[k];c.i.removeAttribute('aria-invalid');c.v.textContent=atual[k]||c.v.dataset.vazio;}
-  function fone(t){var n=t.replace(/\\D/g,'').slice(0,11);return n.length<3?n:'('+n.slice(0,2)+') '+(n.length<7?n.slice(2):n.slice(2,n.length-4)+'-'+n.slice(-4));}
-  var linhas=d.querySelectorAll('[data-campo]');
-  linhas.forEach(function(l){var c=campo(l),k=l.dataset.campo;
-    c.b.onclick=function(){edita(l);};
-    c.i.oninput=function(e){if(k==='telefone'&&!/^delete/.test(e.inputType||''))c.i.value=fone(c.i.value);atual[k]=c.i.value.trim();c.i.removeAttribute('aria-invalid');diz('');mudou();};
-    c.i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(!salvar.disabled)salvar.click();}
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();atual[k]=salvo[k];diz('');mudou();mostra(l);c.b.focus();}};});
-
-  $('#cj-envia').onclick=function(){$('#cj-arquivo').click();};
-  $('#cj-remove').onclick=function(){atual.foto='';diz('');mudou();$('#cj-envia').focus();};
-  // A foto vai pequena e quadrada: 256px bastam para o círculo e cabem no cadastro
-  $('#cj-arquivo').onchange=function(){var a=this.files[0],i=new Image();this.value='';if(!a)return;
-    i.onload=function(){var l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=256;x.fillStyle='white';x.fillRect(0,0,256,256);
-      x.drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,256,256);URL.revokeObjectURL(i.src);atual.foto=c.toDataURL('image/jpeg',.82);diz('');mudou();};
-    i.onerror=function(){URL.revokeObjectURL(i.src);diz('Não consegui abrir essa imagem. Tente um JPG ou PNG.',true);};
-    i.src=URL.createObjectURL(a);};
-
-  salvar.onclick=function(){var n=atual.telefone.replace(/\\D/g,''),envio={};
-    if(n&&n.length<10){var t=d.querySelector('[data-campo=telefone] input');t.setAttribute('aria-invalid','true');t.focus();return diz('Confira o telefone: ele precisa do DDD.',true);}
-    ['nome','foto'].forEach(function(k){if(atual[k]!==salvo[k])envio[k]=atual[k]});if(atual.telefone!==salvo.telefone)envio.telefone=n;
-    var indo=Object.assign({},atual);enviando=true;mudou();diz('Salvando…');
-    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({perfil:envio})}).then(function(r){if(!r.ok)throw 0;
-      enviando=false;salvo=indo;try{localStorage.removeItem(ANTIGO)}catch(e){}
-      $('#cj-nome').textContent=salvo.nome||EMAIL;linhas.forEach(function(l){if(atual[l.dataset.campo]===salvo[l.dataset.campo])mostra(l);});mudou();diz('Alterações salvas.');
-      dispatchEvent(new CustomEvent('perseu:nome',{detail:salvo.nome}));
-    }).catch(function(){enviando=false;mudou();diz('Não deu para salvar agora. Tente de novo.',true);});};
-
-  /* ---------- Avisos do navegador ---------- */
-  function avisos(){var p='Notification' in window?Notification.permission:'sem',b=$('#cj-av');b.hidden=p!=='default';
-    $('#cj-av-txt').textContent={granted:'Ligados.',default:'Desligados.',denied:'Bloqueados. Libere nas permissões do site, no seu navegador.',sem:'Este navegador não tem avisos.'}[p];}
-  $('#cj-av').onclick=function(){Notification.requestPermission().then(avisos);};
-
-  // Nome que versões antigas guardavam só neste navegador: fica pronto para salvar na conta
-  try{var velho=localStorage.getItem(ANTIGO)||'';if(velho&&!salvo.nome){atual.nome=velho;mostra(d.querySelector('[data-campo=nome]'));}}catch(e){}
-  mudou();
-  if(${!!aberta}){var h=location.hash;history.replaceState(null,'',${J(base)});abre(h);}
-})();`;
 
 module.exports = { css, janela };

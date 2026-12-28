@@ -21,9 +21,10 @@ const css = `
 @keyframes av-entra{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.av-card{animation:none}}`;
 
-const script = (email, link) => `
+// ajustes = { painel, navegador, publicado, erro, perdido }: o que a pessoa ligou em Configurações (ajustes.js)
+const script = (email, link, ajustes) => `
 (function(){
-  var DONO=${J(String(email || ''))},K='perseu:avisos:'+DONO,LINK=${J(link)},ESPERA=5*6e4,ESPERA_JOB=45*6e4;
+  var DONO=${J(String(email || ''))},K='perseu:avisos:'+DONO,LINK=${J(link)},ESPERA=5*6e4,ESPERA_JOB=45*6e4,KA=K+':ajustes',AJ=${J(ajustes)};
   var AVISA={publicado:['Vídeo publicado','var(--verde)'],parcial:['Publicado só em parte das contas','#E39A7C'],erro:['O vídeo não foi publicado','#E39A7C'],perdido:['O vídeo não saiu no horário','#E39A7C']};
   function guardado(){try{var g=JSON.parse(localStorage.getItem(K));return g&&g.v?g:null}catch(e){return null}}
   function grava(g){try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}}
@@ -43,11 +44,13 @@ const script = (email, link) => `
     r.onsuccess=function(){var d=r.result,q=d.transaction('videos').objectStore('videos').getAll();
       q.onsuccess=function(){d.close();ok(q.result.filter(function(v){return v&&v.dono===DONO}));};q.onerror=function(){d.close();ok([]);};};});}
 
+  function quer(tipo){return AJ[tipo==='parcial'?'erro':tipo]}
   var pilha;
   function mostra(tipo,v){var t=AVISA[tipo],txt=nome(v)+(tipo==='publicado'?'':'. '+motivo(v));
     if(document.visibilityState!=='visible'){
-      if('Notification' in window&&Notification.permission==='granted')try{var n=new Notification(t[0],{body:txt,icon:'/icon.svg',tag:'perseu-'+v.id+tipo});n.onclick=function(){focus();location.href=LINK;};}catch(e){}
+      if(AJ.navegador&&'Notification' in window&&Notification.permission==='granted')try{var n=new Notification(t[0],{body:txt,icon:'/icon.svg',tag:'perseu-'+v.id+tipo});n.onclick=function(){focus();location.href=LINK;};}catch(e){}
       return;}
+    if(!AJ.painel)return;
     if(!pilha){pilha=document.createElement('div');pilha.className='av';pilha.setAttribute('role','status');document.body.appendChild(pilha);}
     var c=document.createElement('div'),b=document.createElement('b'),x=document.createElement('button'),p=document.createElement('p'),a=document.createElement('a');
     c.className='av-card';c.style.setProperty('--c',t[1]);b.textContent=t[0];p.textContent=txt;a.href=LINK;a.textContent='Ver em Conteúdos postados';
@@ -63,16 +66,18 @@ const script = (email, link) => `
     s.textContent=n>9?'9+':n;s.setAttribute('aria-label',n+(n===1?' aviso novo':' avisos novos'));}
 
   // Compara com o que já foi visto. Na primeira vez só anota, para não avisar de coisa antiga.
-  function confere(){return le().then(function(l){var g=guardado(),antes=g&&g.v,agora={},avisos=[];
-    l.forEach(function(v){var e=estado(v);if(!AVISA[e])return;agora[v.id]=e;if(antes&&antes[v.id]!==e)avisos.push([e,v]);});
-    if(!antes||avisos.length||Object.keys(antes).length!==Object.keys(agora).length)grava({v:agora,novos:(g&&g.novos||0)+avisos.length});
+  function confere(){return le().then(function(l){var g=guardado(),antes=g&&g.v,agora={},avisos=[],mudou=false;
+    l.forEach(function(v){var e=estado(v);if(!AVISA[e])return;agora[v.id]=e;if(antes&&antes[v.id]!==e){mudou=true;if(quer(e))avisos.push([e,v]);}});
+    if(!antes||mudou||Object.keys(antes).length!==Object.keys(agora).length)grava({v:agora,novos:(g&&g.novos||0)+avisos.length});
     avisos.slice(-3).forEach(function(a){mostra(a[0],a[1])});selo();
     dispatchEvent(new CustomEvent('perseu:posts',{detail:l}));});}
 
-  window.perseuPosts={estado:estado,motivo:motivo,nome:nome,confere:confere};
+  window.perseuPosts={estado:estado,motivo:motivo,nome:nome,confere:confere,ajustes:function(){return AJ}};
   selo();confere();setInterval(confere,20000);
   addEventListener('perseu:passos',confere);
-  addEventListener('storage',function(e){if(e.key===K)selo();});
+  // Mudou em Configurações: vale já nesta aba e, pelo storage, nas outras abertas
+  addEventListener('perseu:avisos',function(e){AJ=e.detail;try{localStorage.setItem(KA,JSON.stringify(AJ))}catch(x){}});
+  addEventListener('storage',function(e){if(e.key===K)selo();if(e.key===KA&&e.newValue)try{AJ=JSON.parse(e.newValue)}catch(x){}});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')confere();});
 })();`;
 

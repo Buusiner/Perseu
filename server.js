@@ -187,7 +187,8 @@ async function handle(req, res) {
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
   if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
     const b = await auth.readBody(req);
-    const m = b.perfil ? ((dados) => ({ st: dados ? 200 : 400, corpo: { ok: !!dados }, dados }))(auth.comPerfil(previa, b.perfil))
+    const ajustes = require('./ajustes');
+    const m = ajustes.ehAjuste(b) ? ((dados) => ({ st: dados ? 200 : 400, corpo: { ok: !!dados }, dados }))(ajustes.mudaAjustes(previa, b))
       : require('./agentes').mudaAgentes(previa, b, require('./planos').limitesDe(previa.plano || PLANO_PREVIA).agentes) || { st: 400, corpo: {} };
     if (m.dados) mudaPrevia(m.dados);
     res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });

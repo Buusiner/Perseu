@@ -11,6 +11,7 @@ const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const { FORMAS, bicho, css: cssBicho, defs: tintasBicho } = require('./painel-bicho');
 const CALENDARIO = require('./painel-calendario');
 const CONFIG = require('./painel-config');
+const { avisosDe } = require('./ajustes');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
@@ -208,7 +209,7 @@ const ia = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="curre
 function migalhas(base, ws, atual) {
   const chev = '<svg class="mg-sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
   const casa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 10.3 12 3.75l8.25 6.55v8.45a1.75 1.75 0 0 1-1.75 1.75h-13a1.75 1.75 0 0 1-1.75-1.75Z"/><path d="M9.75 20.5v-3.75a2.25 2.25 0 0 1 4.5 0v3.75"/></svg>';
-  return `<nav class="mg" aria-label="Você está em"><a class="mg-casa" href="${base}" target="_top" aria-label="Novo chat" title="Novo chat">${casa}</a>${chev}<a class="mg-item" href="${base}" target="_top">${ws}</a>${chev}<span class="mg-atual" aria-current="page">${atual}</span></nav>`;
+  return `<nav class="mg" aria-label="Você está em"><a class="mg-casa" href="${base}" target="_top" aria-label="Novo chat" title="Novo chat">${casa}</a>${chev}<a class="mg-item" href="${base}" target="_top" data-ws>${ws}</a>${chev}<span class="mg-atual" aria-current="page">${atual}</span></nav>`;
 }
 
 function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
@@ -1636,7 +1637,7 @@ ${secao({ cor: 'roxo', rotulo: 'Redes', a: redesConectadas, b: 2, mais: LINKS.co
   </main>
 </div>
 <script>${scriptPassos(email)}</script>
-<script>${scriptAvisos(email, LINKS.postados)}</script>
+<script>${scriptAvisos(email, LINKS.postados, avisosDe(dados))}</script>
 <script data-pagina>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -1717,7 +1718,7 @@ ${scriptOlhar}
 </script>
 ${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}
 ${CONFIG.janela({
-    base, links: LINKS, aberta: configAberta, email, foto, nome: nome === email ? '' : nome, telefone: perfil.telefone, criada, acesso, admin, marca, dados, tiktok: tiktok || [], agentes: agentesDe(dados).length,
+    base, links: LINKS, aberta: configAberta, email, foto, nome: nome === email ? '' : nome, telefone: perfil.telefone, criada, acesso, admin, logo: marca && logoValido(marca.logo) ? marca.logo : '', dados, tiktok: tiktok || [], agentes: agentesDe(dados).length,
     plano, nomePlano: NOMES_PLANO[plano.escolhido], assinatura, livre: require('./configuracoes').acessoLivre(),
   })}
 <script>${scriptTransicoes}</script>

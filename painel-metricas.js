@@ -55,7 +55,7 @@ function paginaMetricas({ email, base, ws }) {
     <div class="mt" id="mt">
       <div class="mt-meio">
         <header class="mt-cab">
-          <div><p>${ws} · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas<span class="mt-previa" id="mt-previa" hidden>Dados de exemplo</span></h1></div>
+          <div><p><span data-ws>${ws}</span> · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas<span class="mt-previa" id="mt-previa" hidden>Dados de exemplo</span></h1></div>
           <div class="mt-filtros">
             <label class="sr" for="mt-conta">Conta</label><select class="mt-conta" id="mt-conta" hidden></select>
             <div class="mt-periodo"><p>${IC.agenda}<span id="mt-datas"></span></p><div class="mt-seg" role="group" aria-label="Período">${PERIODOS.map((n) => `<button type="button" data-dias="${n}" aria-label="Últimos ${n} dias" aria-pressed="${n === 28}">${n}d</button>`).join('')}</div></div>

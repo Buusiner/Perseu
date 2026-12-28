@@ -323,26 +323,6 @@ async function comecar(req, res) {
 const TERMOS_VERSAO = '2026-12-11';
 const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
 
-// O cadastro com o que a pessoa mudou em Configurações: nome (vazio volta ao do login), telefone (com DDD) e foto (vazia tira a do login).
-// null se algo veio fora do formato.
-const FOTO_PERFIL = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/, MAX_FOTO = 6e4;
-function comPerfil(dados, novo) {
-  const perfil = { ...((dados && dados.perfil) || {}) };
-  if ('nome' in novo) {
-    perfil.nome = String(novo.nome).replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!perfil.nome) delete perfil.nome;
-  }
-  if ('telefone' in novo) {
-    if (!/^(\d{10,11})?$/.test(novo.telefone)) return null;
-    perfil.telefone = String(novo.telefone);
-  }
-  if ('foto' in novo) {
-    if (novo.foto !== '' && !(typeof novo.foto === 'string' && novo.foto.length <= MAX_FOTO && FOTO_PERFIL.test(novo.foto))) return null;
-    perfil.foto = novo.foto;
-  }
-  return { ...(dados || {}), perfil };
-}
-
 async function onboardingApi(req, res) {
   const cu = await currentUser(req);
   const json = (st, obj) => {
@@ -367,12 +347,12 @@ async function onboardingApi(req, res) {
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: m.dados });
     return json(r.ok ? 200 : 503, { ok: r.ok, ...m.corpo });
   }
-  // Nome, telefone e foto da pessoa (Configurações). Páginas abertas antes da troca ainda mandam só { nome }
-  const novo = b.perfil && typeof b.perfil === 'object' ? b.perfil : typeof b.nome === 'string' ? { nome: b.nome } : null;
-  if (novo) {
+  // Perfil, avisos e marca (Configurações), sem mexer no resto do cadastro: ajustes.js
+  const ajustes = require('./ajustes');
+  if (ajustes.ehAjuste(b)) {
     const ob = await lerOnboarding(cu);
     if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const dados = comPerfil(ob.linha.dados, novo);
+    const dados = ajustes.mudaAjustes(ob.linha.dados, b);
     if (!dados) return json(400, { erro: 'Confira os dados.' });
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
     return json(r.ok ? 200 : 503, { ok: r.ok });
@@ -438,4 +418,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comPerfil, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
