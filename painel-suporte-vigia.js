@@ -10,6 +10,8 @@ const css = `
 .compacta .lado .lado-suporte .nav{height:36px;padding:0 2px}.compacta .lado .lado-suporte .conversa>.su-av{width:28px;height:28px;margin:0;opacity:1}.compacta .lado .lado-suporte .conversa>.su-av .ic{width:16px;height:16px;color:inherit}
 .compacta .lado .lado-suporte .por-ver{position:absolute;top:2px;right:0}
 .cl .conversa>.su-av{width:36px;height:36px;margin:0}.cl .lado-suporte .rot{margin-top:var(--s-4);padding-left:12px}
+/* A busca da lateral reabre todos os grupos ao ser limpa */
+.lado-suporte:not(:has(.conversa)){display:none}
 @media (min-width:801px){.cl .lado-suporte{display:none}}`;
 
 const script = ({ base, email, assuntos }) => `
