@@ -998,7 +998,7 @@ ${centro === 'subir' ? `
   const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: avatarDe(a, 'pl-av') })), formatos: FORMATOS, nome, email, base }) : null;
   const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base, tiktok }) : null;
   // Métricas (painel-metricas.js)
-  const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
+  const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws, tiktok }) : null;
   const pagPostados = postados ? require('./painel-postados').paginaPostados({ email, base }) : null;
   const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./configuracoes').acessoLivre(), base, assinatura, nome: nome === email ? '' : nome, precoTeste: require('./configuracoes').precoTeste(email) }) : null;
   const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));

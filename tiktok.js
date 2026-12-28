@@ -1,6 +1,7 @@
 // GET /api/tiktok?user=<usuario> — confere se o perfil do TikTok existe e devolve os dados públicos
 // (nome, foto, seguidores, curtidas, vídeos). Usado no "Conectar" da página Contas.
 // Com &posts=1 traz também os números dos vídeos mais recentes (página Métricas).
+// Com ?conta=<open_id> no lugar de user, lê uma conta conectada pelo login oficial (o @ dela vem do TikTok).
 // Lê pela Apify (ator clockworks/tiktok-profile-scraper). Leva uns 30 s. Variável: APIFY_TOKEN.
 // shortcut: isto só lê o perfil público; publicar na conta ainda precisa do login oficial do TikTok (OAuth).
 const { currentUser, redirect, readBody, env, cookieGravou } = require('./auth');
@@ -12,6 +13,9 @@ const MAX_POSTS = 30; // cada vídeo lido é cobrado pela Apify
 const doTikTok = (link, dominios) => {
   try { const u = new URL(link); return u.protocol === 'https:' && dominios.test(u.hostname) ? u.href : ''; } catch { return ''; }
 };
+// Leituras recentes, para clicar várias vezes em Atualizar não gastar créditos à toa.
+// shortcut: fica na memória de cada instância da Vercel; levar para o Supabase quando o gasto da Apify pesar.
+const LEITURA_VALE = 3600e3, MAX_LEITURAS = 100, leituras = new Map();
 const numero = (v) => (Number.isFinite(+v) ? +v : 0);
 
 function lerPosts(lista) {
@@ -44,16 +48,28 @@ async function perfil(req, res, { previa = false } = {}) {
   const token = (process.env.APIFY_TOKEN || '').trim();
   if (!token) return json(503, { erro: 'A conexão com o TikTok ainda não está configurada (falta o APIFY_TOKEN).' });
   // Cada consulta gasta créditos da Apify: só para quem está logado (a prévia local não tem login).
-  let cookie;
+  let cookie, cu;
   if (!previa) {
-    const cu = await currentUser(req);
+    cu = await currentUser(req);
     if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo para continuar.' });
     cookie = cu.cookie;
   }
   const extra = cookie ? { 'set-cookie': cookie } : {};
   const busca = new URL(req.url, 'http://x').searchParams, comPosts = busca.get('posts') === '1';
-  const user = String(busca.get('user') || '').trim().replace(/^@+/, '').toLowerCase();
+  let pedida = busca.get('user');
+  const conta = busca.get('conta');
+  if (conta && cu) {
+    const tok = okId(conta) && await acesso(cu.user.id, conta);
+    if (!tok) return json(409, { erro: 'A conexão com essa conta do TikTok expirou. Conecte de novo em Contas.' }, extra);
+    const r = await chama(tok, '/post/publish/creator_info/query/');
+    pedida = r.data.creator_username;
+    if (!pedida) return json(502, { erro: ERROS[r.erro && r.erro.code] || 'O TikTok não respondeu agora. Tente de novo.' }, extra);
+  }
+  const user = String(pedida || '').trim().replace(/^@+/, '').toLowerCase();
   if (!/^[a-z0-9._]{2,24}$/.test(user)) return json(400, { erro: 'Use de 2 a 24 caracteres: letras, números, ponto e _.' }, extra);
+
+  const guardada = comPosts && leituras.get(user);
+  if (guardada && Date.now() - Date.parse(guardada.lidoEm) < LEITURA_VALE) return json(200, guardada, extra);
 
   let itens;
   try {
@@ -87,7 +103,7 @@ async function perfil(req, res, { previa = false } = {}) {
     console.error('[tiktok] resposta sem perfil:', JSON.stringify(lista).slice(0, 300));
     return json(502, { erro: 'Não consegui ler esse perfil agora. Tente de novo.' }, extra);
   }
-  json(200, {
+  const lido = {
     user: String(a.name || user).toLowerCase(),
     nome: String(a.nickName || a.name || user).slice(0, 60),
     bio: String(a.signature || '').slice(0, 160),
@@ -97,7 +113,13 @@ async function perfil(req, res, { previa = false } = {}) {
     seguidores: numero(a.fans), seguindo: numero(a.following), curtidas: numero(a.heart), videos: numero(a.video),
     ...(comPosts ? { posts: lerPosts(lista) } : {}),
     lidoEm: new Date().toISOString(),
-  }, extra);
+  };
+  if (comPosts) {
+    leituras.delete(user);
+    leituras.set(user, lido);
+    if (leituras.size > MAX_LEITURAS) leituras.delete(leituras.keys().next().value);
+  }
+  json(200, lido, extra);
 }
 
 /* ---------- Login oficial do TikTok (Login Kit + Content Posting API) ----------

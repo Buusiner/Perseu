@@ -479,7 +479,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   function exclui(c){
     if(c.oauth)return confirma(c,{tit:'Desconectar '+c.user+'?',txt:'O Perseu deixa de publicar nesta conta do TikTok e a vaga fica livre.',nota:'Os vídeos já publicados continuam no TikTok. Dá para conectar de novo quando quiser.',bt:'Desconectar'},function(){
       fetch('/api/auth/tiktok-sair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({open_id:c.oauth})})
-        .then(function(r){if(!r.ok)throw new Error(r.status);OAUTH=OAUTH.filter(function(o){return o.id!==c.oauth});limpaLocal(c);pinta();toast(c.user+' foi desconectada. A vaga ficou livre.');})
+        .then(function(r){if(!r.ok)throw new Error(r.status);OAUTH=OAUTH.filter(function(o){return o.id!==c.oauth});limpaLocal(c);var km='perseu:metricas:'+DONO,M=le(km,{});delete M['oauth:'+c.oauth];grava(km,M);pinta();toast(c.user+' foi desconectada. A vaga ficou livre.');})
         .catch(function(){toast('Não deu para desconectar agora. Tente de novo em instantes.');});});
     if(c.hosted)return confirma(c,{tit:'Excluir @'+c.user+'?',txt:'A equipe Perseu deixa de criar esta conta e a vaga fica livre.',bt:'Excluir conta'},function(){
       var k=chave(c.rede,c.user),X=le(KX,[]);if(X.indexOf(k)<0)X.push(k);grava(KX,X);limpaLocal(c);pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');

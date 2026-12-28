@@ -1,5 +1,5 @@
 // Métricas (/painel/metricas): visualizações, curtidas, comentários e compartilhamentos dos vídeos do TikTok.
-// Só entra número lido do perfil público (/api/tiktok?posts=1, ver tiktok.js). Cada leitura leva uns 30 s e gasta
+// Só entra número lido do perfil público (/api/tiktok?posts=1, ver tiktok.js), das contas do login oficial e das digitadas. Cada leitura leva uns 30 s e gasta
 // créditos, então ela fica guardada neste navegador e só se repete quando a pessoa pede.
 // Sem nenhuma conta conectada, a página mostra uma prévia com os números de EXEMPLO, sempre com o aviso de que são exemplo.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -50,7 +50,7 @@ const EXEMPLO = {
   ],
 };
 
-function paginaMetricas({ email, base, ws }) {
+function paginaMetricas({ email, base, ws, tiktok }) {
   const html = `
     <div class="mt" id="mt">
       <div class="mt-meio">
@@ -222,15 +222,19 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   const js = `<script>
 (function(){
   var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-  var DONO=${J(String(email || ''))},KC='perseu:contas-destino:'+DONO,KM='perseu:metricas:'+DONO,EXEMPLO=${J(EXEMPLO)},API=${J(base === '/painel' ? '/api/tiktok' : '/api/tiktok-previa')};
+  var DONO=${J(String(email || ''))},KC='perseu:contas-destino:'+DONO,KM='perseu:metricas:'+DONO,EXEMPLO=${J(EXEMPLO)},API=${J(base === '/painel' ? '/api/tiktok' : '/api/tiktok-previa')},OAUTH=${J((tiktok || []).map((c) => ({ rede: 'tiktok', oauth: c.open_id, perfil: { nome: c.nome, foto: c.foto } })))};
   var MAX=30,FIXADOS=3,TOP=5,dias=28,ordem='views',conta='',lendo=0,erro='',IC=${J(IC)};
   function le(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}}
   function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function cria(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function poe(e,filhos){e.replaceChildren.apply(e,filhos);return e;}
   function user(c){return String(c.user||'').replace(/^@+/,'').toLowerCase();}
-  // Contas do TikTok já conectadas na página Contas
-  function contas(){var l=le(KC,[]);return (Array.isArray(l)?l:[]).filter(function(c){return c&&c.rede==='tiktok'&&c.perfil&&user(c)});}
+  // Chave da conta nas leituras guardadas. O @ de uma conta do login oficial só é conhecido depois da primeira leitura.
+  function id(c){return c.oauth?'oauth:'+c.oauth:user(c);}
+  function lidoDe(c){return c.oauth?String((le(KM,{})[id(c)]||{}).user||''):user(c);}
+  function rotulo(c){var u=lidoDe(c);return u?'@'+u:c.perfil.nome;}
+  // Contas do TikTok já conectadas na página Contas: as do login oficial e as digitadas, sem repetir
+  function contas(){var l=le(KC,[]),of=OAUTH.map(lidoDe);return OAUTH.concat((Array.isArray(l)?l:[]).filter(function(c){return c&&c.rede==='tiktok'&&c.perfil&&user(c)&&of.indexOf(user(c))<0}));}
 
   var curto=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}),cheio=new Intl.NumberFormat('pt-BR'),uma=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   function num(n){return n<1e4?cheio.format(n):curto.format(n);}
@@ -244,11 +248,11 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
 
   // Cada conta com os vídeos que foram lidos dela. Sem conta conectada, as de exemplo.
   function fontes(){
-    if(!contas().length)return EXEMPLO.contas.map(function(c,i){return {user:c[0],seguidores:c[1],lida:true,em:Date.now(),
+    if(!contas().length)return EXEMPLO.contas.map(function(c,i){return {user:'@'+c[0],seguidores:c[1],lida:true,em:Date.now(),
       posts:EXEMPLO.posts.filter(function(p){return p[1]===i}).map(function(p){return {em:maisDias(Date.now(),-p[0]),views:p[2],curtidas:p[3],comentarios:p[4],envios:p[5],texto:p[6]}})}});
     var M=le(KM,{});
-    return contas().filter(function(c){return !conta||user(c)===conta}).map(function(c){var m=M[user(c)],ok=!!(m&&m.posts);
-      return {user:user(c),foto:c.perfil.foto,seguidores:ok?m.seguidores:+c.perfil.seguidores||0,lida:ok,em:ok?m.em:0,posts:ok?m.posts:[]};});}
+    return contas().filter(function(c){return !conta||id(c)===conta}).map(function(c){var m=M[id(c)],ok=!!(m&&m.posts);
+      return {user:rotulo(c),foto:c.perfil.foto,seguidores:ok?m.seguidores:+c.perfil.seguidores||0,lida:ok,em:ok?m.em:0,posts:ok?m.posts:[]};});}
   function dados(){var ini=maisDias(meia(Date.now()),1-dias),antes=maisDias(ini,-dias),r={ini:ini,fs:fontes(),posts:[],antes:[],em:Infinity,cortada:false,compara:true};
     r.lidas=r.fs.filter(function(f){return f.lida});
     r.lidas.forEach(function(f){r.em=Math.min(r.em,f.em);
@@ -302,9 +306,9 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
 
   function pintaContas(d){var l=d.fs.map(function(f){return {f:f,v:soma(f.atual||[],'views')}}).sort(function(a,b){return b.v-a.v}),max=l[0].v;
     $('#mt-seguidores').textContent=plural(soma(d.fs,'seguidores'),'seguidor','seguidores')+(l.length>1?' no total':'');
-    poe($('#mt-contas'),l.map(function(x){var li=cria('li'),q=cria('span','mt-pessoa'),ft=cria('span','mt-foto',(x.f.user.match(/[a-z0-9]/)||['?'])[0].toUpperCase()),t=cria('span');
+    poe($('#mt-contas'),l.map(function(x){var li=cria('li'),q=cria('span','mt-pessoa'),ft=cria('span','mt-foto',(x.f.user.match(/[a-z0-9]/i)||['?'])[0].toUpperCase()),t=cria('span');
       if(x.f.foto){var im=new Image();im.alt='';im.onload=function(){ft.replaceChildren(im)};im.src=x.f.foto;}
-      t.appendChild(nome({},'@'+x.f.user));t.appendChild(cria('small','',plural(x.f.seguidores,'seguidor','seguidores')));
+      t.appendChild(nome({},x.f.user));t.appendChild(cria('small','',plural(x.f.seguidores,'seguidor','seguidores')));
       q.appendChild(ft);q.appendChild(t);li.appendChild(q);li.appendChild(x.f.lida?barra(x.v,max):cria('small','mt-lido','Ainda não lida'));return li;}));}
 
   function linha(p,varias){var tr=cria('tr'),td=cria('td'),a=cria(p.url?'a':'span','mt-v'),c=cria('span','mt-capa'),t=cria('span');
@@ -312,7 +316,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
     c.innerHTML=IC.video;
     // O link da capa vence em poucos dias: se não abrir, fica o ícone
     if(p.capa){var im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=function(){c.replaceChildren(im)};im.src=p.capa;}
-    t.appendChild(cria('b','',legenda(p)));t.appendChild(cria('small','',dia(p.em)+(varias?' · @'+p.user:'')));
+    t.appendChild(cria('b','',legenda(p)));t.appendChild(cria('small','',dia(p.em)+(varias?' · '+p.user:'')));
     a.appendChild(c);a.appendChild(t);td.appendChild(a);tr.appendChild(td);
     ['views','curtidas','comentarios','envios'].forEach(function(k){var x=cria('td','',num(p[k]));x.title=cheio.format(p[k]);tr.appendChild(x);});return tr;}
   function pintaTabela(d){poe($('#mt-linhas'),d.posts.slice().sort(function(a,b){return b[ordem]-a[ordem]}).map(function(p){return linha(p,d.fs.length>1)}));}
@@ -320,9 +324,9 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   function aviso(t,txt,bt){var l=[cria('b','',t),cria('p','',txt)];if(bt)l.push(bt);poe($('#mt-aviso'),l);}
 
   function pinta(){var cs=contas(),sel=$('#mt-conta'),previa=!cs.length,bt=$('#mt-atualiza');
-    if(conta&&!cs.some(function(c){return user(c)===conta}))conta='';
+    if(conta&&!cs.some(function(c){return id(c)===conta}))conta='';
     sel.hidden=cs.length<2;
-    poe(sel,[new Option('Todas as contas','')].concat(cs.map(function(c){return new Option('@'+user(c),user(c))})));sel.value=conta;
+    poe(sel,[new Option('Todas as contas','')].concat(cs.map(function(c){return new Option(rotulo(c),id(c))})));sel.value=conta;
     $('#mt-previa').hidden=$('#mt-conectar').hidden=!previa;$('#mt-videos-t').textContent=previa?'Vídeos de exemplo':'Vídeos do período';
     bt.hidden=previa;bt.disabled=!!lendo;bt.querySelector('span').textContent=lendo?'Lendo…':'Atualizar';
     var d=dados(),tem=d.lidas.length>0,mostra=d.posts.length>0;
@@ -335,14 +339,14 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
     var a=cria('button','mt-acao','Tentar de novo');a.type='button';a.onclick=atualiza;aviso('Ainda não consegui ler os vídeos',erro||'Tente de novo em instantes.',a);}
 
   // Lê as contas escolhidas, uma chamada por conta. Se uma falhar, as outras valem e a leitura antiga dela continua.
-  function leConta(c){var u=user(c);return fetch(API+'?posts=1&user='+encodeURIComponent(u),{headers:{accept:'application/json'}})
+  function leConta(c){var u=id(c);return fetch(API+'?posts=1&'+(c.oauth?'conta='+encodeURIComponent(c.oauth):'user='+encodeURIComponent(u)),{headers:{accept:'application/json'}})
     .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!Array.isArray(j.posts))throw new Error(j.erro||'Não consegui ler o TikTok agora. Tente de novo.');return j;});},
       function(){throw new Error(navigator.onLine===false?'Você está sem internet.':'Não consegui falar com o TikTok agora. Tente de novo.');})
-    .then(function(j){var M=le(KM,{});M[u]={em:Date.now(),seguidores:j.seguidores,posts:j.posts};grava(KM,M);},
-      function(e){erro='@'+u+': '+e.message;var M=le(KM,{});M[u]=Object.assign(M[u]||{},{falha:Date.now()});grava(KM,M);})
+    .then(function(j){var M=le(KM,{});M[u]={em:Date.parse(j.lidoEm)||Date.now(),user:j.user,seguidores:j.seguidores,posts:j.posts};grava(KM,M);},
+      function(e){erro=rotulo(c)+': '+e.message;var M=le(KM,{});M[u]=Object.assign(M[u]||{},{falha:Date.now()});grava(KM,M);})
     .then(function(){lendo--;pinta();});}
   function busca(l){if(lendo||!l.length)return;erro='';lendo=l.length;pinta();l.forEach(leConta);}
-  function atualiza(){busca(contas().filter(function(c){return !conta||user(c)===conta}));}
+  function atualiza(){busca(contas().filter(function(c){return !conta||id(c)===conta}));}
 
   $('#mt-atualiza').onclick=atualiza;
   $('#mt-conta').onchange=function(){conta=this.value;pinta();};
@@ -351,7 +355,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   addEventListener('storage',function(e){if(e.key===KC||e.key===KM)pinta();});
   pinta();
   // Conta que nunca foi lida: lê sozinha uma vez (se falhou há menos de uma hora, espera a pessoa pedir)
-  var M0=le(KM,{});busca(contas().filter(function(c){var m=M0[user(c)];return !m||!m.posts&&!(m.falha>Date.now()-36e5)}));
+  var M0=le(KM,{});busca(contas().filter(function(c){var m=M0[id(c)];return !m||!m.posts&&!(m.falha>Date.now()-36e5)}));
 })();
 </script>`;
 
