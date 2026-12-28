@@ -963,10 +963,10 @@ ${centro === 'subir' ? `
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
   const pagPostados = postados ? require('./painel-postados').paginaPostados({ email, base }) : null;
   const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./configuracoes').acessoLivre(), base, assinatura, nome: nome === email ? '' : nome, precoTeste: require('./configuracoes').precoTeste(email) }) : null;
-  const pagSuporte = suporte ? require('./painel-suporte').paginaSuporte({ base }) : null;
   const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));
   // Chat (painel-chat.js): todos os agentes e a conversa com cada um
   const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
+  const pagSuporte = suporte ? require('./painel-suporte').paginaSuporte({ base }) : null;
 
 
   const html = `<!DOCTYPE html>
