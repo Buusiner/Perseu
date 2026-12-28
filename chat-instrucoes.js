@@ -102,7 +102,7 @@ function instrucoes({ dados, nome, agente, formato, citados = [], contas = [], p
   if (nome) linhas.push(`O nome do usuário é ${nome}.`);
   if (marca.nome) linhas.push(`A marca dele se chama ${marca.nome}.`);
   if (Array.isArray(marca.tom) && marca.tom.length) linhas.push(`Tom de voz da marca: ${marca.tom.join(', ')}.`);
-  if (marca.descricao) linhas.push(`Sobre a marca: ${String(marca.descricao).slice(0, 300)}`);
+  if (marca.frase) linhas.push(`O que ela faz: ${String(marca.frase).slice(0, 160)}`);
   if (formato) linhas.push(`Formato escolhido para o pedido: ${formato}.`);
   linhas.push('', '# Vídeos e agenda', retratoVideos(dados && dados.videos, citados, auto));
   if (locais.length) linhas.push('', '# Vídeos que só estão no navegador dele e você ainda não pode usar', retratoLocais(locais));
