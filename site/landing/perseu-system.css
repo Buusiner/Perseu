@@ -121,6 +121,39 @@
   }
 }
 
+/* Tema claro, só na área de admin (<html class="ps-claro">): os mesmos nomes, com o azul da marca de acento */
+.ps-claro {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-fundo: #F6F8FA;
+  --bg-elev: #F6F8FA;
+  --bg-elev-2: #EBEEF1;
+  --bg-modal: #FFFFFF;
+  --line: #E6E9ED;
+  --line-strong: #D5DBE1;
+  --text-forte: #1A1B25;
+  --text: #30313D;
+  --text-2: #545969;
+  --text-3: #626C7C; /* 5.3:1 sobre --bg, 5:1 sobre --bg-elev */
+
+  --acento: #1D5FD1; /* o --azul-fundo escurecido: 5.8:1 com branco */
+  --acento-toque: #184AB8;
+  --acento-soft: #E9F1FE;
+  --linha-atual: var(--azul-fundo);
+  --linha-antes: #8792A2;
+
+  --ok: #05690D;
+  --ok-fundo: #D7F7C2;
+  --alerta: #7F5200;
+  --alerta-fundo: #FFF0CF;
+  --erro: #B3261E;
+  --erro-fundo: #FDE3E3;
+
+  --sombra-neutra: 0 1px 1px rgba(26, 27, 37, 0.12), 0 2px 5px rgba(26, 27, 37, 0.06);
+  --sombra-menu: 0 5px 15px rgba(26, 27, 37, 0.12), 0 15px 35px rgba(26, 27, 37, 0.08);
+  --anel-foco: 0 0 0 2px var(--bg), 0 0 0 4px var(--acento);
+}
+
 /* --------------------------------------------------------------------------
    2. Base (só dentro de .ps, para não vazar para outras páginas)
    -------------------------------------------------------------------------- */
