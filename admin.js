@@ -164,7 +164,7 @@ function render(dados, email) {
 <html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css?v=6"><link rel="stylesheet" href="/assets/admin.css?v=11">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=12">
 </head><body>
 <a class="pula" href="#titulo">Pular para o conteúdo</a>
 <header class="topo">
@@ -198,7 +198,7 @@ function render(dados, email) {
 <script>window.__ADMIN__=${json};</script>
 <script src="/assets/admin-linhas.js?v=1"></script>
 <script src="/assets/admin-graficos.js?v=1"></script>
-<script src="/assets/admin-lado.js?v=1"></script>
+<script src="/assets/admin-lado.js?v=2"></script>
 <script src="/assets/admin-topo.js?v=2"></script>
 <script src="/assets/admin.js?v=11"></script>
 </body></html>`;
