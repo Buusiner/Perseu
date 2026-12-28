@@ -37,14 +37,14 @@
     usuarios: { menu: 'Usuários', tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.' },
     receita: { menu: 'Receita', tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
     reembolsos: { menu: 'Reembolsos', tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. Ao reembolsar, o plano termina. Ao negar, ele vale até o fim do período pago.', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados', negados: 'Negados' } },
-    suporte: { menu: 'Suporte', tit: 'Suporte', sub: 'As conversas com quem pediu ajuda. A sua resposta aparece no painel da pessoa.', abas: { esperando: 'Esperando resposta', respondidos: 'Respondidos', resolvidos: 'Resolvidos' } },
+    suporte: { menu: 'Suporte', tit: 'Suporte', sub: '' },
     videos: { menu: 'Vídeos', tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.' },
     visitas: { menu: 'Visitas', tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', grafico: 'visitas', abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
     atencao: { menu: 'Atenção', tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.' },
     uso: { menu: 'Uso da IA', tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', grafico: 'mensagens' },
   };
   // O que o botão Exportar baixa: as tabelas de TABELAS
-  var EXPORTAR = { geral: 'Resumo do período', usuarios: 'Usuários', assinaturas: 'Assinaturas', videos: 'Vídeos', pessoas: 'Visitas do período' };
+  var EXPORTAR = { geral: 'Resumo do período', usuarios: 'Usuários', assinaturas: 'Assinaturas', suporte: 'Atendimentos', videos: 'Vídeos', pessoas: 'Visitas do período' };
   var IC = {
     grafico: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     conexao: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
@@ -53,6 +53,9 @@
     olho: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     escudo: '<path d="M12 3.5 19 6v5.5c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
     pessoa: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
+    volta: '<path d="m14.5 6-6 6 6 6"/>',
+    sobe: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    rosto: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
     baixar: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
     carta: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     fechar: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -93,8 +96,6 @@
   var ENVIO = { enviando: 'Enviando', processando: 'Processando', publicado: 'Publicado', falhou: 'Falhou' };
 
   function esperando(p) { return p.estado === 'aberto' && p.ultima_de === 'pessoa'; }
-  function respondido(p) { return p.estado === 'aberto' && p.ultima_de === 'equipe'; }
-  function resolvido(p) { return p.estado === 'resolvido'; }
 
   // O que pede ação: [e-mail, o que houve, detalhes, desde]
   function listaAtencao() {
@@ -220,10 +221,10 @@
     andamento: function () { return reembolsos('andamento', [['Aprovado por'], ['Reembolso', 'acao']], function (r) { return [r.aprovado_por, r.id]; }); },
     reembolsados: function () { return reembolsos('reembolsado', [['Reembolsado em', 'd'], ['Aprovado por']], function (r) { return [r.reembolsado_em, r.aprovado_por]; }); },
     negados: function () { return reembolsos('negado', [['Negado em', 'd'], ['Negado por']], function (r) { return [r.negado_em, r.negado_por]; }); },
-    // Quem espera há mais tempo aparece primeiro
-    esperando: function () { return atendimentos(SUPORTE.filter(esperando).reverse()); },
-    respondidos: function () { return atendimentos(SUPORTE.filter(respondido)); },
-    resolvidos: function () { return atendimentos(SUPORTE.filter(resolvido)); },
+    suporte: function () {
+      return { col: [['E-mail'], ['Assunto'], ['Situação'], ['Pedido'], ['Última mensagem'], ['Última em', 'd'], ['Aberto em', 'd']],
+        lin: SUPORTE.map(function (p) { return comId(p.user_id, [p.email, suporte.assunto(p), suporte.situacao(p), p.titulo, p.ultima, p.ultima_em, p.criado_em]); }) };
+    },
     videos: function () { return { col: [['E-mail'], ['Vídeo'], ['Situação'], ['Conta'], ['Motivo'], ['Agendado para', 'd'], ['Enviado em', 'd', true]], lin: linhasVideos() }; },
     uso: function () {
       var g = {};
@@ -241,9 +242,6 @@
   function reembolsos(estado, colunas, resto) {
     return { col: [['E-mail'], ['Valor', 'rs'], ['Pedido em', 'd']].concat(colunas), lin: REEMBOLSOS.filter(function (r) { return r.estado === estado; }).map(function (r) { return comId(r.user_id, [r.email, Number(r.valor), r.pedido_em].concat(resto(r))); }) };
   }
-  function atendimentos(l) {
-    return { col: [['E-mail'], ['Assunto'], ['Última mensagem', 'longo'], ['Quando', 'd'], ['Conversa', 'atender']], lin: l.map(function (p) { return comId(p.user_id, [p.email, suporte.assunto(p), p.ultima, p.ultima_em, p.id]); }) };
-  }
   function visitasPor(nome, lin) { return { col: [[nome], ['Visitas', 'barra'], ['Visitantes', 'n']], lin: lin }; }
   function nomes(lista, id) { return de(lista, id).map(function (x) { return x.nome; }).join(', '); }
   function visitasDoPeriodo() { return graficos.doPeriodo(D.visitas); }
@@ -254,10 +252,9 @@
   function avatar(s) { return '<span class="av" aria-hidden="true">' + esc(iniciais(s)) + '</span>'; }
 
   function barra(v, max) { return '<span class="trilho" aria-hidden="true"><i style="width:' + (max ? v / max * 100 : 0) + '%"></i></span>'; }
-  var BOTOES = { acao: 1, atender: 1 };
   // O valor cru vira texto só aqui: assim a tabela ordena por número e por data
   function texto(v, tipo) {
-    if (v == null || v === '' || BOTOES[tipo]) return '';
+    if (v == null || v === '' || tipo === 'acao') return '';
     return tipo === 'd' ? data(v) : tipo === 'dia' ? dia(v) : tipo === 'br' ? diaBr(v) : tipo === 'rs' ? reais(v) : String(v);
   }
   function celula(v, tipo, l, max) {
@@ -266,7 +263,6 @@
       var bt = function (classe, acao, nome) { return '<button type="button" class="bt' + classe + '" data-reembolso="' + v + '" data-faz="' + acao + '">' + nome + '</button>'; };
       return '<span class="dupla">' + (aba === 'andamento' ? bt('', 'conferir', 'Conferir') : bt(' sim', 'devolver', 'Reembolsar') + bt(' nao', 'negar', 'Negar')) + '</span>';
     }
-    if (tipo === 'atender') return '<button type="button" class="bt' + (aba === 'esperando' ? ' cheio' : '') + '" data-atende="' + esc(v) + '" aria-label="' + (aba === 'esperando' ? 'Responder ' : 'Abrir a conversa com ') + esc(l[0]) + '">' + (aba === 'esperando' ? 'Responder' : 'Abrir') + '</button>';
     if (txt === '') return '<span class="vazio">—</span>';
     if (tipo === 'barra') return '<span class="medida">' + barra(v, max) + '<b>' + num(v) + '</b></span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<span><button type="button" data-ficha="' + esc(l.id) + '">' + esc(txt) + '</button><small>' + esc(l[1]) + '</small></span></span>';
@@ -304,7 +300,7 @@
     var cab = '<tr>' + (us ? '<th class="marca-l"><input type="checkbox" id="todos" aria-label="Marcar os desta página"' + (vis.length && vis.every(function (l) { return marcados[l.id]; }) ? ' checked' : '') + '></th>' : '') +
       atual.col.map(function (c, i) {
         if (c[2]) return '';
-        if (BOTOES[c[1]]) return '<th>' + c[0] + '</th>';
+        if (c[1] === 'acao') return '<th>' + c[0] + '</th>';
         var o = ordem && ordem.c === i ? ordem.dir : 0;
         return '<th' + (c[1] === 'n' ? ' class="n"' : '') + ' aria-sort="' + (o ? (o > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-c="' + i + '">' + esc(c[0]) + '<i aria-hidden="true">' + (o ? (o > 0 ? '↑' : '↓') : '↕') + '</i></button></th>';
       }).join('') + (comFicha ? '<th class="n">Ações</th>' : '') + '</tr>';
@@ -353,10 +349,6 @@
         var l = REEMBOLSOS.filter(function (r) { return r.estado === x[1]; });
         return [x[0], l.length, dinheiro(l.reduce(function (s, r) { return s + Number(r.valor); }, 0))];
       });
-    },
-    suporte: function () {
-      var fila = SUPORTE.filter(esperando), antiga = fila[fila.length - 1];
-      return [['Esperando resposta', fila.length, antiga ? 'a mais antiga: ' + ha(antiga.ultima_em) : 'nada na fila'], ['Respondidos', conta(SUPORTE, respondido), 'esperando a pessoa'], ['Resolvidos', conta(SUPORTE, resolvido), 'encerrados']];
     },
     uso: function () {
       var us = usoDoPeriodo(), soma = function (k) { return us.reduce(function (s, x) { return s + x[k]; }, 0); };
@@ -423,8 +415,8 @@
     $('#busca').placeholder = v === 'usuarios' ? 'Buscar por nome ou e-mail' : 'Buscar nesta tabela';
     $('#titulo').textContent = VISTAS[v].tit; $('#sub').textContent = VISTAS[v].sub;
     barraLateral.mostra(v, aba);
-    $('#filtros').hidden = $('#quadro').hidden = $('#bt-csv').hidden = v === 'geral'; $('#bt-reembolsos').hidden = v !== 'geral';
-    endereco(); selects(); abas(); topo(); desenha();
+    $('#filtros').hidden = $('#quadro').hidden = $('#bt-csv').hidden = v === 'geral' || v === 'suporte'; $('#bt-reembolsos').hidden = v !== 'geral';
+    endereco(); selects(); abas(); topo(); desenha(); suporte.mostra(v === 'suporte', naAba);
   }
   function trocaAba(id) { aba = id; barraLateral.mostra(vista, id); limpa(); endereco(); abas(); desenha(); $('#abas [data-aba="' + id + '"]').focus(); }
 
@@ -527,7 +519,6 @@
     else if (x.reembolso) mudaReembolso(b);
     else if (x.c) { ordem = { c: +x.c, dir: ordem && ordem.c === +x.c ? -ordem.dir : 1 }; desenha(); $('#tabela [data-c="' + x.c + '"]').focus(); }
     else if (x.p) { pagina = +x.p; desenha(); }
-    else if (x.atende) suporte.abre(x.atende);
     else if (x.ficha) ficha(x.ficha);
     else if ('fecha' in x) $('#ficha').close();
     else if (x.copia) navigator.clipboard.writeText(x.copia).then(function () { b.querySelector('span').textContent = 'Copiado'; }, function () { b.querySelector('span').textContent = 'Não deu para copiar'; });
@@ -556,10 +547,10 @@
 
   var soLeitor = function (t) { return '<span class="so-leitor">' + t + '</span>'; };
   function redesenha() { pagina = 1; topo(); desenha(); }
-  var suporte = window.AdminSuporte({ D: D, pedidos: function () { return SUPORTE; }, ic: ic, avatar: avatar, data: data, dia: dia, mudou: function (l) {
+  var suporte = window.AdminSuporte({ D: D, pedidos: function () { return SUPORTE; }, eu: $('#eu').textContent, pessoa: function (id) { return porId[id]; }, esc: esc, ic: ic, data: data, mudou: function (l) {
     if (JSON.stringify(l) === JSON.stringify(SUPORTE)) return;
-    SUPORTE = l; ATENCAO = listaAtencao(); barraLateral.atualiza(); barraTopo.sino();
-    if (vista === 'suporte' || vista === 'atencao') { topo(); desenha(); }
+    SUPORTE = l; ATENCAO = listaAtencao(); barraLateral.atualiza(); barraTopo.sino(); suporte.pinta();
+    if (vista === 'atencao') { topo(); desenha(); }
   } });
   var graficos = window.AdminGraficos({ D: D, assinaturas: ASSINATURAS, emDia: EM_DIA, mensal: MENSAL, num: num, dinheiro: dinheiro, dataBr: diaBr, soLeitor: soLeitor, ic: ic, mudou: redesenha });
   var barraLateral = window.AdminLado({ vistas: VISTAS, pendentes: pendentes, ic: ic, soLeitor: soLeitor });

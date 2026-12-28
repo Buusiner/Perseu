@@ -66,9 +66,11 @@ async function coletar() {
   if (!Array.isArray(pv)) avisos.push('Não consegui ler as visitas' + motivo(pv) + '. Rode supabase/admin.sql no Supabase.');
   if (!Array.isArray(ct)) avisos.push('Não consegui ler as contas do TikTok' + motivo(ct) + '.');
   if (!Array.isArray(pb)) avisos.push('Não consegui ler as publicações' + motivo(pb) + '.');
+  // Só a foto do login do Google; a enviada em Configurações fica fora daqui
+  const fotoDe = (m) => (/^https:\/\//.test((m && (m.avatar_url || m.picture)) || '') ? m.avatar_url || m.picture : '');
   const usuarios = ((u && u.users) || []).map((x) => ({
     id: x.id, email: x.email, nome: (x.user_metadata && (x.user_metadata.full_name || x.user_metadata.name)) || '',
-    provedor: (x.app_metadata && x.app_metadata.provider) || '', criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email), bloqueado: bloqueado(x),
+    provedor: (x.app_metadata && x.app_metadata.provider) || '', foto: fotoDe(x.user_metadata), criado: x.created_at, ultimo: x.last_sign_in_at, admin: ehAdmin(x.email), bloqueado: bloqueado(x),
   }));
   if (!acessoLivre() && Array.isArray(ob) && Array.isArray(as)) comAssinaturas(ob, as);
   const lista = (x) => (Array.isArray(x) ? x : []);
@@ -169,7 +171,7 @@ function render(dados, email) {
 <html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=13">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=14">
 </head><body>
 <a class="pula" href="#titulo">Pular para o conteúdo</a>
 <header class="topo">
@@ -194,20 +196,20 @@ function render(dados, email) {
   <div id="periodo"></div>
   <div id="quadros"></div>
   <div class="numeros" id="numeros"></div>
+  <section id="caixa" aria-label="Atendimentos do suporte" hidden></section>
   <div class="abas" id="abas" role="group" aria-label="O que mostrar na tabela"></div>
   <div class="filtros" id="filtros"><label class="busca"><i data-ic="lupa"></i><span class="so-leitor">Buscar na tabela</span><input id="busca" type="search"></label><div id="selects"></div></div>
   <section id="quadro" aria-label="Tabela"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Linhas da tabela"></div>
     <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
 </main>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
-<dialog id="conversa" aria-labelledby="cv-tit"></dialog>
 <script>window.__ADMIN__=${json};</script>
 <script src="/assets/admin-linhas.js?v=1"></script>
 <script src="/assets/admin-graficos.js?v=1"></script>
 <script src="/assets/admin-lado.js?v=3"></script>
 <script src="/assets/admin-topo.js?v=3"></script>
-<script src="/assets/admin-suporte.js?v=1"></script>
-<script src="/assets/admin.js?v=12"></script>
+<script src="/assets/admin-suporte.js?v=2"></script>
+<script src="/assets/admin.js?v=13"></script>
 </body></html>`;
 }
 
