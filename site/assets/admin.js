@@ -31,7 +31,7 @@
     return Object.keys(m).map(function (k) { return [k, m[k].v, Object.keys(m[k].u).length]; }).sort(function (a, b) { return b[1] - a[1]; });
   }
 
-  // As páginas, na ordem do menu. grafico: a métrica do período. abas: uma tabela para cada, no lugar da tabela única.
+  // As páginas; a ordem e os grupos do menu ficam em admin-lado.js. grafico: a métrica do período. abas: uma tabela para cada, no lugar da tabela única.
   var VISTAS = {
     geral: { menu: 'Início', tit: 'Hoje', sub: '' },
     usuarios: { menu: 'Usuários', tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.' },
@@ -55,9 +55,9 @@
     baixar: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
     carta: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     fechar: '<path d="m6 6 12 12M18 6 6 18"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     baixo: '<path d="m7 10 5 5 5-5"/>',
     lupa: '<circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4 4"/>',
-    ajuda: '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5h.01"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
     sino: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>',
     engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/><circle cx="12" cy="12" r="6.3"/>',
@@ -402,11 +402,11 @@
     vista = v; aba = as.indexOf(naAba) > -1 ? naAba : as[0] || ''; limpa();
     $('#busca').placeholder = v === 'usuarios' ? 'Buscar por nome ou e-mail' : 'Buscar nesta tabela';
     $('#titulo').textContent = VISTAS[v].tit; $('#sub').textContent = VISTAS[v].sub;
-    barraDeCima.mostra(v);
+    barraLateral.mostra(v, aba);
     $('#filtros').hidden = $('#quadro').hidden = $('#bt-csv').hidden = v === 'geral'; $('#bt-reembolsos').hidden = v !== 'geral';
     endereco(); selects(); abas(); topo(); desenha();
   }
-  function trocaAba(id) { aba = id; limpa(); endereco(); abas(); desenha(); $('#abas [data-aba="' + id + '"]').focus(); }
+  function trocaAba(id) { aba = id; barraLateral.mostra(vista, id); limpa(); endereco(); abas(); desenha(); $('#abas [data-aba="' + id + '"]').focus(); }
 
   function ha(s) {
     if (!s) return 'nunca';
@@ -501,7 +501,7 @@
     if (tr && !e.target.closest('.marca-l') && !String(getSelection())) return ficha(tr.dataset.linha);
     if (!b) return;
     var x = b.dataset;
-    if (x.v) { abre(x.v, x.aba); $('#titulo').focus(); window.scrollTo(0, 0); }
+    if (x.v) { abre(x.v, x.aba); $('#titulo').focus({ preventScroll: true }); $('main').scrollTo(0, 0); window.scrollTo(0, 0); }
     else if (x.aba) trocaAba(x.aba);
     else if (x.acao) muda(b);
     else if (x.reembolso) mudaReembolso(b);
@@ -536,7 +536,8 @@
   var soLeitor = function (t) { return '<span class="so-leitor">' + t + '</span>'; };
   function redesenha() { pagina = 1; topo(); desenha(); }
   var graficos = window.AdminGraficos({ D: D, assinaturas: ASSINATURAS, emDia: EM_DIA, mensal: MENSAL, num: num, dinheiro: dinheiro, dataBr: diaBr, soLeitor: soLeitor, ic: ic, mudou: redesenha });
-  var barraDeCima = window.AdminTopo({ vistas: VISTAS, usuarios: D.usuarios, exportar: EXPORTAR, pendentes: pendentes, esc: esc, ic: ic, soLeitor: soLeitor, abre: abre, ficha: ficha, exporta: exporta, oculto: oculto,
+  var barraLateral = window.AdminLado({ vistas: VISTAS, pendentes: pendentes, ic: ic, soLeitor: soLeitor });
+  window.AdminTopo({ vistas: VISTAS, usuarios: D.usuarios, exportar: EXPORTAR, pendentes: pendentes, esc: esc, ic: ic, soLeitor: soLeitor, abre: abre, ficha: ficha, exporta: exporta, oculto: oculto,
     ocultar: function (sim) { oculta(sim); try { localStorage.setItem(GUARDA_OCULTO, sim ? '1' : ''); } catch (e) { /* vale só nesta visita */ } topo(); desenha(); } });
   var onde = location.hash.slice(1).split('/');
   abre(Object.keys(VISTAS).indexOf(onde[0]) > -1 ? onde[0] : 'geral', onde[1]);

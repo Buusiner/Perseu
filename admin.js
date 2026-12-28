@@ -164,26 +164,25 @@ function render(dados, email) {
 <html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css?v=5"><link rel="stylesheet" href="/assets/admin.css?v=10">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=6"><link rel="stylesheet" href="/assets/admin.css?v=11">
 </head><body>
 <a class="pula" href="#titulo">Pular para o conteúdo</a>
-<header class="topo"><div class="faixa">
-  <div class="solta"><button type="button" class="marca" data-menu="m-area" aria-expanded="false" aria-controls="m-area"><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu Admin</b><i data-ic="baixo"></i></button>
-    <div class="menu" id="m-area" hidden><button type="button" data-v="geral">Início do admin</button><a href="/painel">Painel do Perseu</a></div></div>
+<header class="topo">
+  <div class="marca"><button type="button" class="atalho" id="abre-lado" aria-label="Menu" aria-expanded="false" aria-controls="lado"><i data-ic="menu"></i></button><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu Admin</b></div>
   <div class="procura" role="search"><i data-ic="lupa"></i><input id="procura" type="search" placeholder="Buscar…" aria-label="Buscar usuário ou página" role="combobox" aria-expanded="false" aria-controls="achados" aria-autocomplete="list" autocomplete="off"><ul class="menu" id="achados" role="listbox" aria-label="Resultados" hidden></ul></div>
   <div class="atalhos">
+    <button type="button" class="chave" id="ocultar" role="switch" aria-checked="false"><span>Ocultar valores</span><i data-ic="olho"></i><b aria-hidden="true"></b></button>
     <div class="solta"><button type="button" class="pilula" data-menu="m-exportar" aria-label="Exportar" aria-expanded="false" aria-controls="m-exportar"><i data-ic="baixar"></i><span>Exportar</span><i data-ic="baixo"></i></button>
       <div class="menu dir" id="m-exportar" hidden></div></div>
-    <a class="atalho larga" href="/ajuda"><i data-ic="ajuda"></i>Ajuda</a>
     <button type="button" class="atalho" id="sino" data-v="atencao"><i data-ic="sino"></i></button>
     <a class="atalho larga" href="/painel/configuracoes" aria-label="Configurações da sua conta" title="Configurações da sua conta"><i data-ic="engrenagem"></i></a>
     <div class="solta"><button type="button" class="atalho" data-menu="m-eu" aria-label="Sua conta" aria-expanded="false" aria-controls="m-eu"><i data-ic="pessoa"></i></button>
-      <div class="menu dir" id="m-eu" hidden><p><b id="eu">${esc(email)}</b>Administrador</p><a class="estreita" href="/ajuda">Ajuda</a><a class="estreita" href="/painel/configuracoes">Configurações da sua conta</a><a href="/api/auth/sair">Sair</a></div></div>
+      <div class="menu dir" id="m-eu" hidden><p><b id="eu">${esc(email)}</b>Administrador</p><a class="estreita" href="/painel/configuracoes">Configurações da sua conta</a><a href="/api/auth/sair">Sair</a></div></div>
   </div>
-</div></header>
-<div class="secoes"><div class="faixa"><nav id="menu" aria-label="Seções do admin"></nav>
-  <button type="button" class="chave" id="ocultar" role="switch" aria-checked="false"><span>Ocultar valores</span><i data-ic="olho"></i><b aria-hidden="true"></b></button></div></div>
-<main class="faixa">
+</header>
+<aside id="lado"><nav id="menu" aria-label="Seções do admin"></nav></aside>
+<div id="fundo-lado"></div>
+<main>
   <div class="cab"><div><h1 id="titulo" tabindex="-1"></h1><p id="sub"></p></div><button class="bt" id="bt-csv" type="button"></button><button class="bt" id="bt-reembolsos" type="button" data-v="reembolsos">Ver reembolsos</button></div>
   <p class="avisos" id="avisos" role="status"></p>
   <div id="hoje"></div>
@@ -199,8 +198,9 @@ function render(dados, email) {
 <script>window.__ADMIN__=${json};</script>
 <script src="/assets/admin-linhas.js?v=1"></script>
 <script src="/assets/admin-graficos.js?v=1"></script>
-<script src="/assets/admin-topo.js?v=1"></script>
-<script src="/assets/admin.js?v=10"></script>
+<script src="/assets/admin-lado.js?v=1"></script>
+<script src="/assets/admin-topo.js?v=2"></script>
+<script src="/assets/admin.js?v=11"></script>
 </body></html>`;
 }
 
