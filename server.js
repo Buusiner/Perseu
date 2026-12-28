@@ -187,7 +187,7 @@ async function handle(req, res) {
   // Agentes criados na prévia: ficam na memória até o servidor reiniciar.
   if (pathname === '/api/onboarding-previa' && req.method === 'POST') {
     const b = await auth.readBody(req);
-    const m = typeof b.nome === 'string' ? { st: 200, corpo: { ok: true }, dados: auth.comNome(previa, b.nome) }
+    const m = b.perfil ? ((dados) => ({ st: dados ? 200 : 400, corpo: { ok: !!dados }, dados }))(auth.comPerfil(previa, b.perfil))
       : require('./agentes').mudaAgentes(previa, b, require('./planos').limitesDe(previa.plano || PLANO_PREVIA).agentes) || { st: 400, corpo: {} };
     if (m.dados) mudaPrevia(m.dados);
     res.writeHead(m.st, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -201,7 +201,7 @@ async function handle(req, res) {
     // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
     const dados = { ...previa, ...(pagina === 'calendario' && !previa.plano && { plano: PLANO_PREVIA }), ...(pagina === 'contas' && { plano: PLANO_PREVIA, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } }) };
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina, dados }));
+    return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina, dados, criada: '2026-04-11T12:00:00Z', acesso: 'email' }));
   }
   const file = staticFile(pathname);
   if (file) return serve(req, res, file);

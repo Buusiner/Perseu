@@ -273,6 +273,8 @@ async function painel(req, res) {
     nome: m.full_name || m.name || cu.user.email,
     foto: m.avatar_url || m.picture,
     email: cu.user.email,
+    criada: cu.user.created_at,
+    acesso: cu.user.app_metadata && cu.user.app_metadata.provider,
     dados: (ob.linha && ob.linha.dados) || {},
     // /painel é o Novo chat (/painel/novo também); /painel/metricas, /painel/conteudos, /painel/planos, /painel/agentes, /painel/videos, /painel/contas, /painel/chat, /painel/configuracoes e /painel/calendario (na Vercel chegam como /api/painel?p=...)
     pagina: pag,
@@ -321,10 +323,23 @@ async function comecar(req, res) {
 const TERMOS_VERSAO = '2026-12-11';
 const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
 
-// O cadastro com o nome da pessoa trocado (vazio apaga e volta ao nome do login)
-function comNome(dados, nome) {
-  const perfil = { ...((dados && dados.perfil) || {}), nome: String(nome).replace(/\s+/g, ' ').trim().slice(0, 60) };
-  if (!perfil.nome) delete perfil.nome;
+// O cadastro com o que a pessoa mudou em Configurações: nome (vazio volta ao do login), telefone (com DDD) e foto (vazia tira a do login).
+// null se algo veio fora do formato.
+const FOTO_PERFIL = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/, MAX_FOTO = 6e4;
+function comPerfil(dados, novo) {
+  const perfil = { ...((dados && dados.perfil) || {}) };
+  if ('nome' in novo) {
+    perfil.nome = String(novo.nome).replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!perfil.nome) delete perfil.nome;
+  }
+  if ('telefone' in novo) {
+    if (!/^(\d{10,11})?$/.test(novo.telefone)) return null;
+    perfil.telefone = String(novo.telefone);
+  }
+  if ('foto' in novo) {
+    if (novo.foto !== '' && !(typeof novo.foto === 'string' && novo.foto.length <= MAX_FOTO && FOTO_PERFIL.test(novo.foto))) return null;
+    perfil.foto = novo.foto;
+  }
   return { ...(dados || {}), perfil };
 }
 
@@ -352,11 +367,14 @@ async function onboardingApi(req, res) {
     const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: m.dados });
     return json(r.ok ? 200 : 503, { ok: r.ok, ...m.corpo });
   }
-  // Nome da pessoa (Configurações), usado na saudação do Novo chat
-  if (typeof b.nome === 'string') {
+  // Nome, telefone e foto da pessoa (Configurações). Páginas abertas antes da troca ainda mandam só { nome }
+  const novo = b.perfil && typeof b.perfil === 'object' ? b.perfil : typeof b.nome === 'string' ? { nome: b.nome } : null;
+  if (novo) {
     const ob = await lerOnboarding(cu);
     if (!ob.ok || !ob.linha) return json(409, { erro: 'conta sem cadastro' });
-    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados: comNome(ob.linha.dados, b.nome) });
+    const dados = comPerfil(ob.linha.dados, novo);
+    if (!dados) return json(400, { erro: 'Confira os dados.' });
+    const r = await salvarOnboarding(cu, { passo: ob.linha.passo, dados });
     return json(r.ok ? 200 : 503, { ok: r.ok });
   }
   // Exclui uma conta pedida à equipe Perseu na criação da conta (b.excluirConta = { rede, handle }).
@@ -420,4 +438,4 @@ const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um insta
 })();
 </script>`, VIDRO);
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comNome, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, comPerfil, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };

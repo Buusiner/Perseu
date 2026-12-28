@@ -132,6 +132,11 @@
   --bg-casca-2: #E3E1E2;
   --text-casca: #1E1C1D;
   --icone-casca: #5B595A;
+  --bg-janela: #F6F6F4; /* janela grande com cartões brancos */
+  --line-janela: #E6E6E3;
+  --text-janela: #141414;
+  --icone-janela: #4A4A47;
+  --apoio-janela: #6B6B68; /* 4.9:1 sobre --bg-janela */
   --bg-modal: #FFFFFF;
   --line: #E6E9ED;
   --line-strong: #D5DBE1;

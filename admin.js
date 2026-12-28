@@ -41,6 +41,9 @@ async function lerTudo(caminho) {
   return tudo;
 }
 
+// O que coletar() lê vai para a página: o telefone e a foto da pessoa ficam de fora
+const semPerfil = ({ dados, ...o }) => { const { perfil, ...resto } = dados || {}; return { ...o, dados: resto }; };
+
 async function coletar() {
   const [u, ob, pv, ct, pb, as, ia, rb] = await Promise.all([
     servico('/auth/v1/admin/users?per_page=1000'),
@@ -69,7 +72,7 @@ async function coletar() {
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
+  return { usuarios, onboarding: lista(ob).map(semPerfil), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
 }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

@@ -3,7 +3,7 @@
 const GRUPOS = ':is(.mt-seg,.pn-ciclo,.ct-abas,.cal-vis,.agv-abas)';
 // O que troca embaixo de cada grupo de abas e entra suave junto com o destaque
 const CONTEUDO = { '.ln-abas': '#ln-lista', '.ct-abas': '#ct-ints', '.cal-vis': '.cal-corpo', '.agv-abas': '.agv-aba.on' };
-const PAGINA = '.principal>:is(.ln,.mt,.at,.pn,.am,.vid,.ct,.duo,.cfg,.cal)';
+const PAGINA = '.principal>:is(.ln,.mt,.at,.pn,.am,.vid,.ct,.duo,.cal)';
 const ESCOLHIDO = ':is([aria-pressed=true],[aria-selected=true])';
 
 const css = `

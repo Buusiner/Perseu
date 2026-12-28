@@ -10,6 +10,7 @@ const { script: scriptNuvem, MAX_NUVEM, MAX_ENTRADA } = require('./painel-nuvem'
 const { css: cssMascote, defs: tintasMascote } = require('./painel-mascote');
 const { FORMAS, bicho, css: cssBicho, defs: tintasBicho } = require('./painel-bicho');
 const CALENDARIO = require('./painel-calendario');
+const CONFIG = require('./painel-config');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Logo da marca salvo na criação de conta (data: URL). Só usa se os primeiros bytes forem de uma imagem de verdade:
@@ -458,63 +459,21 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
   return html;
 }
 
-// Configurações: perfil + seus dados. Só mostra o que a conta tem de verdade; o resto fica vazio.
-function paginaConfig({ nome, foto, email, ws, marca, plano, base }) {
-  const partes = String(nome && nome !== email ? nome : '').trim().split(/\s+/).filter(Boolean);
-  const pnome = partes[0] || '', snome = partes.slice(1).join(' ');
-  const iniciais = ((pnome[0] || String(email || '?')[0]) + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
-  const [u = '', dom = ''] = String(email || '').split('@');
-  const mascara = u ? u.slice(0, 2) + '•'.repeat(Math.max(3, u.length - 2)) + '@' + dom : '';
-  const campo = (id, rot, val, extra = '') => `<label class="cfg-campo" for="cfg-${id}"><span>${rot}</span><input id="cfg-${id}" value="${esc(val)}"${extra}></label>`;
-  return `
-    <header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Configurações')}</header>
-    <div class="inicio cfg">
-      <header class="cfg-topo"><h1>Configurações</h1><p>Seus dados e o plano da sua conta.</p></header>
-      <section class="card cfg-perfil">
-        <span class="cfg-av">${foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : esc(iniciais)}</span>
-        <div class="cfg-quem"><p><b>${esc(nome || email)}</b><span class="cfg-tag">Dono</span></p>
-          <p class="cfg-meta">${[marca ? esc(marca.nome) : '', esc(mascara)].filter(Boolean).join(' · ')}</p></div>
-        <span class="cfg-plano${plano ? '' : ' sem'}">${plano ? 'Plano ' + plano : 'Sem plano'}</span>
-      </section>
-      <section class="card cfg-dados">
-        <h2>Seus dados</h2>
-        <div class="cfg-duas">${campo('nome', 'Nome', pnome, ' autocomplete="given-name"')}${campo('sobrenome', 'Sobrenome', snome, ' autocomplete="family-name"')}</div>
-        <p class="cfg-dica" id="cfg-nome-ok" role="status">${icl('ajuda')}<span>É o nome que aparece na saudação do Novo chat.</span></p>
-        ${campo('tel', 'Telefone', '', ' type="tel" placeholder="(00) 00000-0000" autocomplete="tel"')}
-        <p class="cfg-dica">${icl('ajuda')}Para avisos da conta e códigos de acesso.</p>
-        ${campo('email', 'E-mail', mascara, ' readonly aria-readonly="true"')}
-        <p class="cfg-dica">${icl('ajuda')}É o e-mail do seu login; não dá para trocar por aqui.</p>
-      </section>
-    </div>
-    <script>
-    (function(){ // Nome e sobrenome ficam na conta (cadastro), então valem em qualquer navegador
-      var API=${JSON.stringify(base === '/painel' ? '/api/onboarding' : '/api/onboarding-previa')},K=${JSON.stringify('perseu:nome:' + String(email || '')).replace(/</g, '\\u003c')};
-      var i=document.getElementById('cfg-nome'),s=document.getElementById('cfg-sobrenome'),ok=document.querySelector('#cfg-nome-ok span'),t=0;
-      i.maxLength=s.maxLength=40;
-      function salva(){clearTimeout(t);t=setTimeout(function(){
-        fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:(i.value+' '+s.value).trim()})})
-          .then(function(r){if(!r.ok)throw 0;ok.textContent=i.value.trim()?'Salvo na sua conta.':'Sem nome, a saudação usa o do seu login.';try{localStorage.removeItem(K)}catch(e){}},
-            function(){ok.textContent='Não deu para salvar agora. Tente de novo.';});},600);}
-      i.addEventListener('input',salva);s.addEventListener('input',salva);
-      // Nome que versões antigas guardavam só neste navegador: vai para a conta
-      var antigo='';try{antigo=localStorage.getItem(K)||''}catch(e){}
-      if(antigo&&!i.value.trim()){i.value=antigo;salva();}
-      if(location.hash==='#cfg-nome')i.focus();
-    })();
-    </script>`;
-}
-
-function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok, assinatura, admin = false }) {
+function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', tiktok, assinatura, admin = false, criada, acesso }) {
   dados = dados || {};
-  // O nome escrito em Configurações vale mais que o do login (que, no login por e-mail, é só o e-mail)
-  if (dados.perfil && dados.perfil.nome) nome = dados.perfil.nome;
+  // O nome e a foto de Configurações valem mais que os do login (que, no login por e-mail, é só o e-mail); foto vazia é foto removida
+  const perfil = dados.perfil || {};
+  if (perfil.nome) nome = perfil.nome;
+  if (typeof perfil.foto === 'string') foto = perfil.foto;
+  // Configurações é uma janela: o endereço dela abre o Novo chat com a janela por cima
+  const configAberta = pagina === 'config';
   const agentes = pagina === 'agentes';
   const videos = pagina === 'videos';
   const contasPag = pagina === 'contas';
   const chatPag = pagina === 'chat';
-  const config = pagina === 'config', cal = pagina === 'calendario';
+  const cal = pagina === 'calendario';
   const metricas = pagina === 'metricas', planosPag = pagina === 'planos', postados = pagina === 'postados';
-  const novoChat = !agentes && !videos && !contasPag && !chatPag && !config && !cal && !metricas && !planosPag && !postados; // a tela inicial
+  const novoChat = !agentes && !videos && !contasPag && !chatPag && !cal && !metricas && !planosPag && !postados; // a tela inicial
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
   const ws = esc(marca ? marca.nome : 'Seu projeto');
   const auto = dados.automacao || {};
@@ -1011,7 +970,7 @@ ${centro === 'subir' ? `
 <link rel="preload" href="/assets/fonts/yameno.otf" as="font" type="font/otf" crossorigin>` : ''}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${cabecaTransicoes}
-<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Chat' : config ? 'Configurações' : cal ? 'Calendário' : novoChat ? 'Novo chat' : planosPag ? 'Planos' : postados ? 'Conteúdos postados' : 'Métricas'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
+<title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Chat' : cal ? 'Calendário' : novoChat ? 'Novo chat' : planosPag ? 'Planos' : postados ? 'Conteúdos postados' : 'Métricas'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/landing/perseu-system.css">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -1344,22 +1303,6 @@ button.vx-c-bt1:hover{background:rgba(29,92,245,.8)}
 .bv-bts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
 .bv-link{margin-top:16px;font-size:13px;color:#8A8A93;transition:color .15s}.bv-link:hover{color:#111827;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){.bv-meio{padding:16px 16px 40px}.bv-bts .bv-bt{flex:1 1 100%}.bv-bts .bv-bt1{order:-1}}
-.cfg{max-width:860px;width:100%;gap:16px}
-.cfg-topo h1{margin:8px 0 4px;font-size:26px;font-weight:600;color:#111827;letter-spacing:-.02em}.cfg-topo p{margin:0 0 4px;color:#6B7280;font-size:14px}
-.cfg-perfil{display:flex;align-items:center;gap:16px}
-.cfg-av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#F1F2F5;color:#111827;font-size:22px;font-weight:600}.cfg-av img{width:100%;height:100%;object-fit:cover}
-.cfg-quem{flex:1;min-width:0}.cfg-quem p{margin:0;display:flex;align-items:center;gap:10px}.cfg-quem b{font-size:18px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cfg-tag{font-size:12px;color:#4B5563;background:#F1F2F5;border-radius:999px;padding:2px 9px}
-.cfg-meta{margin-top:4px!important;color:#6B7280;font-size:13px}
-.cfg-plano{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:500;color:#15803D;background:#ECFDF3}.cfg-plano.sem{color:#6B7280;background:#F1F2F5}
-.cfg-dados h2{margin:4px 0 18px;font-size:17px;font-weight:600;color:#111827}
-.cfg-duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cfg-campo{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.cfg-campo span{font-size:13.5px;font-weight:500;color:#374151}
-.cfg-campo input{height:46px;padding:0 14px;border-radius:12px;border:1px solid #E9EAED;background:#fff;font-size:14px;color:#111827;outline:none;transition:border-color .15s,box-shadow .15s}
-.cfg-campo input:focus{border-color:#c7cbd3;box-shadow:0 0 0 3px rgba(17,24,39,.05)}.cfg-campo input::placeholder{color:#9CA3AF}
-.cfg-campo input[readonly]{background:#F5F6F8;color:#6B7280}
-.cfg-dica{display:flex;align-items:center;gap:6px;margin:-8px 0 18px;font-size:12.5px;color:#9CA3AF}.cfg-dica:last-child{margin-bottom:0}
-@media (max-width:640px){.cfg-duas{grid-template-columns:1fr;gap:0}.cfg-perfil{flex-wrap:wrap}}
 .inicio .ic{width:16px;height:16px}
 .pl-cab h1{margin:0;font-size:22px;font-weight:600;line-height:30px;color:#111827;letter-spacing:-.01em}
 .pl-cab p{margin:4px 0 0;font-size:15px;line-height:22px;color:#6B7280}
@@ -1637,14 +1580,14 @@ a.pl-card:hover{border-color:#E2E2E5;box-shadow:0 4px 16px rgba(17,24,39,.05)}
 .voltar:hover{color:var(--txt);border-color:var(--txt3);transform:translateX(-2px)}.voltar svg{width:18px;height:18px}
 
 .topo-menu{animation:pop-entra .16s ease-out}
-${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
+${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${cssAvisos}${CONFIG.css}${pagPostados ? pagPostados.css : ''}${pagContas ? pagContas.css : ''}${pagNovo ? pagNovo.css : ''}${pagMetricas ? pagMetricas.css : ''}${pagPlanos ? pagPlanos.css : ''}${pagChat ? pagChat.css : ''}${cssTransicoes}
 @media (prefers-reduced-motion:reduce){.app.anima-lado,.app.anima-lado .lado,.anima-lado .lado *{transition:none}.nav:active{transform:none}.nav{transition:none}}
 </style><script>${scriptNuvem(email, base)}</script></head>
 <body>${tintasMascote}${tintasBicho}
 <div class="app${novoChat ? '' : ' moldura'}${agentes ? ' cheia' : ''}${chatPag ? ' chat' : ''}${agentes || chatPag ? ' compacta' : ''}">
   ${lateral({
     base, links: LINKS, ws, email, icl,
-    pagina: agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : config ? 'config' : planosPag ? 'planos' : cal ? 'calendario' : chatPag ? 'chat' : novoChat ? 'novo' : postados ? 'postados' : 'metricas',
+    pagina: agentes ? 'agente' : videos ? 'videos' : contasPag ? 'contas' : planosPag ? 'planos' : cal ? 'calendario' : chatPag ? 'chat' : novoChat ? 'novo' : postados ? 'postados' : 'metricas',
     rodape: cartaoPassos(tarefas), agentes: agsChat, admin,
     logo: marca && logoValido(marca.logo) ? `<img src="${esc(marca.logo)}" alt="" onerror="this.outerHTML='${esc(SIMBOLO_PERSEU)}'">` : SIMBOLO_PERSEU,
     plano: plano.escolhido ? NOMES_PLANO[plano.escolhido] || '' : '',
@@ -1659,7 +1602,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : config ? paginaConfig({ nome, foto, email, ws, marca, plano: NOMES_PLANO[plano.escolhido], base }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
+    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
@@ -1773,6 +1716,10 @@ ${scriptOlhar}
 })();
 </script>
 ${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}
+${CONFIG.janela({
+    base, links: LINKS, aberta: configAberta, email, foto, nome: nome === email ? '' : nome, telefone: perfil.telefone, criada, acesso, admin, marca, dados, tiktok: tiktok || [], agentes: agentesDe(dados).length,
+    plano, nomePlano: NOMES_PLANO[plano.escolhido], assinatura, livre: require('./configuracoes').acessoLivre(),
+  })}
 <script>${scriptTransicoes}</script>
 <script src="/assets/visita.js" defer></script>
 <i id="fim" hidden></i>

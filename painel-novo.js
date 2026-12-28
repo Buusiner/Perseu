@@ -290,6 +290,7 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
     av.slice(0,2).forEach(function(a){var p=cria('p');p.appendChild(liga(a[3],'',a[0]));p.appendChild(document.createTextNode(a[1]));box.appendChild(p);box.appendChild(liga(a[3],'ln-vai',a[2]));});}
 
   function pinta(){var d=dados();pintaTitulo(d);pintaLista(d);pintaDia(d);raiz.classList.add('pronto');}
+  addEventListener('perseu:nome',function(e){PNOME=e.detail;pintaTitulo(dados());}); // trocado em Configurações
   // Vídeos: os mesmos das páginas Vídeos e Calendário, guardados no IndexedDB deste navegador
   function carrega(){if(!window.indexedDB)return pinta();var r=indexedDB.open('perseu-videos',1);
     r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};
