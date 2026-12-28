@@ -19,10 +19,10 @@
   var iso = function (t) { var d = new Date(t || NaN); return isNaN(d) ? '' : d.toISOString(); };
   var comId = function (id, l) { l.id = id; return l; };
 
-  var periodo = 30, busca = '', vista = '', aba = '', ordem = null, pagina = 1, filtros = {}, marcados = {};
+  var busca = '', vista = '', aba = '', ordem = null, pagina = 1, filtros = {}, marcados = {}, GUARDA_OCULTO = 'perseu-admin-oculto', oculto = false;
+  try { oculto = localStorage.getItem(GUARDA_OCULTO) === '1'; } catch (e) { /* sem guardar, começa à mostra */ }
   var POR_PAGINA = 10, ATIVO_DIAS = 30, PARADO_DIAS = 2, ATRASO_MIN = 30;
   var ESTADOS = { ativo: 'Ativo', ativa: 'Ativo', cortesia: 'Grátis', cancelada: 'Cancelado', vencida: 'Vencido', estornada: 'Estornado', aguardando: 'Aguardando pagamento', aguardando_pagamento: 'Aguardando pagamento', depois: '' };
-  function noPeriodo(s) { if (!periodo) return true; var lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - periodo + 1); return new Date(s) >= lim; }
 
   // Agrupa visitas por uma chave: [chave, visitas, visitantes únicos]
   function agrupa(lista, f) {
@@ -31,36 +31,36 @@
     return Object.keys(m).map(function (k) { return [k, m[k].v, Object.keys(m[k].u).length]; }).sort(function (a, b) { return b[1] - a[1]; });
   }
 
-  // As páginas, na ordem do menu. abas: uma tabela para cada, no lugar da tabela única.
+  // As páginas, na ordem do menu. grafico: a métrica do período. abas: uma tabela para cada, no lugar da tabela única.
   var VISTAS = {
-    geral: { tit: 'Visão geral', sub: 'O resumo do Perseu no período.', ic: 'grade', periodo: true },
-    atencao: { tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.', ic: 'alerta' },
-    usuarios: { tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.', ic: 'pessoas' },
-    receita: { tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', ic: 'cartao', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
-    reembolsos: { tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. Ao reembolsar, o plano termina. Ao negar, ele vale até o fim do período pago.', ic: 'devolver', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados', negados: 'Negados' } },
-    videos: { tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.', ic: 'video' },
-    uso: { tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', ic: 'chat', periodo: true },
-    visitas: { tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', ic: 'olho', periodo: true, abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
+    geral: { menu: 'Início', tit: 'Hoje', sub: '' },
+    usuarios: { menu: 'Usuários', tit: 'Usuários', sub: 'Quem tem conta no Perseu. Clique em alguém para ver tudo, dar um plano ou bloquear.' },
+    receita: { menu: 'Receita', tit: 'Planos e receita', sub: 'Quem assina, quanto entra por mês e o que as pessoas pediram.', abas: { assinaturas: 'Assinaturas', pedidos: 'Pedidos' } },
+    reembolsos: { menu: 'Reembolsos', tit: 'Reembolsos', sub: 'Quem pediu o dinheiro de volta. Ao reembolsar, o plano termina. Ao negar, ele vale até o fim do período pago.', abas: { pedidos_reembolso: 'Pedidos', andamento: 'Em andamento', reembolsados: 'Reembolsados', negados: 'Negados' } },
+    videos: { menu: 'Vídeos', tit: 'Vídeos', sub: 'Os vídeos enviados, se saíram no TikTok e o motivo quando não saíram.' },
+    visitas: { menu: 'Visitas', tit: 'Visitas', sub: 'Quem entra no site, por onde chega e o que vê.', grafico: 'visitas', abas: { pessoas: 'Pessoas', paginas: 'Páginas', origens: 'Origens', locais: 'País' } },
+    atencao: { menu: 'Atenção', tit: 'Atenção', sub: 'O que travou ou deu errado e pode precisar de você.' },
+    uso: { menu: 'Uso da IA', tit: 'Uso da IA', sub: 'Quantas mensagens cada pessoa manda no chat.', grafico: 'mensagens' },
   };
+  // O que o botão Exportar baixa: as tabelas de TABELAS
+  var EXPORTAR = { geral: 'Resumo do período', usuarios: 'Usuários', assinaturas: 'Assinaturas', videos: 'Vídeos', pessoas: 'Visitas do período' };
   var IC = {
-    alerta: '<path d="M12 4 3 19.5h18z"/><path d="M12 10v4M12 17h.01"/>',
     grafico: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     conexao: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
     video: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.5 9 4.5 3-4.5 3z"/>',
-    enviar: '<path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/>',
-    chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
-    grade: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-    pessoas: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',
     cartao: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/>',
     olho: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     escudo: '<path d="M12 3.5 19 6v5.5c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
     pessoa: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
     baixar: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>',
-    voltar: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    devolver: '<path d="M4 9h10.5a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>',
     carta: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     fechar: '<path d="m6 6 12 12M18 6 6 18"/>',
+    baixo: '<path d="m7 10 5 5 5-5"/>',
+    lupa: '<circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4 4"/>',
+    ajuda: '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.8M12 16.5h.01"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    sino: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>',
+    engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/><circle cx="12" cy="12" r="6.3"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; };
@@ -92,7 +92,7 @@
   var ENVIO = { enviando: 'Enviando', processando: 'Processando', publicado: 'Publicado', falhou: 'Falhou' };
 
   // O que pede ação: [e-mail, o que houve, detalhes, desde]
-  var ATENCAO = (function () {
+  function listaAtencao() {
     var lin = [], parado = function (s) { return Date.now() - new Date(s).getTime() > PARADO_DIAS * 864e5; };
     var poe = function (id, oque, detalhe, desde) { lin.push(comId(id, [email(id), oque, detalhe, iso(desde)])); };
     VIDEOS.forEach(function (x) {
@@ -103,7 +103,7 @@
     D.publicacoes.forEach(function (p) {
       if (p.estado === 'falhou' && !VIDEOS.some(function (x) { return x.user_id === p.user_id && x.v.id === p.video_id && x.sit === 'Com erro'; })) poe(p.user_id, 'Publicação falhou', (p.usuario ? '@' + p.usuario + ': ' : '') + p.erro, p.criado_em);
     });
-    REEMBOLSOS.forEach(function (r) { if (r.estado === 'pedido') lin.push(comId(r.user_id, [r.email, 'Pediu reembolso', reais(Number(r.valor)) + (r.erro ? ': ' + r.erro : ''), iso(r.pedido_em)])); });
+    REEMBOLSOS.forEach(function (r) { if (r.estado === 'pedido') lin.push(comId(r.user_id, [r.email, 'Pediu reembolso', dinheiro(Number(r.valor)) + (r.erro ? ': ' + r.erro : ''), iso(r.pedido_em)])); });
     D.contas.filter(vencida).forEach(function (c) { poe(c.user_id, 'Conexão do TikTok expirou', c.nome, c.refresh_expira_em); });
     D.onboarding.forEach(function (o) {
       var h = (o.dados || {}).hosted || {}, p = (o.dados || {}).plano || {};
@@ -116,7 +116,9 @@
       if (!(o && o.concluido_em) && parado(desde)) poe(u.id, 'Não terminou o cadastro', o ? 'Parou no passo ' + o.passo : 'Não começou', desde);
     });
     return lin.sort(function (a, b) { return a[3] < b[3] ? 1 : -1; });
-  })();
+  }
+
+  var ATENCAO = listaAtencao();
 
   function caminho() {
     var tem = function (f) { return D.usuarios.filter(f).length; }, total = D.usuarios.length;
@@ -157,6 +159,8 @@
   function estadoDe(a) { return a.estado === 'ativa' && !(a.pago_ate >= HOJE) ? 'vencida' : a.estado; }
   function porMes(a) { return Number(a.valor) / (a.ciclo === 'anual' ? 12 : 1); }
   function reais(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  // Na tela, some com "Ocultar valores"; no CSV e na confirmação de reembolso o valor sempre aparece
+  function dinheiro(v) { return oculto ? 'R$ ••••' : reais(v); }
   var EM_DIA = ASSINATURAS.filter(function (a) { return estadoDe(a) === 'ativa'; });
   var MENSAL = EM_DIA.reduce(function (s, a) { return s + porMes(a); }, 0);
   function gratis(id) { return ASSINATURAS.filter(function (a) { return a.user_id === id && a.estado === 'cortesia'; })[0]; }
@@ -172,8 +176,8 @@
   // Cada tabela: colunas [nome, tipo, só no CSV] e linhas (arrays de valores crus). recebe(vis): as visitas do período.
   var TABELAS = {
     atencao: function () { return { col: [['E-mail'], ['O que houve'], ['Detalhes'], ['Desde', 'd']], lin: ATENCAO }; },
-    geral: function (vis) {
-      return { col: [['Indicador'], ['Valor']], lin: CARDS.geral(vis).map(function (c) { return [c[2], c[3]]; }).concat(caminho().map(function (l) { return [l[0], l[1]]; })) };
+    geral: function () {
+      return { col: [['Indicador'], ['Valor']], lin: graficos.resumo().concat([['Usuários', D.usuarios.length], ['Contas do TikTok conectadas', D.contas.length], ['Entra por mês', reais(MENSAL)]], caminho().map(function (l) { return [l[0], l[1]]; })) };
     },
     usuarios: function () {
       return {
@@ -229,12 +233,12 @@
   }
   function visitasPor(nome, lin) { return { col: [[nome], ['Visitas', 'barra'], ['Visitantes', 'n']], lin: lin }; }
   function nomes(lista, id) { return de(lista, id).map(function (x) { return x.nome; }).join(', '); }
-  function visitasDoPeriodo() { return D.visitas.filter(function (v) { return noPeriodo(v.criado_em); }); }
-  function usoDoPeriodo() { return USO.filter(function (x) { return noPeriodo(x.criado_em); }); }
+  function visitasDoPeriodo() { return graficos.doPeriodo(D.visitas); }
+  function usoDoPeriodo() { return graficos.doPeriodo(USO); }
 
   function ativo(u) { return !!u.ultimo && Date.now() - new Date(u.ultimo).getTime() < ATIVO_DIAS * 864e5; }
   function iniciais(s) { return String(s || '?').trim().split(/[\s._-]+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toUpperCase(); }
-  function avatar(s) { var n = 0; String(s).split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 6; }); return '<span class="av c' + n + '" aria-hidden="true">' + esc(iniciais(s)) + '</span>'; }
+  function avatar(s) { return '<span class="av" aria-hidden="true">' + esc(iniciais(s)) + '</span>'; }
 
   function barra(v, max) { return '<span class="trilho" aria-hidden="true"><i style="width:' + (max ? v / max * 100 : 0) + '%"></i></span>'; }
   // O valor cru vira texto só aqui: assim a tabela ordena por número e por data
@@ -252,6 +256,7 @@
     if (tipo === 'barra') return '<span class="medida">' + barra(v, max) + '<b>' + num(v) + '</b></span>';
     if (tipo === 'u') return '<span class="quem">' + avatar(l[1]) + '<span><button type="button" data-ficha="' + esc(l.id) + '">' + esc(txt) + '</button><small>' + esc(l[1]) + '</small></span></span>';
     if (tipo === 'n') return num(v);
+    if (tipo === 'rs') return dinheiro(v);
     if (tipo === 'f') return '<span class="tag ' + (v === 'Administrador' ? 'gelo' : 'cinza') + '">' + (v === 'Administrador' ? ic('escudo') : '') + esc(txt) + '</span>';
     if (/^(Ativo|Concluído|Publicado)$/.test(txt)) return '<span class="tag verde ponto">' + txt + '</span>';
     if (/^(Bloqueado|Vencido|Cancelado|Estornado|Com erro|Falhou|Atrasado)$/.test(txt)) return '<span class="tag vermelha ponto">' + txt + '</span>';
@@ -307,107 +312,57 @@
   function conta(lista, f) { return lista.filter(f).length; }
   function diferentes(lista, f) { var m = {}; lista.forEach(function (x) { var k = f(x); if (k) m[k] = 1; }); return Object.keys(m).length; }
   function daPessoa(x) { return x.user_id; }
-  // Os cartões do topo de cada página: [ícone, cor, nome, número, explicação]
-  var CARDS = {
-    geral: function (vis) {
-      return [['pessoas', 'azul', 'Usuários', D.usuarios.length, conta(D.usuarios, function (u) { return noPeriodo(u.criado); }) + ' novos no período'],
-        ['olho', 'verde', 'Visitas', vis.length, diferentes(vis, function (v) { return v.visitante; }) + ' visitantes diferentes'],
-        ['conexao', 'gelo', 'Contas do TikTok', D.contas.length, 'de ' + diferentes(D.contas, daPessoa) + ' pessoas'],
-        D.cobranca ? ['cartao', 'verde', 'Entra por mês', reais(MENSAL), 'de ' + EM_DIA.length + (EM_DIA.length === 1 ? ' assinatura' : ' assinaturas')] : ['video', 'cinza', 'Vídeos', VIDEOS.length, 'com horário marcado: ' + conta(VIDEOS, sit('Agendado'))]];
-    },
+  // Os números do topo de cada página: [nome, número, explicação]
+  var NUMEROS = {
     atencao: function () {
       var tipo = function (re) { return conta(ATENCAO, function (l) { return re.test(l[1]); }); };
-      return [['alerta', 'vermelha', 'Para resolver', ATENCAO.length, 'no total'], ['video', 'amarela', 'Vídeos e publicações', tipo(/^(Vídeo|Publicação)/), 'com erro ou atraso'],
-        ['conexao', 'azul', 'Conexões', tipo(/^Conexão/), 'do TikTok expiradas'], ['pessoa', 'cinza', 'Cadastros parados', tipo(/cadastro$/), 'há mais de ' + PARADO_DIAS + ' dias']];
+      return [['Para resolver', ATENCAO.length, 'no total'], ['Vídeos e publicações', tipo(/^(Vídeo|Publicação)/), 'com erro ou atraso'], ['Conexões', tipo(/^Conexão/), 'do TikTok expiradas'], ['Cadastros parados', tipo(/cadastro$/), 'há mais de ' + PARADO_DIAS + ' dias']];
     },
     usuarios: function () {
       var us = D.usuarios, at = conta(us, function (u) { return situacaoDe(u) === 'Ativo'; }), blo = conta(us, function (u) { return u.bloqueado; });
-      return [['pessoas', 'azul', 'Total de usuários', us.length, conta(us, function (u) { return Date.now() - new Date(u.criado).getTime() < 30 * 864e5; }) + ' novos em 30 dias'],
-        ['pessoa', 'verde', 'Ativos', at, 'entraram nos últimos ' + ATIVO_DIAS + ' dias'],
-        ['pessoa', 'cinza', 'Inativos', us.length - at - blo, 'sem entrar há mais de ' + ATIVO_DIAS + ' dias' + (blo ? ', fora ' + blo + (blo > 1 ? ' bloqueados' : ' bloqueado') : '')],
-        ['escudo', 'gelo', 'Administradores', conta(us, function (u) { return u.admin; }), 'com acesso a esta área']];
+      return [['Total de usuários', us.length, conta(us, function (u) { return Date.now() - new Date(u.criado).getTime() < 30 * 864e5; }) + ' novos em 30 dias'],
+        ['Ativos', at, 'entraram nos últimos ' + ATIVO_DIAS + ' dias'],
+        ['Inativos', us.length - at - blo, 'sem entrar há mais de ' + ATIVO_DIAS + ' dias' + (blo ? ', fora ' + blo + (blo > 1 ? ' bloqueados' : ' bloqueado') : '')],
+        ['Administradores', conta(us, function (u) { return u.admin; }), 'com acesso a esta área']];
     },
     receita: function () {
       var est = function (s) { return conta(ASSINATURAS, function (a) { return estadoDe(a) === s; }); };
-      return [['cartao', 'verde', 'Entra por mês', reais(MENSAL), 'o anual conta como 1/12'], ['pessoas', 'azul', 'Em dia', EM_DIA.length, 'pagando' + (est('cortesia') ? ', mais ' + est('cortesia') + ' grátis' : '')], ['alerta', 'amarela', 'Sem pagar', est('vencida') + est('aguardando'), 'vencidas ou esperando'],
-        ['pessoa', 'cinza', 'Cancelaram', est('cancelada'), 'não renovam mais']];
+      return [['Entra por mês', dinheiro(MENSAL), 'o anual conta como 1/12'], ['Em dia', EM_DIA.length, 'pagando' + (est('cortesia') ? ', mais ' + est('cortesia') + ' grátis' : '')], ['Sem pagar', est('vencida') + est('aguardando'), 'vencidas ou esperando'], ['Cancelaram', est('cancelada'), 'não renovam mais']];
     },
     videos: function () {
-      return [['video', 'azul', 'Vídeos', VIDEOS.length, 'enviados'], ['cal', 'gelo', 'Agendados', conta(VIDEOS, sit('Agendado')), 'com horário marcado'], ['enviar', 'verde', 'Publicados', conta(VIDEOS, sit('Publicado')), 'já no ar'],
-        ['alerta', 'vermelha', 'Com problema', conta(VIDEOS, function (x) { return x.sit === 'Com erro' || x.sit === 'Atrasado'; }), 'com erro ou atrasados']];
+      return [['Vídeos', VIDEOS.length, 'enviados'], ['Agendados', conta(VIDEOS, sit('Agendado')), 'com horário marcado'], ['Publicados', conta(VIDEOS, sit('Publicado')), 'já no ar'],
+        ['Com problema', conta(VIDEOS, function (x) { return x.sit === 'Com erro' || x.sit === 'Atrasado'; }), 'com erro ou atrasados']];
     },
     reembolsos: function () {
-      var est = function (s) { return REEMBOLSOS.filter(function (r) { return r.estado === s; }); }, soma = function (l) { return reais(l.reduce(function (s, r) { return s + Number(r.valor); }, 0)); };
-      var card = function (icone, cor, nome, l) { return [icone, cor, nome, l.length, soma(l)]; };
-      return [card('alerta', 'amarela', 'Pedidos', est('pedido')), card('devolver', 'azul', 'Em andamento', est('andamento')), card('cartao', 'verde', 'Reembolsados', est('reembolsado'))];
+      return [['Pedidos', 'pedido'], ['Em andamento', 'andamento'], ['Reembolsados', 'reembolsado'], ['Negados', 'negado']].map(function (x) {
+        var l = REEMBOLSOS.filter(function (r) { return r.estado === x[1]; });
+        return [x[0], l.length, dinheiro(l.reduce(function (s, r) { return s + Number(r.valor); }, 0))];
+      });
     },
     uso: function () {
-      var us = usoDoPeriodo(), gente = diferentes(us, daPessoa), soma = function (k) { return us.reduce(function (s, x) { return s + x[k]; }, 0); };
-      return [['chat', 'azul', 'Mensagens', us.length, 'respondidas no período'], ['pessoas', 'verde', 'Pessoas', gente, 'usaram o chat'], ['olho', 'cinza', 'Tokens lidos', soma('entrada'), 'o que a IA recebeu'], ['chat', 'gelo', 'Tokens escritos', soma('saida'), 'o que a IA respondeu']];
+      var us = usoDoPeriodo(), soma = function (k) { return us.reduce(function (s, x) { return s + x[k]; }, 0); };
+      return [['Pessoas', diferentes(us, daPessoa), 'usaram o chat no período'], ['Tokens lidos', soma('entrada'), 'o que a IA recebeu'], ['Tokens escritos', soma('saida'), 'o que a IA respondeu']];
     },
     visitas: function (vis) {
       var u = diferentes(vis, function (v) { return v.visitante; });
-      return [['olho', 'azul', 'Visitas', vis.length, 'no período'], ['pessoa', 'verde', 'Visitantes', u, 'diferentes'], ['pessoas', 'gelo', 'Com conta', conta(vis, function (v) { return v.email; }), 'visitas de quem estava logado'],
-        ['grafico', 'cinza', 'Visitas por visitante', u ? (vis.length / u).toFixed(1).replace('.', ',') : 0, 'em média']];
+      return [['Visitantes', u, 'diferentes no período'], ['Com conta', conta(vis, function (v) { return v.email; }), 'visitas de quem estava logado'], ['Visitas por visitante', u ? (vis.length / u).toFixed(1).replace('.', ',') : 0, 'em média']];
     },
   };
   function num(v) { return typeof v === 'number' ? v.toLocaleString('pt-BR') : v; }
   function sit(s) { return function (x) { return x.sit === s; }; }
-  function cards(vis) {
-    $('#cards').innerHTML = (CARDS[vista] ? CARDS[vista](vis) : []).map(function (x) { return '<div class="card"><span class="bola ' + x[1] + '">' + ic(x[0]) + '</span><div><span>' + x[2] + '</span><b>' + num(x[3]) + '</b><small>' + x[4] + '</small></div></div>'; }).join('');
-  }
-
-  // Colunas por dia (ou por hora, em "Hoje"). quando(x) dá a data de cada item.
-  var MAX_DIAS = 60;
-  function colunas(lista, quando) {
-    var porHora = periodo === 1, passo = new Date(), cols = [], onde = {};
-    var chave = function (d) { return porHora ? d.getHours() : d.toDateString(); };
-    var n = porHora ? 24 : periodo || MAX_DIAS;
-    if (!periodo) {
-      var primeiro = lista.reduce(function (m, x) { return Math.min(m, new Date(quando(x)).getTime()); }, Date.now());
-      n = Math.min(MAX_DIAS, Math.max(7, Math.ceil((Date.now() - primeiro) / 864e5) + 1));
-    }
-    passo.setHours(0, 0, 0, 0);
-    if (!porHora) passo.setDate(passo.getDate() - n + 1);
-    for (var i = 0; i < n; i++) {
-      var d = new Date(passo); if (porHora) d.setHours(i); else d.setDate(d.getDate() + i);
-      onde[chave(d)] = cols.length;
-      cols.push({ rot: porHora ? i + 'h' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }), v: 0 });
-    }
-    lista.forEach(function (x) { var d = new Date(quando(x)); if (d < passo) return; var c = cols[onde[chave(d)]]; if (c) c.v++; });
-    return cols;
-  }
-  function teto(v) { if (v <= 4) return 4; var p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.5, 2, 3, 4, 6, 8, 10].map(function (x) { return x * p; }).filter(function (x) { return x >= v && x % 2 === 0; })[0]; }
-  function grafico(tit, lista, quando, um, varios) {
-    var cols = colunas(lista, quando), max = teto(Math.max.apply(null, cols.map(function (c) { return c.v; }))), total = cols.reduce(function (s, c) { return s + c.v; }, 0);
-    var pula = Math.ceil(cols.length / 6), nome = function (v) { return num(v) + ' ' + (v === 1 ? um : varios); };
-    var pe = periodo === 1 ? 'por hora, hoje' : 'por dia, últimos ' + cols.length + ' dias';
-    return quadro(tit, pe, '<div class="graf" role="img" aria-label="' + tit + ': ' + nome(total) + ', ' + pe + '"><div class="eixo"><span>' + num(max) + '</span><span>' + num(max / 2) + '</span><span>0</span></div><div class="cols">' +
-      cols.map(function (c, i) {
-        return '<div class="col' + (i < cols.length / 4 ? ' esq' : i > cols.length * 3 / 4 ? ' dir' : '') + '" data-dica="' + c.rot + ' · ' + nome(c.v) + '"><i style="height:' + c.v / max * 100 + '%"></i>' + (i % pula === 0 ? '<small>' + c.rot + '</small>' : '') + '</div>';
-      }).join('') + '</div></div>');
-  }
-  function quadro(tit, sub, corpo, vai, naAba) {
-    return '<section class="bloco"><header><div><h2>' + tit + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (vai ? '<button type="button" class="link" data-v="' + vai + '"' + (naAba ? ' data-aba="' + naAba + '"' : '') + ' aria-label="Ver tudo de ' + tit + '">Ver tudo</button>' : '') + '</header>' + corpo + '</section>';
+  // Uma célula com título, sem gráfico: [título, conteúdo, página do "Ver", aba]
+  function quadro(tit, corpo, vai, naAba) {
+    return '<section class="celula"><header><h3>' + tit + '</h3>' + (vai ? '<button type="button" class="link" data-v="' + vai + '"' + (naAba ? ' data-aba="' + naAba + '"' : '') + ' aria-label="Ver tudo de ' + tit + '">Ver</button>' : '') + '</header>' + corpo + '</section>';
   }
   function barras(lin, max, fim) {
     return lin.length ? '<ul class="barras">' + lin.map(function (l) { return '<li><span>' + esc(l[0]) + '</span><b>' + num(l[1]) + (fim ? ' <small>' + fim(l) + '</small>' : '') + '</b>' + barra(l[1], max) + '</li>'; }).join('') + '</ul>' : '<p class="nada">Nada por aqui ainda.</p>';
   }
-  function quadroCaminho() { return quadro('Caminho do usuário', 'Quantas pessoas chegaram a cada etapa', barras(caminho(), D.usuarios.length, function (l) { return l[2] + '%'; })); }
-  function quadroVisitas(vis) { return grafico('Visitas', vis, function (v) { return v.criado_em; }, 'visita', 'visitas'); }
-  function quadroAtencao() {
-    return quadro('Atenção', '', ATENCAO.length ? '<ul class="avisa">' + ATENCAO.slice(0, 5).map(function (l) { return '<li><button type="button" data-ficha="' + esc(l.id) + '"><b>' + esc(l[1]) + '</b><small>' + esc(l[0]) + '</small></button></li>'; }).join('') + '</ul>' : '<p class="nada">Tudo certo por aqui.</p>', 'atencao');
+  function acompanhar(vis) {
+    var pags = porPagina(vis).slice(0, 7);
+    return quadro('Atenção', ATENCAO.length ? '<ul class="avisa">' + ATENCAO.slice(0, 5).map(function (l) { return '<li><button type="button" data-ficha="' + esc(l.id) + '"><b>' + esc(l[1]) + '</b><small>' + esc(l[0]) + '</small></button></li>'; }).join('') + '</ul>' : '<p class="nada">Tudo certo por aqui.</p>', 'atencao') +
+      quadro('Caminho do usuário', barras(caminho(), D.usuarios.length, function (l) { return l[2] + '%'; }), 'usuarios') +
+      quadro('Páginas mais vistas no período', barras(pags, pags.length ? pags[0][1] : 0), 'visitas', 'paginas');
   }
-  // Os quadros que aparecem acima da tabela (ou no lugar dela)
-  var QUADROS = {
-    geral: function (vis) {
-      var pags = porPagina(vis).slice(0, 7);
-      return '<div class="dois">' + quadroVisitas(vis) + quadroAtencao() + '</div><div class="tres">' + quadroCaminho() + quadro('Páginas mais vistas', 'No período', barras(pags, pags.length ? pags[0][1] : 0), 'visitas', 'paginas') +
-        grafico('Novas contas', D.usuarios.filter(function (u) { return noPeriodo(u.criado); }), function (u) { return u.criado; }, 'conta', 'contas') + '</div>';
-    },
-    visitas: quadroVisitas,
-    uso: function () { return grafico('Mensagens', usoDoPeriodo(), function (x) { return x.criado_em; }, 'mensagem', 'mensagens'); },
-  };
   // O que ainda falta para a página ter dados
   function falta() {
     if (vista === 'receita' && !D.assinaturas) return 'Falta criar a tabela de assinaturas no Supabase (supabase/assinaturas.sql).';
@@ -416,11 +371,15 @@
     if (vista === 'uso' && !D.uso) return 'Falta criar a tabela de uso da IA no Supabase (supabase/uso-ia.sql). A contagem começa depois disso.';
     return '';
   }
+  // Tudo o que fica acima da tabela
   function topo() {
-    var vis = visitasDoPeriodo();
+    var vis = visitasDoPeriodo(), g = VISTAS[vista].grafico, inicio = vista === 'geral';
     $('#avisos').textContent = (D.avisos || []).concat(falta() || []).join(' ');
-    cards(vis);
-    $('#quadros').innerHTML = QUADROS[vista] ? QUADROS[vista](vis) : '';
+    $('#periodo').innerHTML = (inicio ? '<h2>Resumo do período</h2>' : '') + (inicio || g ? graficos.barra(inicio) : '');
+    $('#quadros').innerHTML = inicio ? '<div class="celulas" id="cartoes"></div><h2>Para acompanhar</h2><div class="celulas">' + acompanhar(vis) + '</div>' : g ? '<div class="celulas uma" id="cartoes"></div>' : '';
+    if (inicio) graficos.hoje($('#hoje')); else $('#hoje').innerHTML = '';
+    if (inicio || g) graficos.cartoes($('#cartoes'), g && [g]);
+    $('#numeros').innerHTML = (NUMEROS[vista] ? NUMEROS[vista](vis) : []).map(function (x) { return '<div><span>' + x[0] + '</span><strong>' + num(x[1]) + '</strong><small>' + x[2] + '</small></div>'; }).join('');
   }
   function selects() {
     var sel = function (id, rot, ops, v) { return '<select data-f="' + id + '" aria-label="' + rot + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (String(v || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
@@ -428,16 +387,9 @@
       ? sel('funcao', 'Função', [['', 'Todas as funções'], ['Administrador', 'Administrador'], ['Usuário', 'Usuário']], filtros.funcao) +
         sel('situacao', 'Situação', [['', 'Todas as situações'], ['Ativo', 'Ativo'], ['Inativo', 'Inativo'], ['Bloqueado', 'Bloqueado']], filtros.situacao) +
         sel('plano', 'Plano', [['', 'Todos os planos'], ['Basic', 'Basic'], ['Pro', 'Pro'], ['Plus', 'Plus'], ['Business', 'Business'], ['-', 'Sem plano']], filtros.plano) : '';
-    $('#periodo').innerHTML = VISTAS[vista].periodo ? sel('periodo', 'Período', [['1', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['0', 'Tudo']], String(periodo)) : '';
   }
   // Os números ao lado do nome, no menu
   function pendentes(id) { return id === 'atencao' ? ATENCAO.length : id === 'reembolsos' ? conta(REEMBOLSOS, function (r) { return r.estado === 'pedido'; }) : 0; }
-  function menu() {
-    $('#menu').innerHTML = Object.keys(VISTAS).map(function (id) {
-      var n = pendentes(id);
-      return '<button type="button" class="nav" data-v="' + id + '">' + ic(VISTAS[id].ic) + VISTAS[id].tit + (n ? '<span class="conta">' + n + '<span class="so-leitor"> para resolver</span></span>' : '') + '</button>';
-    }).join('');
-  }
   function abas() {
     var a = VISTAS[vista].abas;
     $('#abas').hidden = !a;
@@ -450,12 +402,11 @@
     vista = v; aba = as.indexOf(naAba) > -1 ? naAba : as[0] || ''; limpa();
     $('#busca').placeholder = v === 'usuarios' ? 'Buscar por nome ou e-mail' : 'Buscar nesta tabela';
     $('#titulo').textContent = VISTAS[v].tit; $('#sub').textContent = VISTAS[v].sub;
-    document.querySelectorAll('#menu .nav').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    $('#filtros').hidden = $('#quadro').hidden = v === 'geral';
-    endereco(); menuAberto(false); selects(); abas(); topo(); desenha();
+    barraDeCima.mostra(v);
+    $('#filtros').hidden = $('#quadro').hidden = $('#bt-csv').hidden = v === 'geral'; $('#bt-reembolsos').hidden = v !== 'geral';
+    endereco(); selects(); abas(); topo(); desenha();
   }
   function trocaAba(id) { aba = id; limpa(); endereco(); abas(); desenha(); $('#abas [data-aba="' + id + '"]').focus(); }
-  function menuAberto(sim) { $('#lado').classList.toggle('aberto', sim); $('#abre').setAttribute('aria-expanded', String(sim)); }
 
   function ha(s) {
     if (!s) return 'nunca';
@@ -550,7 +501,7 @@
     if (tr && !e.target.closest('.marca-l') && !String(getSelection())) return ficha(tr.dataset.linha);
     if (!b) return;
     var x = b.dataset;
-    if (x.v) { abre(x.v, x.aba); if (!b.isConnected) { $('#titulo').focus(); window.scrollTo(0, 0); } }
+    if (x.v) { abre(x.v, x.aba); $('#titulo').focus(); window.scrollTo(0, 0); }
     else if (x.aba) trocaAba(x.aba);
     else if (x.acao) muda(b);
     else if (x.reembolso) mudaReembolso(b);
@@ -559,26 +510,34 @@
     else if (x.ficha) ficha(x.ficha);
     else if ('fecha' in x) $('#ficha').close();
     else if (x.copia) navigator.clipboard.writeText(x.copia).then(function () { b.querySelector('span').textContent = 'Copiado'; }, function () { b.querySelector('span').textContent = 'Não deu para copiar'; });
-    else if (b.id === 'abre') menuAberto(!$('#lado').classList.contains('aberto'));
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.dataset.f === 'periodo') { periodo = +t.value; pagina = 1; topo(); desenha(); }
-    else if (t.dataset.f) { filtros[t.dataset.f] = t.value; pagina = 1; desenha(); }
+    if (t.dataset.f) { filtros[t.dataset.f] = t.value; pagina = 1; desenha(); }
     else if (t.id === 'todos') { var de = (pagina - 1) * POR_PAGINA; atual.lin.slice(de, de + POR_PAGINA).forEach(function (l) { marcados[l.id] = t.checked; }); desenha(); $('#todos').focus(); }
     else if (t.dataset.id) { var id = t.dataset.id; marcados[id] = t.checked; desenha(); $('#tabela [data-id="' + id + '"]').focus(); }
   });
   $('#busca').addEventListener('input', function () { busca = this.value.trim(); pagina = 1; desenha(); });
-  $('#bt-csv').onclick = function () {
-    var lin = qtdMarcados() ? atual.lin.filter(function (l) { return marcados[l.id]; }) : atual.lin;
-    var tudo = [atual.col.map(function (c) { return c[0]; })].concat(lin.map(function (l) { return l.map(function (v, i) { return texto(v, atual.col[i][1]); }); }));
+  function baixa(nome, col, lin) {
+    var tudo = [col.map(function (c) { return c[0]; })].concat(lin.map(function (l) { return l.map(function (v, i) { return texto(v, col[i][1]); }); }));
     var csv = tudo.map(function (l) { return l.map(function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'perseu-' + (aba || vista) + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    a.download = 'perseu-' + nome + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function oculta(sim) { oculto = sim; ATENCAO = listaAtencao(); }
+  // Monta a tabela com os valores à mostra, mesmo ocultos na tela
+  function comValores(monta) { var antes = oculto; oculta(false); try { return monta(); } finally { oculta(antes); } }
+  $('#bt-csv').onclick = function () {
+    var t = comValores(linhas), lin = qtdMarcados() ? t.lin.filter(function (l) { return marcados[l.id]; }) : t.lin;
+    baixa(aba || vista, t.col, lin);
   };
-  $('#voltar').innerHTML = ic('voltar') + 'Voltar ao painel'; $('#abre').innerHTML = ic('menu');
-  $('#eu-av').textContent = iniciais($('.eu b').textContent);
-  menu();
+  function exporta(id) { var t = comValores(function () { return TABELAS[id](visitasDoPeriodo()); }); baixa(id === 'geral' ? 'resumo' : id, t.col, t.lin); }
+
+  var soLeitor = function (t) { return '<span class="so-leitor">' + t + '</span>'; };
+  function redesenha() { pagina = 1; topo(); desenha(); }
+  var graficos = window.AdminGraficos({ D: D, assinaturas: ASSINATURAS, emDia: EM_DIA, mensal: MENSAL, num: num, dinheiro: dinheiro, dataBr: diaBr, soLeitor: soLeitor, ic: ic, mudou: redesenha });
+  var barraDeCima = window.AdminTopo({ vistas: VISTAS, usuarios: D.usuarios, exportar: EXPORTAR, pendentes: pendentes, esc: esc, ic: ic, soLeitor: soLeitor, abre: abre, ficha: ficha, exporta: exporta, oculto: oculto,
+    ocultar: function (sim) { oculta(sim); try { localStorage.setItem(GUARDA_OCULTO, sim ? '1' : ''); } catch (e) { /* vale só nesta visita */ } topo(); desenha(); } });
   var onde = location.hash.slice(1).split('/');
   abre(Object.keys(VISTAS).indexOf(onde[0]) > -1 ? onde[0] : 'geral', onde[1]);
 })();

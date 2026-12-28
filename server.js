@@ -161,10 +161,11 @@ async function handle(req, res) {
     const publicacoes = [{ user_id: 'u1', video_id: 'v2', nome: 'Zemly', usuario: 'zemly', estado: 'falhou', erro: 'O TikTok recusou o envio.', agendado: agora - 10 * 3600e3, criado_em: h(10) }];
     const dia = (x) => new Date(agora + x * 864e5).toISOString().slice(0, 10);
     const assinaturas = [
-      { id: 'a1', user_id: 'u1', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'ativa', pago_de: dia(-10), pago_ate: dia(20) },
-      { id: 'a2', user_id: 'u3', plano: 'plus', ciclo: 'anual', contas: 1, valor: 4490, forma: 'pix', estado: 'ativa', pago_de: dia(-90), pago_ate: dia(275) },
+      { id: 'a1', user_id: 'u1', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'ativa', pago_de: dia(-10), pago_ate: dia(20), pago_em: h(40 * 24), cobra: 249 },
+      { id: 'a2', user_id: 'u3', plano: 'plus', ciclo: 'anual', contas: 1, valor: 4490, forma: 'pix', estado: 'ativa', pago_de: dia(-90), pago_ate: dia(275), pago_em: h(90 * 24), cobra: 4490 },
       { id: 'a3', user_id: 'u2', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'aguardando' },
-      { id: 'a4', user_id: 'u4', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'cancelada', pago_de: dia(-25), pago_ate: dia(5) },
+      { id: 'a4', user_id: 'u4', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'cancelada', pago_de: dia(-25), pago_ate: dia(5), pago_em: h(25 * 24) },
+      ...[1, 6, 26, 30, 80, 200, 330, 800, 900, 1100].map((x, i) => ({ id: 'b' + i, user_id: 'u3', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'substituida', pago_de: dia(-x / 24), pago_ate: dia(30 - x / 24), pago_em: h(x) })),
     ];
     const reembolsos = [
       { id: 1, user_id: 'u3', email: 'carla@exemplo.com', valor: 249, estado: 'pedido', erro: '', aprovado_por: '', pedido_em: h(3) },

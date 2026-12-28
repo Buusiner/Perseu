@@ -2,7 +2,7 @@
 // Só abre para os e-mails em ADMIN_EMAILS. Lê tudo com a chave secreta (SUPABASE_SERVICE_ROLE_KEY), só no servidor.
 const { currentUser, readBody, bloqueado, page, send, redirect, env } = require('./auth');
 const { adminEmails, acessoLivre } = require('./configuracoes');
-const { PLANOS } = require('./planos');
+const { PLANOS, valorDe } = require('./planos');
 
 const admins = () => adminEmails().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ehAdmin = (email) => admins().includes(String(email || '').toLowerCase());
@@ -24,6 +24,9 @@ function comAssinaturas(ob, ls) {
     o.dados = { ...(o.dados || {}), plano: a ? { escolhido: a.plano, ciclo: a.ciclo, pagamento: a.forma, status: s.plano ? s.estado : 'aguardando_pagamento', pagoAte: s.pagoAte } : {} };
   }
 }
+
+// Quanto será a próxima cobrança: com uma troca de plano marcada, já é o preço do plano novo
+const comCobranca = (l) => ({ ...l, cobra: l.proximo ? valorDe(l.proximo) : Number(l.valor) });
 
 // O Supabase entrega no máximo 1.000 linhas por pedido: busca em partes, até 20 mil
 const PARTE = 1000, PARTES = 20;
@@ -47,7 +50,7 @@ async function coletar() {
     // Nunca pedir access_token nem refresh_token aqui: o que esta função lê vai para a página
     servico('/rest/v1/tiktok_contas?select=user_id,nome,escopos,conectado_em,refresh_expira_em&order=conectado_em.desc'),
     servico('/rest/v1/tiktok_publicacoes?select=user_id,video_id,nome,usuario,estado,erro,agendado,criado_em&order=criado_em.desc&limit=1000'),
-    lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,proximo,criado_em&order=criado_em.desc,id.desc'),
+    lerTudo('assinaturas?select=id,user_id,plano,ciclo,contas,valor,forma,estado,pago_de,pago_ate,pago_em,proximo,criado_em&order=criado_em.desc,id.desc'),
     lerTudo('uso_ia?select=user_id,criado_em,entrada,saida&order=criado_em.desc,id.desc'),
     lerTudo('reembolsos?select=id,user_id,email,valor,estado,erro,aprovado_por,negado_por,pedido_em,reembolsado_em,negado_em&order=pedido_em.desc,id.desc'),
   ]);
@@ -66,7 +69,7 @@ async function coletar() {
   const lista = (x) => (Array.isArray(x) ? x : []);
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
-  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
+  return { usuarios, onboarding: lista(ob), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, cobranca: !acessoLivre(), avisos };
 }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -158,34 +161,46 @@ async function admin(req, res) {
 function render(dados, email) {
   const json = JSON.stringify(dados).replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
-<html lang="pt-BR"><head>
+<html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/assets/admin.css?v=9">
+<title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=5"><link rel="stylesheet" href="/assets/admin.css?v=10">
 </head><body>
-<div class="app">
-  <aside class="lado" id="lado">
-    <div class="marca"><span><img src="/assets/perseu-simbolo-azul.png" alt=""></span><b>Perseu Admin</b></div>
-    <nav id="menu" aria-label="Seções do admin"></nav>
-    <a class="nav sair" href="/painel" id="voltar"></a>
-  </aside>
-  <div class="principal">
-    <header class="topo"><button class="abre" id="abre" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="lado"></button>
-      <div class="eu"><span class="av" id="eu-av" aria-hidden="true"></span><span><b>${esc(email)}</b><small>Administrador</small></span></div></header>
-    <main>
-      <div class="cab"><div><h1 id="titulo" tabindex="-1"></h1><p id="sub"></p></div><div class="acoes"><span id="periodo"></span><button class="bt cheio" id="bt-csv" type="button"></button></div></div>
-      <p class="avisos" id="avisos" role="status"></p>
-      <div class="cards" id="cards"></div>
-      <div id="quadros"></div>
-      <div class="abas" id="abas" role="group" aria-label="O que mostrar na tabela"></div>
-      <div class="filtros" id="filtros"><label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search"></label><div id="selects"></div></div>
-      <section class="quadro" id="quadro"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Tabela"></div>
-        <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
-    </main>
+<a class="pula" href="#titulo">Pular para o conteúdo</a>
+<header class="topo"><div class="faixa">
+  <div class="solta"><button type="button" class="marca" data-menu="m-area" aria-expanded="false" aria-controls="m-area"><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu Admin</b><i data-ic="baixo"></i></button>
+    <div class="menu" id="m-area" hidden><button type="button" data-v="geral">Início do admin</button><a href="/painel">Painel do Perseu</a></div></div>
+  <div class="procura" role="search"><i data-ic="lupa"></i><input id="procura" type="search" placeholder="Buscar…" aria-label="Buscar usuário ou página" role="combobox" aria-expanded="false" aria-controls="achados" aria-autocomplete="list" autocomplete="off"><ul class="menu" id="achados" role="listbox" aria-label="Resultados" hidden></ul></div>
+  <div class="atalhos">
+    <div class="solta"><button type="button" class="pilula" data-menu="m-exportar" aria-label="Exportar" aria-expanded="false" aria-controls="m-exportar"><i data-ic="baixar"></i><span>Exportar</span><i data-ic="baixo"></i></button>
+      <div class="menu dir" id="m-exportar" hidden></div></div>
+    <a class="atalho larga" href="/ajuda"><i data-ic="ajuda"></i>Ajuda</a>
+    <button type="button" class="atalho" id="sino" data-v="atencao"><i data-ic="sino"></i></button>
+    <a class="atalho larga" href="/painel/configuracoes" aria-label="Configurações da sua conta" title="Configurações da sua conta"><i data-ic="engrenagem"></i></a>
+    <div class="solta"><button type="button" class="atalho" data-menu="m-eu" aria-label="Sua conta" aria-expanded="false" aria-controls="m-eu"><i data-ic="pessoa"></i></button>
+      <div class="menu dir" id="m-eu" hidden><p><b id="eu">${esc(email)}</b>Administrador</p><a class="estreita" href="/ajuda">Ajuda</a><a class="estreita" href="/painel/configuracoes">Configurações da sua conta</a><a href="/api/auth/sair">Sair</a></div></div>
   </div>
-</div>
+</div></header>
+<div class="secoes"><div class="faixa"><nav id="menu" aria-label="Seções do admin"></nav>
+  <button type="button" class="chave" id="ocultar" role="switch" aria-checked="false"><span>Ocultar valores</span><i data-ic="olho"></i><b aria-hidden="true"></b></button></div></div>
+<main class="faixa">
+  <div class="cab"><div><h1 id="titulo" tabindex="-1"></h1><p id="sub"></p></div><button class="bt" id="bt-csv" type="button"></button><button class="bt" id="bt-reembolsos" type="button" data-v="reembolsos">Ver reembolsos</button></div>
+  <p class="avisos" id="avisos" role="status"></p>
+  <div id="hoje"></div>
+  <div id="periodo"></div>
+  <div id="quadros"></div>
+  <div class="numeros" id="numeros"></div>
+  <div class="abas" id="abas" role="group" aria-label="O que mostrar na tabela"></div>
+  <div class="filtros" id="filtros"><label class="busca"><i data-ic="lupa"></i><span class="so-leitor">Buscar na tabela</span><input id="busca" type="search"></label><div id="selects"></div></div>
+  <section id="quadro" aria-label="Tabela"><div class="rola" id="tabela" tabindex="0" role="region" aria-label="Linhas da tabela"></div>
+    <footer><span id="info" role="status"></span><nav id="paginas" aria-label="Páginas da tabela"></nav></footer></section>
+</main>
 <dialog id="ficha" aria-labelledby="ficha-t"></dialog>
 <script>window.__ADMIN__=${json};</script>
-<script src="/assets/admin.js?v=9"></script>
+<script src="/assets/admin-linhas.js?v=1"></script>
+<script src="/assets/admin-graficos.js?v=1"></script>
+<script src="/assets/admin-topo.js?v=1"></script>
+<script src="/assets/admin.js?v=10"></script>
 </body></html>`;
 }
 
