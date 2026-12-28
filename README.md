@@ -40,7 +40,7 @@ Desligadas até existir `METRICAS_OFICIAL=1`. Para ligar, nesta ordem:
 
 1. Rodar `supabase/metricas.sql` no Supabase.
 2. No painel do TikTok for Developers, pedir os escopos `user.info.stats` e `video.list` para o app e esperar a aprovação. Antes dela, ligar a variável quebra o login do TikTok.
-3. Criar `METRICAS_OFICIAL=1` na Vercel ou na tabela `configuracoes`. Quem já conectou uma conta precisa conectar de novo.
+3. Criar `METRICAS_OFICIAL=1` na Vercel ou na tabela `configuracoes` (rode antes `supabase/configuracoes.sql` de novo, que passou a aceitar esse nome). Quem já conectou uma conta precisa conectar de novo.
 
 `METRICAS_APIFY=1` lê pelo perfil público as contas sem esses escopos. Cada leitura é paga.
 
