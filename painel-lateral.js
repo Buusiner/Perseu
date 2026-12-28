@@ -50,22 +50,17 @@ const AZULEJOS = {
     cores: ['#0B9A62', '#6BE0D2', '#1FB4AA', '#54C07F'],
     desenho: '<path stroke-width="2" stroke-linejoin="round" d="m5 8.7 1.6 1.6 2.8-3.2M5 15.7l1.6 1.6 2.8-3.2M12.9 8.7H19M12.9 15.7H19"/>',
   },
-  suporte: {
-    cores: ['#2B62F0', '#8CCBFF', '#4A8BFF', '#6D7BFA'],
-    desenho: '<path stroke-width="1.9" d="M6.6 12.4v-.9a5.4 5.4 0 0 1 10.8 0v.9M17.3 15.8c-.3 1.7-1.6 2.6-3.9 2.6"/><g fill="#fff" stroke="none"><rect x="4.9" y="11.2" width="3.9" height="5.6" rx="1.7"/><rect x="15.2" y="11.2" width="3.9" height="5.6" rx="1.7"/><circle cx="12.7" cy="18.4" r="1.4"/></g>',
-  },
   agente: {
     cores: ['#6A38E6', '#EC78EA', '#7A7BF6', '#E274E6'],
     desenho: '<g transform="translate(-.5 -.6) scale(.25)" stroke="none"><path fill="#fff" d="M25 52C25 35 28 22 35 21C41 20 45 28 47 34H53C55 28 59 20 65 21C72 22 75 35 75 52C75 72 64 80 50 80C36 80 25 72 25 52Z"/><path stroke="#6A38E6" stroke-width="7.5" d="M42.5 49v9M57.5 49v9"/></g>',
   },
 };
-// id: cada cópia na mesma página precisa do seu, senão a que está escondida apaga as cores das outras
-const azulejo = (n, id = n) => {
+const azulejo = (n) => {
   const { cores: [base, ...manchas], desenho } = AZULEJOS[n];
   const cantos = [[24, 0], [24, 24], [0, 24]];
   return `<svg class="azulejo" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><defs>${
-    manchas.map((cor, i) => `<radialGradient id="az-${id}-${i}" gradientUnits="userSpaceOnUse" cx="${cantos[i][0]}" cy="${cantos[i][1]}" r="19"><stop offset=".15" stop-color="${cor}"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient>`).join('')
-  }</defs><g stroke="none"><rect width="24" height="24" rx="8" fill="${base}"/>${manchas.map((_, i) => `<rect width="24" height="24" rx="8" fill="url(#az-${id}-${i})"/>`).join('')}</g>${desenho}</svg>`;
+    manchas.map((cor, i) => `<radialGradient id="az-${n}-${i}" gradientUnits="userSpaceOnUse" cx="${cantos[i][0]}" cy="${cantos[i][1]}" r="19"><stop offset=".15" stop-color="${cor}"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient>`).join('')
+  }</defs><g stroke="none"><rect width="24" height="24" rx="8" fill="${base}"/>${manchas.map((_, i) => `<rect width="24" height="24" rx="8" fill="url(#az-${n}-${i})"/>`).join('')}</g>${desenho}</svg>`;
 };
 
 const css = `
@@ -243,4 +238,4 @@ function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, age
   </aside>`;
 }
 
-module.exports = { css, azulejo, botaoAbrir, lateral, secaoChats, scriptChats };
+module.exports = { css, botaoAbrir, lateral, secaoChats, scriptChats };

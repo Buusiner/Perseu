@@ -2,21 +2,19 @@
 // Chat (sem nenhum aberto, ela some), e avisa quando a equipe responde. Entrega window.perseuSuporte, que Configurações e a página do atendimento usam.
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-const { azulejo } = require('./painel-lateral');
+const { avatarSuporte } = require('./painel-mascote');
 
 const css = `
-.su-av{flex:none;display:block;width:34px;height:34px}.su-av .azulejo{display:block;width:100%;height:100%;margin:0}
-.conversa>.su-av{margin-left:-2px}
-.compacta .lado .lado-suporte .nav{height:36px;padding:0 2px}.compacta .lado .lado-suporte .conversa>.su-av{width:28px;height:28px;margin:0;opacity:1}
+.compacta .lado .lado-suporte .nav{height:36px;padding:0 2px}.compacta .lado .lado-suporte .conversa>.ag-av{width:28px;height:28px;margin:0;opacity:1}
 .compacta .lado .lado-suporte .por-ver{position:absolute;top:2px;right:0}
-.cl .conversa>.su-av{width:36px;height:36px;margin:0}.cl .lado-suporte .rot{margin-top:var(--s-4);padding-left:12px}
+.cl .lado-suporte .rot{margin-top:var(--s-4);padding-left:12px}
 /* A busca da lateral reabre todos os grupos ao ser limpa */
 .lado-suporte:not(:has(.conversa)){display:none}
 @media (min-width:801px){.cl .lado-suporte{display:none}}`;
 
 const script = ({ base, email, assuntos }) => `
 (function(){
-  var API=${J(base === '/painel' ? '/api/auth/suporte' : '/api/suporte-previa')},LINK=${J(base + '/suporte')},K=${J('perseu:suporte:' + (email || ''))},ASSUNTOS=${J(assuntos)},ICONE=${J(azulejo('suporte', 'su-0'))},copias=0;
+  var API=${J(base === '/painel' ? '/api/auth/suporte' : '/api/suporte-previa')},LINK=${J(base + '/suporte')},K=${J('perseu:suporte:' + (email || ''))},ASSUNTOS=${J(assuntos)},AVATAR=${J(avatarSuporte())};
   var caixas=document.querySelectorAll('.lado-suporte'),desenhado,relogio;
   var atual=location.pathname===LINK?new URLSearchParams(location.search).get('p'):null;
   // guarda = { pedidos, avisados: { id: a última resposta já avisada } }; fica no navegador para a linha aparecer sem esperar o servidor
@@ -24,10 +22,10 @@ const script = ({ base, email, assuntos }) => `
   function grava(g){try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}}
   function aberto(p){return p.estado==='aberto';}
 
-  function linha(p){var a=document.createElement('a'),av=document.createElement('span'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),i;
+  function linha(p){var a=document.createElement('a'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),i;
     a.className='nav conversa';a.target='_top';a.href=LINK+'?p='+p.id;a.dataset.dica='Suporte';a.title=p.titulo;
     if(p.id===atual){a.classList.add('ativo');a.setAttribute('aria-current','page');}
-    av.className='su-av';av.innerHTML=ICONE.replace(/az-su-0/g,'az-su-'+(++copias));t.className='conversa-txt';b.textContent=ASSUNTOS[p.assunto]||ASSUNTOS.outros;s.textContent=(p.ultima_de==='pessoa'?'Você: ':'')+p.ultima;t.append(b,s);a.append(av,t);
+    a.innerHTML=AVATAR;t.className='conversa-txt';b.textContent=ASSUNTOS[p.assunto]||ASSUNTOS.outros;s.textContent=(p.ultima_de==='pessoa'?'Você: ':'')+p.ultima;t.append(b,s);a.append(t);
     if(p.novo){i=document.createElement('i');i.className='por-ver';i.setAttribute('role','img');i.setAttribute('aria-label','Resposta nova');a.append(i);}
     return a;}
   function pinta(){var l=guarda().pedidos.filter(aberto),chave=JSON.stringify([atual,l]);

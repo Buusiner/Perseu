@@ -30,15 +30,18 @@ const TINTAS = '<defs>'
 // As tintas ficam uma vez só na página, num SVG sem tamanho mas desenhado: um degradê dentro de algo escondido
 // (a lista de conversas fechada, por exemplo) deixa de pintar todos os mascotes que apontam para ele.
 const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${TINTAS}</svg>`;
-const svg = (cls = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 72" data-alcance=".55" aria-hidden="true">`
+// O fone de quem atende no suporte (painel-suporte-vigia.js), por cima do corpo
+const FONE = '<g class="fone" fill="none" stroke="#e8eefc" stroke-linecap="round"><path stroke-width="5" d="M30 44C30 8 80 8 80 42"/><path stroke-width="3.6" d="M80 56C80 68 72 72.5 63 72.5"/><path stroke-width="10" d="M30 45v9M80 43v10"/><path stroke-width="7" d="M62 72.5h.01"/></g>';
+const svg = (cls = '', extra = '') => `<svg class="bicho mascote ${cls}" viewBox="14 12 72 72" data-alcance=".55" aria-hidden="true">`
   + '<g class="m-corpo">'
   + `<g filter="url(#m-volume)"><path class="corpo" d="${CORPO}"/><path d="${CORPO}" fill="url(#m-luz)"/><path d="${CORPO}" fill="url(#m-topo)"/></g>`
   + `<g class="m-olhos"><g fill="url(#m-branco)" filter="url(#m-sombra)">${brancos}</g>`
   + `<g clip-path="url(#rc-perseu)"><g class="olhos" filter="url(#m-relevo)">${OLHOS.map(([, , , x, y, r]) => `<circle class="pupila" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g></g>`
   + '<path class="boca" d="M51.6 57.4h3.8c0 1.7-.9 2.9-1.9 2.9s-1.9-1.2-1.9-2.9Z"/>'
-  + '</g></svg>';
+  + `${extra}</g></svg>`;
 // Avatar no lugar do dos agentes (.ag-av ou .pl-av), na cor do Perseu e sem o círculo de fundo: o mascote aparece solto
-const avatar = (cls = 'ag-av') => `<span class="${cls} m-av" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg()}</span>`;
+const avatar = (cls = 'ag-av', extra = '') => `<span class="${cls} m-av" style="--cor:#2789f0;--olho:#fff;--contorno:none;--boca:#0f4aa8">${svg('', extra)}</span>`;
+const avatarSuporte = () => avatar('ag-av', FONE);
 // Corpo e pupila nos degradês acima; boca num azul mais fundo (a cor vem do style, pelo mesmo motivo).
 // Respira (o corpo estica e encolhe a partir da base), pisca de vez em quando e, com o mouse em cima, pula e abre a boca.
 // Na barra lateral os agentes olham para a direita, para o texto: o Perseu também, com a pupila no canto direito do olho.
@@ -55,4 +58,4 @@ const css = `.mascote .corpo{fill:url(#m-pele)}.mascote .pupila{fill:url(#m-pupi
 @keyframes mascote-pula{0%{transform:scale(1,1)}25%{transform:translateY(-6%) scale(.96,1.05)}55%{transform:translateY(0) scale(1.05,.95)}100%{transform:scale(1,1)}}
 @media (prefers-reduced-motion:reduce){.mascote :is(.m-corpo,.m-olhos,.boca){animation:none;transition:none}}`;
 
-module.exports = { svg, avatar, css, defs };
+module.exports = { svg, avatar, avatarSuporte, css, defs };
