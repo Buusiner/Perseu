@@ -22,7 +22,8 @@ function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo, assin
 <meta name="theme-color" content="#1C1C1B">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=35">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=37">
+<link rel="stylesheet" href="/assets/comecar/cenas.css?v=1">
 <style>${mascote.css}</style>
 </head><body>
 ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
@@ -30,7 +31,7 @@ ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
   <section class="esq">
     <div class="topo" id="topo">
       <div class="marca"><i>${SIMB}</i>Perseu</div>
-      <div class="progresso" id="prog"></div>
+      <div class="progresso" id="prog"><span></span><i></i></div>
     </div>
     <div class="palco" id="palco"></div>
   </section>
@@ -45,8 +46,9 @@ ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
   </aside>
 </div>
 <script>window.__PERSEU__=${ini};</script>
-<script src="/assets/comecar/constelacao.js?v=3"></script>
-<script src="/assets/comecar/app.js?v=56"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
+<script src="/assets/comecar/constelacao.js?v=4"></script>
+<script src="/assets/comecar/cenas.js?v=1"></script>
+<script src="/assets/comecar/app.js?v=58"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
 }

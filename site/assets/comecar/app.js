@@ -47,7 +47,6 @@
   var VISIVEIS = [2, 3, 4, 5, 9];
   var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Chat', 'TikTok'];
   passo = { 1: 2, 6: 9, 7: 9, 8: 9, 10: 11 }[passo] || passo;
-  var direcao = 'entra';
   // Termos de uso: 1ª tela, antes das perguntas. Sem o aceite desta versão, nenhum passo abre (o servidor também confere).
   var aceitou = function () { return !!(D.aceite && D.aceite.versao === INI.termosVersao); };
 
@@ -76,10 +75,20 @@
 
   /* ---------- Navegação ---------- */
   function ir(n) {
-    direcao = n > passo ? 'entra' : 'volta';
+    var antes = passo;
     passo = n;
-    desenhar();
+    troca(antes, n);
     salvar();
+  }
+  // O passo atual sai e o próximo entra. --lado: 1 avança, -1 volta. Sem suporte no navegador, só o próximo se move.
+  function troca(de, para) {
+    var velho = $('.passo'), quadro = function (n) { return n === 5 || n === 11 ? n : 0; }; // o celular e os planos mudam o quadro da direita
+    document.documentElement.style.setProperty('--lado', para < de ? -1 : 1);
+    document.documentElement.dataset.de = de;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { desenhar(); return; }
+    velho.style.viewTransitionName = 'passo-sai';
+    $('#dir').style.viewTransitionName = quadro(de) === quadro(para) ? 'none' : 'quadro';
+    document.startViewTransition(desenhar).ready.catch(function () {}); // outro clique antes do fim pula esta
   }
   function proximo() { ir(VISIVEIS[VISIVEIS.indexOf(passo) + 1] || 11); }
   function anterior() { ir(passo === 11 ? 9 : VISIVEIS[Math.max(0, VISIVEIS.indexOf(passo) - 1)]); }
@@ -402,7 +411,8 @@
   /* ---------- Desenho da página ---------- */
   function progresso(atual) {
     var total = VISIVEIS.length;
-    $('#prog').innerHTML = '<span>' + (atual < 0 ? 'Antes de começar' : 'Passo ' + Math.min(atual + 1, total) + ' de ' + total) + '</span><i style="--feito:' + Math.max(0, atual) / total + '"></i>';
+    $('#prog span').textContent = atual < 0 ? 'Antes de começar' : 'Passo ' + Math.min(atual + 1, total) + ' de ' + total;
+    $('#prog i').style.setProperty('--feito', Math.max(0, atual) / total);
     $('#dir').setAttribute('aria-hidden', atual < total); // nos planos, o quadro tem o botão de concluir
     window.desenhaConstelacao($('#constelacao'), atual, ESTRELAS);
   }
@@ -412,22 +422,23 @@
     if (!aceitou()) {
       ob.classList.remove('planos'); topo.style.display = '';
       progresso(-1);
-      palco.className = 'palco'; palco.innerHTML = '<div class="passo ' + direcao + '">' + P.termos() + '</div>';
-      $('.esq').scrollTop = 0; previa(); return;
+      palco.className = 'palco'; palco.innerHTML = '<div class="passo entra">' + P.termos() + '</div>';
+      $('.esq').scrollTop = 0; previa(); encena($('.passo')); return;
     }
     ob.classList.toggle('planos', passo === 11);
     if (passo === 11) {
       topo.style.display = 'none';
-      progresso(VISIVEIS.length); palco.className = ''; palco.innerHTML = '<div class="passo ' + direcao + '" style="max-width:none">' + P[11]() + '</div>';
+      progresso(VISIVEIS.length); palco.className = ''; palco.innerHTML = '<div class="passo entra" style="max-width:none">' + P[11]() + '</div>';
     } else {
       topo.style.display = '';
       progresso(VISIVEIS.indexOf(passo));
       palco.className = 'palco';
-      palco.innerHTML = '<div class="passo ' + direcao + '">' + P[passo]() + '</div>';
+      palco.innerHTML = '<div class="passo entra">' + P[passo]() + '</div>';
     }
     $('.esq').scrollTop = 0;
     depois();
     previa();
+    encena($('.passo'));
   }
 
   // Comportamentos que dependem do DOM do passo
@@ -438,8 +449,9 @@
   }
   function redesenharPasso() {
     var p = $('.passo'); if (!p) return;
-    var foco = document.activeElement && document.activeElement.id;
-    p.innerHTML = P[passo](); p.classList.remove('entra', 'volta');
+    var foco = document.activeElement && document.activeElement.id, rotulo = function () { var b = $('#bt-prox'); return b && (b.getAttribute('aria-label') || b.textContent); }, antes = rotulo();
+    p.innerHTML = P[passo](); p.classList.remove('entra');
+    if (rotulo() !== antes) letrasDoBotao($('#bt-prox'));
     depois(); previa();
     if (foco && $('#' + foco)) $('#' + foco).focus();
   }
@@ -454,7 +466,7 @@
       case 'aceitar':
         if ($$('[data-termo]').some(function (c) { return !c.checked; })) break;
         D.aceite = { versao: INI.termosVersao, em: new Date().toISOString(), termos: true, privacidade: true, maior18: true };
-        direcao = 'entra'; desenhar(); salvar(); break;
+        troca(0, passo); salvar(); break;
       case 'voltar': anterior(); break;
       case 'origem': D.origem = v; redesenharPasso(); salvarDepois(); if (v === 'outro') { var oi = $('[data-campo="origemOutro"]'); oi && oi.focus(); } break;
       case 'tom': var t = D.marca.tom, k = t.indexOf(v); if (k >= 0) t.splice(k, 1); else t.push(v); redesenharPasso(); salvarDepois(); break;
@@ -486,7 +498,7 @@
     return fetch('/api/auth/assinatura', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao: 'trocar', plano: D.plano.id, ciclo: D.plano.ciclo, contas: D.plano.basicContas }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || 'Não consegui trocar de plano agora. Tente de novo.'); }); });
   }
-  function redesenharPlanos() { var pg = $('.planos-pg'); pg.outerHTML = P[11](); pedido(); }
+  function redesenharPlanos() { var pg = $('.planos-pg'); $('.passo').classList.remove('entra'); pg.outerHTML = P[11](); pedido(); }
 
   document.addEventListener('input', function (e) {
     var el = e.target, campo = el.getAttribute('data-campo');

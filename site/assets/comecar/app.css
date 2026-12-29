@@ -14,25 +14,33 @@ input,textarea{font:inherit;color:inherit}
 .ic{width:16px;height:16px;flex:none}
 
 /* Estrutura */
-.ob{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.15fr);height:100vh;transition:grid-template-columns .6s var(--ease)}
+.ob{display:grid;grid-template-columns:minmax(560px,1fr) minmax(0,1.15fr);height:100vh}
 .ob.largo{grid-template-columns:minmax(640px,62%) 1fr}
 .ob.planos{grid-template-columns:minmax(720px,64%) 1fr}
-.esq{position:relative;display:flex;flex-direction:column;padding:var(--s-6);overflow:auto;min-width:0;scrollbar-width:thin;scrollbar-color:#3A3A39 transparent}
+.esq{position:relative;display:flex;flex-direction:column;padding:var(--s-6);overflow:hidden auto;min-width:0;scrollbar-width:thin;scrollbar-color:#3A3A39 transparent}
 .topo{display:flex;align-items:center;gap:24px;height:24px;flex:none}
 .marca{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
 .marca i{width:26px;height:26px;display:grid;place-items:center}
 .marca i svg{width:15px;height:15px}
 .progresso{margin-left:auto;display:flex;align-items:center;gap:var(--s-3);color:var(--sub);font-size:13px;white-space:nowrap}
 /* A barra só aparece quando o quadro da constelação some (telas estreitas) */
-.progresso i{display:none;width:96px;height:4px;border-radius:var(--r-chip);background:linear-gradient(var(--azul),var(--azul)) 0/calc(var(--feito)*100%) 100% no-repeat var(--bg-elev-2)}
+.progresso i{display:none;width:96px;height:4px;border-radius:var(--r-chip);background:linear-gradient(var(--azul),var(--azul)) 0/calc(var(--feito)*100%) 100% no-repeat var(--bg-elev-2);transition:background-size var(--dur-card) var(--ease)}
 
 .palco{flex:1;display:flex;align-items:center;justify-content:center;padding:var(--s-6) 0}
 .passo{width:100%;max-width:500px}
 .ob.largo .passo{max-width:830px}
-.passo.entra{animation:entra .55s var(--ease) both}
-.passo.volta{animation:volta .55s var(--ease) both}
+/* Troca de passo: a saída do atual. --lado: 1 avança, -1 volta (app.js). A entrada do próximo está em cenas.css */
+:root{--lado:1;view-transition-name:none}
+.passo{view-transition-name:passo}
+@keyframes sai{to{opacity:0;transform:translateX(calc(var(--lado)*-1*var(--s-6)))}}
+::view-transition{pointer-events:none}
+/* Sem isto, o grupo do navegador segura os cliques por mais tempo que a saída */
+::view-transition-group(passo),::view-transition-new(passo),::view-transition-group(passo-sai){animation:none}
+::view-transition-old(passo-sai){animation:sai var(--dur-botao) var(--ease-botao) both}
+::view-transition-group(quadro){animation-duration:var(--dur-card);animation-timing-function:var(--ease)}
+::view-transition-old(quadro),::view-transition-new(quadro){height:100%;object-fit:cover;animation-duration:var(--dur-card);animation-timing-function:var(--ease)}
+::view-transition-old(quadro){animation-duration:200ms}
 @keyframes entra{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@keyframes volta{from{opacity:0;transform:translateY(-14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:400;letter-spacing:-.025em;color:var(--text);text-wrap:balance}
 .subtitulo{margin:var(--s-2) 0 var(--s-5);font-size:var(--t-corpo);line-height:var(--t-corpo-lh);color:var(--sub);text-wrap:pretty}
@@ -271,6 +279,14 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .constelacao .estrela{fill:var(--text-2)}
 .constelacao .feita .estrela,.constelacao .agora .estrela{fill:var(--azul-gelo)}
 .constelacao .halo{fill:var(--azul);opacity:.25;animation:pulsa 2.4s ease-in-out infinite}
+/* A linha chega até a estrela, e a estrela acende */
+.constelacao .nova{--espera:calc(150ms + var(--n)*200ms)}
+.constelacao line.nova{stroke-dasharray:1;animation:risca var(--dur-card) var(--ease) var(--espera) both}
+.constelacao .nova .estrela{animation:acende var(--dur-card) var(--ease) calc(var(--espera) + 200ms) both}
+.constelacao .nova text{animation:aparece var(--dur-card) var(--ease) calc(var(--espera) + 300ms) both}
+@keyframes risca{from{stroke-dashoffset:1}}
+@keyframes acende{from{fill:var(--text-2);transform:scale(.6)}}
+@keyframes aparece{from{opacity:0}}
 @keyframes pulsa{50%{transform:scale(1.35);opacity:.12}}
 .constelacao text{font:500 16px var(--font);fill:var(--text-forte)}
 @container (max-width:560px){.dir-topo .dir-sub{display:none}}
@@ -325,7 +341,7 @@ a.seguir:hover{transform:translateY(-1px)}
 .ob.planos .dir{display:flex;margin:0 var(--s-3) var(--s-3)}.resumo{gap:var(--s-9);padding:var(--s-6) var(--s-4) var(--s-4)}
 .planos-pg{padding:0}.tab-planos{overflow-x:auto}.tab-planos .intro{position:sticky;left:0}.tp{min-width:640px}}
 @media (max-width:560px){.esq{padding:var(--s-5) var(--s-4)}.progresso i{width:64px}.acoes{gap:10px}.acoes .bt-sec{padding:0 10px;white-space:nowrap}.acoes .bt{padding:0 14px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.apps{overflow-x:auto}.apps-trilho{animation:none!important}.apps-grupo[aria-hidden]{display:none}.orbita *,.orbita *::before,.orbita *::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.apps{overflow-x:auto}.apps-trilho{animation:none!important}.apps-grupo[aria-hidden]{display:none}.orbita *,.orbita *::before,.orbita *::after,.constelacao .nova *,.constelacao .nova{animation:none!important}}
 
 .pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:48px;height:48px;animation:gira 40s linear infinite}
 

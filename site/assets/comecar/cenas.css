@@ -1,0 +1,95 @@
+/* Perseu — criação de conta: a entrada de cada passo. Cada página tem a sua cena; cenas.js reparte os textos e numera as peças (--i).
+   Peça sem número, como a que chega depois da cena, não se anima.
+   Quem pediu menos movimento não recebe nada daqui: a tela já aparece pronta. */
+.palavra{display:inline-block;overflow:clip;padding:.14em .04em;margin:-.14em -.04em;vertical-align:top}
+.palavra>i,.letras>i{display:inline-block;font-style:normal}
+.letras{display:inline-block;overflow:clip;padding:.2em 0;margin:-.2em 0;white-space:pre}
+.orbita .centro{z-index:1}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:no-preference){
+/* Em todas: o título sobe palavra por palavra, o texto acende em seguida e o que não tem cena própria sobe em ordem */
+.passo.entra>*{animation:sobe var(--dur-cena) var(--ease) calc(260ms + var(--i,0)*60ms) both}
+.passo.entra>:is(h1,.subtitulo,.acoes,.opcoes,.termos-lista,.estudos,.apps,.m-link:not(.m-pronto),.orbita,.planos-pg,#lugar-fone){animation:none}
+.passo.entra h1 .palavra>i{animation:palavra var(--dur-cena) var(--ease) calc(80ms + var(--i)*45ms) both}
+.passo.entra .subtitulo .palavra>i{animation:acende-texto var(--dur-card) var(--ease) calc(280ms + var(--i)*22ms) both}
+@keyframes sobe{from{opacity:0;transform:translateY(var(--s-6))}}
+@keyframes palavra{from{transform:translateY(115%) rotate(6deg)}}
+@keyframes acende-texto{from{opacity:0;transform:translateY(60%)}}
+@keyframes brota{from{opacity:0;transform:scale(.2) rotate(-40deg)}60%{opacity:1;transform:scale(1.12) rotate(4deg)}}
+
+/* Botões: o principal cresce, as letras rolam para dentro uma a uma e a seta chega por último */
+.passo.entra .acoes .bt{animation:cresce var(--dur-cena) var(--ease) 380ms both}
+.passo.entra .acoes :is(.voltar,.bt-sec){animation:da-esquerda var(--dur-cena) var(--ease) 460ms both}
+.letras>i{animation:letra var(--dur-card) var(--ease) calc(var(--base,0ms) + var(--i)*28ms) both}
+.passo.entra .acoes{--base:520ms}
+.passo.entra .acoes .bt svg{animation:da-esquerda var(--dur-card) var(--ease) 860ms both}
+@keyframes cresce{from{opacity:0;transform:translateY(var(--s-5)) scale(.86)}}
+@keyframes da-esquerda{from{opacity:0;transform:translateX(calc(var(--s-5)*-1))}}
+@keyframes letra{from{opacity:0;transform:translateY(110%) rotate(12deg)}}
+
+/* Termos: as linhas chegam pela esquerda e cada caixa brota */
+.passo.entra .termo{animation:da-esquerda var(--dur-cena) var(--ease) calc(340ms + var(--i)*90ms) both}
+.passo.entra .termo .caixa{animation:brota var(--dur-card) var(--ease) calc(520ms + var(--i)*90ms) both}
+
+/* Como conheceu: os cartões se abrem dos dois lados, e o ícone brota dentro de cada um */
+.passo.entra .opcao{--de:-1;animation:abre var(--dur-cena) var(--ease) calc(260ms + var(--i)*70ms) both}
+.passo.entra .opcao:nth-child(even){--de:1}
+.passo.entra .opcao>:first-child{animation:brota var(--dur-card) var(--ease) calc(440ms + var(--i)*70ms) both}
+.passo.entra .opcao>span:last-child{animation:da-direita var(--dur-card) var(--ease) calc(480ms + var(--i)*70ms) both}
+@keyframes abre{from{opacity:0;transform:translate(calc(var(--de)*var(--s-7)),var(--s-5)) scale(.9)}}
+
+/* Recomendação: os estudos viram como duas páginas, e os apps saltam em onda */
+.passo.entra .estudo{--de:-1;transform-origin:0 50%;animation:vira 900ms var(--ease) 280ms both}
+.passo.entra .estudo+.estudo{--de:1;transform-origin:100% 50%;animation-delay:380ms}
+.passo.entra .app>i{animation:salta var(--dur-cena) var(--ease) calc(480ms + var(--i)*60ms) both}
+.passo.entra .app>span{animation:acende-texto var(--dur-card) var(--ease) calc(680ms + var(--i)*60ms) both}
+@keyframes vira{from{opacity:0;transform:perspective(900px) translateX(calc(var(--de)*var(--s-6))) rotateY(calc(var(--de)*-62deg))}}
+@keyframes salta{from{opacity:0;transform:translateY(var(--s-8)) scale(.4)}55%{opacity:1;transform:translateY(-3px) scale(1.02)}}
+
+/* Marca: o campo se abre do centro, o texto de exemplo é digitado e as lojas brotam */
+.passo.entra .m-link-campo{animation:abre-campo var(--dur-cena) var(--ease) 260ms both}
+.passo.entra .m-link-campo .ic{animation:gira-chega var(--dur-cena) var(--ease) 420ms both}
+.passo.entra .m-link-campo button{animation:da-direita var(--dur-cena) var(--ease) 560ms both}
+.passo.entra .m-fontes>*{animation:sobe var(--dur-card) var(--ease) calc(620ms + var(--i)*80ms) both}
+@keyframes abre-campo{from{opacity:0;clip-path:inset(0 48% round 16px)}to{clip-path:inset(0 0 round 16px)}}
+@keyframes gira-chega{from{opacity:0;transform:rotate(-180deg) scale(.4)}}
+@keyframes da-direita{from{opacity:0;transform:translateX(var(--s-6))}}
+
+/* Conversa: o celular sobe de baixo, deitado, e se endireita; o que há na tela dele acorda depois */
+.fone,.dir .fone{transform-origin:50% 100%;animation:celular 900ms var(--ease) 120ms both}
+.fone header{animation:sobe var(--dur-card) var(--ease) 620ms both}
+.fone .fone-msg:first-child{animation:fala var(--dur-card) var(--ease) 740ms both}
+.fone .fone-campo{animation:sobe var(--dur-card) var(--ease) 680ms both}
+@keyframes celular{from{opacity:0;transform:perspective(1100px) translateY(85%) rotateX(48deg) scale(.82)}25%{opacity:1}}
+@keyframes fala{from{opacity:0;transform:scale(.7) translateY(var(--s-4))}}
+
+/* TikTok: o Perseu aparece no centro, as linhas saem dele e as contas voam até o lugar */
+.passo.entra .orbita .centro{animation:brota var(--dur-cena) var(--ease) 240ms both}
+.passo.entra .orbita path:not(.envio){stroke-dasharray:100;animation:traca var(--dur-cena) var(--ease) 520ms both}
+.passo.entra .orbita .conta{animation:voa var(--dur-cena) var(--ease) both;animation-delay:calc(480ms + var(--i)*70ms)!important}
+.passo.entra .orbita .conta i{animation:brota var(--dur-card) var(--ease) calc(900ms + var(--i)*70ms) both}
+@keyframes traca{from{stroke-dashoffset:100}}
+@keyframes voa{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+
+/* Planos: cada coluna sobe com o seu símbolo, e as linhas da tabela descem em cascata */
+.passo.entra .planos-pg>.voltar-topo{animation:da-esquerda var(--dur-card) var(--ease) 80ms both}
+.passo.entra .tab-planos{animation:sobe var(--dur-cena) var(--ease) 200ms both}
+.passo.entra .tp thead th>*{animation:sobe var(--dur-cena) var(--ease) calc(340ms + var(--i)*90ms) both}
+.passo.entra .tp thead th>.pl-ic{animation:brota var(--dur-cena) var(--ease) calc(420ms + var(--i)*90ms) both}
+.passo.entra .tp tbody tr{animation:aparece var(--dur-card) var(--ease) calc(560ms + var(--i)*45ms) both}
+.resumo:not([style]){animation:none}
+.resumo:not([style]) .convite-insta>*{animation:sobe var(--dur-cena) var(--ease) 260ms both}
+.resumo:not([style]) .convite-insta>:nth-child(n+2){animation-delay:360ms}
+.resumo:not([style]) .pedido{animation:pedido 900ms var(--ease) 320ms both}
+@keyframes pedido{from{opacity:0;transform:translateY(70%) scale(.94)}}
+
+/* Quadro da direita: a janela do painel sobe à frente do templo sempre que ele volta à tela */
+.janela{animation:janela 900ms var(--ease) 120ms both}
+.templo,.grecia{animation:afasta 900ms var(--ease) both}
+@keyframes janela{from{opacity:0;transform:translateY(45%) scale(.94)}}
+@keyframes afasta{from{transform:scale(1.08)}}
+/* Ao deixar a conversa, o celular desce por onde veio */
+:root[data-de="5"]::view-transition-old(quadro){animation:desce 420ms ease-in both;mix-blend-mode:normal}
+@keyframes desce{to{opacity:0;transform:translateY(60%) scale(.92)}}
+}
