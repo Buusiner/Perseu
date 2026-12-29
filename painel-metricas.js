@@ -319,13 +319,15 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   function mostraAviso(t,txt,bt){$('#mt-dados').hidden=true;$('#mt-aviso').hidden=false;poe($('#mt-aviso'),[cria('b','',t),cria('p','',txt)].concat(bt||[]));}
 
   // Por que não há nenhum vídeo para mostrar
-  function explica(d){var f=d.fs,algum=function(e){return f.some(function(x){return x.estado===e})};
+  function explica(d){var f=d.fs,algum=function(e){return f.some(function(x){return x.estado===e})},n=f.reduce(function(t,x){return t+(x.publicados||0)},0),
+    ja=n?'O Perseu já publicou '+plural(n,'vídeo','vídeos')+(f.length>1?' nessas contas. ':' nessa conta. '):'';
     if(!f.length)return mostraAviso('Nenhuma conta do TikTok conectada','Entre com o TikTok na página Contas para ver aqui os números dos seus vídeos. Conta adicionada só pelo @ não entra.',botao('Conectar conta',CONTAS));
     if(d.lidas.length)return d.lidas.some(function(x){return x.posts.length})?mostraAviso('Nenhum vídeo nesse período','Escolha um período maior para ver vídeos mais antigos.')
+      :n?mostraAviso('Os seus vídeos não vieram na última leitura',ja+'Confira se estão públicos no TikTok e toque em Atualizar.')
       :mostraAviso('Nenhum vídeo público ainda','Quando '+(f.length>1?'as contas publicarem':'a conta publicar')+', os números aparecem aqui.');
     if(f.some(emLeitura))return mostraAviso('Lendo os seus vídeos','Isso pode levar uns 30 segundos. Pode deixar a página aberta.');
-    if(algum('reconectar'))return mostraAviso('Conecte de novo com o TikTok','O Perseu precisa da sua permissão para ler os números dos vídeos. Entre com a mesma conta.',botao('Conectar de novo','/api/auth/tiktok'));
-    if(algum('desligada'))return mostraAviso('A leitura das métricas ainda não está ligada','Quando ela for ligada, os números dos seus vídeos aparecem aqui.');
+    if(algum('reconectar'))return mostraAviso('Conecte de novo com o TikTok',ja+'Falta a sua permissão para ler os números. Entre com a mesma conta.',botao('Conectar de novo','/api/auth/tiktok'));
+    if(algum('desligada'))return mostraAviso('Os números ainda não estão disponíveis',ja+'Visualizações, curtidas e comentários aparecem aqui quando a leitura do TikTok for ligada.');
     var c=f.filter(function(x){return x.erro})[0];mostraAviso('Ainda não consegui ler os vídeos',falha||(c&&c.erro)||'Tente de novo em instantes.',botao('Tentar de novo',atualiza));}
 
   // A linha ao lado do título: o que está acontecendo ou a hora da última leitura

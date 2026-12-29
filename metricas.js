@@ -1,5 +1,5 @@
 // /api/auth/metricas — os números dos vídeos de cada conta do TikTok da pessoa (página Métricas).
-//   GET                    { regra, contas: [{ open_id, user, nome, foto, seguidores, lidaEm, desde, estado, ler, erro, base, posts }] }
+//   GET                    { regra, contas: [{ open_id, user, nome, foto, seguidores, publicados, lidaEm, desde, estado, ler, erro, base, posts }] }
 //   POST { open_id }       lê a conta de novo no TikTok e guarda. 202 se outra leitura já está em andamento.
 // As leituras ficam em tiktok_metricas (a última de cada conta) e tiktok_metricas_dias (uma por dia): supabase/metricas.sql.
 // Só o servidor lê essas tabelas, sempre com o user_id da sessão: ninguém vê conta, vídeo ou número de outra pessoa.
@@ -48,7 +48,7 @@ function estadoDe(fonte, m, erro, agora) {
 async function daPessoa(uid, agora = Date.now()) {
   const [contas, metricas, envios] = await Promise.all([
     contasDaPessoa(uid), guardadas(uid),
-    linhas(`/tiktok_publicacoes?user_id=${eq(uid)}&estado=eq.publicado&url=neq.&select=open_id,video_id,url`).catch(() => []),
+    linhas(`/tiktok_publicacoes?user_id=${eq(uid)}&estado=eq.publicado&select=open_id,video_id,url`).catch(() => []),
   ]);
   const lista = contas.map((c) => {
     const m = (metricas || []).find((x) => x.open_id === c.open_id), fonte = metricas ? fonteDe(c) : '';
@@ -58,6 +58,7 @@ async function daPessoa(uid, agora = Date.now()) {
     return {
       open_id: c.open_id, user: (m && m.usuario) || '', nome: c.nome, foto: c.foto, estado, lidaEm,
       seguidores: m && Number.isFinite(m.seguidores) ? m.seguidores : null, desde: ms(m && m.desde), erro,
+      publicados: envios.filter((e) => e.open_id === c.open_id).length, // pelo Perseu, com ou sem leitura
       ler: !!fonte && estado !== 'lendo' && agora - lidaEm > VENCE && !falhouAgora,
       posts: lidaEm ? m.posts : [],
     };
