@@ -3,12 +3,14 @@ const SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
 
 // Enquanto o Perseu não cobra, qualquer conta escolhe um plano e entra sem pagar.
 // Para começar a cobrar, COBRAR_PLANOS passa a 1 (ver configuracoes.js).
-const { acessoLivre } = require('./configuracoes');
+const { acessoLivre, precoTeste } = require('./configuracoes');
 
 // Endereço do Instagram do Perseu. Vazio, a tela de planos mostra "Em breve"; preenchido, vira o botão de seguir.
 const INSTAGRAM = '';
 
-function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo }) {
+function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo, assinatura }) {
+  // O administrador troca de plano sem pagar, e quem já tem plano segue para o painel
+  const paga = !acessoLivre() && !admin && !planoAtivo;
   const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: acessoLivre(), admin: !!admin, planoAtivo: planoAtivo || null, instagram: INSTAGRAM, termosVersao: require('./auth').TERMOS_VERSAO })
     .replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
@@ -40,7 +42,7 @@ function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo }) {
 </div>
 <script>window.__PERSEU__=${ini};</script>
 <script src="/assets/comecar/constelacao.js?v=2"></script>
-<script src="/assets/comecar/app.js?v=48"></script>
+<script src="/assets/comecar/app.js?v=50"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
 <script src="/landing/halftone.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;

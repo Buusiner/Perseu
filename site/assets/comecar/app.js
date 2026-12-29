@@ -47,11 +47,11 @@
     origem: '', origemOutro: '',
     marca: { link: '', nome: '', logo: '', cores: [], tom: [], frase: '' },
     time: [],
-    plano: { id: 'pro', ciclo: 'mensal', basicContas: 1 },
+    plano: {},
   }, salvo || {});
   D.marca = Object.assign({ link: '', nome: '', logo: '', cores: [], tom: [], frase: '' }, D.marca || {});
-  D.plano = Object.assign({ id: 'pro', ciclo: 'mensal', basicContas: 1 }, D.plano || {});
-  if (D.plano.id === 'agency') D.plano.id = 'ultra'; // o Agency saiu dos planos
+  // Nenhum plano vem marcado: o id guardado pode ser o 'pro' que antes já vinha escolhido sozinho
+  D.plano = Object.assign({ ciclo: 'mensal', basicContas: 1 }, D.plano, { id: INI.planoAtivo ? INI.planoAtivo.id : '' });
   var passo = Math.max(1, Math.min(11, (INI.estado && INI.estado.passo) || (salvo && salvo._passo) || 1));
   // Passos que saíram do quiz: 1, 6, 7 e 10.
   // A numeração interna fica, porque o estado salvo usa esses números; a navegação anda por VISIVEIS.
@@ -397,6 +397,11 @@
       var n = pl.id === 'basic' ? D.plano.basicContas : +pl.contas;
       return '<div class="linha-ped"><span>Plano ' + pl.nome + '<small>' + n + (n > 1 ? ' contas incluídas' : ' conta incluída') + '</small></span><b>' + direita + '</b></div>';
     };
+    var anual = D.plano.ciclo === 'anual', ciclo = '<header><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">Pague 10, use 12</span></header>';
+    if (!p) {
+      mostraResumo(ciclo + '<div class="linha-ped"><span>Nenhum plano escolhido<small>Escolha um plano na tabela para ver o total.</small></span></div>' + (INI.acessoLivre ? '' : '<button class="nao" data-a="agora-nao-plano">Agora não</button>'));
+      return;
+    }
     var contador = p.id === 'basic' ? '<div class="mini-cont"><span>Contas</span><button data-a="basic" data-v="-1" aria-label="Tirar uma conta">–</button><span>' + D.plano.basicContas + '</span><button data-a="basic" data-v="1" aria-label="Somar uma conta">+</button></div>' : '';
     // Acesso livre (antes de começar a cobrar) ou administrador: o plano escolhido na tabela é liberado sem pagamento.
     if (INI.acessoLivre || INI.admin) {
@@ -408,8 +413,8 @@
       mostraResumo(linha(ativo, INI.planoAtivo.cortesia ? 'Cortesia' : 'Ativo') + '<button class="bt largo" data-a="ir-painel">Ir para o painel</button><p class="letras">Este plano já está liberado na sua conta.</p>');
       return;
     }
-    var anual = D.plano.ciclo === 'anual', total = precoPlano(p);
-    var html = '<header><div class="ciclo"><button class="' + (anual ? '' : 'on') + '" data-a="ciclo" data-v="mensal">Mensal</button><button class="' + (anual ? 'on' : '') + '" data-a="ciclo" data-v="anual">Anual</button></div><span class="gratis">Pague 10, use 12</span></header>' +
+    var total = precoPlano(p);
+    var html = ciclo +
       linha(p, brl(total) + (anual ? ' por ano' : ' por mês')) + contador +
       '<div class="total"><span>Total ' + (anual ? 'por ano' : 'por mês') + '</span><b>' + brl(total) + '</b></div>' +
       '<button class="bt largo" data-a="assinar">Assinar o ' + p.nome + '</button><button class="pix" data-a="pix"><svg width="18" height="18" viewBox="50 50 1100 1100" fill="#4db6ac" aria-hidden="true"><path d="M281 300h18c40 0 78 16 106 44l168 168a38 38 0 0 0 54 0l168-168c28-28 66-44 106-44h18L719 100a168 168 0 0 0-238 0z"/><path d="M230 350h68c27 0 53 11 72 30l168 168a88 88 0 0 0 124 0l168-168c19-19 45-30 72-30h68l131 131a168 168 0 0 1 0 238L970 850h-68c-27 0-53-11-72-30L662 652a88 88 0 0 0-124 0L370 820c-19 19-45 30-72 30h-68L99 719a168 168 0 0 1 0-238z"/><path d="M281 900h18c40 0 78-16 106-44l168-169a38 38 0 0 1 54 0l168 169c28 28 66 44 106 44h18L719 1100a168 168 0 0 1-238 0z"/></svg>Pagar com Pix</button>' +
@@ -489,12 +494,11 @@
       case 'abre-tarefa': var det = b.nextElementSibling; det.hidden = !det.hidden; b.setAttribute('aria-expanded', String(!det.hidden)); break;
       case 'add-email': addEmail(); break;
       case 'tira-email': D.time.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
-      case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); break;
+      case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); $('.escolher.on').focus(); if (window.abrePagamento) pagar(); break;
       case 'ciclo': D.plano.ciclo = v; redesenharPlanos(); salvarDepois(); break;
       case 'basic': D.plano.basicContas = Math.max(1, Math.min(50, D.plano.basicContas + (+v))); pedido(); salvarDepois(); break;
       case 'assinar': case 'pix':
-        D.plano.escolhido = D.plano.id; D.plano.pagamento = a === 'pix' ? 'pix' : 'cartao'; D.plano.status = 'aguardando_pagamento';
-        concluir('/painel/planos?assinar=' + D.plano.id + '&ciclo=' + D.plano.ciclo + '&contas=' + D.plano.basicContas + '&forma=' + D.plano.pagamento); break;
+        pagar(a === 'pix' ? 'pix' : 'cartao'); break;
       case 'agora-nao-plano': D.plano.status = 'depois'; concluir(); break;
       case 'ir-painel': concluir(); break;
       case 'liberar':
@@ -506,6 +510,8 @@
         break;
     }
   });
+  // A janela de pagamento (painel-pagamento.js) abre por cima dos planos; fechar volta para cá
+  function pagar(forma) { window.abrePagamento(D.plano.id, D.plano.ciclo, D.plano.basicContas, forma); }
   // Administrador: o servidor confere quem é e grava o plano sem pagamento (assinatura.js)
   function trocaPlano() {
     return fetch('/api/auth/assinatura', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao: 'trocar', plano: D.plano.id, ciclo: D.plano.ciclo, contas: D.plano.basicContas }) })
@@ -578,4 +584,6 @@
   window.__perseuIr = ir; // atalho para testes
   desenhar();
   window.addEventListener('pagehide', function () { salvar(false, true); });
+  // O pagamento caiu e a página recarregou com o plano valendo: segue para o painel
+  if (INI.planoAtivo && sessionStorage.getItem('pg-volta')) { sessionStorage.removeItem('pg-volta'); concluir(); }
 })();

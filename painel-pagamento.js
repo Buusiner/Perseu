@@ -1,4 +1,4 @@
-// Pagamento na página Planos: a situação da assinatura e a tela de pagar ou trocar de plano, com os dados à esquerda e o resumo à direita.
+// Pagamento na página Planos e na criação da conta: a situação da assinatura e a tela de pagar ou trocar de plano, com os dados à esquerda e o resumo à direita.
 // O Pix e o cartão são pagos ali mesmo (ver assinatura.js).
 // Só entra na página com a cobrança ligada (COBRAR_PLANOS=1).
 const { PLANOS } = require('./planos');
@@ -103,6 +103,8 @@ const janela = ({ nome, email, logo }) => `
       </div>
     </dialog>`;
 
+const botao = `.pn-bt{flex:none;height:52px;margin-top:20px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-chip);background:color-mix(in srgb,var(--text-forte) 11%,transparent);font-size:15.5px;font-weight:500;letter-spacing:-.015em;color:var(--text-forte);white-space:nowrap;transition:background .15s,transform .15s}
+.pn-bt:active:not(:disabled){transform:scale(.985)}`;
 const css = `
 .pg-sit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;width:100%;max-width:980px;margin-bottom:20px;padding:14px 20px;border-radius:var(--r-modal);background:var(--bg-modal);font-size:14px;line-height:20px;color:var(--text)}
 .pg-sit[hidden]{display:none}
@@ -153,7 +155,7 @@ const css = `
 .pg-erro{font-size:14px;line-height:20px;color:var(--erro,#ff8a80)}.pg-erro:not(:empty){margin-top:var(--s-4)}
 .pg .pg-sim{width:100%;height:56px;margin-top:var(--s-5);background:var(--text-forte);font-size:16px;color:var(--noite)!important}.pg .pg-sim:hover:not(:disabled){background:var(--text)}.pg .pg-sim:disabled{opacity:.7}
 .pg-dica{font-size:13px;line-height:19px;color:var(--text-2)}.pg-dica:not(:empty){margin-top:var(--s-4)}
-.pg-regra{margin:var(--s-5) var(--s-3) 0!important;font-size:13px;line-height:18px;color:var(--text)}.pg-regra a{text-decoration:underline;text-underline-offset:2px}
+.pg-regra{margin:var(--s-5) var(--s-3) 0!important;font-size:13px;line-height:18px;color:var(--text)}.pg-regra a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pg-passo{display:grid;justify-items:center;padding:var(--s-6);border-radius:var(--r-moldura);background:var(--bg-elev-2);text-align:center;font-size:15px;line-height:22px;color:var(--text)}
 .pg-passo>p{max-width:300px;text-wrap:balance}
 .pg-qr{margin-bottom:var(--s-4);padding:var(--s-3);border-radius:var(--r-modal);background:var(--text-forte)}.pg-qr img{display:block}
@@ -199,32 +201,16 @@ const precos = (planos) => Object.fromEntries(Object.entries(PLANOS).map(([id, p
   agentes: p.agentes === Infinity ? 'Agentes sem limite' : p.agentes > 1 ? p.agentes + ' agentes' : '1 agente',
 }]));
 
-// Corre dentro do script de painel-planos.js, que já tem $$, P, ok, ciclo, indo e pinta()
-const js = (assinatura, planos, admin) => `
-    var ADMIN=${J(!!admin)},S=${J(assinatura || { acesso: false })},FALTAM=${J(!!(assinatura && assinatura.pagoAte && pixVencendo(assinatura)))};
+// A tela de pagar, igual na página Planos e na criação da conta. Precisa de $$ e abre com abre(plano, ciclo, contas, forma)
+const tela = (assinatura, planos) => `
+    var S=${J(assinatura || { acesso: false })};
     var N=${J(precos(planos))};
-    var $=function(s){return document.querySelector(s)},pg=$('#pg'),sit=$('#pg-sit'),escolha=null,semCampos=false,fica=false,pagando=false,espera=0,mudou=false;
+    var $=function(s){return document.querySelector(s)},pg=$('#pg'),escolha=null,semCampos=false,fica=false,pagando=false,espera=0,mudou=false;
     var reais=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),dataBr=function(d){return String(d||'').split('-').reverse().join('/')};
     var chama=function(corpo,conferir){return fetch('/api/auth/assinatura'+(conferir?'?conferir=1':''),corpo?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}:{headers:{accept:'application/json'}})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j;});});};
     var vezes=function(e){return e.plano==='basic'?e.contas:1},mensal=function(e){return N[e.plano].m*vezes(e)},total=function(e){return N[e.plano].v*vezes(e)*(e.ciclo==='anual'?10:1)};
     var sobeDe=function(e){return mensal(e)>mensal(S)||(mensal(e)===mensal(S)&&e.ciclo==='anual'&&S.ciclo==='mensal')};
-    function pintaSit(){
-      var t='',bs=[];sit.textContent='';
-      if(S.estado==='cortesia')t='Plano '+N[S.plano].nome+' liberado sem cobrança.';
-      else if(S.estado==='ativa'){t='Plano '+N[S.plano].nome+' '+S.ciclo+'. '+(S.forma==='pix'?'Vence em ':'Próxima cobrança em ')+dataBr(S.pagoAte)+'.'+(S.proximo?(S.proximo.em?' Em '+dataBr(S.proximo.em)+',':' Depois disso,')+' muda para o '+N[S.proximo.plano].nome+' '+S.proximo.ciclo+'.':'');if(FALTAM)bs.push(['Pagar no Pix','fatura']);bs.push(['Cancelar assinatura','cancelar']);}
-      else if(S.estado==='cancelada')t='Assinatura cancelada. O plano '+N[S.plano].nome+' vale até '+dataBr(S.pagoAte)+'.';
-      else if(S.estado==='vencida'){t='O plano '+N[S.plano].nome+' venceu em '+dataBr(S.pagoAte)+' e está pausado.';bs.push(['Pagar agora','fatura'],['Cancelar assinatura','cancelar']);}
-      else if(!S.aguardando)t='Escolha um plano para publicar e usar os agentes.';
-      var R=S.reembolso,aberto=R&&(R.estado==='pedido'||R.estado==='andamento');
-      if(S.reembolsoAte&&!aberto){t+=' Dá para pedir reembolso até '+dataBr(S.reembolsoAte)+'.';bs.push(['Pedir reembolso','reembolso']);}
-      if(aberto&&R.estado==='pedido'&&S.acesso&&S.estado!=='cortesia')t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O plano '+N[S.plano].nome+' continua até o dinheiro ser devolvido, e nada mais será cobrado.';
-      else if(aberto)t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O dinheiro volta pelo mesmo meio do pagamento. '+t;
-      else if(R&&R.estado==='negado'&&S.estado==='cancelada')t='O pedido de reembolso de '+reais.format(R.valor)+' foi negado em '+dataBr(R.em)+'. '+t;
-      else if(R&&R.estado==='reembolsado'&&!S.acesso)t='Reembolso de '+reais.format(R.valor)+' feito em '+dataBr(R.em)+'. No cartão, pode levar até 10 dias úteis para aparecer. '+t;
-      if(S.aguardando){t+=(t?' ':'')+'Pagamento do '+N[S.aguardando.plano].nome+' em aberto.';bs=bs.filter(function(b){return b[1]!=='fatura'});bs.unshift(['Continuar o pagamento','fatura']);}
-      sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):x[1]==='reembolso'?reembolsa(b):cancela(b)};sit.append(b);});
-      sit.hidden=!t;}
     function tela(id,titulo,texto){
       ['pg-form','pg-pix','pg-conferir','pg-feito'].forEach(function(x){$('#'+x).hidden=x!==id});
       $('#pg-acao').hidden=$('#pg-regra').hidden=id!=='pg-form';
@@ -275,7 +261,7 @@ const js = (assinatura, planos, admin) => `
         $('#pg-copia').onclick=function(){var b=this;navigator.clipboard.writeText(j.pix.codigo).then(function(){b.textContent='Código copiado';setTimeout(function(){b.textContent='Copiar código Pix'},2500);},function(){prompt('Copie o código Pix:',j.pix.codigo);});};
       }else tela('pg-conferir','Pagamento em análise');
       mostraTela();olha(esperava);}
-    function voltaPlanos(espera){var pn=$('.pn');pn.style.setProperty('--espera',espera+'ms');pn.classList.add('pn-volta');setTimeout(function(){pn.classList.remove('pn-volta')},espera+600);}
+    function voltaPlanos(espera){var pn=$('.pn');if(!pn)return;pn.style.setProperty('--espera',espera+'ms');pn.classList.add('pn-volta');setTimeout(function(){pn.classList.remove('pn-volta')},espera+600);}
     function fecha(){
       if(calmo.matches)return pg.close();
       if(pg.classList.contains('pg-sai'))return;
@@ -286,16 +272,6 @@ const js = (assinatura, planos, admin) => `
     pg.oncancel=function(e){e.preventDefault();fecha();};
     pg.onclose=function(){clearTimeout(espera);fimAbertura();pg.classList.remove('pg-sai');if(mudou)location.reload();};$('#pg-fim').onclick=fecha;
     if(sessionStorage.getItem('pg-volta')){sessionStorage.removeItem('pg-volta');if(!calmo.matches)voltaPlanos(0);}
-    function abreFatura(b){b.disabled=true;chama({acao:'fatura'}).then(function(j){b.disabled=false;
-        if(j.pix){var a=S.aguardando||S;escolha={plano:a.plano,ciclo:a.ciclo,contas:a.contas};conta(j.pix.valor,0,j.pix.valor);mostra(j,!!S.aguardando);}
-        else if(S.aguardando)abre(S.aguardando.plano,S.aguardando.ciclo,S.aguardando.contas,'cartao');
-        else abrePagar(j.cartao.valor);},function(e){ok.textContent=e.message;b.disabled=false;});}
-    function cancela(b){
-      if(!confirm(S.estado==='ativa'?'Cancelar a assinatura? Você continua usando o plano até '+dataBr(S.pagoAte)+', o fim do período que já pagou, e nada mais será cobrado. O valor pago não volta.':'Cancelar a assinatura? A fatura em aberto deixa de existir.'))return;
-      b.disabled=true;chama({acao:'cancelar'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
-    function reembolsa(b){
-      if(!confirm('Pedir o reembolso? Você continua usando o plano até o dinheiro ser devolvido, e nada mais será cobrado. Na devolução, o plano termina e os posts agendados não saem. O valor volta pelo mesmo meio do pagamento.'))return;
-      b.disabled=true;chama({acao:'reembolso'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
     function resumo(){
       if(escolha.plano==='basic')escolha.contas=Math.max(1,Math.min(50,parseInt($('#pg-contas').value,10)||1));
       var v=total(escolha),credito=S.acesso&&sobeDe(escolha)?S.credito||0:0;
@@ -308,10 +284,6 @@ const js = (assinatura, planos, admin) => `
       $('#pg-dica').textContent=semCampos?'':pix?'O QR Code aparece aqui mesmo. Não guardamos o seu CPF ou CNPJ.':'O pagamento é processado pelo Asaas. O Perseu não guarda os dados do cartão.';
       $('#pg-renova').textContent=(ano?'Renova todo ano':'Renova todo mês')+' até você cancelar, por '+v+'.'+(semCampos?'':pix?' No Pix, você paga um QR Code novo a cada vencimento.':' A cobrança é feita sozinha no cartão.');}
     $$('[name=forma]').forEach(function(i){i.onchange=textos});
-    // Renovação no cartão que não passou: só os dados do cartão, sem escolher plano nem forma
-    function abrePagar(valor){pagando=true;semCampos=fica=false;escolha={plano:S.plano,ciclo:S.ciclo,contas:S.contas};
-      $('#pg-campos').hidden=false;$('#pg-formas').hidden=$('#pg-contas-c').hidden=true;$('[name=forma][value=cartao]').checked=true;$('#pg-erro').textContent='';
-      tela('pg-form','Pagar o plano '+N[S.plano].nome);conta(valor,0,valor);textos();mostraTela();}
     function abre(plano,cicloNovo,contas,forma){
       pagando=false;$('#pg-formas').hidden=false;
       escolha={plano:plano,ciclo:cicloNovo,contas:contas||1};
@@ -339,12 +311,50 @@ const js = (assinatura, planos, admin) => `
       var corpo={acao:pagando?'pagar':'assinar',plano:escolha.plano,ciclo:escolha.ciclo,contas:escolha.contas,forma:forma,nome:v('#pg-nome'),documento:v('#pg-doc')};
       if(forma==='cartao')corpo.cartao={numero:v('#pg-numero'),validade:v('#pg-validade'),cvv:v('#pg-cvv'),cep:v('#pg-cep'),endereco:v('#pg-endereco'),telefone:v('#pg-telefone')};
       chama(corpo).then(function(j){if('agendado' in j){mudou=true;fecha();}else mostra(j,!pagando);},function(e){$('#pg-erro').textContent=e.message;b.disabled=false;b.textContent=txt;});};
+    `;
+
+// Corre dentro do script de painel-planos.js, que já tem $$, P, ok, ciclo, indo e pinta()
+const js = (assinatura, planos, admin) => `${tela(assinatura, planos)}
+    var ADMIN=${J(!!admin)},FALTAM=${J(!!(assinatura && assinatura.pagoAte && pixVencendo(assinatura)))},sit=$('#pg-sit');
+    function pintaSit(){
+      var t='',bs=[];sit.textContent='';
+      if(S.estado==='cortesia')t='Plano '+N[S.plano].nome+' liberado sem cobrança.';
+      else if(S.estado==='ativa'){t='Plano '+N[S.plano].nome+' '+S.ciclo+'. '+(S.forma==='pix'?'Vence em ':'Próxima cobrança em ')+dataBr(S.pagoAte)+'.'+(S.proximo?(S.proximo.em?' Em '+dataBr(S.proximo.em)+',':' Depois disso,')+' muda para o '+N[S.proximo.plano].nome+' '+S.proximo.ciclo+'.':'');if(FALTAM)bs.push(['Pagar no Pix','fatura']);bs.push(['Cancelar assinatura','cancelar']);}
+      else if(S.estado==='cancelada')t='Assinatura cancelada. O plano '+N[S.plano].nome+' vale até '+dataBr(S.pagoAte)+'.';
+      else if(S.estado==='vencida'){t='O plano '+N[S.plano].nome+' venceu em '+dataBr(S.pagoAte)+' e está pausado.';bs.push(['Pagar agora','fatura'],['Cancelar assinatura','cancelar']);}
+      else if(!S.aguardando)t='Escolha um plano para publicar e usar os agentes.';
+      var R=S.reembolso,aberto=R&&(R.estado==='pedido'||R.estado==='andamento');
+      if(S.reembolsoAte&&!aberto){t+=' Dá para pedir reembolso até '+dataBr(S.reembolsoAte)+'.';bs.push(['Pedir reembolso','reembolso']);}
+      if(aberto&&R.estado==='pedido'&&S.acesso&&S.estado!=='cortesia')t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O plano '+N[S.plano].nome+' continua até o dinheiro ser devolvido, e nada mais será cobrado.';
+      else if(aberto)t='Reembolso de '+reais.format(R.valor)+' pedido em '+dataBr(R.em)+'. O dinheiro volta pelo mesmo meio do pagamento. '+t;
+      else if(R&&R.estado==='negado'&&S.estado==='cancelada')t='O pedido de reembolso de '+reais.format(R.valor)+' foi negado em '+dataBr(R.em)+'. '+t;
+      else if(R&&R.estado==='reembolsado'&&!S.acesso)t='Reembolso de '+reais.format(R.valor)+' feito em '+dataBr(R.em)+'. No cartão, pode levar até 10 dias úteis para aparecer. '+t;
+      if(S.aguardando){t+=(t?' ':'')+'Pagamento do '+N[S.aguardando.plano].nome+' em aberto.';bs=bs.filter(function(b){return b[1]!=='fatura'});bs.unshift(['Continuar o pagamento','fatura']);}
+      sit.append(t);bs.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]==='fatura'?abreFatura(b):x[1]==='reembolso'?reembolsa(b):cancela(b)};sit.append(b);});
+      sit.hidden=!t;}
+    function abreFatura(b){b.disabled=true;chama({acao:'fatura'}).then(function(j){b.disabled=false;
+        if(j.pix){var a=S.aguardando||S;escolha={plano:a.plano,ciclo:a.ciclo,contas:a.contas};conta(j.pix.valor,0,j.pix.valor);mostra(j,!!S.aguardando);}
+        else if(S.aguardando)abre(S.aguardando.plano,S.aguardando.ciclo,S.aguardando.contas,'cartao');
+        else abrePagar(j.cartao.valor);},function(e){ok.textContent=e.message;b.disabled=false;});}
+    function cancela(b){
+      if(!confirm(S.estado==='ativa'?'Cancelar a assinatura? Você continua usando o plano até '+dataBr(S.pagoAte)+', o fim do período que já pagou, e nada mais será cobrado. O valor pago não volta.':'Cancelar a assinatura? A fatura em aberto deixa de existir.'))return;
+      b.disabled=true;chama({acao:'cancelar'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
+    function reembolsa(b){
+      if(!confirm('Pedir o reembolso? Você continua usando o plano até o dinheiro ser devolvido, e nada mais será cobrado. Na devolução, o plano termina e os posts agendados não saem. O valor volta pelo mesmo meio do pagamento.'))return;
+      b.disabled=true;chama({acao:'reembolso'}).then(function(){location.reload()},function(e){ok.textContent=e.message;b.disabled=false;});}
+    // Renovação no cartão que não passou: só os dados do cartão, sem escolher plano nem forma
+    function abrePagar(valor){pagando=true;semCampos=fica=false;escolha={plano:S.plano,ciclo:S.ciclo,contas:S.contas};
+      $('#pg-campos').hidden=false;$('#pg-formas').hidden=$('#pg-contas-c').hidden=true;$('[name=forma][value=cartao]').checked=true;$('#pg-erro').textContent='';
+      tela('pg-form','Pagar o plano '+N[S.plano].nome);conta(valor,0,valor);textos();mostraTela();}
     function trocaSemPagar(id){indo=id;ok.textContent='';pinta();
       chama({acao:'trocar',plano:id,ciclo:ciclo}).then(function(){location.href=location.pathname},function(e){indo='';pinta();ok.textContent=e.message;});}
     $$('[data-plano]').forEach(function(b){b.onclick=function(){var id=b.dataset.plano;if(ADMIN)trocaSemPagar(id);else abre(id,ciclo,1);}});
     pinta();pintaSit();
-    var q=new URLSearchParams(location.search);
-    if(!ADMIN&&N[q.get('assinar')]&&(!S.acesso||S.estado==='cortesia')){history.replaceState(null,'',location.pathname);ciclo=q.get('ciclo')==='anual'?'anual':'mensal';pinta();abre(q.get('assinar'),ciclo,parseInt(q.get('contas'),10)||1,q.get('forma'));}
     `;
 
-module.exports = { situacao, janela, css, js, pendencia };
+// Na criação da conta: a janela, o estilo e o script, que deixa window.abrePagamento para site/assets/comecar/app.js
+const noCadastro = ({ nome, email, logo, assinatura, precoTeste }) => `
+<style>${botao}${css}</style>${janela({ nome, email, logo })}
+<script>(function(){var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};${tela(assinatura, precoTeste ? [{ id: 'ultra', preco: precoTeste }] : [])}window.abrePagamento=abre;})();</script>`;
+
+module.exports = { situacao, janela, botao, css, js, noCadastro, pendencia };
