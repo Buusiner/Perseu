@@ -29,8 +29,6 @@
     agente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9 13v1M15 13v1"/></svg>',
     tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
     subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
-    divide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6L5 7M12 14l7-7M5 12V7h5M19 12V7h-5"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
   };
   var REDE = {
@@ -56,7 +54,7 @@
   // Passos que saíram do quiz: 1, 6, 7 e 10.
   // A numeração interna fica, porque o estado salvo usa esses números; a navegação anda por VISIVEIS.
   var VISIVEIS = [2, 3, 4, 5, 8, 9];
-  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Lia', 'Time', 'TikTok'];
+  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Chat', 'Time', 'TikTok'];
   passo = { 1: 2, 6: 8, 7: 8, 10: 11 }[passo] || passo;
   var direcao = 'entra';
   // Termos de uso: 1ª tela, antes das perguntas. Sem o aceite desta versão, nenhum passo abre (o servidor também confere).
@@ -188,62 +186,60 @@
       acoes({ desabilitado: !nomeMarca(), extra: opcao('Usar o link') });
   };
 
-  // Passo 5: a Lia divide a semana em tarefas, e a árvore se completa ao vivo (animarSemana)
-  var POSTS = [
-    ['Seg', function (n) { return 'Eu não sabia que dava para fazer isso com ' + n; }],
-    ['Ter', function (n) { return 'Testei ' + n + ' por uma semana'; }],
-    ['Qua', function (n) { return n + ' em 15 segundos'; }],
-    ['Qui', function (n) { return 'Respondendo: ' + n + ' vale a pena?'; }],
-    ['Sex', function (n) { return 'O que mudou na minha rotina com ' + n; }],
-  ];
-  function tarefasDaSemana() {
-    var tom = D.marca.tom;
-    return [
-      ['Organizar os seus vídeos', '5 vídeos na fila do TikTok', 'Um para cada dia, de segunda a sexta.'],
-      ['Escrever as legendas', '5 legendas em tom ' + esc((tom.length ? tom : ['próximo']).join(' e ')), 'Você pode trocar qualquer legenda antes de publicar.'],
-      ['Marcar os horários', 'Um vídeo por dia, de segunda a sexta', 'Você muda qualquer horário no calendário.'],
-    ];
-  }
+  // Passo 5: um celular com uma conversa que acontece na hora (animarConversa). O Continuar abre quando ela termina.
+  // Segue o chat de verdade: os vídeos já estão na conta, e o Perseu mostra as legendas antes de agendar (chat-instrucoes.js).
+  var PEDIDO = 'Publica meus 3 vídeos amanhã: um às 9h, um às 13h e um às 19h.', RESPOSTA = 'Pode agendar!';
+  var AGENDA = [['9h', 'Antes e depois em 15 segundos'], ['13h', '3 dicas que eu queria saber antes'], ['19h', 'Respondendo à pergunta de vocês']];
+  var viuConversa = false; // quem já viu e voltou não espera de novo
   P[5] = function () {
-    var nome = nomeMarca() || 'seu app', n = esc(nome), ini = esc(nome.charAt(0).toUpperCase());
-    // O logo lido do site; sem ele (ou se não carregar), a inicial na cor da marca
-    var inicial = '<span class="lia-logo" style="background:' + esc(corMarca()) + '">' + ini + '</span>';
-    var logo = D.marca.logo ? '<img class="lia-logo" src="' + esc(D.marca.logo) + '" alt="" onerror="this.nextElementSibling.hidden=false;this.remove()">' + inicial.replace('<span', '<span hidden') : inicial;
-    var sinal = '<span class="lia-sinal">' + SIMB + I.check + '</span>';
-    var tarefas = tarefasDaSemana().map(function (t, i) {
-      return '<li class="lia-tarefa"><button class="lia-linha" data-a="abre-tarefa" aria-expanded="false" aria-controls="lia-det' + i + '">' + sinal + '<b>' + t[0] + '</b><span class="lia-conta">0 de 5</span>' + I.chev + '</button>' +
-        '<p class="lia-detalhe" id="lia-det' + i + '" hidden>' + t[2] + '</p>' +
-        '<p class="lia-linha lia-resultado">' + sinal + '<span>' + t[1] + '</span></p></li>';
+    var msg = function (quem, corpo, visivel) { return '<div class="fone-msg ' + quem + '"' + (visivel ? '' : ' hidden') + '>' + corpo + '</div>'; };
+    var videos = AGENDA.map(function (v) {
+      return '<li><i style="--cor:' + esc(corMarca()) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span><b>' + v[1] + '</b><small>Amanhã, ' + v[0] + '</small></span>' + I.check + '</li>';
     }).join('');
-    var posts = POSTS.map(function (p) {
-      return '<li class="lia-post"><small>' + p[0] + '</small><span>' + p[1](n) + '</span><i title="TikTok">' + REDE.tiktok + '</i></li>';
-    }).join('');
-    return titulo('A Lia organiza a semana de ' + n + '.', 'Você envia os vídeos prontos. Ela marca os horários e publica nas suas contas.') +
-      '<div class="lia" id="lia"><header>' + logo + '<div><b>Semana 1 · ' + n + '</b><small>Exemplo de uma semana com a Lia</small></div></header>' +
-        '<div class="lia-ramo"><p class="lia-linha"><i class="lia-ponto"></i>5 vídeos seus sobre ' + n + '</p>' +
-        '<p class="lia-linha lia-divide">' + I.divide + 'Dividido em 3 tarefas</p><ul>' + tarefas + '</ul></div>' +
-        '<div class="lia-final"><p class="lia-linha">' + sinal + '<b>Semana agendada</b></p><ol>' + posts + '</ol></div>' +
-        '<p class="lia-linha lia-agora" role="status">' + SIMB + '<span id="lia-agora">Organizando os vídeos…</span></p></div>' +
-      acoes();
+    return titulo('Peça, e o Perseu publica.', 'Você envia os vídeos prontos e diz os horários no chat. Ele agenda no seu TikTok.') +
+      '<div class="fone" id="fone" role="img" aria-label="Exemplo de conversa. A pessoa pede para publicar 3 vídeos amanhã, às 9h, às 13h e às 19h. O Perseu mostra as legendas, a pessoa aprova e os 3 vídeos ficam agendados.">' +
+        '<div class="fone-barra"><span>9:41</span><i></i></div>' +
+        '<header>' + SIMB + '<b>Perseu</b></header>' +
+        '<div class="fone-msgs"><div class="fone-lista">' +
+          msg('perseu', 'Oi! O que vamos publicar?', true) +
+          msg('pessoa', PEDIDO) +
+          msg('perseu', 'Combinado. Posso usar estas legendas?<ul>' + videos + '</ul>') +
+          msg('pessoa', RESPOSTA) +
+          msg('perseu', 'Pronto! Os 3 vídeos saem amanhã, cada um no seu horário.') +
+          msg('perseu fone-pontos', '<i></i><i></i><i></i>') +
+        '</div></div>' +
+        '<div class="fone-campo"><span></span><i>' + I.seta + '</i></div></div>' +
+      '<p class="dica centrado">Exemplo de conversa. Quantos vídeos saem por dia depende do plano.</p>' +
+      acoes({ desabilitado: !viuConversa });
   };
-  function animarSemana() {
-    var lia = $('#lia'), final = $('.lia-final', lia), fim = 0;
-    var parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var em = function (ms, fn) { if (parado) fn(); else setTimeout(function () { if (document.body.contains(lia)) fn(); }, ms); };
-    $$('.lia-tarefa', lia).forEach(function (li, i) {
-      var inicio = 500 + i * 250, porPost = 300 + i * 110;
-      em(inicio, function () { li.classList.add('agora'); });
-      POSTS.forEach(function (_, k) { em(inicio + (k + 1) * porPost, function () { $('.lia-conta', li).textContent = (k + 1) + ' de 5'; }); });
-      fim = inicio + 5 * porPost + 150;
-      em(fim, function () { li.classList.add('ok'); });
-    });
-    var diz = function (txt) { return function () { $('#lia-agora', lia).textContent = txt; }; };
-    em(1500, diz('Escrevendo as legendas…'));
-    em(2500, diz('Marcando os horários…'));
-    em(fim + 250, diz('Montando a semana…'));
-    em(fim + 250, function () { final.classList.add('agora'); });
-    $$('.lia-post', lia).forEach(function (li, i) { em(fim + 450 + i * 160, function () { li.classList.add('ok'); }); });
-    em(fim + 1350, function () { lia.classList.add('pronta'); final.classList.add('ok'); diz('Pronto. Cada vídeo sai no horário marcado.')(); });
+  async function animarConversa() {
+    var fone = $('#fone'), lista = $('.fone-lista', fone), campo = $('.fone-campo', fone), texto = $('span', campo);
+    var msgs = $$('.fone-msg', lista), pontos = msgs.pop(), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var espera = function (ms) { return parado ? null : new Promise(function (ok) { setTimeout(ok, ms); }); };
+    // A conversa sobe para dar lugar ao que chega
+    var mostra = function (el) {
+      var antes = lista.offsetHeight;
+      pontos.hidden = el !== pontos; el.hidden = false;
+      if (!parado) lista.animate({ transform: ['translateY(' + (lista.offsetHeight - antes) + 'px)', 'none'] }, { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+    };
+    var pessoa = async function (el, fala) {
+      campo.classList.add('escreve');
+      for (var i = 1; i <= fala.length && !parado; i++) { texto.textContent = fala.slice(0, i); await espera(32); }
+      await espera(350);
+      texto.textContent = ''; campo.classList.remove('escreve'); mostra(el);
+    };
+    var perseu = async function (el, ms) { await espera(450); mostra(pontos); await espera(ms); mostra(el); };
+
+    await espera(700);
+    await pessoa(msgs[1], PEDIDO);
+    await perseu(msgs[2], 1300);
+    await espera(2000);
+    await pessoa(msgs[3], RESPOSTA);
+    await espera(350);
+    for (var li of $$('li', fone)) { li.classList.add('ok'); var quando = $('small', li); quando.textContent = 'Agendado: ' + quando.textContent.toLowerCase(); await espera(280); }
+    await perseu(msgs[4], 700);
+    await espera(500);
+    if (document.body.contains(fone)) { viuConversa = true; $('#bt-prox').disabled = false; }
   }
 
   P[8] = function () {
@@ -455,7 +451,7 @@
 
   // Comportamentos que dependem do DOM do passo
   function depois() {
-    if (passo === 5) animarSemana();
+    if (passo === 5) animarConversa();
     if (passo === 8) { var e = $('#email8'); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addEmail(); } }); }
   }
   function redesenharPasso() {
@@ -491,7 +487,6 @@
       case 'ler-link': lerLink(b); break;
       case 'modo4': D._manual = v === 'manual'; redesenharPasso(); salvarDepois(); setTimeout(function () { var f = $(D._manual ? '#m-nome' : '#m-link'); f && f.focus(); }, 50); break;
       case 'trocar-link': D._linkOk = false; D.marca.link = ''; redesenharPasso(); salvarDepois(); setTimeout(function () { var l = $('#m-link'); l && l.focus(); }, 50); break;
-      case 'abre-tarefa': var det = b.nextElementSibling; det.hidden = !det.hidden; b.setAttribute('aria-expanded', String(!det.hidden)); break;
       case 'add-email': addEmail(); break;
       case 'tira-email': D.time.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
       case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); $('.escolher.on').focus(); if (window.abrePagamento) pagar(); break;
