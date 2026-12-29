@@ -286,6 +286,73 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 .hero { scroll-margin-top: 80px; }
 .lp-secao--curta { padding: var(--s-7) 0; }
 
+/* Apps que usam UGC em massa: uma linha de logos, cada um com o link da fonte */
+.marcas-titulo {
+  margin: 0 0 var(--s-5);
+  color: var(--text);
+  font-size: var(--t-corpo);
+  font-weight: 400;
+  line-height: var(--t-corpo-lh);
+  text-align: center;
+  text-wrap: balance;
+}
+.marcas-titulo span { color: var(--azul-ceu); }
+.marcas-lista {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  margin: 0;
+  padding: 1px;
+  list-style: none;
+  background: var(--bg-elev-2);
+}
+.marcas-lista a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  background: var(--bg);
+  color: var(--text-3);
+  transition: color var(--dur-botao) var(--ease-botao);
+}
+/* O logo é só o contorno: todos ficam da mesma cor e clareiam juntos com o toque */
+.marcas-logo { background: currentColor; -webkit-mask: var(--marca) center / contain no-repeat; mask: var(--marca) center / contain no-repeat; }
+.marcas-lista a::before,
+.marcas-lista a::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  transition: opacity var(--dur-botao) var(--ease-botao);
+}
+.marcas-lista a::before { left: 0; right: 0; bottom: -1px; height: 1px; background: var(--azul); }
+.marcas-lista a::after {
+  right: var(--s-2);
+  bottom: var(--s-2);
+  width: 24px;
+  height: 24px;
+  border-radius: var(--s-1);
+  background: var(--azul-ceu);
+  /* Um quadrado leve com a seta em pontos dentro */
+  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M0 0h24v24H0z' opacity='.16'/%3E%3Cpath d='M9 6.75h1.5v1.5h-1.5zM10.5 8.25h1.5v1.5h-1.5zM12 9.75h1.5v1.5h-1.5zM13.5 11.25h1.5v1.5h-1.5zM12 12.75h1.5v1.5h-1.5zM10.5 14.25h1.5v1.5h-1.5zM9 15.75h1.5v1.5h-1.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--seta);
+  mask: var(--seta);
+}
+.marcas-lista li:nth-child(odd) a::before,
+.marcas-lista li:nth-child(odd) a::after,
+.marcas-lista a:hover::before,
+.marcas-lista a:hover::after,
+.marcas-lista a:focus-visible::before,
+.marcas-lista a:focus-visible::after { opacity: 1; }
+.marcas-lista a:hover,
+.marcas-lista a:focus-visible { color: var(--text-forte); }
+.marcas-lista a:focus-visible { z-index: 1; outline: none; box-shadow: var(--anel-foco); }
+@media (hover: none) {
+  .marcas-lista a::before,
+  .marcas-lista a::after { opacity: 1; }
+}
+@media (max-width: 960px) { .marcas-lista { grid-template-columns: repeat(3, 1fr); } }
+.marcas-nota { margin: var(--s-3) 0 0; color: var(--text-3); font-size: var(--t-rotulo); text-align: center; }
+
 .lp-cabeca { max-width: 520px; margin-bottom: var(--s-7); }
 .lp-cabeca .ps-corpo,
 .passos-texto .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); }
@@ -521,6 +588,9 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   .lp-secao,
   .hero { scroll-margin-top: 64px; }
 
+  .marcas-lista { grid-template-columns: repeat(2, 1fr); }
+  .marcas-lista a { height: 96px; }
+
   .passos { height: calc(100svh + var(--n) * 40svh); }
   .passos-fixo {
     top: 64px;
@@ -549,7 +619,10 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   .passo-cena,
-  .passos-lista li { transition: none; }
+  .passos-lista li,
+  .marcas-lista a,
+  .marcas-lista a::before,
+  .marcas-lista a::after { transition: none; }
 }
 
 /* Cartão da Lia: o mesmo vídeo passando de conta em conta */
