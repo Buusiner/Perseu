@@ -529,7 +529,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   vai();
   // Volta do login do TikTok (/api/auth/tiktok/callback): avisa o resultado e limpa o endereço.
   var vt=new URLSearchParams(location.search).get('tiktok');
-  if(vt){toast({ok:'Conta do TikTok conectada.',repetida:'Essa conta do TikTok já estava conectada. Para adicionar outra, entre nela em tiktok.com neste navegador e clique em Conectar conta de novo.',limite:'Seu plano não tem vaga para outra conta. Desconecte uma ou mude de plano na página Planos.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.',vt==='repetida'?12000:0);
+  if(vt){toast({ok:'Conta do TikTok conectada.',repetida:'Essa conta do TikTok já estava conectada, e a permissão dela foi renovada. Para adicionar outra, entre nela em tiktok.com neste navegador e clique em Conectar conta de novo.',limite:'Seu plano não tem vaga para outra conta. Desconecte uma ou mude de plano na página Planos.',cancelado:'Você cancelou o login no TikTok. Nada foi conectado.',config:'A conexão com o TikTok ainda não está configurada no servidor.',erro:'Não deu para conectar o TikTok agora. Tente de novo.'}[vt]||'Não deu para conectar o TikTok agora.',vt==='repetida'?12000:0);
     history.replaceState(null,document.title,location.pathname+location.hash);}
 })();
 </script>`;

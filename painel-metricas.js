@@ -1,7 +1,6 @@
-// Métricas (/painel/metricas): visualizações, curtidas, comentários e compartilhamentos dos vídeos do TikTok.
-// Só entra número lido do perfil público (/api/tiktok?posts=1, ver tiktok.js). Cada leitura leva uns 30 s e gasta
-// créditos, então ela fica guardada neste navegador e só se repete quando a pessoa pede.
-// Sem nenhuma conta conectada, a página mostra uma prévia com os números de EXEMPLO, sempre com o aviso de que são exemplo.
+// Métricas (/painel/metricas): os números dos vídeos das contas do TikTok da pessoa e o que deu certo em cada uma.
+// Tudo vem de /api/auth/metricas (metricas.js), que guarda as leituras no banco; a regra do que deu certo está em metricas-regra.js.
+// Na prévia local (/painel-previa) os números são de exemplo, sempre com o aviso. O site no ar nunca mostra exemplo.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
@@ -12,50 +11,20 @@ const IC = {
   sobe: svg('<path d="M4 5v12a3 3 0 0 0 3 3h13"/><path d="m8.5 14.5 3.5-4 3 2.5L20 7"/><path d="M15.8 7H20v4.2"/>'),
   desce: svg('<path d="M4 5v12a3 3 0 0 0 3 3h13"/><path d="m8.5 7 3.5 4 3-2.5 5 6"/><path d="M15.8 14.5H20v-4.2"/>'),
   destaque: svg('<path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'),
+  conta: svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
+  repetido: svg('<rect x="3.5" y="7.5" width="11" height="13" rx="2.5"/><path d="M8.5 4.5h8.5a3 3 0 0 1 3 3v9.5"/>'),
   agenda: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 2.8V6.5M16 2.8V6.5"/>'),
 };
 const PERIODOS = [7, 28, 90];
 const MEDIDAS = [['curtidas', 'Curtidas'], ['comentarios', 'Comentários'], ['envios', 'Compartilhamentos'], ['media', 'Visualizações por vídeo']];
 
-// posts: [dias atrás, conta, visualizações, curtidas, comentários, compartilhamentos, legenda]
-const EXEMPLO = {
-  contas: [['suamarca', 2480], ['suamarca.dicas', 1260], ['suamarca.br', 940], ['suamarca.bastidores', 610]],
-  posts: [
-    [1, 0, 4200, 318, 24, 41, 'O que muda na sua rotina em uma semana'],
-    [3, 1, 12800, 1140, 86, 152, 'Testei por 7 dias e anotei tudo'],
-    [5, 2, 6900, 512, 37, 64, '3 jeitos de fazer isso mais rápido'],
-    [8, 3, 3100, 204, 15, 22, 'Respondendo a pergunta que mais chega'],
-    [10, 0, 18400, 1730, 141, 268, 'Ninguém me contou isso antes'],
-    [13, 1, 7600, 588, 42, 73, 'Antes e depois, sem edição'],
-    [16, 2, 5200, 371, 29, 38, 'Um erro comum e como evitar'],
-    [19, 0, 9800, 842, 61, 117, 'Passo a passo em 30 segundos'],
-    [23, 3, 4700, 336, 21, 34, 'Bastidores de um dia de trabalho'],
-    [26, 1, 3600, 247, 18, 27, 'Vale a pena? Minha opinião sincera'],
-    [30, 0, 14200, 1105, 118, 161, 'Três dúvidas em um minuto'],
-    [33, 2, 9100, 690, 71, 94, 'Como eu organizo a semana'],
-    [37, 1, 6400, 471, 52, 58, 'O detalhe que quase todo mundo ignora'],
-    [41, 0, 12300, 968, 109, 139, 'Refiz do zero e mostrei o resultado'],
-    [44, 3, 6100, 447, 47, 56, 'Uma manhã inteira em 20 segundos'],
-    [52, 2, 11200, 876, 109, 124, 'Comparando as duas opções'],
-    [60, 0, 5400, 381, 36, 44, 'Se eu começasse hoje, faria assim'],
-    [67, 1, 4800, 352, 26, 39, 'Primeira semana: o que aprendi'],
-    [75, 2, 3600, 243, 21, 27, 'O que eu faria diferente'],
-    [83, 3, 2900, 188, 17, 22, 'Mostrando como funciona por dentro'],
-    [95, 0, 21600, 1820, 204, 247, 'A dica que mais me pediram'],
-    [108, 1, 17300, 1390, 163, 198, 'Fiz o teste na frente da câmera'],
-    [121, 0, 24900, 2060, 231, 290, 'Isso economiza uma hora por dia'],
-    [137, 2, 15800, 1240, 149, 171, 'Pequena mudança, grande diferença'],
-    [152, 1, 19200, 1510, 177, 203, 'Cinco coisas que eu queria saber antes'],
-    [168, 0, 13700, 1080, 122, 146, 'Primeiro vídeo da conta'],
-  ],
-};
-
-function paginaMetricas({ email, base, ws }) {
+function paginaMetricas({ base, ws }) {
+  const previa = base !== '/painel';
   const html = `
     <div class="mt" id="mt">
       <div class="mt-meio">
         <header class="mt-cab">
-          <div><p><span data-ws>${ws}</span> · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas<span class="mt-previa" id="mt-previa" hidden>Dados de exemplo</span></h1></div>
+          <div><p><span data-ws>${ws}</span> · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas${previa ? '<span class="mt-previa">Dados de exemplo</span>' : ''}</h1></div>
           <div class="mt-filtros">
             <label class="sr" for="mt-conta">Conta</label><select class="mt-conta" id="mt-conta" hidden></select>
             <div class="mt-periodo"><p>${IC.agenda}<span id="mt-datas"></span></p><div class="mt-seg" role="group" aria-label="Período">${PERIODOS.map((n) => `<button type="button" data-dias="${n}" aria-label="Últimos ${n} dias" aria-pressed="${n === 28}">${n}d</button>`).join('')}</div></div>
@@ -63,8 +32,14 @@ function paginaMetricas({ email, base, ws }) {
             <a class="mt-acao" id="mt-conectar" href="${esc(base)}/contas#tiktok" target="_top" hidden>Conectar conta</a>
           </div>
         </header>
-        <div class="mt-aviso mt-card" id="mt-aviso" hidden></div>
-        <div class="mt-dados" id="mt-dados">
+        <div class="mt-aviso mt-card" id="mt-aviso" role="status" hidden></div>
+        <div class="mt-dados" id="mt-dados" hidden>
+          <section class="mt-card mt-certo" aria-labelledby="mt-certo-t">
+            <h2 id="mt-certo-t">O que deu certo</h2>
+            <p id="mt-certo-nada" hidden></p>
+            <ul class="mt-fatos" id="mt-certo"></ul>
+            <p class="mt-regra" id="mt-regra"></p>
+          </section>
           <section class="mt-card" aria-labelledby="mt-views-t">
             <h2 id="mt-views-t">Visualizações por vídeo</h2>
             <div class="mt-linha"><p class="mt-total"><b id="mt-total"></b><span id="mt-nota"></span></p><span class="mt-compara" id="mt-compara" hidden></span></div>
@@ -167,6 +142,13 @@ a.mt-nome{border-radius:4px}a.mt-nome:hover{text-decoration:underline;text-decor
 .mt-fatos div{min-width:0}.mt-fatos b{display:block;font-size:14px;font-weight:500;line-height:20px;color:var(--text-forte)}
 .mt-fatos small{display:block;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-3)}
 
+.mt-certo{grid-column:1/-1}
+.mt-certo .mt-fatos{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.mt-certo :is(b,small){white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+.mt-fatos a{border-radius:4px}.mt-fatos a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+#mt-certo-nada{margin-top:8px;font-size:14px;line-height:20px;color:var(--text)}
+.mt-regra{margin-top:16px!important;font-size:13px;line-height:18px;text-wrap:pretty;color:var(--text-3)}
+
 .mt-medidas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mt-medidas>div{min-width:0;padding:15px 16px 14px;border-radius:var(--r-modal);background:var(--bg)}
 .mt-medidas h3{font-size:14px;font-weight:400;line-height:20px;color:var(--text-3)}
@@ -200,7 +182,7 @@ a.mt-nome{border-radius:4px}a.mt-nome:hover{text-decoration:underline;text-decor
 .mt-capa img{width:100%;height:100%;object-fit:cover}
 .mt-v>span:last-child{display:grid;min-width:0}
 .mt-v b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;color:var(--text-forte);word-break:break-word}
-.mt-v small{font-size:13px;line-height:18px;color:var(--text-3)}
+.mt-v small{font-size:13px;line-height:18px;color:var(--text-3)}.mt-v em{font-style:normal;color:var(--verde)}
 a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 
 .mt-aviso{display:grid;place-content:center;justify-items:center;gap:4px;min-height:340px;text-align:center}
@@ -222,15 +204,12 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   const js = `<script>
 (function(){
   var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-  var DONO=${J(String(email || ''))},KC='perseu:contas-destino:'+DONO,KM='perseu:metricas:'+DONO,EXEMPLO=${J(EXEMPLO)},API=${J(base === '/painel' ? '/api/tiktok' : '/api/tiktok-previa')};
-  var MAX=30,FIXADOS=3,TOP=5,dias=28,ordem='views',conta='',lendo=0,erro='',IC=${J(IC)};
-  function le(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}}
-  function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  var PREVIA=${J(previa)},API=PREVIA?'/api/metricas-previa':'/api/auth/metricas',CONTAS=${J(base + '/contas#tiktok')},IC=${J(IC)},DIA=864e5;
+  var TOP=5,dias=28,ordem='views',conta='',D=null,falha='',nota='',lendo={},tentadas={},espera;
   function cria(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function poe(e,filhos){e.replaceChildren.apply(e,filhos);return e;}
-  function user(c){return String(c.user||'').replace(/^@+/,'').toLowerCase();}
-  // Contas do TikTok já conectadas na página Contas
-  function contas(){var l=le(KC,[]);return (Array.isArray(l)?l:[]).filter(function(c){return c&&c.rede==='tiktok'&&c.perfil&&user(c)});}
+  function arroba(f){return f.user?'@'+f.user:f.nome;}
+  function emLeitura(f){return !!lendo[f.open_id]||f.estado==='lendo';}
 
   var curto=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}),cheio=new Intl.NumberFormat('pt-BR'),uma=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   function num(n){return n<1e4?cheio.format(n):curto.format(n);}
@@ -239,25 +218,18 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   // Soma dias pelo calendário, para não errar quando o relógio muda
   function maisDias(t,n){var d=new Date(t);d.setDate(d.getDate()+n);return d.getTime();}
   function dia(t){return new Date(t).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','').replace(' de ',' ');}
-  function ha(t){var m=Math.round((Date.now()-t)/6e4);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';var h=Math.round(m/60);if(h<24)return 'há '+h+' h';return 'há '+plural(Math.round(h/24),'dia','dias');}
+  function hora(t){var n=Math.round((meia(Date.now())-meia(t))/DIA);return (n===0?'hoje':n===1?'ontem':dia(t))+', '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
   function soma(l,k){return l.reduce(function(t,p){return t+p[k]},0);}
 
-  // Cada conta com os vídeos que foram lidos dela. Sem conta conectada, as de exemplo.
-  function fontes(){
-    if(!contas().length)return EXEMPLO.contas.map(function(c,i){return {user:c[0],seguidores:c[1],lida:true,em:Date.now(),
-      posts:EXEMPLO.posts.filter(function(p){return p[1]===i}).map(function(p){return {em:maisDias(Date.now(),-p[0]),views:p[2],curtidas:p[3],comentarios:p[4],envios:p[5],texto:p[6]}})}});
-    var M=le(KM,{});
-    return contas().filter(function(c){return !conta||user(c)===conta}).map(function(c){var m=M[user(c)],ok=!!(m&&m.posts);
-      return {user:user(c),foto:c.perfil.foto,seguidores:ok?m.seguidores:+c.perfil.seguidores||0,lida:ok,em:ok?m.em:0,posts:ok?m.posts:[]};});}
-  function dados(){var ini=maisDias(meia(Date.now()),1-dias),antes=maisDias(ini,-dias),r={ini:ini,fs:fontes(),posts:[],antes:[],em:Infinity,cortada:false,compara:true};
-    r.lidas=r.fs.filter(function(f){return f.lida});
-    r.lidas.forEach(function(f){r.em=Math.min(r.em,f.em);
+  function dados(){var ini=maisDias(meia(Date.now()),1-dias),antes=maisDias(ini,-dias),r={ini:ini,posts:[],antes:[],em:Infinity,desde:0,compara:true};
+    r.fs=D.contas.filter(function(f){return !conta||f.open_id===conta});
+    r.lidas=r.fs.filter(function(f){return f.lidaEm});
+    r.lidas.forEach(function(f){r.em=Math.min(r.em,f.lidaEm);
       f.atual=f.posts.filter(function(p){return p.em>=ini});
-      // A leitura traz só os últimos vídeos, e alguns fixados que podem ser bem antigos: o quarto mais antigo mostra até onde ela vai
-      var cheia=f.posts.length>=MAX,ate=cheia?f.posts.map(function(p){return p.em}).sort(function(a,b){return a-b})[FIXADOS]:0;
-      if(ate>ini)r.cortada=true;
-      if(ate>antes)r.compara=false;
-      r.posts=r.posts.concat(f.atual.map(function(p){return Object.assign({user:f.user},p)}));
+      // f.desde: a leitura tem todos os vídeos da conta a partir daí. Se não cobre o período anterior inteiro, não há comparação
+      if(f.desde>ini)r.desde=Math.max(r.desde,f.desde);
+      if(f.desde>antes)r.compara=false;
+      r.posts=r.posts.concat(f.atual.map(function(p){return Object.assign({f:f},p)}));
       r.antes=r.antes.concat(f.posts.filter(function(p){return p.em>=antes&&p.em<ini}));});
     if(!soma(r.antes,'views'))r.compara=false;
     return r;}
@@ -274,7 +246,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
 
   function pintaViews(d,v){var media=v/d.posts.length,top=d.posts.slice().sort(function(a,b){return b.views-a.views}).slice(0,TOP),c=$('#mt-compara');
     $('#mt-total').textContent=num(v);$('#mt-total').title=cheio.format(v);
-    $('#mt-nota').textContent='em '+plural(d.posts.length,'vídeo','vídeos')+(d.cortada?' (os '+MAX+' mais recentes de cada conta)':'');
+    $('#mt-nota').textContent='em '+plural(d.posts.length,'vídeo','vídeos')+(d.desde?' (lidos desde '+dia(d.desde)+')':'');
     c.hidden=!d.compara;
     if(d.compara){var x=diferenca(v,soma(d.antes,'views'));c.className='mt-compara '+x.cls;c.innerHTML=x.cls==='desce'?IC.desce:IC.sobe;c.appendChild(cria('span','',(x.cls==='igual'?'Igual aos ':x.txt+' dos ')+dias+' dias anteriores'));}
     poe($('#mt-top'),top.map(function(p){var li=cria('li');li.appendChild(nome(p,legenda(p)));li.appendChild(barra(p.views,top[0].views,p.views<media));return li;}));
@@ -290,7 +262,30 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
     var em=d.posts.map(function(p){return meia(p.em)}).concat(meia(Date.now())).sort(function(a,b){return a-b}),vao=0,de=0;
     for(var i=1;i<em.length;i++){var n=Math.round((em[i]-em[i-1])/864e5);if(n>vao){vao=n;de=em[i-1];}}
     if(vao>1)fs.push([IC.agenda,'Maior intervalo entre vídeos: '+vao+' dias','De '+dia(de)+' a '+dia(maisDias(de,vao))]);
-    poe($('#mt-fatos'),fs.map(function(f){var li=cria('li'),ic=cria('span'),t=cria('div');ic.innerHTML=f[0];t.appendChild(cria('b','',f[1]));t.appendChild(cria('small','',f[2]));t.lastChild.title=f[2];li.appendChild(ic);li.appendChild(t);return li;}));}
+    poe($('#mt-fatos'),fs.map(fato));}
+
+  // Um fato: [ícone, frase, detalhe, link do vídeo]
+  function fato(f){var li=cria('li'),ic=cria('span'),t=cria('div'),b=cria('b'),x=f[3]?b.appendChild(cria('a')):b;ic.innerHTML=f[0];x.textContent=f[1];
+    if(f[3]){x.href=f[3];x.target='_blank';x.rel='noopener noreferrer';}
+    t.appendChild(b);t.appendChild(cria('small','',f[2]));t.lastChild.title=f[2];li.appendChild(ic);li.appendChild(t);return li;}
+
+  // Conta o que deu certo. Cada vídeo já chega comparado com os outros da mesma conta (p.certo, p.acima, p.outros)
+  function entre(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];}
+  function titulo(p){var t=legenda(p);return '“'+(t.length>60?t.slice(0,57).trim()+'…':t)+'”';}
+  function pintaCerto(d){var R=D.regra,fs=[],g={},prontas=d.lidas.filter(function(f){return f.base.n>=R.minVideos}).sort(function(a,b){return b.base.media-a.base.media}),poucas=d.lidas.filter(function(f){return f.base.n<R.minVideos});
+    if(prontas.length>1){var a=prontas[0],b=prontas[1],x=Math.round((a.base.media/Math.max(b.base.media,1)-1)*100);
+      if(b.base.media&&x>=20)fs.push([IC.conta,arroba(a)+' é a conta que funciona melhor: '+num(a.base.media)+' visualizações por vídeo','É '+cheio.format(x)+'% mais que '+arroba(b)+', a segunda, com '+num(b.base.media)+'. Média dos últimos '+R.dias+' dias.']);}
+    d.posts.filter(function(p){return p.certo}).sort(function(a,b){return b.acima-a.acima}).slice(0,3).forEach(function(p){
+      fs.push([IC.destaque,titulo(p)+(p.acima>=200?' teve '+uma.format(p.acima/100+1)+' vezes a média de '+arroba(p.f):' ficou '+p.acima+'% acima da média de '+arroba(p.f)),plural(p.views,'visualização','visualizações')+'. A média dos outros vídeos da conta é '+num(p.outros)+'.',p.url]);});
+    // O mesmo vídeo em contas diferentes: vale o melhor post de cada conta, e só com diferença clara
+    d.posts.forEach(function(p){if(p.grupo&&p.maduro){var m=g[p.grupo]=g[p.grupo]||{},k=p.f.open_id;if(!m[k]||p.views>m[k].views)m[k]=p;}});
+    Object.keys(g).map(function(k){return Object.keys(g[k]).map(function(c){return g[k][c]}).sort(function(a,b){return b.views-a.views})})
+      .filter(function(l){return l.length>1&&l[0].views>=R.minViews&&l[0].views>=l[1].views*1.1}).sort(function(a,b){return b[0].views-a[0].views}).slice(0,3).forEach(function(l){
+        fs.push([IC.repetido,titulo(l[0])+' funcionou melhor em '+arroba(l[0].f),num(l[0].views)+' visualizações, contra '+entre(l.slice(1,4).map(function(p){return num(p.views)+' em '+arroba(p.f)}))+'.',l[0].url]);});
+    var falta=entre(poucas.map(function(f){return arroba(f)+' ('+f.base.n+' de '+R.minVideos+')'})),nada=$('#mt-certo-nada');
+    poe($('#mt-certo'),fs.map(fato));$('#mt-certo').hidden=!fs.length;nada.hidden=!!fs.length;
+    nada.textContent=prontas.length?'Nenhum vídeo deste período passou de '+R.acima+'% acima da média da própria conta.':'Ainda há poucos vídeos para dizer o que deu certo.';
+    $('#mt-regra').textContent='Deu certo o vídeo com pelo menos '+R.noAr+' dias no ar e '+R.acima+'% mais visualizações que a média dos outros vídeos da mesma conta nos últimos '+R.dias+' dias.'+(falta?' A comparação começa com '+R.minVideos+' vídeos assim por conta. Ainda faltam em '+falta+'.':'');}
 
   function pintaMedidas(d){$('#mt-med-n').textContent=d.compara?'O risco marca os '+dias+' dias anteriores':'Ainda sem período anterior para comparar';
     $$('[data-m]').forEach(function(e){var k=e.dataset.m,val=function(l){return k==='media'?l.length?Math.round(soma(l,'views')/l.length):0:soma(l,k)},n=val(d.posts),a=val(d.antes),x=diferenca(n,a),max=Math.max(n,a,1);
@@ -300,58 +295,80 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
       e.style.setProperty('--w',n/max*100+'%');e.style.setProperty('--a',a/max*100+'%');
       e.querySelector('p span').textContent='Antes: '+num(a);e.querySelector('em').textContent=x.txt;});}
 
-  function pintaContas(d){var l=d.fs.map(function(f){return {f:f,v:soma(f.atual||[],'views')}}).sort(function(a,b){return b.v-a.v}),max=l[0].v;
-    $('#mt-seguidores').textContent=plural(soma(d.fs,'seguidores'),'seguidor','seguidores')+(l.length>1?' no total':'');
-    poe($('#mt-contas'),l.map(function(x){var li=cria('li'),q=cria('span','mt-pessoa'),ft=cria('span','mt-foto',(x.f.user.match(/[a-z0-9]/)||['?'])[0].toUpperCase()),t=cria('span');
+  function semLeitura(f){return emLeitura(f)?'Lendo agora':f.estado==='reconectar'?'Conecte de novo':f.erro?'Não consegui ler':'Ainda não lida';}
+  function pintaContas(d){var l=d.fs.map(function(f){return {f:f,v:soma(f.atual||[],'views')}}).sort(function(a,b){return b.v-a.v}),max=l[0].v,com=d.fs.filter(function(f){return f.seguidores!=null});
+    $('#mt-seguidores').textContent=com.length?plural(soma(com,'seguidores'),'seguidor','seguidores')+(com.length>1?' no total':''):'';
+    poe($('#mt-contas'),l.map(function(x){var li=cria('li'),q=cria('span','mt-pessoa'),nomeC=arroba(x.f),ft=cria('span','mt-foto',(nomeC.match(/[a-z0-9]/i)||['?'])[0].toUpperCase()),t=cria('span');
       if(x.f.foto){var im=new Image();im.alt='';im.onload=function(){ft.replaceChildren(im)};im.src=x.f.foto;}
-      t.appendChild(nome({},'@'+x.f.user));t.appendChild(cria('small','',plural(x.f.seguidores,'seguidor','seguidores')));
-      q.appendChild(ft);q.appendChild(t);li.appendChild(q);li.appendChild(x.f.lida?barra(x.v,max):cria('small','mt-lido','Ainda não lida'));return li;}));}
+      t.appendChild(nome({},nomeC));if(x.f.seguidores!=null)t.appendChild(cria('small','',plural(x.f.seguidores,'seguidor','seguidores')));
+      q.appendChild(ft);q.appendChild(t);li.appendChild(q);li.appendChild(x.f.lidaEm?barra(x.v,max):cria('small','mt-lido',semLeitura(x.f)));return li;}));}
 
   function linha(p,varias){var tr=cria('tr'),td=cria('td'),a=cria(p.url?'a':'span','mt-v'),c=cria('span','mt-capa'),t=cria('span');
     if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';}
     c.innerHTML=IC.video;
     // O link da capa vence em poucos dias: se não abrir, fica o ícone
     if(p.capa){var im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=function(){c.replaceChildren(im)};im.src=p.capa;}
-    t.appendChild(cria('b','',legenda(p)));t.appendChild(cria('small','',dia(p.em)+(varias?' · @'+p.user:'')));
+    var sm=cria('small','',dia(p.em)+(varias?' · '+arroba(p.f):'')+(p.f.lidaEm-p.lido>DIA?' · números de '+dia(p.lido):''));
+    if(p.certo){sm.append(' · ');sm.appendChild(cria('em','','deu certo'));}
+    t.appendChild(cria('b','',legenda(p)));t.appendChild(sm);
     a.appendChild(c);a.appendChild(t);td.appendChild(a);tr.appendChild(td);
     ['views','curtidas','comentarios','envios'].forEach(function(k){var x=cria('td','',num(p[k]));x.title=cheio.format(p[k]);tr.appendChild(x);});return tr;}
   function pintaTabela(d){poe($('#mt-linhas'),d.posts.slice().sort(function(a,b){return b[ordem]-a[ordem]}).map(function(p){return linha(p,d.fs.length>1)}));}
 
-  function aviso(t,txt,bt){var l=[cria('b','',t),cria('p','',txt)];if(bt)l.push(bt);poe($('#mt-aviso'),l);}
+  function botao(txt,faz){var b=cria(typeof faz==='string'?'a':'button','mt-acao',txt);if(typeof faz==='string'){b.href=faz;b.target='_top';}else{b.type='button';b.onclick=faz;}return b;}
+  function mostraAviso(t,txt,bt){$('#mt-dados').hidden=true;$('#mt-aviso').hidden=false;poe($('#mt-aviso'),[cria('b','',t),cria('p','',txt)].concat(bt||[]));}
 
-  function pinta(){var cs=contas(),sel=$('#mt-conta'),previa=!cs.length,bt=$('#mt-atualiza');
-    if(conta&&!cs.some(function(c){return user(c)===conta}))conta='';
-    sel.hidden=cs.length<2;
-    poe(sel,[new Option('Todas as contas','')].concat(cs.map(function(c){return new Option('@'+user(c),user(c))})));sel.value=conta;
-    $('#mt-previa').hidden=$('#mt-conectar').hidden=!previa;$('#mt-videos-t').textContent=previa?'Vídeos de exemplo':'Vídeos do período';
-    bt.hidden=previa;bt.disabled=!!lendo;bt.querySelector('span').textContent=lendo?'Lendo…':'Atualizar';
-    var d=dados(),tem=d.lidas.length>0,mostra=d.posts.length>0;
-    $('#mt-datas').textContent=dia(d.ini)+' – '+dia(Date.now());
-    $('#mt-lido').textContent=lendo?'Lendo o TikTok. Leva uns 30 segundos.':erro&&tem?erro:tem&&!previa?'Atualizado '+ha(d.em):'';
-    $('#mt-dados').classList.toggle('lendo',!!lendo);$('#mt-dados').hidden=!mostra;$('#mt-aviso').hidden=mostra;
-    if(mostra){var v=soma(d.posts,'views');pintaViews(d,v);pintaEngajamento(d,v);pintaMedidas(d);pintaContas(d);pintaTabela(d);return;}
-    if(tem)return aviso('Nenhum vídeo nesse período','Escolha um período maior para ver vídeos mais antigos.');
-    if(lendo)return aviso('Lendo os seus vídeos','Isso leva uns 30 segundos. Pode deixar a página aberta.');
-    var a=cria('button','mt-acao','Tentar de novo');a.type='button';a.onclick=atualiza;aviso('Ainda não consegui ler os vídeos',erro||'Tente de novo em instantes.',a);}
+  // Por que não há nenhum vídeo para mostrar
+  function explica(d){var f=d.fs,algum=function(e){return f.some(function(x){return x.estado===e})};
+    if(!f.length)return mostraAviso('Nenhuma conta do TikTok conectada','Entre com o TikTok na página Contas para ver aqui os números dos seus vídeos. Conta adicionada só pelo @ não entra.',botao('Conectar conta',CONTAS));
+    if(d.lidas.length)return d.lidas.some(function(x){return x.posts.length})?mostraAviso('Nenhum vídeo nesse período','Escolha um período maior para ver vídeos mais antigos.')
+      :mostraAviso('Nenhum vídeo público ainda','Quando '+(f.length>1?'as contas publicarem':'a conta publicar')+', os números aparecem aqui.');
+    if(f.some(emLeitura))return mostraAviso('Lendo os seus vídeos','Isso pode levar uns 30 segundos. Pode deixar a página aberta.');
+    if(algum('reconectar'))return mostraAviso('Conecte de novo com o TikTok','O Perseu precisa da sua permissão para ler os números dos vídeos. Entre com a mesma conta.',botao('Conectar de novo','/api/auth/tiktok'));
+    if(algum('desligada'))return mostraAviso('A leitura das métricas ainda não está ligada','Quando ela for ligada, os números dos seus vídeos aparecem aqui.');
+    var c=f.filter(function(x){return x.erro})[0];mostraAviso('Ainda não consegui ler os vídeos',falha||(c&&c.erro)||'Tente de novo em instantes.',botao('Tentar de novo',atualiza));}
 
-  // Lê as contas escolhidas, uma chamada por conta. Se uma falhar, as outras valem e a leitura antiga dela continua.
-  function leConta(c){var u=user(c);return fetch(API+'?posts=1&user='+encodeURIComponent(u),{headers:{accept:'application/json'}})
-    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!Array.isArray(j.posts))throw new Error(j.erro||'Não consegui ler o TikTok agora. Tente de novo.');return j;});},
-      function(){throw new Error(navigator.onLine===false?'Você está sem internet.':'Não consegui falar com o TikTok agora. Tente de novo.');})
-    .then(function(j){var M=le(KM,{});M[u]={em:Date.now(),seguidores:j.seguidores,posts:j.posts};grava(KM,M);},
-      function(e){erro='@'+u+': '+e.message;var M=le(KM,{});M[u]=Object.assign(M[u]||{},{falha:Date.now()});grava(KM,M);})
-    .then(function(){lendo--;pinta();});}
-  function busca(l){if(lendo||!l.length)return;erro='';lendo=l.length;pinta();l.forEach(leConta);}
-  function atualiza(){busca(contas().filter(function(c){return !conta||user(c)===conta}));}
+  // A linha ao lado do título: o que está acontecendo ou a hora da última leitura
+  function situacao(d){var n=d.fs.filter(emLeitura).length,ruim=d.fs.filter(function(f){return f.erro||f.estado==='reconectar'})[0],hs=d.lidas.length?hora(d.em):'';
+    if(n)return d.lidas.length?'Lendo o TikTok. Números de '+hs:'';
+    if(PREVIA||!hs)return '';
+    if(falha)return falha+' Números de '+hs;
+    if(ruim)return arroba(ruim)+': '+(ruim.erro||'conecte de novo em Contas para atualizar.')+' Números de '+hs;
+    return nota||(Date.now()-d.em>DIA?'Números desatualizados, de '+hs:'Última leitura: '+hs);}
+
+  function pinta(){var sel=$('#mt-conta'),bt=$('#mt-atualiza');
+    $('#mt-datas').textContent=dia(maisDias(meia(Date.now()),1-dias))+' – '+dia(Date.now());
+    if(!D){if(falha)mostraAviso('Não consegui abrir as métricas',falha,botao('Tentar de novo',carrega));else mostraAviso('Abrindo as suas métricas','Só um instante.');return;}
+    var cs=D.contas;if(conta&&!cs.some(function(c){return c.open_id===conta}))conta='';
+    sel.hidden=cs.length<2;poe(sel,[new Option('Todas as contas','')].concat(cs.map(function(c){return new Option(arroba(c),c.open_id)})));sel.value=conta;
+    var d=dados(),n=d.fs.some(emLeitura),mostra=d.posts.length>0;
+    $('#mt-conectar').hidden=PREVIA||cs.length>0;
+    bt.hidden=PREVIA||!d.fs.some(function(f){return f.estado!=='desligada'&&f.estado!=='reconectar'});bt.disabled=n;bt.querySelector('span').textContent=n?'Lendo…':'Atualizar';
+    $('#mt-lido').textContent=situacao(d);$('#mt-dados').classList.toggle('lendo',n);
+    if(!mostra)return explica(d);
+    $('#mt-dados').hidden=false;$('#mt-aviso').hidden=true;
+    var v=soma(d.posts,'views');pintaCerto(d);pintaViews(d,v);pintaEngajamento(d,v);pintaMedidas(d);pintaContas(d);pintaTabela(d);}
+
+  function pede(opts){return fetch(API,opts).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não consegui ler as métricas agora. Tente de novo.');return j;});},
+    function(){throw new Error(navigator.onLine===false?'Você está sem internet.':'Não consegui falar com o Perseu agora. Tente de novo.');});}
+  // Pega o que está guardado e, em seguida, lê no TikTok as contas vencidas (uma vez por visita)
+  function carrega(){clearTimeout(espera);
+    return pede().then(function(j){D=j;falha='';
+      j.contas.filter(function(c){return c.ler&&!lendo[c.open_id]&&!tentadas[c.open_id]}).forEach(function(c){tentadas[c.open_id]=1;leConta(c.open_id);});
+      // Leitura começada em outra aba: confere de novo até acabar
+      if(j.contas.some(function(c){return c.estado==='lendo'&&!lendo[c.open_id]}))espera=setTimeout(carrega,8000);
+    },function(e){falha=e.message;}).then(pinta);}
+  function leConta(id){lendo[id]=1;var erro='';
+    return pede({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({open_id:id})})
+      .then(function(j){if(j.recente)nota='Os números já são recentes. Última leitura: '+hora(D.contas.filter(function(c){return c.open_id===id})[0].lidaEm);},function(e){erro=e.message;})
+      .then(function(){delete lendo[id];return carrega();}).then(function(){if(erro){falha=erro;pinta();}});}
+  function atualiza(){falha=nota='';dados().fs.filter(function(f){return !emLeitura(f)&&f.estado!=='desligada'&&f.estado!=='reconectar'}).forEach(function(f){leConta(f.open_id)});pinta();}
 
   $('#mt-atualiza').onclick=atualiza;
   $('#mt-conta').onchange=function(){conta=this.value;pinta();};
   function grupo(attr,faz){$$('[data-'+attr+']').forEach(function(b){b.onclick=function(){faz(b.dataset[attr]);$$('[data-'+attr+']').forEach(function(x){x.setAttribute('aria-pressed',x===b)});pinta();};});}
   grupo('dias',function(v){dias=+v;});grupo('ordem',function(v){ordem=v;});
-  addEventListener('storage',function(e){if(e.key===KC||e.key===KM)pinta();});
-  pinta();
-  // Conta que nunca foi lida: lê sozinha uma vez (se falhou há menos de uma hora, espera a pessoa pedir)
-  var M0=le(KM,{});busca(contas().filter(function(c){var m=M0[user(c)];return !m||!m.posts&&!(m.falha>Date.now()-36e5)}));
+  pinta();carrega();
 })();
 </script>`;
 

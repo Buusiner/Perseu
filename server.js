@@ -32,6 +32,7 @@ const routes = {
   '/api/auth/tiktok-status': require('./api/auth/[acao]'),
   '/api/auth/tiktok-permissao': require('./api/auth/[acao]'),
   '/api/auth/tiktok-agendados': require('./api/auth/[acao]'),
+  '/api/auth/metricas': require('./api/auth/[acao]'),
   '/api/videos': require('./api/auth/[acao]'),
   '/api/auth/assinatura': require('./api/auth/[acao]'),
   '/api/auth/asaas': require('./api/auth/[acao]'),
@@ -201,6 +202,7 @@ async function handle(req, res) {
   }
   // Leitura do perfil do TikTok na prévia (sem login)
   if (pathname === '/api/tiktok-previa') return require('./tiktok').perfil(req, res, { previa: true });
+  if (pathname === '/api/metricas-previa') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify(require('./metricas-exemplo').exemplo())); }
   if (/^\/painel-previa(\/(novo|metricas|conteudos|planos|agentes|videos|contas|chat|configuracoes|calendario|suporte))?$/.test(pathname)) {
     const pagina = ({ configuracoes: 'config', conteudos: 'postados' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'novo';
     if (pagina === 'agentes' && require('./agentes').vaiParaConversa(previa, new URL(req.url, 'http://x').searchParams)) return auth.redirect(res, '/painel-previa/chat?agentes=1');

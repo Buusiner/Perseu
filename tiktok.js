@@ -1,29 +1,14 @@
 // GET /api/tiktok?user=<usuario> — confere se o perfil do TikTok existe e devolve os dados públicos
 // (nome, foto, seguidores, curtidas, vídeos). Usado no "Conectar" da página Contas.
-// Com &posts=1 traz também os números dos vídeos mais recentes (página Métricas).
 // Lê pela Apify (ator clockworks/tiktok-profile-scraper). Leva uns 30 s. Variável: APIFY_TOKEN.
 // shortcut: isto só lê o perfil público; publicar na conta ainda precisa do login oficial do TikTok (OAuth).
 const { currentUser, redirect, readBody, env, cookieGravou } = require('./auth');
+const { valor } = require('./configuracoes');
 const crypto = require('crypto');
 
 const ATOR = 'clockworks~tiktok-profile-scraper';
 
-const MAX_POSTS = 30; // cada vídeo lido é cobrado pela Apify
-const doTikTok = (link, dominios) => {
-  try { const u = new URL(link); return u.protocol === 'https:' && dominios.test(u.hostname) ? u.href : ''; } catch { return ''; }
-};
 const numero = (v) => (Number.isFinite(+v) ? +v : 0);
-
-function lerPosts(lista) {
-  return lista.filter((i) => i && i.id && i.createTime).slice(0, MAX_POSTS).map((i) => ({
-    id: String(i.id),
-    texto: String(i.text || '').replace(/\s+/g, ' ').trim().slice(0, 140),
-    url: doTikTok(i.webVideoUrl, /(^|\.)tiktok\.com$/i),
-    capa: doTikTok((i.videoMeta || {}).coverUrl, /(^|\.)(tiktokcdn(-[a-z]+)?\.com|ibyteimg\.com)$/i),
-    em: numero(i.createTime) * 1000,
-    views: numero(i.playCount), curtidas: numero(i.diggCount), comentarios: numero(i.commentCount), envios: numero(i.shareCount),
-  }));
-}
 
 // A foto do TikTok vem num link que expira em poucos dias: baixa aqui e devolve como data: URL.
 async function foto(url) {
@@ -38,11 +23,39 @@ async function foto(url) {
   } catch { return ''; }
 }
 
+// Os vídeos mais recentes de um perfil público, como a Apify devolve (cada um traz o autor junto). Cada item lido é cobrado.
+// Lança um erro com a mensagem para a pessoa e o status em e.st.
+async function leApify(user, quantos) {
+  const falha = (st, msg) => Object.assign(new Error(msg), { st });
+  const token = (process.env.APIFY_TOKEN || '').trim();
+  if (!token) throw falha(503, 'A conexão com o TikTok ainda não está configurada (falta o APIFY_TOKEN).');
+  let r, itens;
+  try {
+    r = await fetch(`https://api.apify.com/v2/acts/${ATOR}/run-sync-get-dataset-items?timeout=90`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(110000),
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        profiles: [user], resultsPerPage: quantos,
+        shouldDownloadVideos: false, shouldDownloadCovers: false, shouldDownloadAvatars: false,
+        shouldDownloadSubtitles: false, shouldDownloadSlideshowImages: false,
+      }),
+    });
+    if (r.ok) itens = await r.json();
+  } catch (e) {
+    console.error('[tiktok] falhou:', e && e.message);
+    throw falha(504, 'O TikTok demorou demais para responder. Tente de novo.');
+  }
+  if (!r.ok) {
+    console.error('[tiktok] Apify respondeu', r.status, (await r.text().catch(() => '')).slice(0, 300));
+    throw falha(502, r.status === 402 ? 'Acabaram os créditos da leitura do TikTok. Avise a equipe Perseu.' : 'Não consegui falar com o TikTok agora. Tente de novo em instantes.');
+  }
+  return Array.isArray(itens) ? itens : [];
+}
+
 async function perfil(req, res, { previa = false } = {}) {
   const json = (st, o, h = {}) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...h }); res.end(JSON.stringify(o)); };
   if (req.method !== 'GET') return json(405, { erro: 'Use GET' });
-  const token = (process.env.APIFY_TOKEN || '').trim();
-  if (!token) return json(503, { erro: 'A conexão com o TikTok ainda não está configurada (falta o APIFY_TOKEN).' });
   // Cada consulta gasta créditos da Apify: só para quem está logado (a prévia local não tem login).
   let cookie;
   if (!previa) {
@@ -51,33 +64,11 @@ async function perfil(req, res, { previa = false } = {}) {
     cookie = cu.cookie;
   }
   const extra = cookie ? { 'set-cookie': cookie } : {};
-  const busca = new URL(req.url, 'http://x').searchParams, comPosts = busca.get('posts') === '1';
-  const user = String(busca.get('user') || '').trim().replace(/^@+/, '').toLowerCase();
+  const user = String(new URL(req.url, 'http://x').searchParams.get('user') || '').trim().replace(/^@+/, '').toLowerCase();
   if (!/^[a-z0-9._]{2,24}$/.test(user)) return json(400, { erro: 'Use de 2 a 24 caracteres: letras, números, ponto e _.' }, extra);
 
-  let itens;
-  try {
-    const r = await fetch(`https://api.apify.com/v2/acts/${ATOR}/run-sync-get-dataset-items?timeout=90`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(110000),
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        profiles: [user], resultsPerPage: comPosts ? MAX_POSTS : 1,
-        shouldDownloadVideos: false, shouldDownloadCovers: false, shouldDownloadAvatars: false,
-        shouldDownloadSubtitles: false, shouldDownloadSlideshowImages: false,
-      }),
-    });
-    if (!r.ok) {
-      console.error('[tiktok] Apify respondeu', r.status, (await r.text().catch(() => '')).slice(0, 300));
-      return json(502, { erro: r.status === 402 ? 'Acabaram os créditos da leitura do TikTok. Avise a equipe Perseu.' : 'Não consegui falar com o TikTok agora. Tente de novo em instantes.' }, extra);
-    }
-    itens = await r.json();
-  } catch (e) {
-    console.error('[tiktok] falhou:', e && e.message);
-    return json(504, { erro: 'O TikTok demorou demais para responder. Tente de novo.' }, extra);
-  }
-
-  const lista = Array.isArray(itens) ? itens : [];
+  let lista;
+  try { lista = await leApify(user, 1); } catch (e) { return json(e.st || 502, { erro: e.message }, extra); }
   const a = (lista.find((i) => i && i.authorMeta) || {}).authorMeta;
   if (!a) {
     const err = lista.find((i) => i && i.error) || {};
@@ -95,7 +86,6 @@ async function perfil(req, res, { previa = false } = {}) {
     verificado: !!a.verified,
     privada: !!a.privateAccount,
     seguidores: numero(a.fans), seguindo: numero(a.following), curtidas: numero(a.heart), videos: numero(a.video),
-    ...(comPosts ? { posts: lerPosts(lista) } : {}),
     lidoEm: new Date().toISOString(),
   }, extra);
 }
@@ -108,6 +98,8 @@ async function perfil(req, res, { previa = false } = {}) {
    ficam só na tabela tiktok_contas (supabase/tiktok.sql), que nenhum navegador consegue ler. */
 const TT = 'https://open.tiktokapis.com/v2';
 const ESCOPOS = 'user.info.basic,video.publish,video.upload';
+// Só entram no pedido com METRICAS_OFICIAL=1 (configuracoes.js): antes de o TikTok aprovar, pedir estes escopos quebra o login.
+const ESCOPOS_METRICAS = 'user.info.stats,video.list';
 const ESTADO = 'perseu_tt_estado';
 const chaves = () => ({ key: (process.env.TIKTOK_CLIENT_KEY || '').trim(), secret: (process.env.TIKTOK_CLIENT_SECRET || '').trim() });
 const volta = (req) => {
@@ -140,7 +132,7 @@ async function conectar(req, res) {
   const estado = crypto.randomBytes(24).toString('hex');
   const u = new URL('https://www.tiktok.com/v2/auth/authorize/');
   u.searchParams.set('client_key', key);
-  u.searchParams.set('scope', ESCOPOS);
+  u.searchParams.set('scope', valor('METRICAS_OFICIAL') === '1' ? `${ESCOPOS},${ESCOPOS_METRICAS}` : ESCOPOS);
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('redirect_uri', volta(req));
   u.searchParams.set('state', estado);
@@ -257,9 +249,11 @@ async function acesso(userId, openId) {
   return t.access_token;
 }
 
-async function chama(tok, path, corpo) {
-  const r = await fetch(TT + path, { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify(corpo || {}) });
-  const j = await r.json().catch(() => ({}));
+// O id do post tem 19 dígitos e o JavaScript arredonda: números grandes demais ficam como texto.
+const semArredondar = (k, v, c) => (Number.isInteger(v) && !Number.isSafeInteger(v) && c && c.source ? c.source : v);
+async function chama(tok, path, corpo, method = 'POST') {
+  const r = await fetch(TT + path, { method, headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json; charset=UTF-8' }, ...(method === 'POST' ? { body: JSON.stringify(corpo || {}) } : {}) });
+  const j = await r.text().then((t) => JSON.parse(t, semArredondar)).catch(() => ({}));
   const e = j.error || {};
   return { ok: r.ok && (!e.code || e.code === 'ok'), data: j.data || {}, erro: e.code && e.code !== 'ok' ? e : null };
 }
@@ -396,6 +390,6 @@ async function situacao(req, res) {
   sj(res, 200, { status: st, motivo: r.data.fail_reason || '' });
 }
 
-module.exports = { perfil, conectar, callback, sair, contasDe, criador, envio, publicar, situacao, storage, BUCKET, MAX_VIDEO, banco, acesso, chama, linkDoVideo, ERROS, FALHAS, motivoFalha, PRIVACIDADES };
+module.exports = { perfil, leApify, conectar, callback, sair, contasDe, criador, envio, publicar, situacao, storage, BUCKET, MAX_VIDEO, banco, acesso, chama, linkDoVideo, ERROS, FALHAS, motivoFalha, PRIVACIDADES };
 
 
