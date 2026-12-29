@@ -2,7 +2,7 @@
 // O tamanho de cada ponto é a sombra naquele lugar. As nuvens passam, a luz gira em volta da coluna
 // e um brilho percorre o meandro.
 
-import { limitar, suave, ruido } from '/landing/pontos.js?v=1';
+import { limitar, suave, ruido, tracarMeandro, VOLTA } from '/landing/pontos.js?v=2';
 
 const canvas = document.querySelector('.login-coluna');
 const contexto = canvas.getContext('2d');
@@ -17,12 +17,6 @@ const ABERTURA = 1.6;
 // Quadro parado de quem pediu menos movimento
 const INSTANTE_PARADO = 9;
 
-// Uma volta do meandro, na ordem em que a linha é traçada, em casas de 2 x 2 pontos
-const VOLTA = 6;
-const TRACO = [
-  [0, 5], [0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [3, 3], [2, 3], [2, 2],
-  [1, 5], [2, 5], [3, 5], [4, 5], [5, 5],
-];
 const CASA = PASSO * 2;
 const FIM_DO_TEXTO = 440;
 
@@ -156,16 +150,7 @@ function montar() {
     }
   }
 
-  meandro = [];
-  const voltas = Math.ceil(largura / (CASA * VOLTA)) + 1;
-  const sobra = (largura - voltas * CASA * VOLTA) / 2;
-  for (let v = 0; v < voltas; v++) {
-    TRACO.forEach(([cx, cy], ordem) => {
-      for (const [dx, dy] of [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]]) {
-        meandro.push({ x: sobra + (v * VOLTA + cx) * CASA + dx * PASSO, y: faixa + cy * CASA + dy * PASSO, ordem: v + ordem / TRACO.length });
-      }
-    });
-  }
+  meandro = tracarMeandro(largura, faixa, PASSO);
 }
 
 function desenhar() {

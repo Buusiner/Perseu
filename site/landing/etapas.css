@@ -1,0 +1,170 @@
+/* "Seu produto no feed": três etapas de um lado e, do outro, uma cena sobre ondas em pontos (ondas.js).
+   A cada etapa que passa na rolagem, etapas.js troca o data-etapa, e a cena ganha mais uma janela. */
+
+.etapas {
+  /* clip corta os cantos sem prender a cena, que é sticky no celular */
+  overflow: clip;
+  border-radius: var(--r-moldura);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.etapas-cabeca {
+  grid-column: 1 / -1;
+  padding: var(--s-8) var(--s-5);
+  border-bottom: 1px solid var(--line-strong);
+  text-align: center;
+}
+.etapas-rotulo {
+  margin: 0 0 var(--s-3);
+  color: var(--azul-ceu);
+  font: 700 var(--t-apoio)/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+}
+.etapas-cabeca .ps-corpo { margin: var(--s-4) 0 0; color: var(--text-2); }
+
+.etapas-lista { margin: 0; padding: 0; list-style: none; }
+.etapas-lista li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 236px;
+  padding: var(--s-5) var(--s-6);
+}
+.etapas-lista li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--azul);
+  transform: scaleY(0);
+  transition: transform var(--dur-card) var(--ease-entrada);
+}
+.etapas-lista h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-3);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.etapas-lista p { max-width: 30ch; margin: 0; color: var(--text-3); font-size: var(--t-corpo); line-height: 1.6; }
+.etapas-lista h3,
+.etapas-lista p { transition: color var(--dur-card) var(--ease-entrada); }
+.etapas-lista .is-ativo::before { transform: none; }
+.etapas-lista .is-ativo h3 { color: var(--azul-ceu); }
+.etapas-lista .is-ativo p { color: var(--text-forte); }
+
+.etapas-cena {
+  --claro-2: color-mix(in srgb, var(--bg) 72%, var(--text-forte));
+  --claro-elev: color-mix(in srgb, var(--bg) 8%, var(--text-forte));
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--s-8);
+  overflow: hidden;
+  background: var(--bg-lista);
+  color: var(--bg);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ondas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.etapas-pilha { position: relative; width: 340px; }
+.etapas-pilha p { margin: 0; }
+.etapas-pilha b { font-weight: 500; }
+.etapas-pilha i { font-style: normal; }
+
+/* A etiqueta do arquivo fica por cima do post, como uma aba */
+.etapas-arquivo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 var(--s-3) -6px !important;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-radius: var(--r-campo);
+  background: var(--text-forte);
+  box-shadow: var(--sombra-neutra);
+}
+.etapas-arquivo b { margin-right: auto; }
+.etapas-arquivo > span:not(.etapas-troca),
+.etapas-arquivo i { padding: var(--s-1) var(--s-2); border-radius: 6px; background: var(--claro-elev); }
+.etapas-arquivo i { background: color-mix(in srgb, var(--azul-ceu) 32%, var(--text-forte)); color: color-mix(in srgb, var(--azul-fundo) 60%, var(--bg)); text-align: center; }
+
+.etapas-post { overflow: hidden; border-radius: var(--r-card); background: var(--text-forte); box-shadow: var(--sombra-neutra); }
+.etapas-autor { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-2); color: var(--claro-2); }
+.etapas-autor b { display: block; color: var(--bg); font-size: 15px; }
+.etapas-legenda { padding: 0 var(--s-4) var(--s-3); font-size: 14px; }
+.etapas-capa { display: block; width: 100%; height: 230px; object-fit: cover; object-position: 50% 70%; }
+.etapas-quando { padding: var(--s-3) var(--s-4) var(--s-4); color: var(--claro-2); }
+.etapas-quando b { color: var(--bg); font-size: 17px; letter-spacing: -0.01em; }
+
+/* Os textos que mudam ocupam o mesmo lugar: só um aparece */
+.etapas-troca { display: grid; }
+.etapas-troca > * { grid-area: 1 / 1; }
+:is(.em-1, .em-2, .em-3) {
+  opacity: 0;
+  transition: opacity var(--dur-card) var(--ease-entrada), transform var(--dur-card) var(--ease-entrada);
+}
+[data-etapa="1"] .em-1,
+[data-etapa="2"] .em-2,
+[data-etapa="3"] .em-3 { opacity: 1; transform: none; }
+
+.etapas-solta {
+  position: absolute;
+  transform: translateY(14px) scale(0.97);
+  border-radius: var(--r-card);
+  background: var(--text-forte);
+  box-shadow: var(--sombra-neutra);
+}
+.etapas-conversa { right: -124px; top: 232px; display: grid; gap: var(--s-2); width: 218px; padding: var(--s-3); }
+.etapas-conversa p:first-child { justify-self: end; padding: 6px var(--s-3); border-radius: var(--r-card); background: var(--claro-elev); }
+.etapas-curva { left: -112px; bottom: 82px; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-4); color: var(--claro-2); }
+.etapas-curva b { display: block; color: var(--bg); font-size: 14px; }
+.etapas-curva svg { width: 90px; height: 34px; color: var(--azul-fundo); }
+.etapas-curva path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-cena) var(--ease-cena) 200ms; }
+[data-etapa="3"] .etapas-curva path { stroke-dashoffset: 0; }
+
+.etapas-chamada { margin: var(--s-6) 0 0; text-align: center; }
+
+@media (max-width: 1000px) {
+  .etapas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .etapas-lista li { padding-inline: var(--s-5); }
+  .etapas-pilha { width: 280px; }
+  .etapas-conversa { right: -56px; top: 196px; }
+  .etapas-curva { left: -52px; }
+}
+@media (max-width: 720px) {
+  /* A cena fica no alto da tela enquanto as etapas passam por baixo */
+  .etapas { grid-template-columns: minmax(0, 1fr); }
+  .etapas-cabeca { padding: var(--s-7) var(--s-4); }
+  .etapas-cena { position: sticky; top: 64px; z-index: 1; order: 1; height: 46svh; min-height: 300px; padding: 0; font-size: 12px; }
+  .etapas-lista { order: 2; }
+  .etapas-lista li { min-height: 40svh; }
+  .etapas-pilha { width: 236px; }
+  .etapas-autor { padding: var(--s-3) var(--s-3) var(--s-2); }
+  .etapas-autor img { width: 28px; height: 28px; }
+  .etapas-autor b { font-size: 13px; }
+  .etapas-legenda,
+  .etapas-arquivo > span:not(.etapas-troca) { display: none; }
+  .etapas-capa { height: 112px; }
+  .etapas-quando { padding: var(--s-2) var(--s-3) var(--s-3); }
+  .etapas-quando b { font-size: 14px; }
+  /* Saem até 44px do post, sem passar da borda da cena */
+  .etapas-conversa { right: max(-44px, 142px - 50vw); top: 74px; width: 176px; padding: var(--s-2); }
+  .etapas-curva { left: max(-44px, 142px - 50vw); bottom: 60px; gap: var(--s-2); padding: var(--s-2) var(--s-3); }
+  .etapas-curva b { font-size: 12px; }
+  .etapas-curva svg { width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .etapas-lista li::before,
+  .etapas-lista h3,
+  .etapas-lista p,
+  .etapas-curva path,
+  :is(.em-1, .em-2, .em-3) { transition: none; }
+}

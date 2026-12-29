@@ -1,5 +1,5 @@
 // Textura pontilhada: nuvens de azul e cinza em pontos, desenhadas uma vez em cada <canvas class="pontilhado">.
-// data-semente muda o desenho; data-tom="claro" deixa mais área azul. Só redesenha quando o tamanho muda.
+// data-semente muda o desenho. Só redesenha quando o tamanho muda.
 
 const raiz = getComputedStyle(document.documentElement);
 const token = (nome) => raiz.getPropertyValue(nome).trim();
@@ -58,7 +58,6 @@ function desenhar(canvas) {
   canvas.height = altura;
 
   const semente = Number(canvas.dataset.semente) || 1;
-  const azulExtra = canvas.dataset.tom === 'claro' ? 0.12 : 0;
   const escala = Math.max(largura, altura) / 3.2;
   const contexto = canvas.getContext('2d');
   const imagem = contexto.createImageData(largura, altura);
@@ -80,7 +79,7 @@ function desenhar(canvas) {
   for (let y = 0; y < altura; y++) {
     const listra = y % 3 === 0 ? 0.05 : 0;
     for (let x = 0; x < largura; x++) {
-      const n = campo[(y >> 1) * colunas + (x >> 1)] - listra + azulExtra;
+      const n = campo[(y >> 1) * colunas + (x >> 1)] - listra;
       const r = acaso(x, y, semente);
       const borda = (r - 0.5) * 0.14;
       let cor;

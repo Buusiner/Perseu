@@ -32,14 +32,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=4">
-<link rel="stylesheet" href="/landing/landing.css?v=17">
+<link rel="stylesheet" href="/landing/landing.css?v=18">
 <link rel="stylesheet" href="/landing/cartoes.css?v=1">
+<link rel="stylesheet" href="/landing/etapas.css?v=1">
 <link rel="stylesheet" href="/landing/hero.css?v=19">
-<script src="/landing/pontilhado.js?v=4" type="module"></script>
+<script src="/landing/pontilhado.js?v=5" type="module"></script>
 <script src="/landing/hero.js?v=20" type="module"></script>
 <script src="/landing/passos.js?v=5" type="module"></script>
 <script src="/landing/carrossel.js?v=4" type="module"></script>
-<script src="/landing/paisagens.js?v=1" type="module"></script>
+<script src="/landing/paisagens.js?v=2" type="module"></script>
+<script src="/landing/etapas.js?v=1" type="module"></script>
+<script src="/landing/ondas.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/login*","/ajuda*","/termos*","/privacidade*"]},"eagerness":"eager"}]}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -326,20 +329,44 @@
     </div>
   </section>
 
-  <section class="lp-secao lp-secao--curta" aria-labelledby="destaque-titulo">
+  <section class="lp-secao" aria-labelledby="etapas-titulo">
     <div class="lp-recipiente">
-      <div class="lp-moldura lp-destaque">
-        <div class="lp-quadro">
-          <canvas class="pontilhado" data-semente="42" data-tom="claro" aria-hidden="true"></canvas>
-          <p class="lp-destaque-marca" translate="no"><img class="lp-simbolo" src="/landing/perseu-marca.png" alt="" width="32" height="32">Perseu</p>
-          <div class="lp-destaque-texto">
-            <p class="ps-selo">Com a Lia</p>
-            <h2 class="ps-display" id="destaque-titulo">Seu produto no feed.</h2>
-            <p class="ps-corpo">Distribuição no TikTok, sem postar conta por conta.</p>
-            <a class="ps-btn ps-btn--primario" href="/comecar">Começar</a>
+      <div class="etapas">
+        <div class="etapas-cabeca">
+          <p class="etapas-rotulo">Com a Lia</p>
+          <h2 class="ps-titulo" id="etapas-titulo">Seu produto no <span class="lp-pontos">feed</span>.</h2>
+          <p class="ps-corpo">Distribuição no TikTok, sem postar conta por conta.</p>
+        </div>
+        <ol class="etapas-lista">
+          <li class="is-ativo" aria-current="step">
+            <h3><svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1H2zM9 0h1v1H9zM0 1h12v1H0zM0 2h1v1H0zM11 2h1v1H11zM0 3h12v1H0zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM11 5h1v1H11zM0 6h1v1H0zM11 6h1v1H11zM0 7h1v1H0zM2 7h2v1H2zM5 7h2v1H5zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>Agende</h3>
+            <p>Envie o vídeo pronto, escolha as contas e marque o dia e a hora.</p>
+          </li>
+          <li>
+            <h3><svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v1H1zM10 2h1v1H10zM1 3h1v1H1zM5 3h1v1H5zM10 3h1v1H10zM0 4h1v1H0zM5 4h1v1H5zM11 4h1v1H11zM0 5h1v1H0zM5 5h1v1H5zM11 5h1v1H11zM0 6h1v1H0zM5 6h4v1H5zM11 6h1v1H11zM0 7h1v1H0zM11 7h1v1H11zM1 8h1v1H1zM10 8h1v1H10zM1 9h1v1H1zM10 9h1v1H10zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4z"/></svg>Mude o horário</h3>
+            <p>Peça à Lia no chat ou arraste o vídeo no calendário.</p>
+          </li>
+          <li>
+            <h3><svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h12v1H0zM0 1h1v1H0zM11 1h1v1H11zM0 2h1v1H0zM8 2h2v1H8zM11 2h1v1H11zM0 3h1v1H0zM8 3h2v1H8zM11 3h1v1H11zM0 4h1v1H0zM5 4h2v1H5zM8 4h2v1H8zM11 4h1v1H11zM0 5h1v1H0zM5 5h2v1H5zM8 5h2v1H8zM11 5h1v1H11zM0 6h1v1H0zM2 6h2v1H2zM5 6h2v1H5zM8 6h2v1H8zM11 6h1v1H11zM0 7h1v1H0zM2 7h2v1H2zM5 7h2v1H5zM8 7h2v1H8zM11 7h1v1H11zM0 8h1v1H0zM2 8h2v1H2zM5 8h2v1H5zM8 8h2v1H8zM11 8h1v1H11zM0 9h1v1H0zM11 9h1v1H11zM0 10h12v1H0z"/></svg>Acompanhe</h3>
+            <p>Veja as visualizações de cada vídeo publicado nas suas contas.</p>
+          </li>
+        </ol>
+        <div class="etapas-cena" data-etapa="1" aria-hidden="true">
+          <canvas class="ondas"></canvas>
+          <div class="etapas-pilha">
+            <p class="etapas-arquivo"><b>lancamento.mp4</b><span>4 contas</span><span class="etapas-troca"><i class="em-1 em-2">Agendado</i><i class="em-3">Publicado</i></span></p>
+            <div class="etapas-post">
+              <p class="etapas-autor"><img src="/assets/mascote/perseu.svg?v=2" alt="" width="40" height="40" loading="lazy"><span><b>Conta 1</b>TikTok</span></p>
+              <p class="etapas-legenda">As 3 praias que o meu app achou</p>
+              <img class="etapas-capa" src="/landing/hero-capa-4.jpg" alt="" width="440" height="782" loading="lazy">
+              <p class="etapas-quando"><span class="etapas-troca"><b class="em-1">Amanhã, 19:00</b><b class="em-2">Amanhã, 20:00</b><b class="em-3">No ar</b></span><span class="etapas-troca"><i class="em-1 em-2">Sai sozinho em 4 contas</i><i class="em-3">Publicado em 4 contas</i></span></p>
+            </div>
+            <div class="etapas-solta etapas-conversa em-2 em-3"><p>Passa para as 20h</p><p>Pronto. Agora sai às 20:00.</p></div>
+            <div class="etapas-solta etapas-curva em-3"><p><b>Visualizações</b>lancamento.mp4</p><svg viewBox="0 0 90 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M2 31 18 24l14 2 16-12 14 3L88 3"/></svg></div>
           </div>
         </div>
       </div>
+      <p class="etapas-chamada"><a class="ps-btn ps-btn--primario" href="/comecar">Começar</a></p>
     </div>
   </section>
 

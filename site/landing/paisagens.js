@@ -1,17 +1,15 @@
 // Fundo dos cartões da Lia: nuvens em pontos que sobem do chão e um motivo grego atrás da janela.
 // Cada canvas .paisagem diz o seu motivo em data-motivo. O motivo é desenhado uma vez e lido como sombra.
 
-import { limitar, suave, ruido } from '/landing/pontos.js?v=1';
+import { limitar, suave, ruido, animar } from '/landing/pontos.js?v=2';
 
 const PASSO = 4;
 const CASA = PASSO * 2;
 const FOLGA = 10;
-const INTERVALO = 48;
 const ABERTURA = 1.4;
 // Quadro parado de quem pediu menos movimento
 const INSTANTE_PARADO = 6;
 
-const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const estilo = getComputedStyle(document.documentElement);
 const TONS = ['--azul-ceu', '--azul', '--azul-fundo'].map((nome) => estilo.getPropertyValue(nome).trim());
 const tinta = (v) => `rgb(0 0 0 / ${v})`;
@@ -174,18 +172,11 @@ function ler(tela, passo) {
 }
 
 function paisagem(canvas, indice) {
-  const contexto = canvas.getContext('2d');
   const janela = canvas.parentElement.querySelector('.cartao-janela');
-  let largura = 0;
-  let altura = 0;
   let nuvens = [];
   let motivo = [];
-  let tempo = 0;
-  let ultimo = null;
-  let pedido = 0;
-  let naTela = false;
 
-  function montar() {
+  function montar(largura, altura) {
     const { offsetLeft: esquerda, offsetTop: topo, offsetWidth } = janela;
     const atras = (x, y) => y > topo + CASA * 3 && x > esquerda + CASA && x < esquerda + offsetWidth - CASA;
 
@@ -222,8 +213,7 @@ function paisagem(canvas, indice) {
     }
   }
 
-  function desenhar() {
-    const t = movimentoReduzido.matches ? INSTANTE_PARADO : tempo;
+  function desenhar(contexto, t, largura, altura) {
     const nascido = 1 - (1 - limitar(t / ABERTURA)) ** 3;
     const linha = altura * (1 - nascido * 1.25);
     const camadas = TONS.map(() => new Path2D());
@@ -247,46 +237,13 @@ function paisagem(canvas, indice) {
       const luz = Math.exp(-(((x + y * 0.3 - brilho) / 46) ** 2));
       ponto(x, y, sombra * (1 - luz * 0.55), PASSO, 0.56);
     }
-    contexto.clearRect(0, 0, largura, altura);
     camadas.forEach((camada, i) => {
       contexto.fillStyle = TONS[i];
       contexto.fill(camada);
     });
   }
 
-  function andar(agora) {
-    pedido = requestAnimationFrame(andar);
-    if (ultimo !== null && agora - ultimo < INTERVALO) return;
-    tempo += ultimo === null ? 0 : Math.min(agora - ultimo, 100) / 1000;
-    ultimo = agora;
-    desenhar();
-  }
-
-  function ritmo() {
-    cancelAnimationFrame(pedido);
-    ultimo = null;
-    if (!largura) return;
-    if (movimentoReduzido.matches) desenhar();
-    else if (naTela) pedido = requestAnimationFrame(andar);
-  }
-
-  new ResizeObserver(() => {
-    largura = canvas.clientWidth;
-    altura = canvas.clientHeight;
-    if (!largura) return;
-    const densidade = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(largura * densidade);
-    canvas.height = Math.round(altura * densidade);
-    contexto.setTransform(densidade, 0, 0, densidade, 0, 0);
-    montar();
-    desenhar();
-    ritmo();
-  }).observe(canvas);
-  new IntersectionObserver((avisos) => {
-    naTela = avisos.at(-1).isIntersecting;
-    ritmo();
-  }).observe(canvas);
-  movimentoReduzido.addEventListener('change', ritmo);
+  animar(canvas, { parado: INSTANTE_PARADO, montar, desenhar });
 }
 
 document.querySelectorAll('.paisagem').forEach(paisagem);
