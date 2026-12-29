@@ -1,5 +1,5 @@
-// Fundo dos cartões da Lia: nuvens em pontos que sobem do chão e um motivo grego atrás da janela.
-// Cada canvas .paisagem diz o seu motivo em data-motivo. O motivo é desenhado uma vez e lido como sombra.
+// Fundo dos cartões: nuvens em pontos que sobem do chão e, nos da Lia, um motivo grego atrás da janela.
+// O canvas .paisagem que tem motivo diz qual é em data-motivo. O motivo é desenhado uma vez e lido como sombra.
 
 import { limitar, suave, ruido, animar } from '/landing/pontos.js?v=2';
 
@@ -177,14 +177,14 @@ function paisagem(canvas, indice) {
   let motivo = [];
 
   function montar(largura, altura) {
-    const { offsetLeft: esquerda, offsetTop: topo, offsetWidth } = janela;
-    const atras = (x, y) => y > topo + CASA * 3 && x > esquerda + CASA && x < esquerda + offsetWidth - CASA;
+    const { offsetLeft: esquerda, offsetTop: topo, offsetWidth } = janela || {};
+    const atras = (x, y) => janela && y > topo + CASA * 3 && x > esquerda + CASA && x < esquerda + offsetWidth - CASA;
 
     const desenho = new OffscreenCanvas(largura, altura);
     const c = desenho.getContext('2d');
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    MOTIVOS[canvas.dataset.motivo](c, largura, altura, topo);
+    MOTIVOS[canvas.dataset.motivo]?.(c, largura, altura, topo);
 
     // As nuvens param um pouco antes do motivo, e o contorno claro o destaca do azul
     const entorno = new OffscreenCanvas(largura, altura);
@@ -229,8 +229,9 @@ function paisagem(canvas, indice) {
     for (const { x, y } of nuvens) {
       const beira = altura * (0.36 + ruido(x / 95 + semente + t * 0.05, t * 0.06 + semente) * 0.3);
       const fiapo = ruido(x / 60 + semente - t * 0.1, y / 22 + semente) - 0.5;
-      // No chão os pontos crescem até se encostar e viram azul inteiro
-      ponto(x, y, suave(beira - altura * 0.07, beira + altura * 0.2, y + fiapo * altura * 0.2), CASA, 0.72);
+      // No chão os pontos crescem até se encostar e viram azul inteiro; sem motivo, uma espuma clara o atravessa
+      const espuma = motivo.length ? 0 : suave(0.45, 0.8, ruido(x / 120 + semente - t * 0.04, y / 44 + semente * 2)) * 0.8;
+      ponto(x, y, suave(beira - altura * 0.07, beira + altura * 0.2, y + fiapo * altura * 0.2) * (1 - espuma), CASA, 0.72);
     }
     const brilho = ((t * 0.16) % 2) * largura * 1.4;
     for (const { x, y, sombra } of motivo) {

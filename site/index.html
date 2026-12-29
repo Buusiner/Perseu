@@ -35,14 +35,16 @@
 <link rel="stylesheet" href="/landing/landing.css?v=18">
 <link rel="stylesheet" href="/landing/cartoes.css?v=1">
 <link rel="stylesheet" href="/landing/etapas.css?v=2">
+<link rel="stylesheet" href="/landing/jornada.css?v=1">
 <link rel="stylesheet" href="/landing/hero.css?v=19">
 <script src="/landing/pontilhado.js?v=5" type="module"></script>
 <script src="/landing/hero.js?v=20" type="module"></script>
 <script src="/landing/passos.js?v=5" type="module"></script>
 <script src="/landing/carrossel.js?v=4" type="module"></script>
-<script src="/landing/paisagens.js?v=2" type="module"></script>
+<script src="/landing/paisagens.js?v=3" type="module"></script>
 <script src="/landing/etapas.js?v=1" type="module"></script>
 <script src="/landing/ondas.js?v=1" type="module"></script>
+<script src="/landing/jornada.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/login*","/ajuda*","/termos*","/privacidade*"]},"eagerness":"eager"}]}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -367,6 +369,98 @@
         </div>
       </div>
       <p class="etapas-chamada"><a class="ps-btn ps-btn--primario" href="/comecar">Começar</a></p>
+    </div>
+  </section>
+
+  <section class="lp-secao" aria-labelledby="jornada-titulo">
+    <div class="lp-recipiente">
+      <div class="lp-cabeca lp-cabeca--meio">
+        <p class="etapas-rotulo">Passo a passo</p>
+        <h2 class="ps-titulo" id="jornada-titulo">O Perseu por <span class="lp-pontos">dentro</span>.</h2>
+        <p class="ps-corpo">Da primeira conta às visualizações, nas telas do próprio painel.</p>
+      </div>
+      <ol class="jornada">
+        <li class="cartao">
+          <canvas class="paisagem" aria-hidden="true"></canvas>
+          <p class="jornada-passo">Passo 1</p>
+          <h3>Conecte as suas contas do TikTok</h3>
+          <div class="jornada-janela jornada-contas" aria-hidden="true">
+            <p class="jornada-topo">Contas</p>
+            <ul><li class="depois" style="--i:0"><span class="jornada-conta-foto">1</span>Conta 1<span class="jornada-estado">Conectada</span><span class="lp-marcado"></span></li><li class="depois" style="--i:1"><span class="jornada-conta-foto">2</span>Conta 2<span class="jornada-estado">Conectada</span><span class="lp-marcado"></span></li><li class="depois" style="--i:2"><span class="jornada-conta-foto">3</span>Conta 3<span class="jornada-estado">Conectada</span><span class="lp-marcado"></span></li></ul>
+          </div>
+          <div class="jornada-rede" aria-hidden="true">
+            <img src="/landing/marcas/tiktok.svg" alt="" width="24" height="24" loading="lazy">
+            <p><b>TikTok</b>Publique os seus vídeos nas contas do TikTok da sua marca.</p>
+            <div class="jornada-pe"><span class="jornada-botao jornada-troca"><i class="antes">Conectar</i><i class="depois">Conectado</i></span><span class="jornada-chave"></span></div>
+          </div>
+        </li>
+        <li class="cartao">
+          <canvas class="paisagem" aria-hidden="true"></canvas>
+          <p class="jornada-passo">Passo 2</p>
+          <h3>Crie o agente do seu SaaS ou aplicativo</h3>
+          <div class="jornada-janela jornada-criar" aria-hidden="true">
+            <p class="jornada-topo">Criar novo agente<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></p>
+            <p class="jornada-bicho jornada-troca"><img class="antes" src="/landing/agentes/novo.svg" alt="" width="92" height="92" loading="lazy"><img class="depois" src="/landing/agentes/nina.svg" alt="" width="92" height="92" loading="lazy"></p>
+            <p class="jornada-nome jornada-troca"><i class="antes">Dê um nome ao seu agente</i><b class="depois">Nina</b></p>
+            <img src="/landing/agentes/formas.svg" alt="" width="460" height="88" loading="lazy">
+            <img src="/landing/agentes/cores.svg" alt="" width="268" height="32" loading="lazy">
+          </div>
+        </li>
+        <li class="cartao">
+          <canvas class="paisagem" aria-hidden="true"></canvas>
+          <p class="jornada-passo">Passo 3</p>
+          <h3>Tenha um agente para cada aplicativo</h3>
+          <ul class="jornada-agentes" aria-hidden="true">
+            <li><img src="/landing/agentes/nina.svg" alt="" width="48" height="48" loading="lazy"><span><b>Nina</b>App de treino</span><span>2 contas</span></li>
+            <li class="depois" style="--i:0"><img src="/landing/agentes/beto.svg" alt="" width="48" height="48" loading="lazy"><span><b>Beto</b>App de receitas</span><span>2 contas</span></li>
+            <li class="depois" style="--i:2"><img src="/landing/agentes/duda.svg" alt="" width="48" height="48" loading="lazy"><span><b>Duda</b>App de finanças</span><span>1 conta</span></li>
+            <li class="jornada-novo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Novo agente</li>
+          </ul>
+        </li>
+        <li class="cartao">
+          <canvas class="paisagem" aria-hidden="true"></canvas>
+          <p class="jornada-passo">Passo 4</p>
+          <h3>Suba 5 vídeos, um para cada conta</h3>
+          <div class="jornada-janela" aria-hidden="true">
+            <p class="jornada-topo">Vídeos<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2.5M5 5.2l3-2.7 3 2.7M2.5 10v2A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg></p>
+            <ul class="jornada-linhas">
+              <li style="--i:0"><img src="/landing/hero-capa-1.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Testei por 7 dias</b><span class="jornada-envio"></span></p><span class="jornada-troca"><i class="antes">Enviando</i><i class="depois">Enviado</i></span></li>
+              <li style="--i:1"><img src="/landing/hero-capa-2.jpg" alt="" width="440" height="782" loading="lazy"><p><b>3 jeitos rápidos</b><span class="jornada-envio"></span></p><span class="jornada-troca"><i class="antes">Enviando</i><i class="depois">Enviado</i></span></li>
+              <li style="--i:2"><img src="/landing/hero-capa-3.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Passo a passo</b><span class="jornada-envio"></span></p><span class="jornada-troca"><i class="antes">Enviando</i><i class="depois">Enviado</i></span></li>
+              <li style="--i:3"><img src="/landing/hero-capa-4.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Antes e depois</b><span class="jornada-envio"></span></p><span class="jornada-troca"><i class="antes">Enviando</i><i class="depois">Enviado</i></span></li>
+              <li style="--i:4"><img src="/landing/capa-templo.jpg" alt="" width="120" height="160" loading="lazy"><p><b>Bastidores</b><span class="jornada-envio"></span></p><span class="jornada-troca"><i class="antes">Enviando</i><i class="depois">Enviado</i></span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="cartao jornada-largo">
+          <canvas class="paisagem" aria-hidden="true"></canvas>
+          <p class="jornada-passo">Passo 5</p>
+          <h3>Publique nas 5 contas: em vez de 100 visualizações, 1.000</h3>
+          <div class="jornada-par">
+            <div class="jornada-janela" aria-hidden="true">
+              <p class="jornada-topo">Conteúdos postados</p>
+              <ul class="jornada-linhas">
+                <li style="--i:0"><img src="/landing/hero-capa-1.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Testei por 7 dias</b>Conta 1 · 18:00</p><span class="jornada-troca"><i class="antes">Agendado</i><i class="depois">Publicado</i></span></li>
+                <li style="--i:1"><img src="/landing/hero-capa-2.jpg" alt="" width="440" height="782" loading="lazy"><p><b>3 jeitos rápidos</b>Conta 2 · 18:30</p><span class="jornada-troca"><i class="antes">Agendado</i><i class="depois">Publicado</i></span></li>
+                <li style="--i:2"><img src="/landing/hero-capa-3.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Passo a passo</b>Conta 3 · 19:00</p><span class="jornada-troca"><i class="antes">Agendado</i><i class="depois">Publicado</i></span></li>
+                <li style="--i:3"><img src="/landing/hero-capa-4.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Antes e depois</b>Conta 4 · 19:30</p><span class="jornada-troca"><i class="antes">Agendado</i><i class="depois">Publicado</i></span></li>
+                <li style="--i:4"><img src="/landing/capa-templo.jpg" alt="" width="120" height="160" loading="lazy"><p><b>Bastidores</b>Conta 5 · 20:00</p><span class="jornada-troca"><i class="antes">Agendado</i><i class="depois">Publicado</i></span></li>
+              </ul>
+            </div>
+            <div class="jornada-janela jornada-metricas">
+              <p class="jornada-titulo">Visualizações por conta <span class="jornada-exemplo">Dados de exemplo</span></p>
+              <p class="jornada-total"><b data-de="100" data-para="1000">1.000</b> em 5 vídeos</p>
+              <ul class="jornada-barras">
+                <li style="--i:0;--v:31%">Conta 1<span class="jornada-trilho"><i><em>100</em></i></span></li>
+                <li style="--i:1;--v:100%">Conta 2<span class="jornada-trilho"><i><em>320</em></i></span></li>
+                <li style="--i:2;--v:75%">Conta 3<span class="jornada-trilho"><i><em>240</em></i></span></li>
+                <li style="--i:3;--v:59%">Conta 4<span class="jornada-trilho"><i><em>190</em></i></span></li>
+                <li style="--i:4;--v:47%">Conta 5<span class="jornada-trilho"><i><em>150</em></i></span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 

@@ -1,0 +1,161 @@
+/* "O Perseu por dentro": cinco passos em cartões, com as telas do painel sobre a paisagem em pontos (paisagens.js).
+   A base do cartão é a de cartoes.css. .is-espera é o antes de cada cena; jornada.js o tira quando o cartão aparece. */
+
+.jornada { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.jornada .cartao { height: 540px; }
+.jornada-largo { grid-column: span 2; }
+.jornada-passo {
+  position: relative;
+  margin: var(--s-5) var(--s-5) 0;
+  /* O azul da marca escurecido: 5:1 sobre o cartão claro */
+  color: color-mix(in srgb, var(--azul-fundo) 75%, var(--bg));
+  font: 700 18px/1.2 var(--font-pixel);
+}
+.jornada .cartao h3 { margin-top: var(--s-2); }
+
+.jornada-janela {
+  position: absolute;
+  inset: 160px var(--s-5) 0;
+  overflow: hidden;
+  border-radius: var(--r-modal) var(--r-modal) 0 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.jornada-agentes,
+.jornada :is(.jornada-janela, .jornada-rede) :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+.jornada b { color: var(--text-forte); font-weight: 500; }
+.jornada i { font-style: normal; }
+.jornada-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); height: 52px; padding: 0 var(--s-4) !important; border-bottom: 1px solid var(--line-strong); color: var(--text-forte); font-size: 15px; font-weight: 500; }
+.jornada-topo svg { width: 16px; height: 16px; color: var(--text-3); }
+
+/* O antes e o depois ocupam o mesmo lugar */
+.jornada-troca { display: grid; }
+.jornada-troca > * { grid-area: 1 / 1; }
+.jornada :is(.antes, .depois) { transition: opacity var(--dur-card) var(--ease-entrada) calc(700ms + var(--i, 0) * 180ms); }
+.jornada .antes,
+.is-espera .depois { opacity: 0; }
+.is-espera .antes { opacity: 1; }
+
+/* 1. Contas: o cartão do TikTok passa da largura da tela de trás */
+.jornada-contas { inset-inline: var(--s-6); padding-top: 200px; }
+.jornada-contas .jornada-topo { position: absolute; inset: 0 0 auto; border: 0; }
+.jornada-contas ul { padding: var(--s-3) var(--s-4) !important; }
+.jornada-contas li { display: flex; align-items: center; gap: var(--s-2); height: 40px; }
+.jornada-contas .lp-marcado { flex: none; margin-left: 0; }
+.jornada-conta-foto { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--grad-acento); color: var(--text-forte); font-size: 12px; font-weight: 600; }
+.jornada-estado { margin-left: auto; color: var(--text-3); font-size: 12px; }
+.jornada-rede {
+  position: absolute;
+  inset: 216px var(--s-3) auto;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: radial-gradient(180px 100px at 80% 0, color-mix(in srgb, var(--azul) 26%, transparent), transparent), var(--bg-elev);
+  box-shadow: 0 0 0 1px var(--line-strong), var(--sombra-neutra);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.jornada-rede > p { max-width: 82%; padding: var(--s-4) var(--s-4) 0 !important; }
+.jornada-rede b { display: block; margin-bottom: 2px; font-size: 16px; }
+.jornada-rede > img { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 48px; height: 48px; padding: var(--s-3); border-radius: 0 0 0 var(--r-card); background: var(--bg); }
+.jornada-pe { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line-strong); }
+.jornada-botao { padding: 6px var(--s-3); border-radius: var(--r-botao); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-forte); font-weight: 500; text-align: center; }
+.jornada-chave { position: relative; width: 34px; height: 20px; border-radius: var(--r-chip); background: var(--bg-elev-2); }
+.jornada-chave::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--azul); }
+.jornada-chave::after { content: ""; position: absolute; top: 2px; left: 16px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-forte); }
+.jornada-chave::before,
+.jornada-chave::after { transition: opacity var(--dur-card) var(--ease-entrada) 700ms, transform var(--dur-card) var(--ease-entrada) 700ms; }
+.is-espera .jornada-chave::before { opacity: 0; }
+.is-espera .jornada-chave::after { transform: translateX(-14px); }
+
+/* 2. Criar agente */
+.jornada-criar { text-align: center; }
+.jornada-criar .jornada-troca { justify-items: center; }
+.jornada-bicho { padding: var(--s-4) 0 !important; }
+.jornada-bicho img { width: 92px; height: 92px; }
+.jornada-nome { margin: 0 var(--s-4) var(--s-4) !important; padding: var(--s-2) !important; border-radius: var(--r-campo); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.jornada-nome .antes { color: var(--text-3); }
+.jornada-criar > img { display: block; width: calc(100% - var(--s-7)); height: auto; margin: 0 auto var(--s-3); }
+
+/* 3. Um agente por aplicativo */
+.jornada-agentes { position: absolute; inset: 160px var(--s-5) auto; display: grid; gap: var(--s-2); }
+.jornada-agentes li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.jornada-agentes img { width: 48px; height: 48px; }
+.jornada-agentes b { display: block; font-size: 15px; }
+.jornada-agentes span:last-child { margin-left: auto; color: var(--text-3); font-size: 12px; white-space: nowrap; }
+.jornada-agentes .jornada-novo { justify-content: center; height: 48px; padding: 0; color: var(--text-forte); font-weight: 500; }
+.jornada-novo svg { width: 16px; height: 16px; }
+
+/* 4. Vídeos enviados e 5. publicações */
+.jornada-linhas { padding: var(--s-2) var(--s-4) !important; }
+.jornada-linhas li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s-3); height: 56px; }
+.jornada-linhas li + li { border-top: 1px solid var(--line); }
+.jornada-linhas img { width: 30px; height: 40px; border-radius: 6px; object-fit: cover; }
+.jornada-linhas p { overflow: hidden; color: var(--text-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.jornada-linhas b { display: block; overflow: hidden; font-size: 13px; text-overflow: ellipsis; }
+.jornada-linhas .jornada-troca { justify-items: end; color: var(--text-3); font-size: 12px; }
+.jornada-linhas .depois { color: var(--azul-ceu); }
+.jornada-envio { display: block; height: 4px; margin-top: 6px; border-radius: var(--r-chip); background: var(--bg-elev-2); }
+.jornada-envio::before { content: ""; display: block; height: 100%; border-radius: inherit; background: var(--azul); transform-origin: left; transition: transform var(--dur-cena) var(--ease-cena) calc(200ms + var(--i) * 180ms); }
+.is-espera .jornada-envio::before { transform: scaleX(0.04); }
+
+.jornada-par { position: absolute; inset: 160px var(--s-5) 0; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: start; gap: var(--s-4); }
+.jornada-par .jornada-janela { position: static; align-self: stretch; }
+.jornada-par .jornada-metricas { align-self: start; padding: var(--s-4); border-radius: var(--r-modal); }
+.jornada-metricas .jornada-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); color: var(--text-forte); font-size: 15px; font-weight: 500; }
+.jornada-exemplo { padding: 3px var(--s-2); border-radius: var(--r-botao); background: var(--grad-acento-soft); color: var(--azul-ceu); font-size: 12px; }
+.jornada-total { display: flex; align-items: flex-end; gap: var(--s-3); padding: var(--s-4) 0 !important; color: var(--text-3); }
+.jornada-total b { font-size: 60px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.05em; }
+.jornada-barras { display: grid; gap: var(--s-2); }
+.jornada-barras li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: var(--s-3); }
+.jornada-trilho { height: 28px; border-radius: var(--r-chip); background: var(--bg-elev-2); }
+.jornada-trilho i {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: var(--v);
+  height: 100%;
+  padding-right: 3px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--bg) 16%, transparent) 4px 5px), var(--cor, var(--azul));
+  clip-path: inset(0 0 0 0 round 99px);
+  transition: clip-path var(--dur-cena) var(--ease-cena) calc(600ms + var(--i) * 140ms);
+}
+.is-espera .jornada-trilho i { clip-path: inset(0 100% 0 0 round 99px); }
+/* A Conta 1 já estava lá: é o ponto de partida */
+.jornada-barras li:first-child i { --cor: var(--text-3); clip-path: none; }
+.jornada-trilho em { padding: 3px var(--s-2); border-radius: var(--r-chip); background: var(--bg-fundo); color: var(--text-forte); font-size: 12px; font-style: normal; line-height: 16px; }
+
+@media (max-width: 1000px) {
+  .jornada { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .jornada { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .jornada-largo { grid-column: auto; }
+  .jornada .jornada-largo { height: auto; }
+  .jornada-par { position: relative; inset: auto; grid-template-columns: minmax(0, 1fr); margin: var(--s-4) var(--s-4) 0; }
+  .jornada-par .jornada-janela { border-radius: var(--r-modal); }
+  .jornada-par .jornada-metricas { margin-bottom: var(--s-7); }
+}
+@media (max-width: 360px) {
+  .jornada-contas { padding-top: 216px; }
+  .jornada-total { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jornada *,
+  .jornada *::before,
+  .jornada *::after { transition: none !important; }
+}
