@@ -33,16 +33,27 @@ const clearCookie = (req) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Ag
 const COOKIE_PAINEL = 'perseu_painel';
 const cookiePainel = (req, entra) => `${COOKIE_PAINEL}=${entra ? 1 : ''}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${entra ? 60 * 60 * 24 * 30 : 0}${isHttps(req) ? '; Secure' : ''}`;
 
+const ESPERA_BANCO = 10e3; // com o Supabase lento, o pedido desiste em vez de ficar pendurado e juntar fila
 async function supa(path, opts = {}) {
   const e = env();
   const r = await fetch(e.url + path, {
-    ...opts,
+    signal: AbortSignal.timeout(ESPERA_BANCO), ...opts,
     headers: { apikey: e.key, 'content-type': 'application/json', ...(opts.headers || {}) },
   });
   const body = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, body };
 }
-const getUser = (token) => supa('/auth/v1/user', { headers: { authorization: `Bearer ${token}` } });
+// Pedidos simultâneos da mesma sessão (uma tela abre vários) dividem uma consulta só
+const consultando = new Map();
+function getUser(token) {
+  if (!consultando.has(token)) consultando.set(token, supa('/auth/v1/user', { headers: { authorization: `Bearer ${token}` } }).finally(() => consultando.delete(token)));
+  return consultando.get(token);
+}
+// O Supabase recusou de verdade. Cheio (429) ou fora do ar (5xx) não diz nada sobre a sessão: vira erro, e a pessoa tenta de novo sem ser deslogada
+function recusou(r) {
+  if (r.status >= 400 && r.status < 500 && r.status !== 429) return true;
+  throw new Error('o Supabase não confirmou a sessão: ' + r.status);
+}
 
 // Conta bloqueada no /admin: o Supabase não renova a sessão, e aqui a que já estava aberta também para
 const bloqueado = (user) => !!(user && user.banned_until && new Date(user.banned_until) > new Date());
@@ -55,20 +66,23 @@ async function contaBloqueada(userId) {
 }
 
 // Valida a sessão do cookie; renova o token se expirou. Retorna { user, cookie? } ou null.
+// Lança erro se o Supabase não responder (configuracoes.js mostra o aviso).
 // Quem chama precisa devolver o cookie: a renovação invalida o token antigo, e sem o novo a pessoa é deslogada.
 async function currentUser(req) {
   const s = readCookie(req);
   if (!s || !configured()) return null;
   let r = await getUser(s.access_token);
   if (r.ok) return bloqueado(r.body) ? null : { user: r.body, token: s.access_token };
-  if (!s.refresh_token) return null;
+  if (recusou(r) && !s.refresh_token) return null;
   const t = await supa('/auth/v1/token?grant_type=refresh_token', {
     method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }),
   });
-  if (!t.ok) return null;
+  if (!t.ok && recusou(t)) return null;
+  // Vai também no aviso de erro (configuracoes.js), se algo falhar daqui para a frente
+  req.cookieNovo = sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token });
   r = await getUser(t.body.access_token);
-  if (!r.ok || bloqueado(r.body)) return null;
-  return { user: r.body, token: t.body.access_token, cookie: sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) };
+  if ((!r.ok && recusou(r)) || bloqueado(r.body)) return null;
+  return { user: r.body, token: t.body.access_token, cookie: req.cookieNovo };
 }
 
 // A conta lida há pouco (usuário, cadastro, contas do TikTok e assinatura), para o menu do painel não esperar o Supabase a cada clique.
@@ -95,13 +109,14 @@ function guardaConta(token, user, ob, tiktok, assinatura, lidoEm) {
 }
 // Relê sem renovar o token: o cookie novo não teria como chegar ao navegador.
 async function releConta(token, guardada) {
-  if (guardada.relendo) return;
-  guardada.relendo = true;
   const lidoEm = Date.now();
+  if (lidoEm - guardada.relendo < ESPERA_BANCO) return;
+  guardada.relendo = lidoEm;
   try {
     const [u, ob, tiktok, assinatura] = await Promise.all([getUser(token), lerOnboarding({ token }), contasTikTok(guardada.user.id), lerAssinatura(guardada.user.id)]);
-    if (u.ok && !bloqueado(u.body)) guardaConta(token, u.body, ob, tiktok, assinatura, lidoEm); else contas.delete(token);
-  } catch { guardada.relendo = false; }
+    if (u.ok ? bloqueado(u.body) : recusou(u)) contas.delete(token);
+    else if (ob.ok) guardaConta(token, u.body, ob, tiktok, assinatura, lidoEm);
+  } catch (e) { console.error('[painel] sigo com a conta guardada:', e.message); }
 }
 
 // Contas do TikTok conectadas pelo login oficial (sem as chaves de acesso, que ficam só no servidor). null se não deu para ler.
@@ -195,7 +210,7 @@ async function session(req, res) {
   const b = await readBody(req);
   if (!b.access_token || !configured()) { res.writeHead(400); return res.end(); }
   const r = await getUser(b.access_token);
-  if (!r.ok) { res.writeHead(401); return res.end(); }
+  if (!r.ok && recusou(r)) { res.writeHead(401); return res.end(); }
   res.writeHead(204, { 'set-cookie': sessionCookie(req, { access_token: b.access_token, refresh_token: b.refresh_token }) });
   res.end();
 }
@@ -228,7 +243,7 @@ async function senha(req, res) {
   }
   const t = await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
   if (!t.ok && /banned/i.test(JSON.stringify(t.body))) return json(403, { erro: 'Esta conta está bloqueada. Fale com a gente pela Ajuda.' });
-  if (!t.ok) return json(401, { erro: 'E-mail ou senha errados.' });
+  if (!t.ok && recusou(t)) return json(401, { erro: 'E-mail ou senha errados.' });
   json(200, { ok: true }, { 'set-cookie': sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) });
 }
 
@@ -245,7 +260,7 @@ async function sair(req, res) {
 // GET /painel — área logada (por enquanto, só a saudação).
 async function painel(req, res) {
   const conta = await lerConta(req);
-  if (!conta) return redirect(res, '/login', { 'set-cookie': cookiePainel(req, false) }); // sem apagar o cookie da sessão: pode ser só uma falha passageira do Supabase
+  if (!conta) return redirect(res, '/login', { 'set-cookie': cookiePainel(req, false) }); // sem apagar o cookie da sessão
   const { cu, ob, tiktok } = conta;
   const cookies = (entra) => ({ 'set-cookie': [cu.cookie, cookiePainel(req, entra)].filter(Boolean) });
   // Conta nova (ou passo a passo incompleto): vai para a criação de conta.
@@ -313,7 +328,7 @@ async function salvarOnboarding(cu, { passo, dados, concluir }) {
 // GET /comecar — passo a passo de criação de conta.
 async function comecar(req, res) {
   const cu = await currentUser(req);
-  if (!cu) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
+  if (!cu) return redirect(res, '/login');
   const m = cu.user.user_metadata || {};
   // Com a cobrança ligada, só a assinatura diz se já há um plano; o cadastro é gravado pelo navegador
   const [ob, a] = await Promise.all([lerOnboarding(cu), require('./configuracoes').acessoLivre() ? null : require('./assinatura').situacaoDe(cu.user.id).catch((e) => { console.error('[comecar]', e.message); return null; })]);

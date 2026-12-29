@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
   };
   // Espera gravar antes de responder: na Vercel a função pode ser congelada logo após a resposta.
   await fetch(env().url + '/rest/v1/page_views', {
-    method: 'POST',
+    method: 'POST', signal: AbortSignal.timeout(5e3),
     headers: { apikey: chave, authorization: 'Bearer ' + chave, 'content-type': 'application/json', prefer: 'return=minimal' },
     body: JSON.stringify(linha),
   }).catch(() => {});

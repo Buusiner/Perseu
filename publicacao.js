@@ -22,7 +22,7 @@ const ATRASO_MAX = 2 * HORA; // passou disso sem sair, o vídeo não é mais pub
 const JANELA = 24 * HORA; // vídeos vencidos há mais tempo que isso ficam como estão (de antes do job existir)
 const PRESO = 15 * MIN; // envio sem publish_id há mais tempo que isso: a rodada caiu no meio
 const PROCESSA_MAX = 24 * HORA;
-const POR_RODADA = 10;
+const POR_RODADA = 60, LADO_A_LADO = 6; // pessoas atendidas ao mesmo tempo
 const PRAZO = 45e3;
 const MAX_CONTAS = 20; // por vídeo
 
@@ -195,39 +195,69 @@ async function publicaJa(uid, v, antes) {
   return contas.length && falhas.length === contas.length ? { ok: false, erro: falhas[0].erro, contas } : { ok: true, contas };
 }
 
+// Várias pessoas ao mesmo tempo, mas os vídeos de cada uma em fila: a chave do TikTok dela não pode ser renovada duas vezes juntas.
+async function ladoALado(pessoas, faz) {
+  const fila = pessoas.slice();
+  await Promise.all(Array.from({ length: LADO_A_LADO }, async () => {
+    while (fila.length) await faz(fila.shift()).catch((err) => console.error('[publicacao] uma pessoa ficou para a próxima rodada:', err && err.message));
+  }));
+}
+function porPessoa(itens, dono) {
+  const m = new Map();
+  for (const x of itens) m.set(dono(x), [...(m.get(dono(x)) || []), x]);
+  return [...m.values()];
+}
+
+// As contas com vídeo vencido, a mais atrasada primeiro. O Supabase entrega até 1.000 linhas por vez, então lê em partes.
+async function comVencidos(agora) {
+  const PARTE = 500, achadas = [];
+  for (let depois = ''; ;) {
+    const r = await banco(`/onboarding?select=user_id,videos:dados->videos&dados->videos=not.is.null&order=user_id.asc&limit=${PARTE}${depois && '&user_id=gt.' + depois}`);
+    if (!r.ok || !Array.isArray(r.body)) return null;
+    for (const c of r.body) {
+      const vencidos = (Array.isArray(c.videos) ? c.videos : []).filter((x) => vencido(x, agora)).sort((a, b) => a.agendado - b.agendado);
+      if (vencidos.length) achadas.push({ user_id: c.user_id, vencidos });
+    }
+    if (r.body.length < PARTE) return achadas.sort((a, b) => a.vencidos[0].agendado - b.vencidos[0].agendado);
+    depois = r.body[PARTE - 1].user_id;
+  }
+}
+
 async function rodada() {
   const ate = Date.now() + PRAZO, mexidos = new Map(), feito = { acompanhados: 0, enviados: 0 };
   const marca = (p) => mexidos.set(`${p.user_id}|${p.video_id}|${p.agendado}`, [p.user_id, p.video_id, p.agendado]);
 
-  const ab = await fila('estado=in.(enviando,processando)&select=*&order=criado_em.asc&limit=50');
+  const ab = await fila('estado=in.(enviando,processando)&select=*&order=criado_em.asc&limit=300');
   if (!ab.ok) return { ok: false, erro: 'Não li a fila de publicação (falta rodar supabase/publicacao.sql?).' };
-  for (const p of ab.body || []) {
-    if (Date.now() > ate) break;
-    await acompanha(p).catch((err) => console.error('[publicacao] acompanhar caiu:', err && err.message));
-    marca(p); feito.acompanhados++;
-  }
+  await ladoALado(porPessoa(ab.body || [], (p) => p.user_id), async (envios) => {
+    for (const p of envios) {
+      if (Date.now() > ate) return;
+      await acompanha(p).catch((err) => console.error('[publicacao] acompanhar caiu:', err && err.message));
+      marca(p); feito.acompanhados++;
+    }
+  });
 
   const agora = Date.now();
-  // shortcut: lê os vídeos de todas as contas a cada rodada; com muitas contas, guardar os vencidos numa tabela própria
-  const contas = await banco('/onboarding?select=user_id,videos:dados->videos&dados->videos=not.is.null');
-  if (!contas.ok) return { ok: false, erro: 'Não li os vídeos das contas.' };
-  pessoas: for (const c of contas.body || []) {
-    const vencidos = (Array.isArray(c.videos) ? c.videos : []).filter((x) => vencido(x, agora)).sort((a, b) => a.agendado - b.agendado);
+  // shortcut: lê os vídeos de todas as contas a cada rodada; com dezenas de milhares, guardar os vencidos numa tabela própria
+  const contas = await comVencidos(agora);
+  if (!contas) return { ok: false, erro: 'Não li os vídeos das contas.' };
+  await ladoALado(contas, async (c) => {
+    const cheia = () => Date.now() > ate || feito.enviados >= POR_RODADA;
+    if (cheia()) return;
     // Sem resposta do banco, os vídeos esperam a próxima rodada
-    if (!vencidos.length) continue;
     const [pode, bloqueada] = await Promise.all([podeUsar(c.user_id), contaBloqueada(c.user_id)]).catch(() => [null]);
-    if (pode === null) continue;
-    for (const v of vencidos) {
-      if (Date.now() > ate || feito.enviados >= POR_RODADA) break pessoas;
+    if (pode === null) return;
+    for (const v of c.vencidos) {
+      if (cheia()) return;
       if (!pode || bloqueada) { await erroNoVideo(c.user_id, v, bloqueada ? 'A conta está bloqueada.' : SEM_PLANO); continue; }
       // Mesmo sem envio novo (outra rodada pegou), a fila diz como o vídeo está
       const n = await pegaVideo(c.user_id, v, agora);
       if (n >= 0) marca({ user_id: c.user_id, video_id: v.id, agendado: v.agendado });
       feito.enviados += Math.max(n, 0);
     }
-  }
+  });
 
-  for (const [uid, id, agendado] of mexidos.values()) await fecha(uid, id, agendado);
+  await ladoALado(porPessoa([...mexidos.values()], ([uid]) => uid), async (videos) => { for (const [uid, id, agendado] of videos) await fecha(uid, id, agendado); });
   return { ok: true, ...feito };
 }
 

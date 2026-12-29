@@ -1,6 +1,9 @@
 /* Landing do Perseu: navegação, seções e rodapé. Usa só os tokens de perseu-system.css.
    A hero animada fica em hero.css; a textura pontilhada, em pontilhado.js. */
 
+/* A troca entre páginas do site é uma passagem suave */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .lp { margin: 0; }

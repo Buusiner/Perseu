@@ -109,10 +109,11 @@ const volta = (req) => {
 const seguro = (req) => ((req.headers['x-forwarded-proto'] || '').startsWith('https') ? '; Secure' : '');
 
 // Supabase com a chave secreta (só no servidor): a tabela não tem acesso pela chave pública.
+const ESPERA_BANCO = 10e3; // como em auth.js
 async function banco(path, opts = {}) {
   const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!sk) return { ok: false, status: 503, body: { erro: 'falta SUPABASE_SERVICE_ROLE_KEY' } };
-  const r = await fetch(env().url + '/rest/v1' + path, { ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
+  const r = await fetch(env().url + '/rest/v1' + path, { signal: AbortSignal.timeout(ESPERA_BANCO), ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
   const body = await r.json().catch(() => null);
   return { ok: r.ok, status: r.status, body };
 }
@@ -225,7 +226,7 @@ const okCaminho = (uid, c) => typeof c === 'string' && c.startsWith(uid + '/') &
 
 async function storage(path, opts = {}) {
   const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const r = await fetch(env().url + '/storage/v1' + path, { ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
+  const r = await fetch(env().url + '/storage/v1' + path, { signal: AbortSignal.timeout(ESPERA_BANCO), ...opts, headers: { apikey: sk, authorization: `Bearer ${sk}`, 'content-type': 'application/json', ...(opts.headers || {}) } });
   return { ok: r.ok, status: r.status, body: await r.json().catch(() => null) };
 }
 

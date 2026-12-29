@@ -37,7 +37,22 @@ const GUARDADA = 10 * 60e3;
 const comConfiguracoes = (fn, { semEsperar = false } = {}) => async (req, res) => {
   const lendoAgora = carrega();
   if (!semEsperar || Date.now() - lidaEm > GUARDADA) await lendoAgora;
-  return fn(req, res);
+  try { return await fn(req, res); } catch (e) {
+    if (res.headersSent) throw e;
+    console.error('[site] pedido sem resposta:', req.url.split('?')[0], e.message);
+    ocupado(req, res);
+  }
 };
+
+// O banco não respondeu. Quem abriu uma página vê um aviso que tenta de novo sozinho, cada um num momento, para não voltarem todos juntos.
+function ocupado(req, res) {
+  const pagina = req.method === 'GET' && /text\/html/.test(req.headers.accept || ''), segundos = 4 + Math.floor(Math.random() * 6);
+  res.writeHead(503, { 'content-type': pagina ? 'text/html; charset=utf-8' : 'application/json', 'cache-control': 'no-store', 'retry-after': segundos, ...(req.cookieNovo && { 'set-cookie': req.cookieNovo }) });
+  res.end(pagina ? `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="${segundos}"><title>Só um instante — Perseu</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/landing/perseu-system.css?v=4">
+<style>body{display:grid;place-content:center;min-height:100vh;margin:0;padding:var(--s-6);text-align:center;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}h1{margin:0;font-size:22px;color:var(--text-forte)}</style></head>
+<body><main role="status"><h1>Só um instante</h1><p>O Perseu demorou para responder. Esta página tenta de novo sozinha.</p></main></body></html>`
+    : JSON.stringify({ erro: 'O Perseu demorou para responder. Tente de novo em instantes.' }));
+}
 
 module.exports = { valor, adminEmails, acessoLivre, precoTeste, comConfiguracoes };
