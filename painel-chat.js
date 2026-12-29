@@ -141,10 +141,11 @@ function conversa(C, F, raiz, id) {
   var nomeTopo = quem;
   $('#ch-tit-txt').textContent = nomeTopo;
   if (ag) {
-    // As suas mensagens e o botão de enviar usam a cor do agente
+    // As suas mensagens, o botão de enviar e o ícone de carregamento usam a cor do agente
     var fig = F.figura(ag); $('#ch-tit').insertBefore(fig, $('#ch-tit').firstChild);
     raiz.style.setProperty('--fala-pessoa', ag.fala.fundo); raiz.style.setProperty('--fala-pessoa-texto', ag.fala.texto);
     raiz.style.setProperty('--cor-ag', fig.style.getPropertyValue('--cor')); raiz.style.setProperty('--sobre-ag', fig.style.getPropertyValue('--olho'));
+    raiz.style.setProperty('--cor-ia', ag.icone);
   } else {
     raiz.style.setProperty('--fala-pessoa', 'var(--bg-elev)');
     var pm = el('span'); pm.innerHTML = C.mascote; $('#ch-tit').insertBefore(pm.firstChild, $('#ch-tit').firstChild);
@@ -352,7 +353,7 @@ function conversa(C, F, raiz, id) {
       desce();
     }
     var sinal = ctl.signal;
-    function nContas() { var l = []; try { l = JSON.parse(localStorage.getItem(C.contasK) || '[]') || []; } catch (e) {} return C.pedidas + l.filter(function (c) { return c && c.user && (c.rede === 'tiktok' || c.rede === 'instagram'); }).length; }
+    function nContas() { var l = []; try { l = JSON.parse(localStorage.getItem(C.contasK) || '[]') || []; } catch (e) {} return l.filter(function (c) { return c && c.user && c.rede === 'tiktok'; }).length; }
     // O topo mostra o que a IA faz e acha o vídeo citado; os ids vão junto para a IA saber de qual vídeo se fala.
     var eu = conv.msgs.filter(function (x) { return x.p === 'u'; }).pop() || {};
     // Um vídeo recém-enviado pode ainda estar subindo: espera chegar à conta, senão o agente não o encontra.
@@ -656,13 +657,13 @@ const css = `${L.css}${IMG.css}
 .ch-libera button:focus-visible{outline:none;box-shadow:var(--anel-foco)}
 ${TOPO.css}${PASSOS.css}${PERMISSAO.css}${MAIS.css}`;
 
-function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = false }) {
+function paginaChat({ email, base, ags, chats, corpo, liberada = false }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const cfg = {
     mascote: require('./painel-mascote').avatar(),
     chave: 'perseu:chats:' + String(email || ''),
     // Contas para onde publicar (aba Contas): sem nenhuma, o Perseu não agenda pelo chat
-    contasK: 'perseu:contas-destino:' + String(email || ''), pedidas,
+    contasK: 'perseu:contas-destino:' + String(email || ''),
     base, ags,
     // A prévia local não tem login: usa a rota de teste do server.js.
     api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
@@ -691,7 +692,7 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = fa
       </header>
       <div class="ch-rolo" id="ch-rolo">
         <div class="ch-lista" id="ch-lista" aria-live="polite"></div>
-        <div class="ch-inicio"><h2 id="ch-inicio-tit">Comece a conversa</h2><p>Peça ideias de posts, roteiros de vídeo ou legendas para o seu produto.</p></div>
+        <div class="ch-inicio"><h2 id="ch-inicio-tit">Comece a conversa</h2><p>Peça para agendar, publicar ou escrever a legenda dos seus vídeos.</p></div>
       </div>
       <div class="ch-pe">
         <form class="ch-caixa" id="ch-form" autocomplete="off">

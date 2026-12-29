@@ -31,7 +31,13 @@ function precoTeste(email) {
   return dono && dono.toLowerCase() === String(email || '').toLowerCase() ? Number(preco) : 0;
 }
 
-// Embrulha uma função de api/: ela só começa com as configurações lidas
-const comConfiguracoes = (fn) => async (req, res) => { await carrega(); return fn(req, res); };
+// Embrulha uma função de api/: ela só começa com as configurações lidas.
+// semEsperar (o painel): uma leitura de até GUARDADA serve como está e é refeita por trás, para a tela não esperar.
+const GUARDADA = 10 * 60e3;
+const comConfiguracoes = (fn, { semEsperar = false } = {}) => async (req, res) => {
+  const lendoAgora = carrega();
+  if (!semEsperar || Date.now() - lidaEm > GUARDADA) await lendoAgora;
+  return fn(req, res);
+};
 
 module.exports = { valor, adminEmails, acessoLivre, precoTeste, comConfiguracoes };

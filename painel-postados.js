@@ -18,13 +18,11 @@ const FILTROS = [['tudo', 'Tudo'], ['publicado', 'Publicados'], ['agendado', 'Ag
 const ERRO = 'A sessão da conta expirou. Conecte a conta de novo e reagende o vídeo.';
 const EXEMPLO = [
   [-1, '09:00', 'publicado', 'O que muda na sua rotina em uma semana', ['suamarca']],
-  [-1, '12:30', 'agente', 'Téo respondeu 12 comentários'],
   [-1, '15:00', 'parcial', 'Vale a pena? Minha opinião sincera', ['suamarca', 'suamarca.dicas'], ERRO],
   [-1, '19:00', 'publicado', 'Um erro comum e como evitar', ['suamarca.br']],
-  [0, -0.8, 'agente', 'Lia preparou 3 vídeos para hoje'],
+  [0, -0.8, 'agente', 'Lia agendou 3 vídeos para hoje'],
   [0, -0.62, 'publicado', 'Testei por 7 dias e anotei tudo', ['suamarca']],
   [0, -0.46, 'publicado', '3 jeitos de fazer isso mais rápido', ['suamarca', 'suamarca.br']],
-  [0, -0.3, 'agente', 'Téo respondeu 8 comentários'],
   [0, -0.16, 'erro', 'Respondendo a pergunta que mais chega', ['suamarca.dicas'], ERRO],
   [0, 0, 'publicando', 'Ninguém me contou isso antes', ['suamarca']],
   [0, 0.4, 'agendado', 'Antes e depois, sem edição', ['suamarca.br']],
@@ -191,7 +189,7 @@ function paginaPostados({ email, base }) {
     function l(k,v){if(v){dl.appendChild(cria('dt','',k));dl.appendChild(cria('dd','',v));}}
     if(e.tipo==='agente'||e.tipo==='envio'||e.tipo==='pedido')l('Quando',data(e.em));
     else{l('Marcado para',e.marcado&&data(e.marcado));l('Publicado em',e.pub&&data(e.pub));
-      l('Contas',(e.contas||[]).map(function(c){return '@'+String(c.user).replace(/^@/,'')+' ('+(c.rede==='instagram'?'Instagram':'TikTok')+(c.erro?', não saiu':'')+')'}).join(', ')||'Todas as contas');}
+      l('Contas',(e.contas||[]).map(function(c){return '@'+String(c.user).replace(/^@/,'')+' (TikTok'+(c.erro?', não saiu':'')+')'}).join(', ')||'Todas as contas');}
     l('Situação',estadoTxt(e));d.appendChild(dl);
     if(e.motivo)d.appendChild(cria('p','',e.motivo));
     var url=(e.contas||[]).map(function(c){return c.url}).filter(function(u){return /^https:\\/\\//.test(u||'')})[0];

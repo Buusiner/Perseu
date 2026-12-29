@@ -117,8 +117,10 @@ function passos(el, calmo) {
   };
 }
 
-// Feito em azul e cheio; em andamento, um arco que gira; por fazer, tracejado. O texto apaga um tom quando o passo termina.
-// A logo do Perseu (o redemoinho) gira e respira enquanto ele pensa, na cor de acento.
+// Tudo na cor do agente da conversa (--cor-ia, de painel-chat.js); sem agente, no azul do Perseu.
+// Feito, cheio; em andamento, um arco que gira; por fazer, tracejado. O texto apaga um tom quando o passo termina.
+// A logo do Perseu (o redemoinho) gira e respira enquanto ele pensa.
+const SIMBOLO = require('./arquivo')('/assets/perseu-simbolo-azul.png');
 const css = `
 .ch-ia>[hidden]{display:none}
 .ch-plano,.ch-status{align-self:stretch;min-width:0}
@@ -130,17 +132,17 @@ const css = `
 .ch-passo-det{grid-column:2;color:var(--text-2);font-size:13px;line-height:18px}
 .ch-passo[data-estado=feito]{color:var(--text-2)}
 .ch-passo:is([data-estado=fazendo],[data-estado=erro]){color:var(--text-forte)}
-.pp-cheio{fill:var(--azul)}.pp-marca{stroke:var(--chat-fundo,var(--bg-fundo));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pp-trilho{stroke:var(--line-strong);stroke-width:1.8}.pp-arco{stroke:var(--azul);stroke-width:1.8;stroke-linecap:round}
+.pp-cheio{fill:var(--cor-ia,var(--azul))}.pp-marca{stroke:var(--chat-fundo,var(--bg-fundo));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-trilho{stroke:var(--line-strong);stroke-width:1.8}.pp-arco{stroke:var(--cor-ia,var(--azul));stroke-width:1.8;stroke-linecap:round}
 .pp-traco{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:2.2 2.5}
 .pp-borda{stroke:var(--text-2);stroke-width:1.6}.pp-alerta{stroke:var(--text-forte);stroke-width:2;stroke-linecap:round}
 .ch-passo[data-estado=fazendo] svg{animation:ch-gira .9s linear infinite}
 .ch-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ch-logo{display:block;flex:none;width:22px;height:22px;background:var(--azul);-webkit-mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;mask:url(/assets/perseu-simbolo-azul.png) center/contain no-repeat;animation:ch-logo 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.ch-logo{display:block;flex:none;width:22px;height:22px;background:var(--cor-ia,var(--azul));-webkit-mask:url(${SIMBOLO}) center/contain no-repeat;mask:url(${SIMBOLO}) center/contain no-repeat;animation:ch-logo 1.6s cubic-bezier(.45,0,.55,1) infinite}
 .ch-pensa{display:flex;align-items:center;height:32px}
 .ch-pensa-tx{margin-left:var(--s-2);color:var(--text-2);font-size:var(--t-apoio);font-variant-numeric:tabular-nums}
 .ch-pensa-logo{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-left:calc(-1 * var(--s-1))}
-.ch-pensa-logo::before,.ch-pensa-logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--azul);opacity:0;animation:ch-onda 2.4s cubic-bezier(.22,1,.36,1) infinite}
+.ch-pensa-logo::before,.ch-pensa-logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--cor-ia,var(--azul));opacity:0;animation:ch-onda 2.4s cubic-bezier(.22,1,.36,1) infinite}
 .ch-pensa-logo::after{animation-delay:1.2s}
 .ch-pensa .ch-logo{position:relative;animation:ch-redemoinho 2.4s cubic-bezier(.65,0,.35,1) infinite}
 .ch-levou{display:flex;align-items:center;gap:var(--s-2);margin:0;color:var(--text-3);font-size:var(--t-apoio);line-height:20px}

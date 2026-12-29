@@ -1,12 +1,12 @@
-// Cartão da Lia: o carrossel fictício passa de slide sozinho (título, contador e pontos).
+// Cartão da Lia: o mesmo vídeo passa de conta em conta (título, contador e pontos).
 
 const carrossel = document.querySelector('.lp-post-img--carrossel');
 const SLIDES = [
-  '3 hábitos que o app faz por você',
-  '1. Lembra das suas tarefas',
-  '2. Organiza a sua semana',
-  '3. Mostra o seu progresso',
-  'Baixe e comece hoje',
+  'Publicado na conta 1',
+  'Publicado na conta 2',
+  'Publicado na conta 3',
+  'Publicado na conta 4',
+  'Publicado na conta 5',
 ];
 
 if (carrossel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -34,7 +34,7 @@ if (carrossel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }, 2400);
 }
 
-// Cena "Novo post": a cada volta da barra de progresso, a Lia mostra outro vídeo (gancho e duração).
+// Cena "Seu vídeo": a cada volta da barra de progresso, aparece outro vídeo da pessoa (gancho e duração).
 const videoPost = document.querySelector('.lp-post-img--video');
 const VIDEOS = [
   ['0:15', 'POV: você achou o app que organiza a sua semana inteira'],

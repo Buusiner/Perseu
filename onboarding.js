@@ -8,8 +8,8 @@ const { acessoLivre } = require('./configuracoes');
 // Endereço do Instagram do Perseu. Vazio, a tela de planos mostra "Em breve"; preenchido, vira o botão de seguir.
 const INSTAGRAM = '';
 
-function render({ nome, email, estado, salvaNoServidor }) {
-  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: acessoLivre(), instagram: INSTAGRAM, termosVersao: require('./auth').TERMOS_VERSAO })
+function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo }) {
+  const ini = JSON.stringify({ nome: nome || '', email: email || '', estado: estado || null, salvaNoServidor: !!salvaNoServidor, acessoLivre: acessoLivre(), admin: !!admin, planoAtivo: planoAtivo || null, instagram: INSTAGRAM, termosVersao: require('./auth').TERMOS_VERSAO })
     .replace(/</g, '\\u003c').replace(new RegExp('[\u2028\u2029]', 'g'), '');
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head>
@@ -18,7 +18,7 @@ function render({ nome, email, estado, salvaNoServidor }) {
 <meta name="theme-color" content="#1C1C1B">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=28">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=29">
 </head><body>
 <div class="ob" id="ob">
   <section class="esq">
@@ -26,7 +26,6 @@ function render({ nome, email, estado, salvaNoServidor }) {
       <div class="marca"><i>${SIMB}</i>Perseu</div>
       <div class="progresso" id="prog"></div>
     </div>
-    <button class="agora-nao" id="agora-nao" style="display:none"></button>
     <div class="palco" id="palco"></div>
   </section>
   <aside class="dir" id="dir" aria-hidden="true">
@@ -40,8 +39,8 @@ function render({ nome, email, estado, salvaNoServidor }) {
   </aside>
 </div>
 <script>window.__PERSEU__=${ini};</script>
-<script src="/assets/comecar/constelacao.js?v=1"></script>
-<script src="/assets/comecar/app.js?v=44"></script>
+<script src="/assets/comecar/constelacao.js?v=2"></script>
+<script src="/assets/comecar/app.js?v=48"></script>
 <script src="/landing/halftone.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;

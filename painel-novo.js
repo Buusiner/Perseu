@@ -20,8 +20,8 @@ const IMG = require('./painel-chat-imagens');
 const PERSEU = { id: '', nome: 'Perseu', av: MASCOTE.avatar('pl-av') };
 
 function paginaNovo({ icl, ags, formatos, nome, email, base }) {
-  // O primeiro modo é a postagem automática dos seus vídeos. "Vídeo UGC" fica fora: ainda não criamos vídeos com IA.
-  const FMT = [{ nome: 'Postagem automática', ic: IC.aviao }].concat(formatos.filter((f) => f !== '-' && f[1] !== 'Vídeo UGC').map(([ic, n]) => ({ nome: n, ic: icl(ic) })));
+  // O primeiro modo é a postagem automática dos seus vídeos.
+  const FMT = [{ nome: 'Postagem automática', ic: IC.aviao }].concat(formatos.map(([ic, n]) => ({ nome: n, ic: icl(ic) })));
   const fmt0 = FMT[0];
   // Primeiro nome; conta sem nome chega com o e-mail no lugar, e aí vale o que foi escrito em Configurações
   const pnome = String(nome || '').includes('@') ? '' : String(nome || '').trim().split(/\s+/)[0];
@@ -41,7 +41,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
               <button class="ln-bt" type="button" id="ln-quem" data-menu="ag" title="Quem responde" aria-label="Quem responde: Perseu" aria-haspopup="menu" aria-expanded="false">${PERSEU.av}</button>
               <span class="ln-fmt" id="ln-fmt"></span>
               <button class="ln-bt ln-mic" type="button" id="ln-mic" title="Falar o pedido" aria-label="Falar o pedido" aria-pressed="false" hidden>${IC.mic}</button>
-              <button class="ln-bt" type="button" data-menu="fmt" title="Vídeos e formatos" aria-label="Vídeos e formatos" aria-haspopup="menu" aria-expanded="false">${IC.ferramentas}</button>
+              <button class="ln-bt" type="button" data-menu="fmt" title="Vídeos e tipo de pedido" aria-label="Vídeos e tipo de pedido" aria-haspopup="menu" aria-expanded="false">${IC.ferramentas}</button>
               <button class="ln-env" type="submit" aria-label="Enviar pedido">${IC.sobe}</button>
             </div>
           </form>
@@ -53,7 +53,7 @@ function paginaNovo({ icl, ags, formatos, nome, email, base }) {
           </div>
           <div class="ln-pop" id="ln-pop-fmt" role="menu" hidden>
             <a role="menuitem" href="${base}/videos" target="_top">${IC.mais}<span>Adicionar vídeos</span></a>
-            <hr><p>Formato</p>
+            <hr><p>Tipo de pedido</p>
             ${FMT.map((f) => `<button type="button" role="menuitemradio" data-fmt="${esc(f.nome)}" aria-checked="${f === fmt0}">${f.ic}<span>${esc(f.nome)}</span><i>${IC.check}</i></button>`).join('')}
           </div>
           <p class="ln-ok" id="ln-ok" role="status"></p>
@@ -274,7 +274,7 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
     if(quem)$('#ln-oi').textContent=oi+', '+quem.charAt(0).toUpperCase()+quem.slice(1)+'.';
     else $('#ln-oi').replaceChildren(oi+'. ',liga(BASE+'/configuracoes#cfg-nome','ln-nome','Adicionar seu nome'));
     var f=v?['Seu próximo post é ',nomeVideo(v),cal]:a?['Falta reagendar ',nomeVideo(a),cal]:n?['Falta agendar ',n===1?nomeVideo(d.semData[0]):n+' vídeos',cal]:
-      ['Vamos preparar ',vids.length?'o próximo post':'o seu primeiro post',BASE+'/videos'];
+      ['Vamos agendar ',vids.length?'o próximo vídeo':'o seu primeiro vídeo',BASE+'/videos'];
     p.replaceChildren(f[0],liga(f[2],'',f[1]));}
 
   var NUM=['','uma','duas','três','quatro','cinco','seis','sete','oito','nove','dez'];

@@ -37,8 +37,22 @@ const css = `
 .cs-selo{display:inline-flex;align-items:center;gap:6px;height:25px;padding:0 10px;border-radius:var(--r-chip);background:var(--bg-elev-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
 .cs-selo::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-3)}.cs-selo.aberto::before{background:var(--azul)}.cs-selo.novo{background:var(--azul-fundo);color:var(--text-forte)}.cs-selo.novo::before{background:var(--text-forte)}
 .cs-nada{color:var(--text-3)}
-@media (max-width:800px){.cs{grid-template-columns:minmax(0,1fr)}.cs-diz ul{margin:0}.cs-forma{padding:var(--s-4)}.cs-forma :is(select,textarea){font-size:16px}.cs-lista a{grid-template-columns:minmax(0,1fr) 20px;gap:var(--s-2) var(--s-3);padding-left:var(--s-4)}.cs-selo{grid-row:2;justify-self:start}.cs-lista .ic{grid-area:1/2/span 2}}
-@media (prefers-reduced-motion:reduce){.cs-lista a{transition:none}}`;
+/* Lista aberta no estilo do painel. Navegador sem base-select mostra a do sistema, com os mesmos textos. */
+@supports (appearance:base-select){
+.cs-forma select,.cs-forma select::picker(select){appearance:base-select}
+.cs-forma select{display:flex;align-items:center;transition:border-color var(--dur-botao) var(--ease-botao)}.cs-forma select::picker-icon{display:none}
+.cs-forma select:hover{border-color:var(--line-strong)}.cs-forma select:open{border-color:var(--text-3);box-shadow:none}
+.cs-escolhe .ic{color:var(--text-3);transition:transform var(--dur-botao) var(--ease-entrada)}.cs-escolhe:has(select:open) .ic{transform:rotate(180deg)}
+.cs-forma select::picker(select){box-sizing:border-box;margin:6px 0;padding:6px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--bg-modal);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);opacity:0;transform:translateY(-4px);transition:opacity var(--dur-botao) var(--ease-entrada),transform var(--dur-botao) var(--ease-entrada),overlay var(--dur-botao) allow-discrete,display var(--dur-botao) allow-discrete}
+.cs-forma select:open::picker(select){opacity:1;transform:none}
+@starting-style{.cs-forma select:open::picker(select){opacity:0;transform:translateY(-4px)}}
+.cs-forma option{display:flex;align-items:center;gap:var(--s-3);min-height:38px;padding:0 10px;border-radius:var(--r-botao);background:none;outline:0;color:var(--text-2);cursor:pointer}
+.cs-forma option+option{margin-top:2px}.cs-forma option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--text-forte) 7%,transparent);color:var(--text-forte)}
+.cs-forma option:checked{color:var(--text-forte);font-weight:500}
+.cs-forma option::checkmark{order:1;margin-left:auto;width:16px;height:16px;content:"";background:var(--azul);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+}
+@media (max-width:800px){.cs{grid-template-columns:minmax(0,1fr)}.cs-diz ul{margin:0}.cs-forma{padding:var(--s-4)}.cs-forma :is(select,textarea){font-size:16px}.cs-forma option{min-height:44px}.cs-lista a{grid-template-columns:minmax(0,1fr) 20px;gap:var(--s-2) var(--s-3);padding-left:var(--s-4)}.cs-selo{grid-row:2;justify-self:start}.cs-lista .ic{grid-area:1/2/span 2}}
+@media (prefers-reduced-motion:reduce){.cs-lista a,.cs-forma select,.cs-forma select::picker(select),.cs-escolhe .ic{transition:none}}`;
 
 const html = (emailSuporte) => `
       <div class="cs">

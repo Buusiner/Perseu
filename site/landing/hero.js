@@ -280,7 +280,6 @@ function sortear(post) {
   const usados = posts.map((p) => p.querySelector('.hero-post-titulo').textContent);
   const livres = TITULOS.filter((x) => !usados.includes(x));
   post.querySelector('.hero-post-titulo').textContent = livres[Math.floor(Math.random() * livres.length)];
-  post.querySelector('.hero-tag').firstChild.nodeValue = Math.random() < 0.6 ? 'TikTok' : 'Instagram';
 }
 
 function girarAgenda() {

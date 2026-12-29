@@ -85,9 +85,9 @@ function staticFile(pathname) {
 
 function serve(req, res, file, status = 200) {
   const type = TYPES[path.extname(file).toLowerCase()] || SPECIAL_TYPES[path.basename(file)] || 'application/octet-stream';
-  // Como na Vercel: fontes ficam guardadas no navegador; o resto só baixa de novo se mudou
+  // Como na Vercel: fontes e arquivos com ?pub= (arquivo.js) ficam guardados no navegador; o resto só baixa de novo se mudou
   const { mtimeMs, size } = fs.statSync(file), etag = `"${Math.round(mtimeMs)}-${size}"`;
-  const headers = { 'content-type': type, etag, 'cache-control': type.startsWith('font/') ? 'public, max-age=2592000' : 'no-cache' };
+  const headers = { 'content-type': type, etag, 'cache-control': type.startsWith('font/') ? 'public, max-age=2592000' : /[?&]pub=/.test(req.url) ? 'public, max-age=31536000, immutable' : 'no-cache' };
   if (status === 200 && req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
   res.writeHead(status, headers);
   fs.createReadStream(file).pipe(res);
@@ -155,8 +155,8 @@ async function handle(req, res) {
       { id: 'u4', email: 'davi@exemplo.com', nome: 'Davi Exemplo', provedor: 'email', criado: h(900), ultimo: h(800), bloqueado: true },
     ];
     const onboarding = [
-      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { objetivo: 'ambos', origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, automacao: { comentarios: true }, time: ['socio@exemplo.com'], videos: [{ id: 'v1', nome: 'Três truques do app', criado: agora - 40 * 3600e3, agendado: agora + 20 * 3600e3 }, { id: 'v2', nome: 'Bastidores', criado: agora - 30 * 3600e3, agendado: agora - 10 * 3600e3, erro: 'O TikTok recusou o envio.', erroEm: agora - 10 * 3600e3 }], hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] }, plano: { escolhido: 'pro', ciclo: 'mensal', status: 'ativa' } } },
-      { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { objetivo: 'criar', origem: 'amigo' } },
+      { user_id: 'u1', passo: 11, concluido_em: h(48), atualizado_em: h(48), dados: { origem: 'instagram', marca: { nome: 'Zemly', cores: ['#ff2d2d'], tom: ['próximo'] }, time: ['socio@exemplo.com'], videos: [{ id: 'v1', nome: 'Três truques do app', criado: agora - 40 * 3600e3, agendado: agora + 20 * 3600e3 }, { id: 'v2', nome: 'Bastidores', criado: agora - 30 * 3600e3, agendado: agora - 10 * 3600e3, erro: 'O TikTok recusou o envio.', erroEm: agora - 10 * 3600e3 }], plano: { escolhido: 'pro', ciclo: 'mensal', status: 'ativa' } } },
+      { user_id: 'u2', passo: 4, atualizado_em: h(4), dados: { origem: 'amigo' } },
     ];
     const contas = [
       { user_id: 'u1', nome: 'Zemly', escopos: 'user.info.basic,video.publish', conectado_em: h(47), refresh_expira_em: h(-9000) },
@@ -167,16 +167,17 @@ async function handle(req, res) {
     const assinaturas = [
       { id: 'a1', user_id: 'u1', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'ativa', pago_de: dia(-10), pago_ate: dia(20), pago_em: h(40 * 24), cobra: 249 },
       { id: 'a2', user_id: 'u3', plano: 'plus', ciclo: 'anual', contas: 1, valor: 4490, forma: 'pix', estado: 'ativa', pago_de: dia(-90), pago_ate: dia(275), pago_em: h(90 * 24), cobra: 4490 },
-      { id: 'a3', user_id: 'u2', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'aguardando' },
+      { id: 'a3', user_id: 'u2', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'ativa', pago_de: dia(-2), pago_ate: dia(28), pago_em: h(48), cobra: 27 },
       { id: 'a4', user_id: 'u4', plano: 'pro', ciclo: 'mensal', contas: 1, valor: 249, forma: 'cartao', estado: 'cancelada', pago_de: dia(-25), pago_ate: dia(5), pago_em: h(25 * 24) },
       ...[1, 6, 26, 30, 80, 200, 330, 800, 900, 1100].map((x, i) => ({ id: 'b' + i, user_id: 'u3', plano: 'basic', ciclo: 'mensal', contas: 1, valor: 27, forma: 'pix', estado: 'substituida', pago_de: dia(-x / 24), pago_ate: dia(30 - x / 24), pago_em: h(x) })),
     ];
     const reembolsos = [
       { id: 1, user_id: 'u3', email: 'carla@exemplo.com', valor: 249, estado: 'pedido', erro: '', aprovado_por: '', pedido_em: h(3) },
-      { id: 2, user_id: 'u2', email: 'bruno@exemplo.com', valor: 27, estado: 'pedido', erro: 'O Asaas não devolveu: saldo insuficiente.', aprovado_por: 'admin@exemplo.com', pedido_em: h(20) },
+      { id: 2, user_id: null, email: 'elis@exemplo.com', valor: 27, estado: 'pedido', erro: 'O Asaas não devolveu: saldo insuficiente.', aprovado_por: 'admin@exemplo.com', pedido_em: h(20) },
       { id: 3, user_id: 'u4', email: 'davi@exemplo.com', valor: 449, estado: 'andamento', erro: '', aprovado_por: 'admin@exemplo.com', pedido_em: h(40) },
       { id: 4, user_id: null, email: 'antigo@exemplo.com', valor: 27, estado: 'reembolsado', erro: '', aprovado_por: 'admin@exemplo.com', pedido_em: h(300), reembolsado_em: h(290) },
     ];
+    for (const u of usuarios) u.reembolsoAte = require('./reembolso').prazo(assinaturas.filter((l) => l.user_id === u.id));
     const uso = Array.from({ length: 60 }, (_, i) => ({ user_id: ['u1', 'u1', 'u3', 'u2'][i % 4], criado_em: h(i * i / 6), entrada: 1800 + i * 10, saida: 240 + i * 3 }));
     const paginas = ['/', '/', '/login', '/ajuda', '/painel', '/comecar'];
     const visitas = Array.from({ length: 40 }, (_, i) => ({ criado_em: h(i % 5 ? i * 7 : i * 1.4), caminho: paginas[i % 6], origem: i % 3 ? 'https://www.instagram.com/' : null, visitante: 'v' + (i % 9), email: i % 5 === 0 ? 'ana@exemplo.com' : null, pais: i % 7 ? 'Brasil' : 'Outro' }));
@@ -206,8 +207,8 @@ async function handle(req, res) {
   if (/^\/painel-previa(\/(novo|metricas|conteudos|planos|agentes|videos|contas|chat|configuracoes|calendario|suporte))?$/.test(pathname)) {
     const pagina = ({ configuracoes: 'config', conteudos: 'postados' })[pathname.split('/')[2]] || pathname.split('/')[2] || 'novo';
     if (pagina === 'agentes' && require('./agentes').vaiParaConversa(previa, new URL(req.url, 'http://x').searchParams)) return auth.redirect(res, '/painel-previa/chat?agentes=1');
-    // Na prévia de Contas entram o plano Pro (2 vagas) e uma conta Hosted de exemplo, para ver as vagas e a linha "Em criação".
-    const dados = { ...previa, ...(pagina === 'calendario' && !previa.plano && { plano: PLANO_PREVIA }), ...(pagina === 'contas' && { plano: PLANO_PREVIA, hosted: { contas: [{ rede: 'tiktok', handle: 'manu.zemly' }] } }) };
+    // Na prévia de Contas entra o plano Pro, para ver as 2 vagas.
+    const dados = { ...previa, ...(pagina === 'calendario' && !previa.plano && { plano: PLANO_PREVIA }), ...(pagina === 'contas' && { plano: PLANO_PREVIA }) };
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./painel').render({ nome: 'Felipe', email: 'felipe@exemplo.com', base: '/painel-previa', pagina, dados, criada: '2026-04-11T12:00:00Z', acesso: 'email' }));
   }

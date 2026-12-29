@@ -32,7 +32,7 @@ function mais(o) {
     ['Publicar agora', 'Publique o meu último vídeo no TikTok agora.'],
     ['Escrever legenda', 'Escreva a legenda do meu último vídeo, com hashtags.'],
     ['Ver a agenda', 'O que está agendado para os próximos dias?'],
-    ['Ideias de posts', 'Me dê 5 ideias de vídeos curtos para o meu produto.'],
+    ['Organizar a semana', 'Agende os meus vídeos sem data ao longo dos próximos 7 dias.'],
   ];
   var menu = o.menu, el = o.el, painel = function (n) { return menu.querySelector('[data-painel=' + n + ']'); };
   function itens() { return Array.prototype.filter.call(menu.querySelectorAll('a,button'), function (x) { return x.offsetParent; }); }

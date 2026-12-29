@@ -151,6 +151,8 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
   const b = await readBody(req, 5e6);
   const contents = conversa(b.mensagens);
   if (!contents) return json(400, { erro: 'Mensagem vazia.' });
+  // O que já foi dito antes desta resposta: só daqui sai uma legenda aprovada (chat-acoes.js)
+  const dito = contents.map((m) => m.parts.map((p) => p.text || '').join('\n')).join('\n');
   const corta = (s) => (typeof s === 'string' ? s.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '');
   const agente = corta(b.agente);
   const citados = Array.isArray(b.videos) ? b.videos.slice(0, 3).map(String) : [];
@@ -179,7 +181,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     };
 
   // Sem nenhuma conta (as do login oficial ou as da aba Contas, que a página conta) não haveria para onde publicar
-  conta.contexto = () => ({ contas, permissao: permissaoDe(dados.permissao), semConta: !semLeitura && !contas.length && !(Number(b.contas) > 0), semLeitura, videosPorDia });
+  conta.contexto = () => ({ contas, permissao: permissaoDe(dados.permissao), semConta: !semLeitura && !contas.length && !(Number(b.contas) > 0), semLeitura, videosPorDia, conversa: dito });
   if (!previa && noAr()) conta.publica = (v, antes) => publicaJa(cu.user.id, v, antes);
 
   // Se quem pediu fechar a página ou parar a resposta, para de pedir ao Gemini também.
@@ -210,7 +212,7 @@ async function api(req, res, { previa = false, videosPrevia = [], gravaPrevia = 
     // O passo de responder fica feito quando o Gemini termina; se ele pediu outra ferramenta, só viu o resultado.
     if (respondendo) avisa({ tipo: 'passo', id: respondendo, estado: 'feito', ...(segue ? { texto: 'Ver o resultado' } : {}) });
     if (!segue) break;
-    const pid = (id) => `${rodada}-${id}`, plano = ACOES.plano(lido.chamadas);
+    const pid = (id) => `${rodada}-${id}`, plano = ACOES.plano(lido.chamadas, dito);
     respondendo = pid('resposta');
     avisa({ tipo: 'plano', frase: plano.frase, passos: [...plano.passos, { id: 'resposta', texto: 'Ver o resultado e responder', agora: 'Escrevendo a resposta' }].map((p) => ({ ...p, id: pid(p.id) })) });
     const feitas = await ACOES.executa(lido.chamadas, conta, (id, estado, extra) => avisa({ tipo: 'passo', id: pid(id), estado, ...extra }));

@@ -1,4 +1,4 @@
-/* Progresso da criação de conta: a constelação de Perseu, uma estrela por passo.
+/* Progresso da criação de conta: a constelação de Perseu, do primeiro ao último passo.
    As posições vêm do mapa real do céu (Miram, Gamma, Mirfak, Algol, Delta, Epsilon, Menkib e Atik), deitadas para caber no quadro.
    "de" é a estrela de onde sai a linha até ela. */
 (function () {
@@ -16,13 +16,16 @@
 
   // atual: índice do passo aberto; -1 antes de começar; igual ao total quando tudo foi respondido.
   window.desenhaConstelacao = function (svg, atual, nomes) {
-    var linhas = '', pontos = '';
+    // São 8 estrelas e pode haver menos passos: cada passo acende até a estrela dele, e a última fecha o desenho.
+    var ultima = ESTRELAS.length - 1, linhas = '', pontos = '', nome = nomes[atual];
+    if (atual >= nomes.length) atual = ESTRELAS.length;
+    else if (atual > 0) atual = Math.round(atual * ultima / (nomes.length - 1));
     ESTRELAS.forEach(function (e, i) {
       var estado = i < atual ? 'feita' : i === atual ? 'agora' : '';
       var o = ESTRELAS[e.de];
       if (o) linhas += '<line class="' + (i <= atual ? 'feita' : '') + '" x1="' + o.x + '" y1="' + o.y + '" x2="' + e.x + '" y2="' + e.y + '" pathLength="1"/>';
       pontos += '<g class="' + estado + '" transform="translate(' + e.x + ' ' + e.y + ')">' + (estado === 'agora' ? '<circle class="halo" r="15"/>' : '') + '<circle class="estrela" r="' + (estado ? 7 : 5) + '"/>' +
-        (estado === 'agora' ? '<text y="33" text-anchor="middle">' + nomes[i] + '</text>' : '') + '</g>';
+        (estado === 'agora' ? '<text y="33" text-anchor="middle">' + nome + '</text>' : '') + '</g>';
     });
     svg.innerHTML = linhas + pontos;
   };

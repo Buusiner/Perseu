@@ -1,11 +1,11 @@
 // Planos: três cartões lado a lado, com o recomendado em destaque. O Basic só aparece na criação da conta.
 // Os planos, preços, limites e ícones são os mesmos do passo 11 da criação da conta (site/assets/comecar/app.js): mudou lá, muda aqui.
-// Enquanto o acesso é livre (onboarding.js), trocar de plano vale na hora, sem pagamento; com a cobrança ligada, quem cuida é painel-pagamento.js.
+// Enquanto o acesso é livre (onboarding.js), trocar de plano vale na hora, sem pagamento; com a cobrança ligada, quem cuida é painel-pagamento.js: o administrador troca sem pagar e os outros pagam o plano escolhido.
 const pagamento = require('./painel-pagamento');
 const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 const PLANOS = [
-  { id: 'pro', nome: 'Pro', preco: 249, por: '/ mês', txt: 'Para postar todo dia sem cuidar de cada post.', tem: ['2 contas incluídas', 'Até 5 vídeos por dia', '3 agentes', 'Postagem automática', 'Comentários e DMs'] },
+  { id: 'pro', nome: 'Pro', preco: 249, por: '/ mês', txt: 'Para postar todo dia sem cuidar de cada post.', tem: ['2 contas incluídas', 'Até 5 vídeos por dia', '3 agentes', 'Postagem automática', 'Um vídeo nas 2 contas'] },
   { id: 'plus', nome: 'Plus', preco: 449, por: '/ mês', txt: 'Para testar em mais contas ao mesmo tempo.', tem: ['Tudo do Pro', '4 contas incluídas', 'Até 10 vídeos por dia', '6 agentes', 'Um vídeo nas 4 contas'] },
   { id: 'ultra', nome: 'Business', preco: 899, por: '/ mês', txt: 'Para distribuir em muitas contas todo dia.', tem: ['Tudo do Plus', '8 contas incluídas', 'Até 15 vídeos por dia', 'Agentes sem limite', 'Um vídeo nas 8 contas'] },
 ];
@@ -21,7 +21,7 @@ const ICONES = {
 };
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7"/></svg>';
 
-function paginaPlanos({ plano, livre, base, assinatura, nome, precoTeste }) {
+function paginaPlanos({ plano, livre, base, assinatura, nome, email, admin, precoTeste }) {
   const planos = precoTeste ? PLANOS.map((p) => (p.id === 'ultra' ? { ...p, preco: precoTeste } : p)) : PLANOS;
   const atual = plano.escolhido || '';
   const anual = plano.ciclo === 'anual';
@@ -48,14 +48,14 @@ function paginaPlanos({ plano, livre, base, assinatura, nome, precoTeste }) {
         </header>
         <div class="pn-ciclo" role="group" aria-label="Forma de cobrança">
           <button type="button" data-ciclo="mensal" aria-pressed="${!anual}">Mensal</button>
-          <button type="button" data-ciclo="anual" aria-pressed="${anual}">Anual<span class="pn-selo">2 meses grátis</span></button>
+          <button type="button" data-ciclo="anual" aria-pressed="${anual}">Anual<span class="pn-selo">Pague 10, use 12</span></button>
         </div>
         <p class="pn-ok" id="pn-ok" role="status">${atual === 'basic' ? 'Hoje você está no plano Basic.' : ''}</p>
         ${livre ? '' : pagamento.situacao}
         <div class="pn-cards">${planos.map(cartao).join('')}</div>
-        <p class="pn-nota">A publicação e as respostas começam quando a conexão da sua conta for liberada.${livre ? '<br>O pagamento online ainda não está no ar. Nada é cobrado agora.' : ''}</p>
+        <p class="pn-nota">A publicação começa quando a conexão da sua conta for liberada.${livre ? '<br>O pagamento online ainda não está no ar. Nada é cobrado agora.' : ''}</p>
       </div>
-    </div>${livre ? '' : pagamento.janela(nome)}`;
+    </div>${livre ? '' : pagamento.janela({ nome, email, logo: logoPerseu(9) })}`;
 
   const css = `
 .pn{--noite:#0D0D0D;--borda:linear-gradient(150deg,var(--azul) 0%,color-mix(in srgb,var(--azul) 30%,transparent) 38%,color-mix(in srgb,var(--azul-gelo) 40%,transparent) 66%,var(--text-forte) 100%);
@@ -130,7 +130,7 @@ function paginaPlanos({ plano, livre, base, assinatura, nome, precoTeste }) {
       d.plano=Object.assign({basicContas:1},d.plano,{id:id,escolhido:id,ciclo:ciclo,status:'ativo',gratis:true,liberado_em:new Date().toISOString()});
       return fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({passo:o.linha.passo,dados:d})});
     }).then(function(r){if(!r.ok)throw 0;});}
-  if(!LIVRE){${livre ? '' : pagamento.js(assinatura, planos)}return;}
+  if(!LIVRE){${livre ? '' : pagamento.js(assinatura, planos, admin)}return;}
   $$('[data-plano]').forEach(function(b){b.onclick=function(){
     var p=P.filter(function(x){return x.id===b.dataset.plano})[0];indo=p.id;ok.textContent='';pinta();
     salva(p.id).then(function(){atual=p.id;ok.textContent='Pronto: agora você está no plano '+p.nome+'.'+(PREVIA?' (Na prévia, a troca não é salva.)':'');

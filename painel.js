@@ -27,7 +27,8 @@ function logoValido(l) {
     || (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP')
     || b.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0])); // ICO
 }
-const SIMBOLO_PERSEU = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
+const arquivo = require('./arquivo');
+const SIMBOLO_PERSEU = `<img class="pm" src="${arquivo('/landing/perseu-marca.png')}" alt="">`;
 
 const TZ = 'America/Sao_Paulo';
 function agora() {
@@ -97,7 +98,6 @@ const L = {
   pessoa: '<circle cx="12" cy="8" r="3.75"/><path d="M5 20c.6-3.4 3.4-5.5 7-5.5s6.4 2.1 7 5.5"/>',
   inicio: '<path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z"/><path d="M10 17.5c1.2.75 2.8.75 4 0"/>',
   config: '<path d="M19.62 12.00L19.61 11.67L19.61 11.33L19.61 11.00L19.69 10.64L19.98 10.23L20.49 9.72L20.82 9.22L20.85 8.78L20.75 8.38L20.60 7.99L20.42 7.62L20.22 7.25L20.01 6.90L19.77 6.56L19.51 6.23L19.22 5.95L18.82 5.75L18.22 5.78L17.53 5.97L17.02 6.02L16.67 5.91L16.38 5.75L16.09 5.57L15.81 5.40L15.52 5.24L15.23 5.08L14.94 4.91L14.67 4.66L14.46 4.20L14.28 3.51L14.00 2.97L13.64 2.72L13.24 2.61L12.83 2.55L12.41 2.52L12.00 2.51L11.59 2.52L11.17 2.55L10.76 2.61L10.36 2.72L10.00 2.97L9.72 3.51L9.54 4.20L9.33 4.66L9.06 4.91L8.77 5.08L8.48 5.24L8.19 5.40L7.91 5.57L7.62 5.75L7.33 5.91L6.98 6.02L6.47 5.97L5.78 5.78L5.18 5.75L4.78 5.95L4.49 6.23L4.23 6.56L3.99 6.90L3.78 7.25L3.58 7.62L3.40 7.99L3.25 8.38L3.15 8.78L3.18 9.22L3.51 9.72L4.02 10.23L4.31 10.64L4.39 11.00L4.39 11.33L4.39 11.67L4.38 12.00L4.39 12.33L4.39 12.67L4.39 13.00L4.31 13.36L4.02 13.77L3.51 14.28L3.18 14.78L3.15 15.22L3.25 15.62L3.40 16.01L3.58 16.38L3.78 16.75L3.99 17.10L4.23 17.44L4.49 17.77L4.78 18.05L5.18 18.25L5.78 18.22L6.47 18.03L6.98 17.98L7.33 18.09L7.62 18.25L7.91 18.43L8.19 18.60L8.48 18.76L8.77 18.92L9.06 19.09L9.33 19.34L9.54 19.80L9.72 20.49L10.00 21.03L10.36 21.28L10.76 21.39L11.17 21.45L11.59 21.48L12.00 21.49L12.41 21.48L12.83 21.45L13.24 21.39L13.64 21.28L14.00 21.03L14.28 20.49L14.46 19.80L14.67 19.34L14.94 19.09L15.23 18.92L15.52 18.76L15.81 18.60L16.09 18.43L16.38 18.25L16.67 18.09L17.02 17.98L17.53 18.03L18.22 18.22L18.82 18.25L19.22 18.05L19.51 17.77L19.77 17.44L20.01 17.10L20.22 16.75L20.42 16.38L20.60 16.01L20.75 15.62L20.85 15.22L20.82 14.78L20.49 14.28L19.98 13.77L19.69 13.36L19.61 13.00L19.61 12.67L19.61 12.33Z"/><circle cx="12" cy="12" r="3.3"/>',
-  conversas: '<path d="M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6"/><path d="M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z"/>',
   calendario: '<path d="M16 2V6M8 2V6"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z"/><path d="M3 10H21"/>',
   agente: '<path d="M12 7.5V4.6"/><circle cx="12" cy="3.6" r="1.1"/><rect x="4" y="7.5" width="16" height="12.5" rx="4.5"/><path d="M2 12.5v3M22 12.5v3"/><path d="M9.2 12.6v1.6M14.8 12.6v1.6" stroke-width="2"/><path d="M10.2 17h3.6"/>',
   contas: '<path d="M16 21C15.7668 18.0685 13.3422 15.7477 10.3085 15.5521L9.49999 15.5C9.21121 15.5076 8.94209 15.5178 8.68816 15.5298C5.68124 15.6723 3.23089 18.0974 3 21"/><path d="M12.75 9.75C12.75 11.5449 11.2949 13 9.5 13C7.70508 13 6.25 11.5449 6.25 9.75C6.25 7.95507 7.70508 6.5 9.5 6.5C11.2949 6.5 12.75 7.95507 12.75 9.75Z"/><path d="M21 17.501C20.7709 14.6314 18.4541 12.2748 15.5 11.9961"/><path d="M15.9877 9C16.8965 8.42434 17.5001 7.40788 17.5001 6.25C17.5001 4.45507 16.0496 3 14.2602 3C13.3811 3 12.5838 3.35121 12.0001 3.92139"/>',
@@ -120,7 +120,6 @@ const L = {
   pedido: '<path d="M12 21.5C17.2467 21.5 21.5 17.2467 21.5 12C21.5 6.75329 17.2467 2.5 12 2.5C6.75329 2.5 2.5 6.75329 2.5 12C2.5 13.3377 2.66372 14.5604 3.1189 15.6954C3.81756 17.4374 3.68195 18.9241 2.5 20.5C3.86146 21.1644 5.86811 21.1419 7 20.0725C8.45323 20.9748 10.1636 21.5 12 21.5Z"/><path d="M12.2 12.0002H12M7.69961 11.9999H7.49961M16.6996 11.9999H16.4996M12.4 12.0002C12.4 12.2212 12.2209 12.4002 12 12.4002C11.7791 12.4002 11.6 12.2212 11.6 12.0002C11.6 11.7793 11.7791 11.6002 12 11.6002C12.2209 11.6002 12.4 11.7793 12.4 12.0002ZM7.89961 11.9999C7.89961 12.2208 7.72052 12.3999 7.49961 12.3999C7.2787 12.3999 7.09961 12.2208 7.09961 11.9999C7.09961 11.7789 7.2787 11.5999 7.49961 11.5999C7.72052 11.5999 7.89961 11.7789 7.89961 11.9999ZM16.8996 11.9999C16.8996 12.2208 16.7205 12.3999 16.4996 12.3999C16.2787 12.3999 16.0996 12.2208 16.0996 11.9999C16.0996 11.7789 16.2787 11.5999 16.4996 11.5999C16.7205 11.5999 16.8996 11.7789 16.8996 11.9999Z"/>',
   alerta: '<path d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z"/><path d="M12 9V13"/><path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"/>',
   tiktok: '<path d="M15.5 16C15.5 19.3137 12.8137 22 9.5 22C6.18629 22 3.5 19.3137 3.5 16C3.5 13.1988 5.41964 10.8459 8.01518 10.1851C8.32349 10.1067 8.47765 10.0674 8.70429 10.1147C8.96391 10.1689 9.28169 10.4159 9.39825 10.6541C9.5 10.8621 9.5 11.0747 9.5 11.5C9.5 11.9141 9.5 12.1212 9.46444 12.251C9.39434 12.5068 9.38565 12.5214 9.19494 12.7057C9.0982 12.7992 8.75264 12.9884 8.06154 13.3667C7.13101 13.8761 6.5 14.8644 6.5 16C6.5 17.6569 7.84315 19 9.5 19C11.1569 19 12.5 17.6569 12.5 16V3.5C12.5 3.03406 12.5 2.80109 12.5761 2.61732C12.6776 2.37229 12.8723 2.17761 13.1173 2.07612C13.3011 2 13.5341 2 14 2C14.4586 2 14.6879 2 14.8402 2.05007C15.0921 2.13294 15.1895 2.20479 15.3431 2.42104C15.4358 2.55169 15.5312 2.86045 15.722 3.47798C16.208 5.05079 17.4492 6.29199 19.022 6.77796C19.6395 6.96876 19.9483 7.06416 20.079 7.15694C20.2952 7.31049 20.3671 7.4079 20.4499 7.65983C20.5 7.81205 20.5 8.04137 20.5 8.5C20.5 8.93968 20.5 9.15952 20.4051 9.36157C20.2923 9.6016 20.007 9.83809 19.7502 9.90446C19.5341 9.96032 19.3589 9.92728 19.0085 9.86122C17.6981 9.61412 16.5006 9.04749 15.5 8.24537V16Z"/>',
-  instagram: '<path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z"/>',
   convidar: '<path d="M3 20.5002C3.28417 16.8058 6.3 13.7193 10.0008 13.5379C10.3134 13.5226 10.6446 13.5097 11 13.5L11.995 13.5663C12.6939 13.6129 13.3665 13.7543 14 13.9777"/><path d="M18 15.5V21.5M21 18.5L15 18.5"/><circle cx="11" cy="6.5" r="4"/>',
   views: '<path d="M21 21H10C6.70017 21 5.05025 21 4.02513 19.9749C3 18.9497 3 17.2998 3 14V3"/><path d="M5 20C5.43938 16.8438 7.67642 8.7643 10.4282 8.7643C12.3301 8.7643 12.8226 12.6353 14.6864 12.6353C17.8931 12.6353 17.4282 4 21 4"/>',
   passos: '<path d="M14.4961 2.00027H9.49609C8.66767 2.00027 7.99609 2.67185 7.99609 3.50027C7.99609 4.3287 8.66767 5.00027 9.49609 5.00027H14.4961C15.3245 5.00027 15.9961 4.3287 15.9961 3.50027C15.9961 2.67185 15.3245 2.00027 14.4961 2.00027Z"/><path d="M7.99609 15.0003H11.4247M7.99609 11.0003H15.9961"/><path d="M15.9961 3.50027C17.5496 3.54709 18.4761 3.72035 19.1174 4.36164C19.9961 5.24032 19.9961 6.65451 19.9961 9.4829L19.9961 15.9997C19.9961 18.8282 19.9961 20.2424 19.1174 21.1211C18.2387 21.9997 16.8245 21.9997 13.9961 21.9997L9.99609 21.9997C7.16767 21.9997 5.75346 21.9997 4.87478 21.1211C3.9961 20.2424 3.9961 18.8282 3.99609 15.9998L3.99611 9.48296C3.9961 6.65453 3.9961 5.24031 4.87478 4.36163C5.51606 3.72034 6.44261 3.54708 7.99599 3.50027"/>',
@@ -166,6 +165,14 @@ function falaDe(cor) {
   for (let k = .86; ; k -= .02) {
     const fundo = '#' + canais(cor).map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('');
     if (contraste(fundo, FALA_CLARA) >= 4.5) return { fundo, texto: FALA_CLARA };
+  }
+}
+// O ícone de carregamento do chat, na cor do agente: só clareia a que some no fundo escuro (3:1, o mínimo para ícone).
+const CHAT_FUNDO = '#121211'; // --bg-fundo
+function iconeDe(cor) {
+  for (let k = 0; ; k += .05) {
+    const tom = '#' + canais(cor).map((v) => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
+    if (contraste(tom, CHAT_FUNDO) >= 3) return tom;
   }
 }
 // Um agente salvo, limpo; o que faltar vira o padrão: o gato azul chamado Perseu.
@@ -220,7 +227,7 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
   const N = `<span data-nome>${nome}</span>`;
   const kpi = (i, t, sub, txt) => `<div class="agv-kpi"><span class="agv-kpi-rot">${icl(i)}${t}<small>${sub}</small></span><b>0</b><p>${txt}</p></div>`;
   const vazio = (i, t, txt) => `<div class="agv-vazio">${icl(i)}<b>${t}</b><p>${txt}</p></div>`;
-  const ABAS = [['geral', 'Visão geral'], ['posts', 'Posts'], ['agenda', 'Agenda'], ['comentarios', 'Comentários']];
+  const ABAS = [['geral', 'Visão geral'], ['posts', 'Posts'], ['agenda', 'Agenda']];
   const paineis = `
         <div class="agv">
           <div class="agv-topo"><a class="agv-conversar" id="bt-conversar" href="${inicio}/chat">Conversar</a><span class="agv-estado"><i></i>${redesConectadas ? 'Pronto' : 'Aguardando uma rede'}</span></div>
@@ -228,16 +235,15 @@ function paginaAgentes({ ws, redesConectadas, dados, previa, inicio, email }) {
           <div class="agv-aba on" data-aba="geral" role="tabpanel">
             <div class="agv-kpis">${kpi('views', 'Views', 'últimos 7 dias', 'Conecte uma conta para ver as views.')}${kpi('posts', 'Publicados', 'últimos 7 dias', 'Nenhum post publicado ainda.')}${kpi('magia', 'Trends', 'mapeadas', 'Nenhuma trend mapeada ainda.')}</div>
             <div class="agv-sec"><div class="agv-sec-topo"><b>Próximos na fila</b><span class="agv-num">0</span></div>
-              <div class="agv-fila">${'<i class="agv-slot"></i>'.repeat(5)}<p><span>Nada na fila ainda. Os posts que ${N} preparar aparecem aqui.</span></p></div></div>
+              <div class="agv-fila">${'<i class="agv-slot"></i>'.repeat(5)}<p><span>Nada na fila ainda. Os vídeos que ${N} agendar aparecem aqui.</span></p></div></div>
             <div class="agv-sec"><div class="agv-sec-topo"><b>Últimos publicados</b><span class="agv-num">0</span></div>
               <div class="agv-fila">${'<i class="agv-slot"></i>'.repeat(5)}<p><span>Nenhum post publicado ainda.</span></p></div></div>
           </div>
-          <div class="agv-aba" data-aba="posts" role="tabpanel">${vazio('posts', 'Nenhum post ainda', `Os posts que ${N} criar e publicar ficam aqui, com o status de cada um.`)}</div>
+          <div class="agv-aba" data-aba="posts" role="tabpanel">${vazio('posts', 'Nenhum post ainda', `Os vídeos que ${N} publicar ficam aqui, com o status de cada um.`)}</div>
           <div class="agv-aba" data-aba="agenda" role="tabpanel">
             <div class="agv-dia"><div class="agv-dia-topo"><div><b>Posts do dia</b><small>Os horários em que ${N} publica todo dia.</small></div></div>
               <div class="agv-dia-corpo"><p>Nenhum horário definido ainda.</p><span class="agv-add" aria-disabled="true">${icl('mais')}Adicionar horário<em>Em breve</em></span></div></div>
           </div>
-          <div class="agv-aba" data-aba="comentarios" role="tabpanel">${vazio('conversas', 'Nenhum comentário ainda', `Quando você conectar uma rede, ${N} responde os comentários e eles aparecem aqui.`)}</div>
         </div>`;
   // Sem nenhum agente, a tela é só o + que cria o primeiro; depois, a página abre no agente escolhido.
   // Os outros ficam em "Meus agentes", na barra do topo. O + mora na silhueta de um agente ainda sem cor.
@@ -479,35 +485,28 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   const novoChat = !agentes && !videos && !contasPag && !chatPag && !cal && !suporte && !metricas && !planosPag && !postados; // a tela inicial
   const marca = (dados.marca && dados.marca.nome) ? dados.marca : null;
   const ws = esc(marca ? marca.nome : 'Seu projeto');
-  const auto = dados.automacao || {};
   const time = Array.isArray(dados.time) ? dados.time : [];
-  const hosted = dados.hosted || {};
-  const contasPedidas = !hosted.pulou && Array.isArray(hosted.contas) ? hosted.contas : [];
   const plano = dados.plano || {};
   const NOMES_PLANO = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Business', agency: 'Agency' };
-  const dmsPrimeiro = dados.objetivo === 'dms';
-  // shortcut: só o TikTok tem login oficial; somar o Instagram quando ele existir.
   const redesConectadas = (tiktok || []).length ? 1 : 0;
   const postsMes = 0;
 
   const passos = [
     ['Criar a marca', !!marca, 'Nome, cores e tom de voz da sua marca.'],
-    ['Escolher os agentes', agentesDe(dados).length > 0, 'A Lia cria os posts e o Téo atende.'],
-    ['Ligar respostas automáticas', !!(auto.comentarios || auto.dms), 'O Téo responde comentários e DMs por você.'],
-    ['Chamar o time', time.length > 0, time.length ? time.length + ' convite(s) enviado(s)' : 'Convide quem aprova, edita ou atende com você.'],
+    ['Escolher os agentes', agentesDe(dados).length > 0, 'A Lia agenda e publica os seus vídeos.'],
+    ['Chamar o time', time.length > 0, time.length ? time.length + ' convite(s) enviado(s)' : 'Convide quem aprova ou edita com você.'],
     ['Escolher o plano', !!plano.escolhido, plano.escolhido ? 'Plano ' + (NOMES_PLANO[plano.escolhido] || '') : 'Escolha como o Perseu continua.'],
-    ['Conectar uma rede', redesConectadas > 0, 'Conecte o TikTok ou o Instagram da sua marca.'],
-    ['Publicar o primeiro post', postsMes > 0, 'Peça o primeiro post para a Lia.'],
+    ['Conectar uma rede', redesConectadas > 0, 'Conecte as contas do TikTok da sua marca.'],
+    ['Publicar o primeiro vídeo', postsMes > 0, 'Envie um vídeo pronto e escolha o horário.'],
   ];
   const previa = base !== '/painel';
   // Tarefas do cartão da lateral (painel-passos.js). "post" é conferida no navegador; "rede" também, se não houver conta do login oficial.
-  // Marca, respostas, time e plano são escolhidos na criação da conta.
+  // Marca, time e plano são escolhidos na criação da conta.
   const comecar = previa ? '/comecar-previa' : '/comecar';
   const tarefas = [
     { id: 'marca', texto: 'Criar a marca', dica: 'Nome, cores e tom de voz da sua marca.', feito: !!marca, href: comecar },
-    { id: 'agentes', texto: 'Escolher os agentes', dica: 'Quem cria, publica e responde por você.', feito: agentesDe(dados).length > 0, href: base + '/agentes' },
-    { id: 'respostas', texto: 'Ligar respostas automáticas', dica: 'Comentários e DMs respondidos pelo Téo.', feito: !!(auto.comentarios || auto.dms), href: comecar },
-    { id: 'time', texto: 'Chamar o time', dica: 'Quem cria, aprova ou atende com você.', feito: time.length > 0, href: comecar },
+    { id: 'agentes', texto: 'Escolher os agentes', dica: 'Quem agenda e publica por você.', feito: agentesDe(dados).length > 0, href: base + '/agentes' },
+    { id: 'time', texto: 'Chamar o time', dica: 'Quem aprova ou edita com você.', feito: time.length > 0, href: comecar },
     { id: 'plano', texto: 'Escolher o plano', dica: 'O plano da sua conta.', feito: !!plano.escolhido, href: base + '/planos' },
     { id: 'rede', texto: 'Conectar uma conta', dica: 'Adicione o @ da sua conta do TikTok.', feito: redesConectadas > 0, href: base + '/contas#tiktok' },
     { id: 'post', texto: 'Agendar o primeiro post', dica: 'Escolha um vídeo e o horário no calendário.', href: base + '/calendario' },
@@ -515,14 +514,12 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   const feitos = passos.filter((p) => p[1]).length;
   const proximo = passos.find((p) => !p[1]);
 
-  const faltamRedes = Math.max(0, 2 - (redesConectadas || 0));
   const pendencias = [];
   if (!redesConectadas) pendencias.push(['Conectar uma rede', 'Sem isso a Lia não consegue publicar', 'PENDENTE']);
   if (plano.status === 'aguardando_pagamento') pendencias.push(['Pagamento do plano ' + (NOMES_PLANO[plano.escolhido] || ''), 'Plano reservado, pagamento ainda não feito', 'PENDENTE']);
   const avisoPagamento = require('./painel-pagamento').pendencia(assinatura);
   if (avisoPagamento) pendencias.push(avisoPagamento);
   if (!plano.escolhido) pendencias.push(['Escolher um plano', 'Você pulou essa etapa na criação da conta', 'PENDENTE']);
-  if (contasPedidas.length) pendencias.push([contasPedidas.length + ' contas Hosted pedidas', 'Aguardando criação pela equipe', 'AGUARDANDO']);
 
   const { hora, data } = agora();
   const primeiro = esc(String(nome || email || '').split(/[\s@]/)[0] || 'você');
@@ -554,7 +551,7 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
       `<div class="pl-pe">${pe.map(([i, t]) => `<span>${icl(i)}${t}</span>`).join('')}</div></${tag}>`;
   };
   const logoCor = (cor, i) => `<span class="pl-logo" style="background:${cor}">${icl(i)}</span>`;
-  const logoMarca = (m) => `<span class="pl-logo pl-logo-m"><img src="/landing/marcas/${m}.svg" alt=""></span>`;
+  const logoMarca = (m) => `<span class="pl-logo pl-logo-m"><img src="${arquivo(`/landing/marcas/${m}.svg`)}" alt=""></span>`;
   const cod = (pre, n, d = 3) => `#${pre}-${String(n).padStart(d, '0')}`;
 
   // Precisa de você: resolvidas / total (rede e plano contam quando já resolvidas)
@@ -573,9 +570,9 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   // Primeiros passos
   const META_PASSO = [
     ['#F2642A', 'magia', 'Agentes', 'Alta', 'Você', '~3 min', LINKS.agente], ['#111111', 'agente', 'Agentes', 'Alta', 'Você', '~1 min', LINKS.agente],
-    ['#8E5CE6', 'conversas', 'Agentes', 'Média', 'Téo', '~1 min', LINKS.agente], ['#1F83EE', 'convidar', 'Time', 'Baixa', 'Você', '~1 min', ''],
+    ['#1F83EE', 'convidar', 'Time', 'Baixa', 'Você', '~1 min', ''],
     ['#E0A100', 'passos', 'Plano', 'Média', 'Você', '~2 min', ''], ['#229C4B', 'link', 'Contas', 'Alta', 'Você', '~2 min', LINKS.contas || ''],
-    ['#DF2B6B', 'posts', 'Estúdio', 'Alta', 'Lia', '~5 min', ''],
+    ['#DF2B6B', 'posts', 'Vídeos', 'Alta', 'Lia', '~5 min', ''],
   ];
   const cardsPassos = passos.map((ps, i) => {
     const [cor, i2, onde, prio, quem, tempo, href] = META_PASSO[i] || META_PASSO[0];
@@ -585,7 +582,7 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   }).join('');
 
   // Redes
-  const cardsRedes = [['tiktok', 'TikTok'], ['instagram', 'Instagram']].map(([m, t], i) => cardPl({
+  const cardsRedes = [['tiktok', 'TikTok']].map(([m, t], i) => cardPl({
     logo: logoMarca(m), titulo: t, cod: cod('NET', i + 1), href: LINKS.contas || '',
     linhas: [['bandeira', 'Origem', 'Contas'], ['losango', 'Status', redesConectadas ? 'Conectada' : 'Não conectada'], ['calendario', 'Posts no mês', String(postsMes)]],
     pe: [['ticket', String(postsMes)], ['relogio', redesConectadas ? 'Ativa' : '~2 min']] })).join('');
@@ -957,17 +954,17 @@ ${centro === 'subir' ? `
 })();
 </script>`;
 
-  const FORMATOS = [['posts', 'Carrossel'], ['estudio', 'Slideshow'], ['magia', 'Vídeo UGC'], '-', ['pedido', 'Legenda'], ['conversas', 'Responder comentários']];
+  const FORMATOS = [['pedido', 'Legenda']];
   // Novo chat: saudação, caixa de pedido e o que espera por você (painel-novo.js)
   const pagNovo = novoChat ? require('./painel-novo').paginaNovo({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, av: avatarDe(a, 'pl-av') })), formatos: FORMATOS, nome, email, base }) : null;
-  const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, hosted: contasPedidas, email, base, tiktok }) : null;
+  const pagContas = contasPag ? require('./painel-contas').paginaContas({ icl, ags: agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor })), plano, email, base, tiktok }) : null;
   // Métricas (painel-metricas.js)
   const pagMetricas = metricas ? require('./painel-metricas').paginaMetricas({ email, base, ws }) : null;
   const pagPostados = postados ? require('./painel-postados').paginaPostados({ email, base }) : null;
-  const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./configuracoes').acessoLivre(), base, assinatura, nome: nome === email ? '' : nome, precoTeste: require('./configuracoes').precoTeste(email) }) : null;
-  const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), av: avatarDe(a) }));
+  const pagPlanos = planosPag ? require('./painel-planos').paginaPlanos({ plano, livre: require('./configuracoes').acessoLivre(), base, assinatura, nome: nome === email ? '' : nome, email, admin, precoTeste: require('./configuracoes').precoTeste(email) }) : null;
+  const agsChat = agentesDe(dados).map((a) => ({ id: a.id, nome: a.nome, cor: a.cor, fala: falaDe(a.cor), icone: iconeDe(a.cor), av: avatarDe(a) }));
   // Chat (painel-chat.js): todos os agentes e a conversa com cada um
-  const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, pedidas: contasPedidas.length, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
+  const pagChat = chatPag ? require('./painel-chat').paginaChat({ email, base, liberada: !!(dados && dados.permissao), ags: agsChat, chats: secaoChats({ base, links: LINKS, agentes: agsChat, comParados: true }), corpo: FORMAS.gato[1] }) : null;
   const pagSuporte = suporte ? require('./painel-suporte').paginaSuporte({ base }) : null;
 
 
@@ -977,7 +974,7 @@ ${centro === 'subir' ? `
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${cabecaTransicoes}
 <title>${agentes ? 'Agentes' : videos ? 'Vídeos' : contasPag ? 'Contas' : chatPag ? 'Chat' : suporte ? 'Suporte' : cal ? 'Calendário' : novoChat ? 'Novo chat' : planosPag ? 'Planos' : postados ? 'Conteúdos postados' : 'Métricas'} — ${ws} · Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css">
+<link rel="stylesheet" href="${arquivo('/landing/perseu-system.css')}">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format("woff2")}
@@ -1612,7 +1609,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
-        <p>Acompanhe o que seus agentes criam e o andamento de cada etapa.</p>
+        <p>Acompanhe os seus vídeos e o andamento de cada etapa.</p>
       </header>
       <div class="pl-linha">
         <a class="pl-chip" href="${LINKS.agente}" target="_top">${icl('grupo')}<span>Equipe</span></a>
@@ -1622,15 +1619,15 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
         <svg class="pl-faisca" viewBox="0 0 24 24" fill="none" stroke="url(#pl-grad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="pl-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#EF4444"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs>${L.magia}</svg>
         <span class="pl-grupo">
           <span class="pl-g">${icl('grupo')}<span>Lia</span></span>
-          <span class="pl-g pl-mono">cria</span>
-          <button class="pl-g" type="button" id="pl-formato" aria-haspopup="menu" aria-expanded="false" aria-label="Formato do pedido">Carrossel</button>
+          <span class="pl-g pl-mono">pedido</span>
+          <button class="pl-g" type="button" id="pl-formato" aria-haspopup="menu" aria-expanded="false" aria-label="Tipo do pedido">Legenda</button>
           <button class="pl-g pl-x" type="button" id="pl-limpa" aria-label="Limpar o pedido">${icl('fechar')}</button>
         </span>
-        <input id="pedido" maxlength="500" placeholder="sobre o quê?" autocomplete="off" aria-label="Sobre o que a Lia deve criar">
+        <input id="pedido" maxlength="500" placeholder="para qual vídeo?" autocomplete="off" aria-label="O que a Lia deve fazer">
         <button class="pl-enviar" aria-label="Enviar pedido">${icl('enviar')}</button>
         <div class="pl-menu" id="pl-menu" role="menu" hidden>
-          <p>${icl('busca')}<span>Formato</span></p>
-          ${FORMATOS.map((f) => f === '-' ? '<hr>' : `<button type="button" role="menuitemradio" aria-checked="${f[1] === 'Carrossel'}" data-f="${f[1]}">${icl(f[0])}<span>${f[1]}</span></button>`).join('')}
+          <p>${icl('busca')}<span>Tipo</span></p>
+          ${FORMATOS.map((f) => `<button type="button" role="menuitemradio" aria-checked="${f[1] === 'Legenda'}" data-f="${f[1]}">${icl(f[0])}<span>${f[1]}</span></button>`).join('')}
         </div>
       </form>
       <p class="hero-ok" id="pedido-ok" role="status"></p>
@@ -1697,9 +1694,9 @@ ${scriptOlhar}
   function mostra(){var l=lista();$('#kpi-pedidos').textContent=l.length;
     $('#lista-pedidos').innerHTML=l.length?l.slice(-8).reverse().map(function(p,i){var n=l.length-i;
       return '<div class="pl-card"><span class="pl-logo" style="background:#2F7BEB">'+IC.ped+'</span><b class="pl-tit" title="'+escH(p.t)+'">'+escH(p.t)+'</b><span class="pl-cod">#REQ-'+String(n).padStart(3,'0')+'</span>'+
-        '<dl class="pl-dados">'+linha(IC.fmt,'Formato',escH(p.f||'Pedido'))+linha(IC.ag,'Responsável','Lia')+linha(IC.cal,'Data',new Date(p.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))+'</dl>'+
+        '<dl class="pl-dados">'+linha(IC.fmt,'Tipo',escH(p.f||'Pedido'))+linha(IC.ag,'Responsável','Lia')+linha(IC.cal,'Data',new Date(p.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))+'</dl>'+
         '<div class="pl-pe"><span>'+IC.st+'Na fila</span><span>'+IC.rel+quando(p.em)+'</span></div></div>';}).join('')
-      :'<div class="pl-card pl-vazio"><b>Nenhum pedido ainda</b><span>Escreva no campo acima o que a Lia deve criar.</span></div>';}
+      :'<div class="pl-card pl-vazio"><b>Nenhum pedido ainda</b><span>Escreva no campo acima o que a Lia deve fazer.</span></div>';}
   mostra();
   var ta=$('#pedido'),fb=$('#pl-formato'),menu=$('#pl-menu'),itens=$$('#pl-menu button');
   // Boas-vindas: some quando já existe um pedido, ao abrir "Precisa de você" ou ao escolher ver o painel.
@@ -1710,7 +1707,6 @@ ${scriptOlhar}
     addEventListener('hashchange',function(){if(location.hash==='#precisa'){painel();var pr=$('#precisa');if(pr)pr.scrollIntoView();}});
     if($('#bv-painel'))$('#bv-painel').onclick=function(e){e.preventDefault();painel();};
   }
-  $$('[data-criar-video]').forEach(function(b){b.onclick=function(){painel();var v=itens.filter(function(x){return x.dataset.f==='Vídeo UGC'})[0];if(v)v.click();else ta.focus();ta.scrollIntoView({block:'center'});};});
   $('#form-pedido').onsubmit=function(e){e.preventDefault();var t=ta.value.trim();if(!t)return;var l=lista();l.push({t:t,f:fb.textContent,em:Date.now()});localStorage.setItem(CH,JSON.stringify(l.slice(-50)));ta.value='';mostra();var ok=$('#pedido-ok');ok.textContent='Pedido salvo para a Lia. Ele aparece em Pedidos à Lia.';clearTimeout(ok._t);ok._t=setTimeout(function(){ok.textContent=''},4000);};
   function abreMenu(v){if(v&&innerWidth>640)menu.style.left=Math.max(0,ta.offsetLeft-6)+'px';menu.hidden=!v;fb.setAttribute('aria-expanded',v?'true':'false');if(v)(menu.querySelector('[aria-checked=true]')||itens[0]).focus();}
   fb.onclick=function(e){e.stopPropagation();abreMenu(menu.hidden)};

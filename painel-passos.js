@@ -54,7 +54,7 @@ const script = (email) => `(function(){
   function le(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function marca(id,ok){var li=lista.querySelector('[data-passo="'+id+'"]');if(li)li.classList.toggle('feito',!!ok);}
-  function temConta(){var l=le(K_CONTAS);return Array.isArray(l)&&l.some(function(c){return c&&c.perfil});}
+  function temConta(){var l=le(K_CONTAS);return Array.isArray(l)&&l.some(function(c){return c&&c.rede==='tiktok'&&c.perfil});}
 
   // O que falta primeiro, depois o que já foi feito
   function pinta(){

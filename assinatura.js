@@ -4,11 +4,12 @@
 //   POST /api/auth/assinatura            { acao: 'assinar', plano, ciclo, contas, forma, nome, documento, cartao } → { pix }, { pago }, { conferir } ou { agendado }
 //                                        { acao: 'fatura' } → { pix } ou { cartao: { valor } } da cobrança em aberto
 //                                        { acao: 'pagar', nome, documento, cartao } → { pago } ou { conferir } · { acao: 'cancelar' } · { acao: 'reembolso' }
+//                                        { acao: 'trocar', plano, ciclo, contas } → { ok }: só administrador, sem pagar
 //   POST /api/auth/asaas                 webhook do Asaas, com o ASAAS_WEBHOOK_TOKEN no cabeçalho asaas-access-token
 // Quem libera o plano é a cobrança lida no Asaas, nunca o navegador nem o corpo do webhook: assim um aviso
 // repetido, atrasado ou falso não muda nada.
 const crypto = require('crypto');
-const { currentUser, readBody } = require('./auth');
+const { currentUser, readBody, cookieGravou } = require('./auth');
 const { banco } = require('./tiktok');
 const { asaas, configurado } = require('./asaas');
 const { pedidoDe, mensalDe, valorDe, PLANOS } = require('./planos');
@@ -65,6 +66,7 @@ function situacao(todas) {
   return {
     acesso: !!v,
     ...(l && { plano: l.plano, ciclo: l.ciclo, contas: l.contas, forma: l.forma, estado: v ? l.estado : 'vencida', valor: Number(l.valor), pagoAte: l.pago_ate, proximo: l.proximo }),
+    ...(v && v.estado !== 'cortesia' && { credito: credito(v) }),
     ...(reembolsoAte && { reembolsoAte }),
     ...(espera && { aguardando: { plano: espera.plano, ciclo: espera.ciclo, contas: espera.contas, forma: espera.forma } }),
   };
@@ -292,6 +294,24 @@ async function pagar(req, user, b) {
   return pago;
 }
 
+// Administrador troca de plano sem pagar, na mesma linha de cortesia que o /admin dá aos outros
+async function trocar(user, b) {
+  if (!require('./admin').ehAdmin(user.email)) throw falha(403, 'Para mudar de plano, é preciso pagar o plano escolhido.');
+  const p = pedidoDe(b);
+  if (!p) throw falha(400, 'Escolha o plano.');
+  const ls = await conferidas(user.id);
+  if (ls.some((l) => l.estado === 'ativa')) throw falha(409, 'Esta conta tem uma assinatura paga. Cancele a assinatura antes, para ela não ser cobrada de novo.');
+  const r = await banco('/assinaturas?on_conflict=id', {
+    method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 'cortesia-' + user.id, user_id: user.id, ...p, estado: 'cortesia', atualizado_em: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error('não gravei o plano do administrador: ' + r.status);
+  // O pagamento em aberto deixa de existir; o período pago de uma assinatura cancelada passaria na frente da cortesia
+  await naoRenova(ls);
+  for (const l of ls.filter((x) => x.estado === 'cancelada')) await grava(l.id, { estado: 'substituida' });
+  return { ok: true };
+}
+
 async function cancelar(uid) {
   const abertas = (await conferidas(uid)).filter((x) => ['ativa', 'aguardando'].includes(x.estado));
   if (!abertas.length) throw falha(404, 'Não há assinatura para cancelar.');
@@ -313,7 +333,13 @@ async function termina(ls) {
 
 async function api(req, res) {
   const cu = await currentUser(req);
-  const json = (st, o) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cu && cu.cookie && { 'set-cookie': cu.cookie }) }); res.end(JSON.stringify(o)); };
+  // Depois de um pedido que pode ter mudado a assinatura, o painel não mostra a que estava guardada (auth.js)
+  const mudou = req.method === 'POST' || new URL(req.url, 'http://x').searchParams.has('conferir');
+  const json = (st, o) => {
+    const cookies = [cu && cu.cookie, cu && mudou && cookieGravou(req)].filter(Boolean);
+    res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cookies.length && { 'set-cookie': cookies }), ...(req.method === 'POST' && { 'clear-site-data': '"prefetchCache"' }) });
+    res.end(JSON.stringify(o));
+  };
   if (!cu) return json(401, { erro: 'Sua sessão expirou. Entre de novo.' });
   if (!['GET', 'POST'].includes(req.method)) return json(405, {});
   if (acessoLivre() || !configurado()) return json(503, { erro: 'O pagamento ainda não está no ar.' });
@@ -330,8 +356,9 @@ async function api(req, res) {
     if (b.acao === 'assinar') return json(200, await assinar(req, cu.user, b));
     if (b.acao === 'fatura') return json(200, await fatura(cu.user.id));
     if (b.acao === 'pagar') return json(200, await pagar(req, cu.user, b));
+    if (b.acao === 'trocar') return json(200, await trocar(cu.user, b));
     if (b.acao === 'cancelar') return json(200, await cancelar(cu.user.id));
-    if (b.acao === 'reembolso') return json(200, await reembolso.solicita(cu.user));
+    if (b.acao === 'reembolso') { await reembolso.solicita(cu.user); return json(200, { ok: true }); }
     return json(400, {});
   } catch (e) {
     if (!e.st) console.error('[assinatura]', e.message);

@@ -15,7 +15,7 @@ function pagina({ base, email, tiktok, ws, icl, migalhas, videosPorDia }) {
   const conectadas = tiktok.map((c) => ({ id: c.open_id, user: c.nome || 'TikTok' }));
   const ok = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const mira = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5l13 6.2-5.6 1.7-1.9 5.6z"/><path d="M13 12l5 5" stroke-linecap="round"/></svg>';
-  const IC = { ok, mira, seta: icl('seta'), mais: icl('mais'), tiktok: icl('tiktok'), instagram: icl('instagram'), fechar: icl('fechar'), relogio: icl('relogio') };
+  const IC = { ok, mira, seta: icl('seta'), mais: icl('mais'), tiktok: icl('tiktok'), fechar: icl('fechar'), relogio: icl('relogio') };
   return `
     <div class="cal" id="cal">
       <header class="mg-barra cal-cima">

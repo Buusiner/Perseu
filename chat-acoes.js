@@ -7,7 +7,7 @@ const { noDia, TEXTO } = require('./limites');
 
 const DIA = 864e5;
 const VIDEO_ID = { type: 'string', description: 'O id do vídeo, como aparece na lista de vídeos.' };
-const LEGENDA = { type: 'string', description: 'Legenda do post, pronta para publicar, com as hashtags no fim (até 2200 caracteres).' };
+const LEGENDA = { type: 'string', description: 'Legenda do post: o texto exato que o usuário aprovou ou escreveu na conversa, com as hashtags no fim (até 2200 caracteres). Vazia só se ele pediu sem legenda.' };
 const CONTAS = { type: 'array', items: { type: 'string' }, description: 'Ids das contas do TikTok, como aparecem na lista de contas. Sem este campo, vão todas as contas conectadas (ou, ao mudar só o horário, as que o vídeo já tinha).' };
 const declaracoes = [{
   functionDeclarations: [
@@ -81,9 +81,9 @@ const FRASES = {
   publicar_agora: ['Vou publicar o vídeo no TikTok.', (n) => `Vou publicar ${n} vídeos no TikTok.`],
   editar_video: ['Vou organizar o vídeo.', (n) => `Vou organizar ${n} vídeos.`],
 };
-function plano(chamadas) {
+function plano(chamadas, conversa) {
   const n = chamadas.length, f = chamadas.every((c) => c.name === chamadas[0].name) && FRASES[chamadas[0].name];
-  const frase = !f ? 'Vou mexer nos seus vídeos.' : n === 1 ? f[0] : f[1](n);
+  const frase = chamadas.some((c) => !naConversa(limpaLegenda((c.args || {}).legenda), conversa)) ? 'Vou separar a legenda para você conferir.' : !f ? 'Vou mexer nos seus vídeos.' : n === 1 ? f[0] : f[1](n);
   return { frase, passos: [{ id: 'agenda', texto: 'Abrir seus vídeos', agora: 'Abrindo seus vídeos' }, ...chamadas.map((c, i) => ({ id: `c${i}`, ...descreve(c) }))] };
 }
 
@@ -97,6 +97,15 @@ function destino(v, pedidas, mantem, { contas, permissao }) {
   return { alvo, com: alvo.map(livre).filter(Boolean), sem: alvo.filter((c) => !livre(c)) };
 }
 
+// A pessoa só aprova a legenda que viu: ela precisa estar na conversa, escrita por ela ou mostrada numa resposta anterior.
+const soTexto = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{Extended_Pictographic}]+/gu, '');
+const limpaLegenda = (l) => (typeof l === 'string' ? l.replace(/\\n/g, '\n').trim().slice(0, 2200) : ''); // o Gemini às vezes manda a quebra de linha escrita (\n)
+const naConversa = (legenda, conversa) => soTexto(conversa).includes(soTexto(legenda));
+const confereLegenda = (legenda) => ({ confere: true, resposta: { ok: false, erro: legenda
+  ? 'Nada mudou: o usuário ainda não viu esta legenda. Mostre-a inteira numa citação e pergunte se pode usar essa ou se ele prefere outra.'
+  : 'Nada mudou: o vídeo está sem legenda. Proponha uma, mostre-a inteira numa citação e pergunte se pode usar essa ou se ele prefere outra.',
+...(legenda ? { legenda } : {}) } });
+
 const nao = (erro, evento) => ({ resposta: { ok: false, erro }, ...(evento ? { evento } : {}) });
 const pedePermissao = (cs) => ({ tipo: 'permissao', contas: cs.map((c) => c.nome) });
 
@@ -106,14 +115,14 @@ function aplica(chamada, lista, cx) {
   if (!v) return nao('Não existe vídeo com esse id na conta.');
   if (typeof v.publicando === 'number') return nao('Esse vídeo está sendo enviado ao TikTok agora.');
   const novo = { ...v, mudou: Date.now() }, troca = () => lista.map((x) => (x === v ? novo : x));
-  // O Gemini às vezes manda a quebra de linha escrita (\n)
-  const legenda = typeof a.legenda === 'string' ? a.legenda.replace(/\\n/g, '\n').trim().slice(0, 2200) : '';
+  const legenda = limpaLegenda(a.legenda);
   if (legenda) novo.legenda = legenda;
 
   if (chamada.name === 'editar_video') {
     if (legenda && v.publicado) return nao('Esse vídeo já foi publicado: a legenda só muda no app do TikTok.');
     const titulo = typeof a.titulo === 'string' ? a.titulo.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     if (!titulo && !legenda && typeof a.fixado !== 'boolean') return nao('Nada para mudar.');
+    if (legenda && !naConversa(legenda, cx.conversa)) return confereLegenda(legenda);
     if (titulo) novo.titulo = titulo;
     if (legenda && novo.publicar) novo.publicar = { ...novo.publicar, legenda };
     if (typeof a.fixado === 'boolean') { if (a.fixado) novo.fixado = 1; else delete novo.fixado; }
@@ -132,6 +141,8 @@ function aplica(chamada, lista, cx) {
 
   if (chamada.name !== 'agendar_video' && chamada.name !== 'publicar_agora') return nao('Ferramenta desconhecida.');
   if (cx.semConta) return nao('Nenhuma conta foi adicionada. Para agendar ou publicar, adicione uma conta do TikTok na aba Contas.');
+  const vai = legenda || v.legenda || (v.publicar && v.publicar.legenda) || '', soHorario = chamada.name === 'agendar_video' && v.agendado > 0 && (!legenda || legenda === v.legenda);
+  if (!soHorario && (vai ? !naConversa(vai, cx.conversa) : typeof a.legenda !== 'string')) return confereLegenda(vai);
   if (cx.semLeitura) return nao('Não consegui ler as contas do TikTok agora. Nada mudou: tente de novo em instantes.');
   const mantem = chamada.name === 'agendar_video' && v.agendado > 0;
   // Agendado no Calendário: as contas e as escolhas são da pessoa para esse post, e só mudar o horário não mexe nelas
@@ -172,7 +183,7 @@ function aplica(chamada, lista, cx) {
 }
 
 // Executa as chamadas de uma vez: lê a lista da conta, aplica em ordem, grava uma vez só e então publica o que é para agora.
-// le() devolve a lista atual; grava(lista) devolve true se gravou; contexto() devolve { contas, permissao, semConta, semLeitura };
+// le() devolve a lista atual; grava(lista) devolve true se gravou; contexto() devolve { contas, permissao, semConta, semLeitura, conversa };
 // publica(video, antes) entrega ao TikTok e devolve { ok, erro?, contas? }. avisa(id, estado, extra) conta cada passo do plano()
 // quando ele começa ('fazendo') e quando termina ('feito' ou 'erro', com o detalhe); um pedido só fica feito depois de gravado.
 async function executa(chamadas, { le, grava, contexto, publica }, avisa = () => {}) {
@@ -187,6 +198,7 @@ async function executa(chamadas, { le, grava, contexto, publica }, avisa = () =>
     const r = v && publicados.has(v.id) ? nao('Esse vídeo já está sendo publicado neste mesmo pedido.') : aplica(c, lista, cx);
     if (r.publica) publicados.add(v.id);
     if (r.lista) lista = r.lista;
+    else if (r.confere) avisa(`c${i}`, 'feito', { texto: `Conferir com você a legenda de “${nomeDe(v)}”` });
     else avisa(`c${i}`, 'erro', { detalhe: r.resposta.erro });
     return r;
   });

@@ -1,20 +1,15 @@
-// Página /painel/contas: as contas do TikTok e do Instagram para onde os agentes publicam.
+// Página /painel/contas: as contas do TikTok para onde os agentes publicam.
 // Duas telas. Primeiro as integrações (um cartão por rede, com "Conectar" e a chave de ligar);
-// ao abrir uma rede (#tiktok ou #instagram), a lista das contas dela: conta, agente e estado,
-// com uma linha tracejada por vaga livre. As vagas vêm do plano e valem para as duas redes juntas.
-// shortcut: as contas, a pausa, o agente de cada conta e as redes desligadas ficam neste navegador (a lista
-// é a mesma chave da página Vídeos) e nenhuma conta está conectada de verdade, porque ainda não há login
-// com TikTok/Instagram. Quando houver, o botão "Conectar" abre o OAuth da rede e tudo vai para o Supabase.
-// No TikTok, "Conectar" já confere o perfil público pela Apify (/api/tiktok, ver tiktok.js) e guarda nome, foto e números.
+// ao abrir uma rede (#tiktok), a lista das contas dela: conta, agente e estado,
+// com uma linha tracejada por vaga livre. As vagas vêm do plano.
+// "Conectar" abre o login oficial do TikTok (tiktok.js).
+// shortcut: a pausa, o agente de cada conta e as redes desligadas ficam só neste navegador; levar para o Supabase quando precisarem valer em outro aparelho.
 
 const { limitesDe } = require('./planos');
 
-function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
+function paginaContas({ icl, ags, plano, email, base, tiktok }) {
   // Contas do TikTok conectadas pelo login oficial (tiktok.js). Só nome e foto: as chaves de acesso nunca vêm para cá.
   const oauth = (Array.isArray(tiktok) ? tiktok : []).map((c) => ({ id: String(c.open_id), nome: String(c.nome || 'TikTok').slice(0, 80), foto: /^data:image\/(jpeg|png|webp);base64,/.test(c.foto || '') ? c.foto : '' }));
-  const pedidas = (Array.isArray(hosted) ? hosted : [])
-    .filter((c) => c && (c.rede === 'tiktok' || c.rede === 'instagram') && c.handle)
-    .map((c) => ({ rede: c.rede, handle: String(c.handle).replace(/^@+/, '').slice(0, 40) }));
   const pl = plano || {};
   const vagas = limitesDe(pl).contas;
   const nomePlano = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Business', agency: 'Agency' }[pl.escolhido] || '';
@@ -34,8 +29,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
   const tiktokLogo = '<svg class="ic marca-tt" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25F4EE" transform="translate(-.7 -.7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#FE2C55" transform="translate(.7 .7)"/><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fff"/></svg>';
   const logoDe = (r) => (r === 'tiktok' ? tiktokLogo : icl(r));
   const REDES = {
-    tiktok: { nome: 'TikTok', site: 'tiktok.com', url: 'https://www.tiktok.com', txt: 'Publique os vídeos dos seus agentes nas contas do TikTok da sua marca e acompanhe tudo pelo painel.' },
-    instagram: { nome: 'Instagram', site: 'instagram.com', url: 'https://www.instagram.com', txt: 'Publique Reels e carrosséis nas contas do Instagram da sua marca, direto pelo painel do Perseu.' },
+    tiktok: { nome: 'TikTok', site: 'tiktok.com', url: 'https://www.tiktok.com', txt: 'Publique os seus vídeos nas contas do TikTok da sua marca e acompanhe tudo pelo painel.' },
   };
   const cartao = (r) => `
           <article class="ct-int r-${r}" data-int="${r}">
@@ -54,13 +48,13 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
 
   // Redes que ainda não existem no Perseu: só para mostrar o que vem por aí.
   const BREVE = [
-    { id: 'youtube', nome: 'YouTube', site: 'youtube.com', url: 'https://www.youtube.com', txt: 'Publicar os vídeos dos seus agentes como Shorts no canal da sua marca.',
+    { id: 'youtube', nome: 'YouTube', site: 'youtube.com', url: 'https://www.youtube.com', txt: 'Publicar os seus vídeos como Shorts no canal da sua marca.',
       logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.2" fill="#FF0033"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>' },
-    { id: 'facebook', nome: 'Facebook', site: 'facebook.com', url: 'https://www.facebook.com', txt: 'Levar os Reels e carrosséis para a página da sua marca no Facebook.',
+    { id: 'facebook', nome: 'Facebook', site: 'facebook.com', url: 'https://www.facebook.com', txt: 'Levar os seus vídeos para a página da sua marca no Facebook.',
       logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0866FF"/><path d="M13.3 21.9v-6.8h2.3l.4-2.8h-2.7v-1.8c0-.8.4-1.5 1.6-1.5H16V6.6a15 15 0 0 0-2.1-.2c-2.2 0-3.5 1.3-3.5 3.6v2.3H8v2.8h2.4v6.8z" fill="#fff"/></svg>' },
-    { id: 'pinterest', nome: 'Pinterest', site: 'pinterest.com', url: 'https://www.pinterest.com', txt: 'Transformar os carrosséis em Pins que levam pessoas para o seu app.',
+    { id: 'pinterest', nome: 'Pinterest', site: 'pinterest.com', url: 'https://www.pinterest.com', txt: 'Publicar os seus vídeos como Pins que levam pessoas para o seu app.',
       logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E60023"/><path d="M12.3 5.6c-3.6 0-5.4 2.6-5.4 4.7 0 1.3.5 2.4 1.5 2.8.2.1.3 0 .4-.2l.2-.6c0-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2 1.5-3.9 4-3.9 2.2 0 3.4 1.3 3.4 3.1 0 2.4-1 4.3-2.6 4.3-.9 0-1.5-.7-1.3-1.6.2-1 .7-2.2.7-2.9 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.2 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.3 0 3 0 3.2 0 .1.1.1.2 0 .1-.1 1-1.3 1.4-2.6l.5-2.1c.3.6 1.1 1.1 2 1.1 2.6 0 4.4-2.4 4.4-5.6 0-2.4-2.1-4.7-5.2-4.7z" fill="#fff"/></svg>' },
-    { id: 'threads', nome: 'Threads', site: 'threads.com', url: 'https://www.threads.com', txt: 'Postar textos e imagens dos seus agentes no perfil da marca no Threads.',
+    { id: 'threads', nome: 'Threads', site: 'threads.com', url: 'https://www.threads.com', txt: 'Publicar os seus vídeos no perfil da marca no Threads.',
       logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#000"/><path d="M15.4 11.6c-.1 0-.1-.1-.2-.1-.1-1.9-1.2-3-2.9-3-1 0-1.9.4-2.4 1.2l.9.6c.4-.6 1-.7 1.5-.7.6 0 1 .2 1.3.5.2.3.4.6.4 1.1-.5-.1-1-.1-1.6-.1-1.6.1-2.6 1-2.5 2.3 0 .6.4 1.2.9 1.5.5.3 1.1.5 1.7.4.8 0 1.5-.4 1.9-1 .3-.4.5-1 .6-1.7.4.2.7.6.8 1 .3.8.3 2-.7 3-.9.9-1.9 1.2-3.5 1.3-1.8 0-3.1-.6-4-1.7-.8-1-1.2-2.5-1.3-4.4 0-1.9.4-3.4 1.3-4.4.9-1.1 2.2-1.7 4-1.7 1.8 0 3.2.6 4.1 1.7.4.6.8 1.2 1 2l1.1-.3c-.2-1-.7-1.8-1.2-2.4-1.2-1.4-2.9-2.2-5-2.2-2.2 0-3.9.7-5 2.1-1 1.3-1.6 3-1.6 5.2s.5 3.9 1.6 5.2c1.1 1.4 2.8 2.1 5 2.1 1.9 0 3.3-.5 4.4-1.6 1.5-1.5 1.4-3.3 1-4.4-.4-.8-1-1.4-1.9-1.8zm-3.2 3c-.7 0-1.4-.3-1.4-.9 0-.5.3-1 1.5-1.1h.4c.4 0 .9 0 1.3.1-.2 1.6-.9 1.9-1.8 1.9z" fill="#fff"/></svg>' },
   ];
   const cartaoBreve = (b) => `
@@ -95,7 +89,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
           </div>
           <label class="ct-busca">${lupa}<input id="ct-busca-int" type="search" placeholder="Buscar" aria-label="Buscar rede" autocomplete="off"></label>
         </div>
-        <div class="ct-ints" id="ct-ints">${cartao('tiktok')}${cartao('instagram')}${BREVE.map(cartaoBreve).join('')}</div>
+        <div class="ct-ints" id="ct-ints">${cartao('tiktok')}${BREVE.map(cartaoBreve).join('')}</div>
         <p class="ct-vazio-int" id="ct-vazio-int" hidden>Nenhuma rede neste filtro.</p>
         <p class="ct-nota" id="ct-nota"></p>
       </section>
@@ -107,7 +101,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
             <span class="ct-r-logo" id="ct-r-logo" aria-hidden="true"></span>
             <h1 id="ct-rede-t">Contas</h1>
             <span class="ct-r-sub" id="ct-r-sub"></span>
-            <span class="ct-info" tabindex="0" role="img" aria-label="As vagas vêm do seu plano e valem para o TikTok e o Instagram juntos." title="As vagas vêm do seu plano e valem para o TikTok e o Instagram juntos.">${info}</span>
+            <span class="ct-info" tabindex="0" role="img" aria-label="As vagas vêm do seu plano." title="As vagas vêm do seu plano.">${info}</span>
           </div>
           <div class="ct-r-acoes">
             <span class="ct-vagas" id="ct-vagas"></span>
@@ -172,11 +166,9 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
 .ct-int:hover{border-color:#D9DDE3;box-shadow:0 6px 20px -12px rgba(16,24,40,.18)}
 .ct-int::before{content:"";position:absolute;top:-70px;right:-40px;width:260px;height:150px;pointer-events:none;filter:blur(28px);opacity:.55}
 .ct-int.r-tiktok::before{background:radial-gradient(closest-side,rgba(37,244,238,.35),transparent),radial-gradient(closest-side at 70% 60%,rgba(254,44,85,.28),transparent)}
-.ct-int.r-instagram::before{background:radial-gradient(closest-side,rgba(253,186,116,.45),transparent),radial-gradient(closest-side at 70% 60%,rgba(225,48,108,.28),transparent)}
 .ct-logo{position:absolute;top:0;right:0;display:grid;place-items:center;width:52px;height:52px;border:1px solid #E9EBEF;border-top:0;border-right:0;border-radius:0 0 0 14px;background:#fff;box-shadow:-2px 3px 10px -4px rgba(16,24,40,.14)}
 .ct-logo .ic{width:26px;height:26px;stroke-width:1.7}
 .ct-logo .marca-tt{width:24px;height:24px}
-.r-instagram .ct-logo .ic{color:#E1306C}
 .ct-int[hidden]{display:none}
 .ct-logo.marca svg{width:26px;height:26px}
 .ct-int.r-youtube::before{background:radial-gradient(closest-side,rgba(255,0,51,.22),transparent)}
@@ -214,7 +206,6 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
 .ct-r-logo{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid #E9EBEF;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.08)}
 .ct-r-logo .ic{width:18px;height:18px;stroke-width:1.8}
 .ct-r-logo .marca-tt{width:17px;height:17px}
-.ct-r-logo.r-instagram .ic{color:#E1306C}
 ::view-transition-group(ct-logo){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 ::view-transition-old(ct-logo),::view-transition-new(ct-logo){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);height:100%}
 .ct-volta{display:grid;place-items:center;width:32px;height:32px;margin-left:-6px;border-radius:8px;color:#111827}
@@ -243,13 +234,11 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
 .ct-th{height:36px;border-bottom:1px solid #EEF0F3;font-size:11.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#6B7280}
 .ct-l{min-height:52px;border-bottom:1px solid #F1F2F4}
 .ct-l:last-child{border-bottom:0}
-.ct-l.novo{animation:ct-novo 2s ease-out}
 @keyframes ct-novo{0%,40%{background:#F0F6FF}}
 .ct-conta{display:flex;align-items:center;gap:10px;min-width:0}
 .ct-av{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#F3F4F6;font-size:12px;font-weight:600;color:#374151}
-.ct-av.tracejado{background:#FFFBEB;color:#A16207;outline:1.5px dashed #FCD34D;outline-offset:-1.5px}
 .ct-av-rede{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #E5E7EB}
-.ct-av-rede .ic{width:9px;height:9px;stroke-width:2}.r-instagram .ct-av-rede{color:#E1306C}
+.ct-av-rede .ic{width:9px;height:9px;stroke-width:2}
 .ct-conta b{font-size:14px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-conta small{font-size:13px;color:#6B7280;white-space:nowrap}
 .ct-ag{position:relative;min-width:0}
@@ -265,8 +254,7 @@ function paginaContas({ icl, ags, plano, hosted, email, base, tiktok }) {
 .ct-est.buscando{--c:#3B82F6;color:#1D4ED8}.ct-est.buscando::before{animation:ct-pisca 1s ease-in-out infinite}@keyframes ct-pisca{50%{opacity:.3}}
 .ct-av.foto{background:none}.ct-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .ct-verif{display:inline-grid;place-items:center;width:14px;height:14px;margin-left:5px;border-radius:50%;background:#20D5EC;color:#fff;vertical-align:-2px}.ct-verif .ic{width:9px;height:9px;stroke-width:3}
-.ct-livre-erro.info{color:#2563EB}
-.ct-est.ok{--c:#22C55E}.ct-est.espera{--c:#9CA3AF;color:#4B5563}.ct-est.criando{--c:#F59E0B}.ct-est.pausada{--c:#D1D5DB;color:#9CA3AF}
+.ct-est.ok{--c:#22C55E}.ct-est.espera{--c:#9CA3AF;color:#4B5563}.ct-est.pausada{--c:#D1D5DB;color:#9CA3AF}
 .ct-l-acoes{display:flex;align-items:center;gap:6px}
 .ct-l-acoes .ct-bt{height:30px;padding:0 12px;border-radius:999px;background:#F3F4F6;border:0;font-weight:600;color:#111827}
 .ct-l-acoes .ct-bt:hover{background:#E9EBEF}
@@ -279,11 +267,6 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
 .ct-livre>.ct-mais-ic .ic{width:13px;height:13px;stroke-width:2}
 .ct-livre>span:nth-child(2){flex:1}
 .ct-livre small{font-size:12px;color:#9CA3AF}
-.ct-livre.form{border-style:solid;border-color:#93C5FD;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.08);padding:5px 6px 5px 12px}
-.ct-livre.form em{font-style:normal;color:#9CA3AF}
-.ct-livre.form input{flex:1;min-width:0;height:30px;border:0;background:none;font-size:14px;color:#111827;outline:none}
-.ct-livre.form .ct-bt{height:30px}
-.ct-livre-erro{margin:6px 2px 0;font-size:12.5px;color:#DC2626}.ct-livre-erro:empty{display:none}
 .ct-mais-vagas{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:4px 12px 4px 12px;border-radius:10px;font-size:13.5px;color:#4B5563;text-decoration:none}
 .ct-mais-vagas:hover{color:#111827;background:#F9FAFB}
 .ct-mais-vagas span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F3F4F6;color:#374151}.ct-mais-vagas .ic{width:13px;height:13px;stroke-width:2}
@@ -310,19 +293,19 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   .ct-busca-r{width:100%}
   .ct-tr{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:8px 8px 8px 12px}.ct-th>:nth-child(2),.ct-th>:nth-child(3){display:none}
   .ct-l .ct-ag{grid-column:1;grid-row:2;margin-left:38px}.ct-l .ct-est{grid-column:1;grid-row:3;margin-left:38px;font-size:12.5px}.ct-l-acoes{grid-column:2;grid-row:1/4}}
-@media (prefers-reduced-motion:reduce){.ct-l.novo,.ct-pop{animation:none}.ct-sw::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.ct-pop{animation:none}.ct-sw::after{transition:none}}
 `;
 
-  const IC = { tiktokLogo, tiktok: icl('tiktok'), instagram: icl('instagram'), videos: icl('videos'), lixo: icl('lixo'), link: icl('link'), mais: icl('mais'), fora, pausa, play, chev, check, pontos };
+  const IC = { tiktokLogo, tiktok: icl('tiktok'), videos: icl('videos'), lixo: icl('lixo'), link: icl('link'), mais: icl('mais'), fora, pausa, play, chev, check, pontos };
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
   const js = `<script>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var raiz=$('#ct');if(!raiz)return;
-  var DONO=${J(String(email || ''))},PEDIDAS=${J(pedidas)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},VAGAS=${vagas},PLANO=${J(nomePlano)},AGS=${J(agentes)},OAUTH=${J(oauth)};
-  var KC='perseu:contas-destino:'+DONO,KP='perseu:contas-pausa:'+DONO,KG='perseu:contas-agente:'+DONO,KR='perseu:redes-desligadas:'+DONO,KX='perseu:contas-excluidas:'+DONO,PREVIA=${J(base !== '/painel')};
-  var REDES={tiktok:'TikTok',instagram:'Instagram'},rede=null,filtro='todas',pop=null,novas={},addAberto=false,buscando={},API_TT=PREVIA?'/api/tiktok-previa':'/api/tiktok';
+  var DONO=${J(String(email || ''))},IC=${J(IC)},VIDEOS=${J(base + '/videos')},VAGAS=${vagas},PLANO=${J(nomePlano)},AGS=${J(agentes)},OAUTH=${J(oauth)};
+  var KC='perseu:contas-destino:'+DONO,KP='perseu:contas-pausa:'+DONO,KG='perseu:contas-agente:'+DONO,KR='perseu:redes-desligadas:'+DONO,PREVIA=${J(base !== '/painel')};
+  var REDES={tiktok:'TikTok'},rede=null,filtro='todas',pop=null,buscando={},API_TT=PREVIA?'/api/tiktok-previa':'/api/tiktok';
   function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
   function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k===KC)dispatchEvent(new Event('perseu:passos'));}
@@ -330,10 +313,9 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
   function chave(r,u){return r+':'+limpo(u);}
 
-  // Contas: as adicionadas aqui ou em Vídeos + as pedidas na criação da conta (a equipe Perseu cria).
+  // Contas: as do login oficial + as que já estavam guardadas neste navegador.
   function contas(){var vistas={},l=[];
     OAUTH.forEach(function(o){var k='tiktok:oauth:'+o.id;vistas[k]=1;l.push({id:'tt-'+o.id,rede:'tiktok',user:o.nome,oauth:o.id,perfil:{nome:o.nome,foto:o.foto}});});
-    var X=le(KX,[]);PEDIDAS.forEach(function(p){var k=chave(p.rede,p.handle);if(vistas[k]||X.indexOf(k)>-1)return;vistas[k]=1;l.push({id:'h-'+k,rede:p.rede,user:limpo(p.handle),hosted:true});});
     le(KC,[]).forEach(function(c){if(!c||!REDES[c.rede])return;var k=chave(c.rede,c.user);if(vistas[k])return;vistas[k]=1;l.push({id:c.id,rede:c.rede,user:limpo(c.user),perfil:c.perfil&&typeof c.perfil==='object'?c.perfil:null});});
     return l;}
   function daRede(r){return contas().filter(function(c){return c.rede===r});}
@@ -342,12 +324,12 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   function desligada(r){return !!le(KR,{})[r];}
   function pausada(c){return !!le(KP,{})[c.id];}
   function agenteDe(c){var g=le(KG,{}),id=g[c.id];if(id==='-')return null;return AGS.filter(function(a){return a.id===id})[0]||AGS[0]||null;}
-  function perfil(c){if(c.oauth)return 'https://www.tiktok.com';return c.rede==='tiktok'?'https://www.tiktok.com/@'+encodeURIComponent(c.user):'https://www.instagram.com/'+encodeURIComponent(c.user)+'/';}
+  function perfil(c){if(c.oauth)return 'https://www.tiktok.com';return 'https://www.tiktok.com/@'+encodeURIComponent(c.user);}
   function plural(n,s,p){return n+' '+(n===1?s:p);}
 
   // ---------- Tela 1: integrações ----------
   function pintaInteg(){var q=limpo($('#ct-busca-int').value),vis=0;
-    ['tiktok','instagram'].forEach(function(r){var n=daRede(r).length,on=n>0&&!desligada(r),card=$('[data-int="'+r+'"]');
+    Object.keys(REDES).forEach(function(r){var n=daRede(r).length,on=n>0&&!desligada(r),card=$('[data-int="'+r+'"]');
       card.querySelector('[data-abre]').textContent=n?'Ver contas':'Conectar';
       card.querySelector('[data-n]').textContent=n?plural(n,'conta','contas')+(desligada(r)?' · desligada':''):'';
       card.querySelector('[data-liga]').setAttribute('aria-checked',on);
@@ -356,17 +338,17 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
     $$('[data-breve]').forEach(function(card){var nome=card.querySelector('h2').textContent.toLowerCase(),mostra=(filtro==='todas'||filtro==='breve')&&(!q||nome.indexOf(q)>-1);card.hidden=!mostra;if(mostra)vis++;});
     $('#ct-vazio-int').hidden=vis>0;
     var usadas=contas().length;
-    $('#ct-nota').textContent=(PLANO?'Seu plano '+PLANO+' tem ':'Sem plano escolhido, você tem ')+plural(VAGAS,'vaga','vagas')+' de conta, '+(usadas?plural(usadas,'usada','usadas'):'nenhuma usada')+'. '+(OAUTH.length>VAGAS?(VAGAS===1?'Só a primeira conta conectada publica':'Só as '+VAGAS+' primeiras contas conectadas publicam')+'. ':'')+'As vagas valem para o TikTok e o Instagram juntos. YouTube, Facebook, Pinterest e Threads chegam em breve.';}
+    $('#ct-nota').textContent=(PLANO?'Seu plano '+PLANO+' tem ':'Sem plano escolhido, você tem ')+plural(VAGAS,'vaga','vagas')+' de conta, '+(usadas?plural(usadas,'usada','usadas'):'nenhuma usada')+'. '+(OAUTH.length>VAGAS?(VAGAS===1?'Só a primeira conta conectada publica':'Só as '+VAGAS+' primeiras contas conectadas publicam')+'. ':'')+'YouTube, Facebook, Pinterest e Threads chegam em breve.';}
 
   // ---------- Tela 2: contas de uma rede ----------
   function numero(n){try{return new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(n||0)}catch(e){return String(n||0)}}
   function linha(c){var pz=pausada(c),ag=agenteDe(c),ini=c.user.replace(/[^a-z0-9]/g,'').charAt(0).toUpperCase()||'?',pf=c.perfil,busca=buscando[c.id];
     var foto=pf&&/^data:image\\/(jpeg|png|webp);base64,/.test(pf.foto||'')?'<img src="'+pf.foto+'" alt="">':escH(ini);
-    var est=c.hosted?'<span class="ct-est criando">Em criação</span>':pz?'<span class="ct-est pausada">Pausada</span>':busca?'<span class="ct-est buscando">Conectando…</span>':pf?'<span class="ct-est ok">Conectada</span>':'<span class="ct-est espera">Aguardando login</span>';
-    var sub=c.oauth?'Conectada pelo login do TikTok':pf?escH(pf.nome||REDES[c.rede])+' · '+numero(pf.seguidores)+' seguidores':(c.hosted?'Perseu':REDES[c.rede]);
-    var acao=c.hosted||pf?'<a class="ct-bt" href="'+escH(perfil(c))+'" target="_blank" rel="noopener">No perfil</a>':'<button type="button" class="ct-bt" data-conecta'+(busca?' disabled':'')+'>'+(busca?'Conectando…':'Conectar')+'</button>';
-    return '<div class="ct-tr ct-l r-'+c.rede+(novas[c.id]?' novo':'')+'" role="row" data-id="'+escH(c.id)+'">'+
-      '<span class="ct-conta" role="cell"><span class="ct-av'+(c.hosted?' tracejado':'')+(pf&&pf.foto?' foto':'')+'" aria-hidden="true">'+foto+'<span class="ct-av-rede">'+IC[c.rede]+'</span></span><b>'+(c.oauth?'':'@')+escH(c.user)+(pf&&pf.verificado?'<i class="ct-verif" title="Conta verificada">'+IC.check+'</i>':'')+'</b><small>'+sub+'</small></span>'+
+    var est=pz?'<span class="ct-est pausada">Pausada</span>':busca?'<span class="ct-est buscando">Conectando…</span>':pf?'<span class="ct-est ok">Conectada</span>':'<span class="ct-est espera">Aguardando login</span>';
+    var sub=c.oauth?'Conectada pelo login do TikTok':pf?escH(pf.nome||REDES[c.rede])+' · '+numero(pf.seguidores)+' seguidores':REDES[c.rede];
+    var acao=pf?'<a class="ct-bt" href="'+escH(perfil(c))+'" target="_blank" rel="noopener">No perfil</a>':'<button type="button" class="ct-bt" data-conecta'+(busca?' disabled':'')+'>'+(busca?'Conectando…':'Conectar')+'</button>';
+    return '<div class="ct-tr ct-l r-'+c.rede+'" role="row" data-id="'+escH(c.id)+'">'+
+      '<span class="ct-conta" role="cell"><span class="ct-av'+(pf&&pf.foto?' foto':'')+'" aria-hidden="true">'+foto+'<span class="ct-av-rede">'+IC[c.rede]+'</span></span><b>'+(c.oauth?'':'@')+escH(c.user)+(pf&&pf.verificado?'<i class="ct-verif" title="Conta verificada">'+IC.check+'</i>':'')+'</b><small>'+sub+'</small></span>'+
       '<span class="ct-ag" role="cell"><button type="button" class="ct-ag-bt'+(ag?'':' sem')+'" data-ag aria-haspopup="listbox" aria-expanded="false" aria-label="Agente de @'+escH(c.user)+': '+escH(ag?ag.nome:'sem agente')+'"><i class="ct-ponto" style="--c:'+(ag?ag.cor:'')+'"></i><span>'+escH(ag?ag.nome:'Sem agente')+'</span>'+IC.chev+'</button></span>'+
       '<span role="cell">'+est+'</span>'+
       '<span class="ct-l-acoes" role="cell">'+acao+
@@ -380,19 +362,18 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
     var b=$('#ct-add');b.disabled=!L;b.title=L?'':'Sem vagas livres. Aumente as vagas no seu plano.';
     var vis=l.filter(function(c){return !q||c.user.indexOf(q)>-1});
     $('#ct-linhas').innerHTML=vis.length?vis.map(linha).join(''):'<div class="ct-vazio">'+(l.length?'Nenhuma conta com esse nome.':'Nenhuma conta do '+REDES[rede]+' ainda. Use uma vaga livre abaixo.')+'</div>';
-    var h='';for(var i=0;i<L;i++){
-      if(i===0&&addAberto)h+='<form class="ct-livre form" id="ct-add-form" novalidate><em>@</em><input id="ct-add-user" maxlength="31" placeholder="usuario.da.conta" autocomplete="off" spellcheck="false" aria-label="Usuário da conta do '+REDES[rede]+'"><button type="button" class="ct-bt claro" data-cancela>Cancelar</button><button type="submit" class="ct-bt azul">Adicionar</button></form><p class="ct-livre-erro" id="ct-add-erro" role="alert"></p>';
-      else h+='<button type="button" class="ct-livre" data-livre><span class="ct-mais-ic">'+IC.mais+'</span><span>Conectar conta</span><small>vaga livre</small></button>';}
+    var h='';for(var i=0;i<L;i++)
+      h+='<button type="button" class="ct-livre" data-livre><span class="ct-mais-ic">'+IC.mais+'</span><span>Conectar conta</span><small>vaga livre</small></button>';
     $('#ct-livres').innerHTML=h;
     $('.ct-mais-vagas').classList.toggle('destaque',!L);
-    novas={};}
+  }
 
   function pinta(){fecha();if(rede)pintaRede();else pintaInteg();}
 
-  // Navegação entre as duas telas (#tiktok, #instagram)
+  // Navegação entre as duas telas (#tiktok)
   // A troca de tela usa a mesma transição das páginas do painel (painel-transicoes.js),
   // e o logo da rede viaja do cartão até o título.
-  function troca(){var h=location.hash.replace('#','');rede=REDES[h]?h:null;addAberto=false;
+  function troca(){var h=location.hash.replace('#','');rede=REDES[h]?h:null;
     $('#ct-integ').hidden=!!rede;$('#ct-rede').hidden=!rede;
     if(rede){$('#ct-busca-conta').value='';var lg=$('#ct-r-logo');lg.className='ct-r-logo r-'+rede;lg.innerHTML=rede==='tiktok'?IC.tiktokLogo:IC[rede];}
     pinta();var p=raiz.closest('.principal');if(p)p.scrollTop=0;}
@@ -408,13 +389,13 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   // Login oficial do TikTok: sai do painel, entra no TikTok e volta para cá com a conta conectada.
   function conectaTT(){if(PREVIA)return toast('Na prévia não dá para conectar. Entre no Perseu com a sua conta para conectar o TikTok.');
     toast('Abrindo o TikTok…');(window.top||window).location.href='/api/auth/tiktok';}
-  function abreAdd(){if(!livres())return toast('Sem vagas livres. Aumente as vagas no seu plano.');if(rede==='tiktok')return conectaTT();addAberto=true;pintaRede();var i=$('#ct-add-user');if(i)i.focus();}
+  function abreAdd(){if(!livres())return toast('Sem vagas livres. Aumente as vagas no seu plano.');conectaTT();}
 
   // Tela 1
   $$('.ct-abas [data-f]').forEach(function(b){b.onclick=function(){filtro=b.dataset.f;$$('.ct-abas [data-f]').forEach(function(x){x.setAttribute('aria-selected',x===b)});pintaInteg();};});
   $('#ct-busca-int').addEventListener('input',pintaInteg);
   $('#ct-ints').addEventListener('click',function(e){var b=e.target.closest('[data-abre]');if(b)return abreRede(b.dataset.abre);
-    b=e.target.closest('[data-breve-bt]');if(b)return toast('A integração com o '+b.dataset.breveBt+' chega em breve. Por enquanto, os agentes publicam no TikTok e no Instagram.');
+    b=e.target.closest('[data-breve-bt]');if(b)return toast('A integração com o '+b.dataset.breveBt+' chega em breve. Por enquanto, os agentes publicam no TikTok.');
     b=e.target.closest('[data-liga]');if(!b)return;var r=b.dataset.liga;
     if(!daRede(r).length)return abreRede(r);
     var R=le(KR,{}),des=!R[r];if(des)R[r]=1;else delete R[r];grava(KR,R);pintaInteg();
@@ -425,30 +406,10 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   $('#ct-add').onclick=abreAdd;
   $('#ct-busca-conta').addEventListener('input',pintaRede);
   $('#ct-r-menu').onclick=function(e){e.stopPropagation();if(pop&&pop.bt===this)return fecha();var d=desligada(rede);
-    abre(this,'<a role="menuitem" href="'+(rede==='tiktok'?'https://www.tiktok.com':'https://www.instagram.com')+'" target="_blank" rel="noopener">'+IC.fora+'<span>Abrir o '+REDES[rede]+'</span></a>'+
+    abre(this,'<a role="menuitem" href="'+'https://www.tiktok.com'+'" target="_blank" rel="noopener">'+IC.fora+'<span>Abrir o '+REDES[rede]+'</span></a>'+
       '<a role="menuitem" href="'+VIDEOS+'" target="_top">'+IC.videos+'<span>Ver vídeos</span></a><hr>'+
       '<button type="button" role="menuitem" data-op="rede">'+(d?IC.play:IC.pausa)+'<span>'+(d?'Ligar integração':'Desligar integração')+'</span></button>','menu');};
-  $('#ct-livres').addEventListener('click',function(e){if(e.target.closest('[data-livre]'))return abreAdd();
-    if(e.target.closest('[data-cancela]')){addAberto=false;pintaRede();}});
-  $('#ct-livres').addEventListener('submit',function(e){e.preventDefault();var i=$('#ct-add-user'),u=limpo(i.value),er=$('#ct-add-erro');
-    function avisa(t){er.textContent=t;i.focus();}
-    if(!u)return avisa('Escreva o @ da conta.');
-    if(!/^[a-z0-9._]{2,30}$/.test(u))return avisa('Use de 2 a 30 caracteres: letras, números, ponto e _.');
-    if(contas().some(function(c){return chave(c.rede,c.user)===chave(rede,u)}))return avisa('@'+u+' já está nas suas contas.');
-    if(!livres())return avisa('Sem vagas livres.');
-    // TikTok: confere o perfil antes de guardar (uns 30 s). Instagram: só guarda, o login chega depois.
-    if(rede==='tiktok'){var f=$('#ct-add-form'),r0=rede;if(f.dataset.busy)return;f.dataset.busy='1';
-      $$('input,button',f).forEach(function(x){x.disabled=true});var ok=f.querySelector('[type=submit]');ok.textContent='Procurando…';
-      er.classList.add('info');er.textContent='Procurando @'+u+' no TikTok. Isso leva uns 30 segundos.';
-      return lePerfil(u).then(function(pf){
-        var l=le(KC,[]),id='c'+Date.now().toString(36);l.push({id:id,rede:r0,user:'@'+(pf.user||u),perfil:pf});grava(KC,l);novas[id]=1;addAberto=false;if(rede===r0)pintaRede();
-        toast('@'+(pf.user||u)+' conectada: '+pf.nome+', '+numero(pf.seguidores)+' seguidores.');
-      },function(msg){delete f.dataset.busy;$$('input,button',f).forEach(function(x){x.disabled=false});ok.textContent='Adicionar';er.classList.remove('info');avisa(msg);});}
-    var l=le(KC,[]),id='c'+Date.now().toString(36);l.push({id:id,rede:rede,user:'@'+u});grava(KC,l);novas[id]=1;addAberto=false;pintaRede();
-    toast('@'+u+' foi adicionada. Clique em Conectar para entrar com a conta do '+REDES[rede]+'.');});
-  $('#ct-livres').addEventListener('keydown',function(e){if(e.key==='Escape'&&addAberto){addAberto=false;pintaRede();}});
-  $('#ct-livres').addEventListener('input',function(e){if(e.target.id==='ct-add-user'){var v=e.target.value.replace(/\\s|@/g,'');if(v!==e.target.value)e.target.value=v;var er=$('#ct-add-erro');if(er){er.textContent='';er.classList.remove('info');}}});
-
+  $('#ct-livres').addEventListener('click',function(e){if(e.target.closest('[data-livre]'))abreAdd();});
   // Lê o perfil público do TikTok (servidor -> Apify). Resolve com o perfil ou rejeita com a mensagem para mostrar.
   function lePerfil(u){
     return fetch(API_TT+'?user='+encodeURIComponent(u),{headers:{accept:'application/json'}})
@@ -463,7 +424,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
       toast(atualizar?'Dados de @'+c.user+' atualizados.':'@'+c.user+' conectada: '+pf.nome+', '+numero(pf.seguidores)+' seguidores.');
     },function(msg){delete buscando[c.id];if(rede)pintaRede();toast(msg);});}
 
-  // Excluir: a conta some da lista e a vaga fica livre. A pedida à equipe Perseu também sai do cadastro no servidor.
+  // Excluir: a conta some da lista e a vaga fica livre.
   function limpaLocal(c){['KP','KG'].forEach(function(n){var k=n==='KP'?KP:KG,m=le(k,{});delete m[c.id];grava(k,m);});}
   // Confirmação própria (no lugar do confirm do navegador). Chama sim() só no botão vermelho.
   function confirma(c,o,sim){var d=document.getElementById('ct-rm');
@@ -481,12 +442,6 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
       fetch('/api/auth/tiktok-sair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({open_id:c.oauth})})
         .then(function(r){if(!r.ok)throw new Error(r.status);OAUTH=OAUTH.filter(function(o){return o.id!==c.oauth});limpaLocal(c);pinta();toast(c.user+' foi desconectada. A vaga ficou livre.');})
         .catch(function(){toast('Não deu para desconectar agora. Tente de novo em instantes.');});});
-    if(c.hosted)return confirma(c,{tit:'Excluir @'+c.user+'?',txt:'A equipe Perseu deixa de criar esta conta e a vaga fica livre.',bt:'Excluir conta'},function(){
-      var k=chave(c.rede,c.user),X=le(KX,[]);if(X.indexOf(k)<0)X.push(k);grava(KX,X);limpaLocal(c);pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');
-      if(PREVIA)return;
-      fetch('/api/onboarding',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({excluirConta:{rede:c.rede,handle:c.user}})})
-        .then(function(r){if(!r.ok&&r.status!==404)throw new Error(r.status);})
-        .catch(function(){grava(KX,le(KX,[]).filter(function(x){return x!==k}));pintaRede();toast('Não deu para excluir @'+c.user+' agora. Tente de novo em instantes.');});});
     confirma(c,{tit:'Excluir @'+c.user+'?',txt:'A conta sai da lista do Perseu e a vaga fica livre de novo.',bt:'Excluir conta'},function(){
     limpaLocal(c);grava(KC,le(KC,[]).filter(function(x){return x.id!==c.id}));pintaRede();toast('@'+c.user+' foi excluída. A vaga ficou livre.');});}
 
@@ -500,7 +455,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
       if(o==='atualiza')return conecta(c,true);
       return;}
     if(t.closest('.ct-pop'))return;
-    if(t.closest('[data-conecta]'))return c.rede==='tiktok'?conectaTT():toast('O login com o '+REDES[c.rede]+' chega em breve. A conta fica guardada e os vídeos esperam na fila até lá.');
+    if(t.closest('[data-conecta]'))return conectaTT();
     var b=t.closest('[data-ag]');
     if(b){e.stopPropagation();if(pop&&pop.bt===b)return fecha();var at=agenteDe(c);
       return abre(b,AGS.map(function(a){return '<button type="button" role="option" data-op="ag" data-v="'+escH(a.id)+'" aria-selected="'+!!(at&&at.id===a.id)+'"><i class="ct-ponto" style="--c:'+a.cor+'"></i><span>'+escH(a.nome)+'</span><i>'+IC.check+'</i></button>'}).join('')+
@@ -511,7 +466,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
         '<a role="menuitem" href="'+VIDEOS+'" target="_top">'+IC.videos+'<span>Ver vídeos</span></a>'+
         '<button type="button" role="menuitem" data-op="copia">'+IC.link+'<span>Copiar link do perfil</span></button>'+
         (c.perfil&&c.rede==='tiktok'&&!c.oauth?'<button type="button" role="menuitem" data-op="atualiza">'+IC.play+'<span>Atualizar dados do perfil</span></button>':'')+
-        (c.hosted?'':'<button type="button" role="menuitem" data-op="pausa">'+(pz?IC.play:IC.pausa)+'<span>'+(pz?'Ativar conta':'Pausar conta')+'</span></button>')+
+        '<button type="button" role="menuitem" data-op="pausa">'+(pz?IC.play:IC.pausa)+'<span>'+(pz?'Ativar conta':'Pausar conta')+'</span></button>'+
         '<hr><button type="button" role="menuitem" class="perigo" data-op="tira">'+IC.lixo+'<span>Excluir conta</span></button>','menu');}
   });
   $('#ct-rede').addEventListener('click',function(e){var op=e.target.closest('.ct-r-acoes [data-op="rede"]');if(!op)return;fecha();
@@ -525,7 +480,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
   document.addEventListener('click',function(e){if(pop&&!pop.el.contains(e.target)&&!pop.bt.contains(e.target))fecha();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pop){var b=pop.bt;fecha();b.focus();return;}
     if(pop&&(e.key==='ArrowDown'||e.key==='ArrowUp')){var it=$$('a,button',pop.el),k=it.indexOf(document.activeElement);e.preventDefault();it[(k+(e.key==='ArrowDown'?1:-1)+it.length)%it.length].focus();}});
-  addEventListener('storage',function(e){if([KC,KP,KG,KR,KX].indexOf(e.key)>-1)pinta();});
+  addEventListener('storage',function(e){if([KC,KP,KG,KR].indexOf(e.key)>-1)pinta();});
   vai();
   // Volta do login do TikTok (/api/auth/tiktok/callback): avisa o resultado e limpa o endereço.
   var vt=new URLSearchParams(location.search).get('tiktok');
@@ -534,7 +489,7 @@ button.ct-livre:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
 })();
 </script>`;
 
-  return { html, css, js, total: pedidas.length };
+  return { html, css, js };
 }
 
 module.exports = { paginaContas };
