@@ -122,7 +122,7 @@
   }
 }
 
-/* Tema claro, só na área de admin (<html class="ps-claro">): os mesmos nomes, com o azul da marca de acento */
+/* Tema claro (class="ps-claro"), no admin inteiro e nos setores claros da landing: os mesmos nomes, com o azul da marca de acento */
 .ps-claro {
   color-scheme: light;
   --bg: #FFFFFF;

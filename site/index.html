@@ -36,6 +36,9 @@
 <link rel="stylesheet" href="/landing/cartoes.css?v=1">
 <link rel="stylesheet" href="/landing/etapas.css?v=2">
 <link rel="stylesheet" href="/landing/jornada.css?v=1">
+<link rel="stylesheet" href="/landing/escala.css?v=1">
+<link rel="stylesheet" href="/landing/jeitos.css?v=1">
+<link rel="stylesheet" href="/landing/pedidos.css?v=1">
 <link rel="stylesheet" href="/landing/hero.css?v=19">
 <script src="/landing/pontilhado.js?v=5" type="module"></script>
 <script src="/landing/hero.js?v=20" type="module"></script>
@@ -44,7 +47,9 @@
 <script src="/landing/paisagens.js?v=3" type="module"></script>
 <script src="/landing/etapas.js?v=1" type="module"></script>
 <script src="/landing/ondas.js?v=1" type="module"></script>
-<script src="/landing/jornada.js?v=1" type="module"></script>
+<script src="/landing/jornada.js?v=2" type="module"></script>
+<script src="/landing/virada.js?v=1" type="module"></script>
+<script src="/landing/jeitos.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/login*","/ajuda*","/termos*","/privacidade*"]},"eagerness":"eager"}]}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -463,6 +468,136 @@
       </ol>
     </div>
   </section>
+
+  <canvas class="virada" aria-hidden="true"></canvas>
+  <section class="claro ps-claro escala" aria-labelledby="escala-titulo">
+    <div class="lp-recipiente escala-grade">
+      <div class="escala-grafico">
+        <canvas class="escala-nuvem" aria-hidden="true"></canvas>
+        <svg class="escala-curva" viewBox="0 0 880 720" preserveAspectRatio="none" aria-hidden="true"><path d="M-900 719H0C470 719 800 380 878 0"/></svg>
+        <ul class="escala-redes">
+          <li class="is-no-ar"><img src="/landing/marcas/tiktok.svg" alt="" width="40" height="40" loading="lazy">TikTok<span>No ar</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.2" fill="#FF0033"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>YouTube<span>Em breve</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0866FF"/><path d="M13.3 21.9v-6.8h2.3l.4-2.8h-2.7v-1.8c0-.8.4-1.5 1.6-1.5H16V6.6a15 15 0 0 0-2.1-.2c-2.2 0-3.5 1.3-3.5 3.6v2.3H8v2.8h2.4v6.8z" fill="#fff"/></svg>Facebook<span>Em breve</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E60023"/><path d="M12.3 5.6c-3.6 0-5.4 2.6-5.4 4.7 0 1.3.5 2.4 1.5 2.8.2.1.3 0 .4-.2l.2-.6c0-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2 1.5-3.9 4-3.9 2.2 0 3.4 1.3 3.4 3.1 0 2.4-1 4.3-2.6 4.3-.9 0-1.5-.7-1.3-1.6.2-1 .7-2.2.7-2.9 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.2 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.3 0 3 0 3.2 0 .1.1.1.2 0 .1-.1 1-1.3 1.4-2.6l.5-2.1c.3.6 1.1 1.1 2 1.1 2.6 0 4.4-2.4 4.4-5.6 0-2.4-2.1-4.7-5.2-4.7z" fill="#fff"/></svg>Pinterest<span>Em breve</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#000"/><path d="M15.4 11.6c-.1 0-.1-.1-.2-.1-.1-1.9-1.2-3-2.9-3-1 0-1.9.4-2.4 1.2l.9.6c.4-.6 1-.7 1.5-.7.6 0 1 .2 1.3.5.2.3.4.6.4 1.1-.5-.1-1-.1-1.6-.1-1.6.1-2.6 1-2.5 2.3 0 .6.4 1.2.9 1.5.5.3 1.1.5 1.7.4.8 0 1.5-.4 1.9-1 .3-.4.5-1 .6-1.7.4.2.7.6.8 1 .3.8.3 2-.7 3-.9.9-1.9 1.2-3.5 1.3-1.8 0-3.1-.6-4-1.7-.8-1-1.2-2.5-1.3-4.4 0-1.9.4-3.4 1.3-4.4.9-1.1 2.2-1.7 4-1.7 1.8 0 3.2.6 4.1 1.7.4.6.8 1.2 1 2l1.1-.3c-.2-1-.7-1.8-1.2-2.4-1.2-1.4-2.9-2.2-5-2.2-2.2 0-3.9.7-5 2.1-1 1.3-1.6 3-1.6 5.2s.5 3.9 1.6 5.2c1.1 1.4 2.8 2.1 5 2.1 1.9 0 3.3-.5 4.4-1.6 1.5-1.5 1.4-3.3 1-4.4-.4-.8-1-1.4-1.9-1.8zm-3.2 3c-.7 0-1.4-.3-1.4-.9 0-.5.3-1 1.5-1.1h.4c.4 0 .9 0 1.3.1-.2 1.6-.9 1.9-1.8 1.9z" fill="#fff"/></svg>Threads<span>Em breve</span></li>
+        </ul>
+        <p class="escala-total">Contas do TikTok<b>de 1 a 50</b>no mesmo painel</p>
+        <span class="escala-ponto" aria-hidden="true"></span>
+      </div>
+      <div class="escala-texto">
+        <span class="escala-icone"><svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h5v1H0zM7 0h5v1H7zM0 1h1v1H0zM4 1h1v1H4zM7 1h1v1H7zM11 1h1v1H11zM0 2h1v1H0zM4 2h1v1H4zM7 2h1v1H7zM11 2h1v1H11zM0 3h1v1H0zM4 3h1v1H4zM7 3h1v1H7zM11 3h1v1H11zM0 4h5v1H0zM7 4h5v1H7zM0 7h5v1H0zM7 7h5v1H7zM0 8h1v1H0zM4 8h1v1H4zM7 8h1v1H7zM11 8h1v1H11zM0 9h1v1H0zM4 9h1v1H4zM7 9h1v1H7zM11 9h1v1H11zM0 10h1v1H0zM4 10h1v1H4zM7 10h1v1H7zM11 10h1v1H11zM0 11h5v1H0zM7 11h5v1H7z"/></svg></span>
+        <h2 id="escala-titulo">Feito para crescer com o seu app</h2>
+        <p>Comece com uma conta e some outras quando precisar. Vídeos, horários e visualizações de todas ficam no mesmo lugar.</p>
+        <ul class="escala-tem">
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h4v1H1zM0 3h2v1H0zM4 3h2v1H4zM0 4h1v1H0zM5 4h7v1H5zM0 5h1v1H0zM5 5h7v1H5zM0 6h2v1H0zM4 6h2v1H4zM8 6h1v1H8zM10 6h1v1H10zM1 7h4v1H1zM8 7h1v1H8zM10 7h1v1H10z"/></svg>Login oficial do TikTok</li>
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1H2zM9 0h1v1H9zM0 1h12v1H0zM0 2h1v1H0zM11 2h1v1H11zM0 3h12v1H0zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM11 5h1v1H11zM0 6h1v1H0zM11 6h1v1H11zM0 7h1v1H0zM2 7h2v1H2zM5 7h2v1H5zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>Calendário</li>
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h1v1H1zM10 0h1v1H10zM0 1h3v1H0zM9 1h3v1H9zM0 2h1v1H0zM2 2h8v1H2zM11 2h1v1H11zM0 3h1v1H0zM11 3h1v1H11zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM3 5h2v1H3zM7 5h2v1H7zM11 5h1v1H11zM0 6h1v1H0zM3 6h2v1H3zM7 6h2v1H7zM11 6h1v1H11zM0 7h1v1H0zM11 7h1v1H11zM1 8h1v1H1zM10 8h1v1H10zM2 9h8v1H2z"/></svg>Agentes</li>
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M9 1h2v1H9zM9 2h2v1H9zM9 3h2v1H9zM5 4h2v1H5zM9 4h2v1H9zM5 5h2v1H5zM9 5h2v1H9zM5 6h2v1H5zM9 6h2v1H9zM1 7h2v1H1zM5 7h2v1H5zM9 7h2v1H9zM1 8h2v1H1zM5 8h2v1H5zM9 8h2v1H9zM1 9h2v1H1zM5 9h2v1H5zM9 9h2v1H9zM1 10h2v1H1zM5 10h2v1H5zM9 10h2v1H9z"/></svg>Métricas</li>
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h8v1H2zM1 1h1v1H1zM10 1h1v1H10zM0 2h1v1H0zM4 2h4v1H4zM11 2h1v1H11zM0 3h1v1H0zM3 3h1v1H3zM8 3h1v1H8zM11 3h1v1H11zM0 4h1v1H0zM8 4h1v1H8zM11 4h1v1H11zM0 5h1v1H0zM6 5h2v1H6zM11 5h1v1H11zM0 6h1v1H0zM5 6h2v1H5zM11 6h1v1H11zM0 7h1v1H0zM11 7h1v1H11zM0 8h1v1H0zM5 8h2v1H5zM11 8h1v1H11zM1 9h1v1H1zM10 9h1v1H10zM2 10h8v1H2z"/></svg>Suporte por chat</li>
+          <li><svg viewBox="0 0 12 12" width="20" height="20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h12v1H0zM0 2h1v1H0zM11 2h1v1H11zM0 3h12v1H0zM0 4h12v1H0zM0 5h1v1H0zM11 5h1v1H11zM0 6h1v1H0zM2 6h4v1H2zM11 6h1v1H11zM0 7h1v1H0zM11 7h1v1H11zM0 8h12v1H0z"/></svg>Cartão ou Pix</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="cortina">
+  <section class="claro ps-claro jeitos" aria-labelledby="jeitos-titulo">
+    <div class="lp-recipiente">
+      <div class="lp-cabeca lp-cabeca--meio">
+        <p class="etapas-rotulo">Do seu jeito</p>
+        <h2 class="ps-titulo" id="jeitos-titulo">Três jeitos de agendar, a mesma <span class="lp-pontos">agenda</span>.</h2>
+        <p class="ps-corpo">Converse com a Lia, arraste no calendário ou marque direto no vídeo.</p>
+      </div>
+      <div class="jeitos-janela">
+        <div class="jeitos-abas"><i></i><i></i><i></i>
+          <div role="tablist" aria-label="Jeitos de agendar">
+            <button type="button" role="tab" id="aba-chat" aria-controls="jeito-chat" aria-selected="true"><svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h10v1H1zM1 2h1v1H1zM10 2h1v1H10zM1 3h1v1H1zM10 3h1v1H10zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM10 4h1v1H10zM1 5h1v1H1zM10 5h1v1H10zM1 6h1v1H1zM10 6h1v1H10zM1 7h3v1H1zM6 7h5v1H6zM3 8h1v1H3zM5 8h1v1H5zM3 9h2v1H3zM3 10h1v1H3z"/></svg>Chat</button>
+            <button type="button" role="tab" id="aba-calendario" aria-controls="jeito-calendario" aria-selected="false" tabindex="-1"><svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1H2zM9 0h1v1H9zM0 1h12v1H0zM0 2h1v1H0zM11 2h1v1H11zM0 3h12v1H0zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM11 5h1v1H11zM0 6h1v1H0zM11 6h1v1H11zM0 7h1v1H0zM2 7h2v1H2zM5 7h2v1H5zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>Calendário</button>
+            <button type="button" role="tab" id="aba-videos" aria-controls="jeito-videos" aria-selected="false" tabindex="-1"><svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h12v1H0zM0 1h1v1H0zM11 1h1v1H11zM0 2h1v1H0zM4 2h1v1H4zM11 2h1v1H11zM0 3h1v1H0zM4 3h2v1H4zM11 3h1v1H11zM0 4h1v1H0zM4 4h4v1H4zM11 4h1v1H11zM0 5h1v1H0zM4 5h4v1H4zM11 5h1v1H11zM0 6h1v1H0zM4 6h2v1H4zM11 6h1v1H11zM0 7h1v1H0zM4 7h1v1H4zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>Vídeos</button>
+          </div>
+        </div>
+        <div class="jeitos-partes">
+          <div class="jeitos-parte" id="jeito-chat" role="tabpanel" aria-labelledby="aba-chat">
+            <div class="jeitos-texto">
+              <h3>Peça como numa conversa</h3>
+              <p>Diga o vídeo, o dia e a hora. A Lia agenda, muda, publica e escreve a legenda, que só sai depois do seu ok.</p>
+              <a class="cartao-link" href="/painel">Abrir o chat</a>
+            </div>
+            <div class="jeitos-cena" aria-live="polite">
+              <div class="jeitos-conversa" id="pedido-agendar"><p class="jeitos-voce">Agenda o lancamento.mp4 para amanhã às 19h, em todas as contas e sem legenda.</p><div class="jeitos-lia"><img src="/assets/mascote/perseu.svg?v=2" alt="Lia" width="32" height="32" loading="lazy"><div><p>Pronto. O <b>lancamento.mp4</b> sai amanhã, às 19:00, nas suas 4 contas.</p></div></div></div>
+              <div class="jeitos-conversa" id="pedido-horario" hidden><p class="jeitos-voce">O vídeo de sexta pode sair às 20h?</p><div class="jeitos-lia"><img src="/assets/mascote/perseu.svg?v=2" alt="Lia" width="32" height="32" loading="lazy"><div><p>Mudei. O <b>treino-em-casa.mp4</b> agora sai na sexta, às 20:00.</p></div></div></div>
+              <div class="jeitos-conversa" id="pedido-legenda" hidden><p class="jeitos-voce">Escreve uma legenda para o antes-e-depois.mp4.</p><div class="jeitos-lia"><img src="/assets/mascote/perseu.svg?v=2" alt="Lia" width="32" height="32" loading="lazy"><div><p>Fiz esta, no tom da sua marca:</p><blockquote>Uma semana usando o app, sem planilha. Baixe e comece hoje. #app #rotina #organização</blockquote><p>Posso usar ou prefere outra?</p></div></div></div>
+              <div class="jeitos-conversa" id="pedido-publicar" hidden><p class="jeitos-voce">Publica o bastidores.mp4 agora, com a legenda que já está nele.</p><div class="jeitos-lia"><img src="/assets/mascote/perseu.svg?v=2" alt="Lia" width="32" height="32" loading="lazy"><div><p>Enviei o <b>bastidores.mp4</b> ao TikTok. Ele leva alguns minutos para aparecer na conta.</p></div></div></div>
+              <div class="jeitos-conversa" id="pedido-tirar" hidden><p class="jeitos-voce">Tira o vídeo de quinta do calendário.</p><div class="jeitos-lia"><img src="/assets/mascote/perseu.svg?v=2" alt="Lia" width="32" height="32" loading="lazy"><div><p>Tirei. O <b>receita-rapida.mp4</b> voltou para os vídeos sem data.</p></div></div></div>
+            </div>
+            <div class="jeitos-pedidos" role="group" aria-label="Exemplos de pedidos">
+              <button type="button" aria-controls="pedido-agendar" aria-pressed="true">Agendar</button>
+              <button type="button" aria-controls="pedido-horario" aria-pressed="false">Mudar o horário</button>
+              <button type="button" aria-controls="pedido-legenda" aria-pressed="false">Escrever a legenda</button>
+              <button type="button" aria-controls="pedido-publicar" aria-pressed="false">Publicar agora</button>
+              <button type="button" aria-controls="pedido-tirar" aria-pressed="false">Tirar do calendário</button>
+            </div>
+          </div>
+          <div class="jeitos-parte" id="jeito-calendario" role="tabpanel" aria-labelledby="aba-calendario" hidden>
+            <div class="jeitos-texto">
+              <h3>Arraste para o dia certo</h3>
+              <p>Veja a semana inteira e mude um vídeo de dia ou de hora sem abrir nada.</p>
+              <a class="cartao-link" href="/painel/calendario">Abrir o calendário</a>
+            </div>
+            <div class="jeitos-cena" aria-hidden="true">
+              <p><b>Esta semana</b></p>
+              <div class="jeitos-dias"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span class="jeitos-evento" style="grid-area:2/1"><b>Treino</b>12:30</span><span class="jeitos-evento" style="grid-area:3/2"><b>Receita</b>18:00</span><span class="jeitos-evento is-solto" style="grid-area:2/3"><b>Rotina</b>12:30</span><span class="jeitos-evento is-arrastado" style="grid-area:3/4"><b>Rotina</b>18:00</span><span class="jeitos-evento" style="grid-area:4/1"><b>Dicas</b>19:00</span><span class="jeitos-evento" style="grid-area:4/3"><b>Equipe</b>19:00</span><span class="jeitos-evento" style="grid-area:2/5"><b>Treino</b>12:30</span><span class="jeitos-evento" style="grid-area:5/5"><b>Receita</b>20:00</span></div>
+            </div>
+          </div>
+          <div class="jeitos-parte" id="jeito-videos" role="tabpanel" aria-labelledby="aba-videos" hidden>
+            <div class="jeitos-texto">
+              <h3>Marque direto no vídeo</h3>
+              <p>Envie vários de uma vez e escolha a data de cada um na própria lista.</p>
+              <a class="cartao-link" href="/painel/videos">Abrir os vídeos</a>
+            </div>
+            <div class="jeitos-cena" aria-hidden="true">
+              <p><b>Vídeos</b></p>
+              <ul class="jeitos-videos"><li><img src="/landing/hero-capa-1.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Testei por 7 dias</b>Sem data</p><span>Agendar</span></li><li><img src="/landing/hero-capa-2.jpg" alt="" width="440" height="782" loading="lazy"><p><b>3 jeitos rápidos</b>Amanhã, 18:30</p><span class="is-marcado">Agendado</span></li><li><img src="/landing/hero-capa-4.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Antes e depois</b>Sexta, 19:30</p><span class="is-marcado">Agendado</span></li><li><img src="/landing/hero-capa-3.jpg" alt="" width="440" height="782" loading="lazy"><p><b>Passo a passo</b>Sem data</p><span>Agendar</span></li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pedidos" aria-labelledby="pedidos-titulo">
+    <div class="lp-recipiente">
+      <div class="lp-cabeca lp-cabeca--meio">
+        <h2 class="ps-titulo" id="pedidos-titulo">É só <span class="lp-pontos">pedir</span>.</h2>
+        <p class="ps-corpo">Exemplos do que dá para falar com o agente do seu app.</p>
+      </div>
+      <div class="pedidos-fileiras">
+        <ul class="pedidos-fileira">
+          <li><p class="pedidos-quem"><img src="/landing/agentes/nina.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Nina</b>App de treino</span></p><q>Agenda os 5 vídeos da semana, um para cada conta, sempre às 19h.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/gil.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Gil</b>App de idiomas</span></p><q>Passa o vídeo de quinta para sábado de manhã.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/duda.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Duda</b>App de finanças</span></p><q>Escreve uma legenda curta para o vídeo do orçamento.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/luma.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Luma</b>App de sono</span></p><q>Quais vídeos ainda estão sem data?</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/beto.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Beto</b>App de receitas</span></p><q>Publica o bolo de caneca agora, com essa legenda.</q></li>
+        </ul>
+        <ul class="pedidos-fileira">
+          <li><p class="pedidos-quem"><img src="/landing/agentes/caco.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Caco</b>App de estudos</span></p><q>Tira o vídeo de revisão do calendário por enquanto.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/beto.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Beto</b>App de receitas</span></p><q>Deixa o almoço rápido fixado no topo da lista.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/nina.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Nina</b>App de treino</span></p><q>Agenda o alongamento para amanhã às 7h, só na Conta 2.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/gil.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Gil</b>App de idiomas</span></p><q>Troca o título do vídeo novo para ‘5 frases para viajar’.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/duda.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Duda</b>App de finanças</span></p><q>O que sai hoje e em quais contas?</q></li>
+        </ul>
+        <ul class="pedidos-fileira">
+          <li><p class="pedidos-quem"><img src="/landing/agentes/luma.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Luma</b>App de sono</span></p><q>Agenda o vídeo da rotina da noite para domingo às 21h.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/duda.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Duda</b>App de finanças</span></p><q>Muda a legenda do vídeo de sexta e me mostra antes.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/caco.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Caco</b>App de estudos</span></p><q>Coloca os três vídeos novos em dias diferentes.</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/nina.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Nina</b>App de treino</span></p><q>Tem algum horário vazio nesta semana?</q></li>
+          <li><p class="pedidos-quem"><img src="/landing/agentes/gil.svg" alt="" width="40" height="40" loading="lazy"><span><b>Para Gil</b>App de idiomas</span></p><q>Repete o horário de ontem para o vídeo de hoje.</q></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  </div>
 
   <section class="lp-secao" id="perguntas" aria-labelledby="perguntas-titulo">
     <div class="lp-recipiente lp-perguntas">

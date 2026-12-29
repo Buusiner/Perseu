@@ -1,5 +1,5 @@
-// "O Perseu por dentro": cada cartão espera no estado de antes e faz a sua cena uma vez, quando aparece na tela.
-// Sem este arquivo, ou para quem pediu menos movimento, os cartões já mostram o resultado.
+// "O Perseu por dentro" e a curva da escala: cada cena espera no estado de antes e acontece uma vez, quando aparece
+// na tela. Sem este arquivo, ou para quem pediu menos movimento, a página já mostra o resultado.
 
 const ESPERA = 600;
 const DURACAO = 1400;
@@ -26,9 +26,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (target.contains(total)) contar();
     }
   }, { rootMargin: '0px 0px -40% 0px' });
-  document.querySelectorAll('.jornada .cartao').forEach((cartao) => {
-    cartao.classList.add('is-espera');
-    vigia.observe(cartao);
+  document.querySelectorAll('.jornada .cartao, .escala-grafico').forEach((cena) => {
+    cena.classList.add('is-espera');
+    vigia.observe(cena);
   });
   mostrar(partida);
 }

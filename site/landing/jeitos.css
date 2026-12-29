@@ -1,0 +1,84 @@
+/* "Três jeitos de agendar": uma janela com abas (jeitos.js). As três partes ocupam a mesma célula,
+   então a janela não muda de altura quando a aba troca. */
+
+.jeitos { padding-bottom: var(--s-10); }
+.jeitos .lp-cabeca { max-width: 640px; }
+.jeitos-janela { border-radius: var(--r-moldura); background: var(--bg); box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 var(--s-2) var(--bg-elev), var(--sombra-menu); }
+.jeitos-abas { display: flex; align-items: center; padding: 0 var(--s-5); border-bottom: 1px solid var(--line); }
+.jeitos-abas i { width: 11px; height: 11px; margin-right: var(--s-2); border-radius: 50%; background: var(--line-strong); }
+.jeitos-abas div { display: flex; margin-left: var(--s-5); }
+.jeitos-abas button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 72px;
+  padding: 0 var(--s-5);
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: 500 15px/1 var(--font);
+  cursor: pointer;
+  transition: color var(--dur-botao) var(--ease-botao);
+}
+.jeitos-abas button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--acento); transform: scaleX(0); transition: transform var(--dur-card) var(--ease-entrada); }
+.jeitos-abas button:hover,
+.jeitos-abas [aria-selected="true"] { color: var(--text-forte); }
+.jeitos-abas [aria-selected="true"]::after { transform: none; }
+.jeitos :is(button, [role="tabpanel"]):focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+
+.jeitos-partes { display: grid; }
+.jeitos-parte { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s-6); padding: var(--s-5); border-radius: 0 0 var(--r-moldura) var(--r-moldura); }
+.jeitos-parte[hidden] { visibility: hidden; }
+.jeitos-texto { align-self: center; padding-left: var(--s-3); }
+.jeitos-texto h3 { margin: 0 0 var(--s-3); color: var(--text-forte); font-size: 26px; font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; }
+.jeitos-texto p { max-width: 38ch; margin: 0 0 var(--s-5); color: var(--text-2); font-size: var(--t-corpo); line-height: 1.6; }
+.jeitos-texto .cartao-link { margin: 0; color: var(--acento); }
+
+.jeitos-cena { min-height: 300px; padding: var(--s-5); overflow: hidden; border-radius: var(--r-card); background: var(--bg-elev); font-size: 14px; line-height: 1.5; }
+.jeitos-cena p { margin: 0; }
+.jeitos-cena b { color: var(--text-forte); font-weight: 500; }
+.jeitos-conversa { display: grid; align-content: center; gap: var(--s-4); height: 100%; }
+.jeitos-conversa[hidden] { display: none; }
+.jeitos-voce { justify-self: end; max-width: 84%; padding: var(--s-3) var(--s-4); border-radius: var(--r-modal); background: var(--acento); color: var(--bg); }
+.jeitos-lia { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-3); max-width: 92%; }
+.jeitos-lia blockquote { margin: var(--s-2) 0; padding: var(--s-3); border-radius: var(--r-campo); background: var(--bg); color: var(--text-2); }
+
+.jeitos-pedidos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.jeitos-pedidos button { padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-campo); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text); font: 500 14px/1.2 var(--font); cursor: pointer; transition: background-color var(--dur-botao) var(--ease-botao); }
+.jeitos-pedidos button:hover { background: var(--bg-elev); }
+.jeitos-pedidos [aria-pressed="true"],
+.jeitos-pedidos [aria-pressed="true"]:hover { background: var(--text-forte); box-shadow: none; color: var(--bg); }
+
+.jeitos-dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto repeat(4, 54px); gap: var(--s-2); margin-top: var(--s-3); color: var(--text-3); font-size: 12px; }
+.jeitos-evento { display: grid; align-content: center; overflow: hidden; padding-left: var(--s-2); border-radius: var(--r-botao); background: var(--bg); box-shadow: inset 3px 0 0 var(--azul), var(--sombra-neutra); line-height: 1.35; }
+.jeitos-evento.is-solto { background: none; box-shadow: inset 0 0 0 1px var(--linha-antes); opacity: 0.6; }
+.jeitos-evento.is-arrastado { z-index: 1; background: var(--acento-soft); box-shadow: inset 3px 0 0 var(--acento), var(--sombra-menu); transform: rotate(-3deg); }
+
+.jeitos-videos { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+.jeitos-videos li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2); border-radius: var(--r-campo); background: var(--bg); box-shadow: var(--sombra-neutra); color: var(--text-3); font-size: 13px; }
+.jeitos-videos img { width: 36px; height: 48px; border-radius: 6px; object-fit: cover; }
+.jeitos-videos b { display: block; font-size: 14px; }
+.jeitos-videos span { margin-left: auto; padding: 6px var(--s-3); border-radius: var(--r-botao); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-forte); font-weight: 500; }
+.jeitos-videos .is-marcado { background: var(--acento-soft); box-shadow: none; color: var(--acento-toque); }
+
+@media (max-width: 720px) {
+  .jeitos { padding-bottom: var(--s-8); }
+  .jeitos-abas { padding: 0; }
+  .jeitos-abas i { display: none; }
+  .jeitos-abas div { flex: 1; margin: 0; }
+  .jeitos-abas button { flex: 1; justify-content: center; gap: var(--s-2); height: 56px; padding: 0 var(--s-1); font-size: 14px; }
+  .jeitos-parte { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-4); padding: var(--s-4); }
+  .jeitos-texto { align-self: start; padding: var(--s-2) 0 0; }
+  .jeitos-texto p { margin-bottom: var(--s-3); }
+  .jeitos-cena { padding: var(--s-4); }
+  .jeitos-evento { padding-left: 6px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .jeitos-dias { gap: var(--s-1); }
+  .jeitos-evento { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jeitos button,
+  .jeitos button::after { transition: none; }
+}
