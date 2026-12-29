@@ -54,9 +54,9 @@
   var passo = Math.max(1, Math.min(11, (INI.estado && INI.estado.passo) || (salvo && salvo._passo) || 1));
   // Passos que saíram do quiz: 1, 6, 7 e 10.
   // A numeração interna fica, porque o estado salvo usa esses números; a navegação anda por VISIVEIS.
-  var VISIVEIS = [2, 3, 4, 5, 8, 9];
-  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Chat', 'Time', 'TikTok'];
-  passo = { 1: 2, 6: 8, 7: 8, 10: 11 }[passo] || passo;
+  var VISIVEIS = [2, 3, 4, 5, 9];
+  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Chat', 'TikTok'];
+  passo = { 1: 2, 6: 9, 7: 9, 8: 9, 10: 11 }[passo] || passo;
   var direcao = 'entra';
   // Termos de uso: 1ª tela, antes das perguntas. Sem o aceite desta versão, nenhum passo abre (o servidor também confere).
   var aceitou = function () { return !!(D.aceite && D.aceite.versao === INI.termosVersao); };
@@ -252,14 +252,6 @@
     await espera(500);
     if (document.body.contains(fone)) { viuConversa = true; $('#bt-prox').disabled = false; }
   }
-
-  P[8] = function () {
-    var em = D.time.map(function (e, i) { return '<span class="email">' + esc(e) + '<button data-a="tira-email" data-v="' + i + '" aria-label="Remover">×</button></span>'; }).join('');
-    return titulo('Chame o seu time.', 'Quem aprova ou edita com você. Escolha quem entra agora.') +
-      '<div class="convite"><input class="input" id="email8" type="email" placeholder="Ou convide por e-mail: nome@empresa.com"><button class="chip-bt" data-a="add-email">' + I.mais + 'Adicionar</button></div>' +
-      '<div class="emails">' + em + '</div><p class="dica" id="erro8">Entram só para ver o projeto. Para criar e aprovar, mude o papel depois, em Equipe.</p>' +
-      acoes({ rotulo: D.time.length ? 'Continuar' : 'Pular por agora' });
-  };
 
   P[9] = function () {
     var contas = 6, html = '';
@@ -465,7 +457,6 @@
     var velho = $('#dir .fone'); if (velho) velho.remove();
     $('#dir').classList.toggle('com-fone', passo === 5);
     if (passo === 5) { poeCelular(); animarConversa(); }
-    if (passo === 8) { var e = $('#email8'); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addEmail(); } }); }
   }
   function redesenharPasso() {
     var p = $('.passo'); if (!p) return;
@@ -473,12 +464,6 @@
     p.innerHTML = P[passo](); p.classList.remove('entra', 'volta');
     depois(); previa();
     if (foco && $('#' + foco)) $('#' + foco).focus();
-  }
-  function addEmail() {
-    var i = $('#email8'), v = i.value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#erro8').textContent = 'Esse e-mail não parece certo.'; $('#erro8').style.color = 'var(--erro)'; return; }
-    if (D.time.indexOf(v) < 0 && D.time.length < 20) D.time.push(v);
-    redesenharPasso(); $('#email8').focus(); salvarDepois();
   }
 
   /* ---------- Eventos ---------- */
@@ -500,8 +485,6 @@
       case 'ler-link': lerLink(b); break;
       case 'modo4': D._manual = v === 'manual'; redesenharPasso(); salvarDepois(); setTimeout(function () { var f = $(D._manual ? '#m-nome' : '#m-link'); f && f.focus(); }, 50); break;
       case 'trocar-link': D._linkOk = false; D.marca.link = ''; redesenharPasso(); salvarDepois(); setTimeout(function () { var l = $('#m-link'); l && l.focus(); }, 50); break;
-      case 'add-email': addEmail(); break;
-      case 'tira-email': D.time.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
       case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); $('.escolher.on').focus(); if (window.abrePagamento) pagar(); break;
       case 'ciclo': D.plano.ciclo = v; redesenharPlanos(); salvarDepois(); break;
       case 'basic': D.plano.basicContas = Math.max(1, Math.min(50, D.plano.basicContas + (+v))); pedido(); salvarDepois(); break;
