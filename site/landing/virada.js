@@ -7,7 +7,6 @@ const CASA = 10;
 const CASA_NUVEM = 8;
 const INSTANTE_PARADO = 6;
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
-const claros = document.querySelectorAll('.claro');
 const topo = document.querySelector('.lp-topo');
 const cor = (elemento, nome) => getComputedStyle(elemento).getPropertyValue(nome).trim();
 
@@ -20,7 +19,7 @@ function pintor(contexto) {
 }
 
 const faixa = document.querySelector('.virada');
-const BRANCO = cor(claros[0], '--bg');
+const BRANCO = cor(document.querySelector('.claro'), '--bg');
 const BEIRA = cor(faixa, '--azul');
 animar(faixa, {
   parado: INSTANTE_PARADO,
@@ -66,9 +65,17 @@ animar(nuvem, {
   },
 });
 
-const embaixo = new Set();
-const vigia = new IntersectionObserver((avisos) => {
-  avisos.forEach(({ isIntersecting, target }) => embaixo[isIntersecting ? 'add' : 'delete'](target));
-  topo.classList.toggle('ps-claro', embaixo.size > 0);
-}, { rootMargin: '-8% 0px -91% 0px' });
-claros.forEach((setor) => vigia.observe(setor));
+// A linha de troca é a borda de baixo do menu
+let vigia;
+function vigiarMenu() {
+  vigia?.disconnect();
+  const linha = topo.offsetHeight;
+  const embaixo = new Set();
+  vigia = new IntersectionObserver((avisos) => {
+    avisos.forEach(({ isIntersecting, target }) => embaixo[isIntersecting ? 'add' : 'delete'](target));
+    topo.classList.toggle('ps-claro', embaixo.size > 0);
+  }, { rootMargin: `-${linha - 1}px 0px -${innerHeight - linha}px 0px` });
+  document.querySelectorAll('.claro, .virada-branco').forEach((parte) => vigia.observe(parte));
+}
+addEventListener('resize', vigiarMenu);
+vigiarMenu();

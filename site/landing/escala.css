@@ -1,11 +1,14 @@
 /* Os setores claros começam aqui: a faixa em que os pontos brancos cobrem o escuro (virada.js)
    e o setor da curva, com as redes de um lado e o que cresce com o app do outro. */
 
-.virada { display: block; width: 100%; height: 340px; margin-bottom: -1px; }
+.lp { --virada: 340px; --virada-clara: 0.75; }
+.virada { display: block; width: 100%; height: var(--virada); margin-bottom: -1px; }
+/* A parte da faixa em que o branco já domina: conta como setor claro para o menu */
+.virada-branco { position: absolute; bottom: 100%; width: 100%; height: calc(var(--virada) * var(--virada-clara)); pointer-events: none; }
 .claro { position: relative; background: var(--bg); color: var(--text); }
 .claro .etapas-rotulo { color: var(--acento); }
 .lp-topo,
-.lp-topo .ps-nav { transition: background-color var(--dur-card) var(--ease-entrada); }
+.lp-topo .ps-nav { transition: background-color var(--dur-botao) var(--ease-botao); }
 .lp-topo.ps-claro { --bg-barra: var(--bg); --grad-neutro: linear-gradient(var(--bg-elev-2), var(--bg-elev-2)); color: var(--text); }
 :is(.claro, .lp-topo.ps-claro) a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
@@ -47,7 +50,7 @@
   .escala-grade { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
 }
 @media (max-width: 720px) {
-  .virada { height: 240px; }
+  .lp { --virada: 240px; --virada-clara: 0.65; }
   .escala { padding-bottom: var(--s-8); }
   .escala-grafico { height: 700px; }
   .escala-nuvem { height: 136px; }
