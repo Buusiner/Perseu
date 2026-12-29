@@ -1,6 +1,8 @@
 // Sequência da hero: o pedido é digitado no chat, o quadro de agendamento sobe e cada conta
 // passa de "Agendando" para "Agendado". Um relógio só, que anda apenas com a hero visível, conduz tudo.
 
+import { soltarOnda, pausarEspiral } from './espiral.js?v=1';
+
 const hero = document.querySelector('.hero');
 const palco = hero.querySelector('.hero-palco');
 const chat = hero.querySelector('.hero-chat');
@@ -100,6 +102,7 @@ function avancar() {
 
   while (agendados < AGENDAR && relogio >= PRIMEIRO_AGENDA + agendados * INTERVALO_AGENDA) {
     agendar(posts[agendados]);
+    soltarOnda();
     agendados++;
   }
 
@@ -213,6 +216,7 @@ function reiniciar() {
 function atualizarPausa() {
   const ativo = rodando();
   hero.classList.toggle('is-pausado', !ativo);
+  pausarEspiral(pausaPedida);
   if (ativo && !quadro) {
     ultimoQuadro = null;
     quadro = requestAnimationFrame(passo);

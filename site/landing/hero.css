@@ -12,6 +12,15 @@
   padding: 60px 0 var(--s-8);
 }
 
+.hero-espiral {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .hero.sem-transicao,
 .hero.sem-transicao * { transition: none !important; }
 
@@ -31,6 +40,8 @@
 .hero-texto .ps-selo { margin: 0; }
 .hero-texto .ps-display { margin: 20px 0 0; }
 .hero-linha { display: block; white-space: nowrap; }
+.hero-tiktok { white-space: nowrap; }
+.hero-tiktok img { width: 0.86em; height: 0.86em; vertical-align: -0.1em; }
 .hero-texto .ps-corpo { margin: 20px 0 0; color: var(--text-2); }
 .hero-acoes { display: flex; gap: var(--s-3); margin-top: 28px; }
 .lp-selo-simbolo { width: 16px; height: 16px; }
@@ -473,7 +484,7 @@
   .hero-linha { display: inline; white-space: normal; }
   .hero-texto .ps-corpo { margin-top: var(--s-4); }
   .hero-acoes { margin-top: var(--s-5); }
-  .hero-moldura { margin-top: var(--s-6); }
+  .hero-moldura { margin-top: var(--s-8); }
   .hero-moldura .lp-quadro { height: 460px; }
 
   .hero-chat { top: 50%; padding: var(--s-3); }
