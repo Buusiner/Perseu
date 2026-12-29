@@ -29,15 +29,6 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 }
 .lp-pular:focus-visible { transform: none; }
 
-.lp-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Texto com a palavra em destaque desenhada em pontos */
 .lp-pontos {
   color: transparent;
@@ -355,58 +346,22 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 @media (max-width: 960px) { .marcas-lista { grid-template-columns: repeat(3, 1fr); } }
 .marcas-nota { margin: var(--s-3) 0 0; color: var(--text-3); font-size: var(--t-rotulo); text-align: center; }
 
+/* Rótulo em pixels acima do título */
+.lp-rotulo {
+  margin: 0 0 var(--s-3);
+  color: var(--azul-ceu);
+  font: 700 var(--t-apoio)/1 var(--font-pixel);
+  letter-spacing: var(--t-rotulo-ls);
+  text-transform: uppercase;
+}
+
 .lp-cabeca { max-width: 520px; margin-bottom: var(--s-7); }
 .lp-cabeca--meio { margin-inline: auto; text-align: center; }
-.lp-cabeca .ps-corpo,
-.passos-texto .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); }
-
-/* Como funciona: o texto e a lista ficam presos enquanto a página rola */
-.passos {
-  height: calc(100svh + var(--n) * 45svh);
-  padding: 0;
-}
-.passos-fixo {
-  position: sticky;
-  top: 80px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  align-items: center;
-  gap: var(--s-8);
-  height: calc(100svh - 80px);
-}
-.passos-lista {
-  margin: var(--s-7) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.passos-lista li {
-  padding: 9px var(--s-4);
-  border-left: 1px solid transparent;
-  font-size: var(--t-corpo);
-  color: var(--text-3);
-  transition: color var(--dur-card) var(--ease-entrada), border-color var(--dur-card) var(--ease-entrada);
-}
-.passos-lista li.is-ativo { color: var(--text-forte); border-left-color: var(--text); }
-
-.passos-visual .lp-quadro { aspect-ratio: 760 / 500; }
-.passo-cena {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  opacity: 0;
-  transform: translateY(10px) scale(0.98);
-  transition: opacity var(--dur-card) var(--ease-entrada), transform var(--dur-card) var(--ease-entrada);
-}
-.passo-cena > * { grid-area: 1 / 1; }
-.passo-cena .lp-janela { width: min(380px, 80vw); }
-.passo-cena .lp-autor { justify-self: end; align-self: end; transform: translate(45%, 70%); }
-.passo-cena.is-ativo { opacity: 1; transform: none; }
+.lp-cabeca .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); text-wrap: balance; }
 
 /* Perguntas frequentes */
-.lp-perguntas { max-width: 600px; }
-.lp-perguntas details { padding: var(--s-2) 0; }
+.lp-perguntas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-7); }
+.lp-perguntas details { padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
 .lp-perguntas summary {
   display: flex;
   justify-content: space-between;
@@ -449,32 +404,27 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
    Rodapé
    -------------------------------------------------------------------------- */
 .lp-rodape {
-  padding: var(--s-8) 0 var(--s-7);
+  overflow: hidden;
+  padding-top: var(--s-7);
   background: var(--bg-barra);
-  border-top: 1px solid var(--line);
 }
-.lp-rodape-grade {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--s-7);
-}
-.lp-rodape-chamada p {
-  margin: 0 0 var(--s-5);
-  font-size: 26px;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--text);
-}
-.lp-rodape-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+.lp-rodape-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); }
 .lp-rodape-links p { margin: 0 0 var(--s-4); font-size: var(--t-apoio); color: var(--text-3); }
 .lp-rodape-links ul { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; font-size: var(--t-apoio); }
 .lp-rodape-links .ps-link { color: var(--text); }
 .lp-rodape-links .ps-link:hover { color: var(--text-forte); }
 .lp-rodape-fim {
-  grid-column: 1 / -1;
   margin: var(--s-7) 0 0;
   font-size: var(--t-apoio);
   color: var(--text-3);
+}
+/* O nome enorme em pixels, cortado pelo fim da página */
+.lp-rodape-nome {
+  margin: var(--s-6) 0 -0.12em;
+  color: var(--line-strong);
+  font: 700 min(27vw, 420px)/1 var(--font-pixel);
+  text-align: center;
+  user-select: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -498,28 +448,11 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   .marcas-lista { grid-template-columns: repeat(2, 1fr); }
   .marcas-lista a { height: 96px; }
 
-  .passos { height: calc(100svh + var(--n) * 40svh); }
-  .passos-fixo {
-    top: 64px;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: var(--s-5);
-    height: calc(100svh - 64px);
-  }
-  .passos-lista { margin-top: var(--s-4); }
-  .passos-lista li { padding: 6px var(--s-3); font-size: var(--t-apoio); }
-  .passos-texto .ps-corpo { margin-top: var(--s-3); }
-  .passos-visual .lp-quadro { aspect-ratio: 4 / 3; }
-  .passo-cena .lp-janela { width: min(300px, 74vw); }
-  .passo-cena .lp-post-img { height: 72px; }
-
-  .lp-rodape-grade { grid-template-columns: minmax(0, 1fr); }
+  .lp-perguntas { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
   .lp-rodape-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .passo-cena,
-  .passos-lista li,
   .marcas-lista a,
   .marcas-lista a::before,
   .marcas-lista a::after { transition: none; }

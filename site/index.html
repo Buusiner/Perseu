@@ -32,17 +32,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=4">
-<link rel="stylesheet" href="/landing/landing.css?v=18">
+<link rel="stylesheet" href="/landing/landing.css?v=19">
+<link rel="stylesheet" href="/landing/passos.css?v=1">
 <link rel="stylesheet" href="/landing/cartoes.css?v=1">
-<link rel="stylesheet" href="/landing/etapas.css?v=2">
+<link rel="stylesheet" href="/landing/etapas.css?v=3">
 <link rel="stylesheet" href="/landing/jornada.css?v=1">
-<link rel="stylesheet" href="/landing/escala.css?v=2">
+<link rel="stylesheet" href="/landing/escala.css?v=3">
 <link rel="stylesheet" href="/landing/jeitos.css?v=1">
 <link rel="stylesheet" href="/landing/pedidos.css?v=1">
+<link rel="stylesheet" href="/landing/final.css?v=1">
 <link rel="stylesheet" href="/landing/hero.css?v=19">
 <script src="/landing/pontilhado.js?v=5" type="module"></script>
 <script src="/landing/hero.js?v=20" type="module"></script>
-<script src="/landing/passos.js?v=5" type="module"></script>
+<script src="/landing/passos.js?v=6" type="module"></script>
 <script src="/landing/carrossel.js?v=4" type="module"></script>
 <script src="/landing/paisagens.js?v=3" type="module"></script>
 <script src="/landing/etapas.js?v=1" type="module"></script>
@@ -50,6 +52,7 @@
 <script src="/landing/jornada.js?v=2" type="module"></script>
 <script src="/landing/virada.js?v=2" type="module"></script>
 <script src="/landing/jeitos.js?v=1" type="module"></script>
+<script src="/landing/final.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/login*","/ajuda*","/termos*","/privacidade*"]},"eagerness":"eager"}]}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -195,16 +198,11 @@
 
   <section class="lp-secao passos" id="como-funciona" aria-labelledby="passos-titulo" style="--n:3">
     <div class="passos-fixo lp-recipiente">
-      <div class="passos-texto">
+      <div class="lp-cabeca lp-cabeca--meio">
+        <p class="lp-rotulo">Como funciona</p>
         <h2 class="ps-titulo" id="passos-titulo">Do <span class="lp-pontos">vídeo</span> ao feed.</h2>
         <p class="ps-corpo">Você envia um vídeo que já tem. A Lia agenda e publica em todas as suas contas.</p>
-        <ol class="passos-lista">
-          <li class="is-ativo" aria-current="step">Você envia o vídeo pronto</li>
-          <li>A Lia marca o dia e a hora</li>
-          <li>A Lia publica nas suas contas do TikTok</li>
-        </ol>
       </div>
-
       <div class="lp-moldura passos-visual" aria-hidden="true">
         <div class="lp-quadro">
           <canvas class="pontilhado" data-semente="21"></canvas>
@@ -246,12 +244,30 @@
           </div>
         </div>
       </div>
+      <ol class="passos-lista">
+        <li class="is-ativo" aria-current="step">
+          <svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h12v1H0zM0 1h1v1H0zM11 1h1v1H11zM0 2h1v1H0zM4 2h1v1H4zM11 2h1v1H11zM0 3h1v1H0zM4 3h2v1H4zM11 3h1v1H11zM0 4h1v1H0zM4 4h4v1H4zM11 4h1v1H11zM0 5h1v1H0zM4 5h4v1H4zM11 5h1v1H11zM0 6h1v1H0zM4 6h2v1H4zM11 6h1v1H11zM0 7h1v1H0zM4 7h1v1H4zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>
+          <h3>Você envia</h3>
+          <p>Mande os vídeos prontos, um ou vários de uma vez.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v1H2zM9 0h1v1H9zM0 1h12v1H0zM0 2h1v1H0zM11 2h1v1H11zM0 3h12v1H0zM0 4h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM11 5h1v1H11zM0 6h1v1H0zM11 6h1v1H11zM0 7h1v1H0zM2 7h2v1H2zM5 7h2v1H5zM11 7h1v1H11zM0 8h1v1H0zM11 8h1v1H11zM0 9h12v1H0z"/></svg>
+          <h3>A Lia agenda</h3>
+          <p>Diga no chat o dia, a hora e em quais contas.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1H5zM4 1h4v1H4zM3 2h6v1H3zM5 3h2v5H5zM0 8h1v3H0zM11 8h1v3H11zM0 11h12v1H0z"/></svg>
+          <h3>A Lia publica</h3>
+          <p>No horário marcado, o vídeo sai nas suas contas do TikTok.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
   <section class="lp-secao" id="lia" aria-labelledby="lia-titulo">
     <div class="lp-recipiente">
       <div class="lp-cabeca lp-cabeca--meio">
+        <p class="lp-rotulo">A sua agente</p>
         <h2 class="ps-titulo" id="lia-titulo">A Lia cuida da sua <span class="lp-pontos">distribuição</span>.</h2>
         <p class="ps-corpo">Ela é a agente que leva o seu vídeo até o feed, no horário que você marcar.</p>
       </div>
@@ -339,7 +355,7 @@
   <section class="lp-secao" aria-labelledby="etapas-titulo">
     <div class="lp-recipiente">
       <div class="lp-cabeca lp-cabeca--meio">
-        <p class="etapas-rotulo">Com a Lia</p>
+        <p class="lp-rotulo">Com a Lia</p>
         <h2 class="ps-titulo" id="etapas-titulo">Seu produto no <span class="lp-pontos">feed</span>.</h2>
         <p class="ps-corpo">Distribuição no TikTok, sem postar conta por conta.</p>
       </div>
@@ -377,10 +393,10 @@
     </div>
   </section>
 
-  <section class="lp-secao" aria-labelledby="jornada-titulo">
+  <section class="lp-secao" id="passo-a-passo" aria-labelledby="jornada-titulo">
     <div class="lp-recipiente">
       <div class="lp-cabeca lp-cabeca--meio">
-        <p class="etapas-rotulo">Passo a passo</p>
+        <p class="lp-rotulo">Passo a passo</p>
         <h2 class="ps-titulo" id="jornada-titulo">O Perseu por <span class="lp-pontos">dentro</span>.</h2>
         <p class="ps-corpo">Da primeira conta às visualizações, nas telas do próprio painel.</p>
       </div>
@@ -503,10 +519,10 @@
   </section>
 
   <div class="cortina">
-  <section class="claro ps-claro jeitos" aria-labelledby="jeitos-titulo">
+  <section class="claro ps-claro jeitos" id="jeitos" aria-labelledby="jeitos-titulo">
     <div class="lp-recipiente">
       <div class="lp-cabeca lp-cabeca--meio">
-        <p class="etapas-rotulo">Do seu jeito</p>
+        <p class="lp-rotulo">Do seu jeito</p>
         <h2 class="ps-titulo" id="jeitos-titulo">Três jeitos de agendar, a mesma <span class="lp-pontos">agenda</span>.</h2>
         <p class="ps-corpo">Converse com a Lia, arraste no calendário ou marque direto no vídeo.</p>
       </div>
@@ -570,8 +586,9 @@
   <section class="pedidos" aria-labelledby="pedidos-titulo">
     <div class="lp-recipiente">
       <div class="lp-cabeca lp-cabeca--meio">
+        <p class="lp-rotulo">Exemplos</p>
         <h2 class="ps-titulo" id="pedidos-titulo">É só <span class="lp-pontos">pedir</span>.</h2>
-        <p class="ps-corpo">Exemplos do que dá para falar com o agente do seu app.</p>
+        <p class="ps-corpo">O que dá para falar com o agente do seu app.</p>
       </div>
       <div class="pedidos-fileiras">
         <ul class="pedidos-fileira">
@@ -602,52 +619,60 @@
 
   <section class="lp-secao" id="perguntas" aria-labelledby="perguntas-titulo">
     <div class="lp-recipiente lp-perguntas">
-      <h2 class="lp-oculto" id="perguntas-titulo">Perguntas frequentes</h2>
-      <details>
-        <summary>O que o Perseu faz?</summary>
-        <p>O Perseu distribui o seu SaaS ou app no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.</p>
-      </details>
-      <details>
-        <summary>Para quem é o Perseu?</summary>
-        <p>Para quem tem um SaaS ou um app e quer mais gente conhecendo o produto pelo TikTok.</p>
-      </details>
-      <details>
-        <summary>Quem é a Lia?</summary>
-        <p>A Lia é a agente do Perseu. Ela agenda e publica os seus vídeos prontos nas suas contas do TikTok.</p>
-      </details>
-      <details>
-        <summary>O Perseu cria os vídeos?</summary>
-        <p>Não. Você envia os vídeos prontos, feitos por você, e o Perseu publica nas suas contas.</p>
-      </details>
-      <details>
-        <summary>O Perseu publica direto no TikTok?</summary>
-        <p>Sim. Você conecta a conta pelo login oficial e o vídeo sai no horário marcado.</p>
-      </details>
-      <details>
-        <summary>Tem versão grátis?</summary>
-        <p>Não. O Perseu é pago, e os planos começam em R$ 27 por conta, por mês.</p>
-      </details>
-      <details>
-        <summary>Já dá para pagar pelo site?</summary>
-        <p>Sim. Você paga com cartão ou Pix, na página Planos do painel.</p>
-      </details>
+      <h2 class="ps-titulo" id="perguntas-titulo">Perguntas <span class="lp-pontos">frequentes</span></h2>
+      <div>
+        <details>
+          <summary>O que o Perseu faz?</summary>
+          <p>O Perseu distribui o seu SaaS ou app no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.</p>
+        </details>
+        <details>
+          <summary>Para quem é o Perseu?</summary>
+          <p>Para quem tem um SaaS ou um app e quer mais gente conhecendo o produto pelo TikTok.</p>
+        </details>
+        <details>
+          <summary>Quem é a Lia?</summary>
+          <p>A Lia é a agente do Perseu. Ela agenda e publica os seus vídeos prontos nas suas contas do TikTok.</p>
+        </details>
+        <details>
+          <summary>O Perseu cria os vídeos?</summary>
+          <p>Não. Você envia os vídeos prontos, feitos por você, e o Perseu publica nas suas contas.</p>
+        </details>
+        <details>
+          <summary>O Perseu publica direto no TikTok?</summary>
+          <p>Sim. Você conecta a conta pelo login oficial e o vídeo sai no horário marcado.</p>
+        </details>
+        <details>
+          <summary>Tem versão grátis?</summary>
+          <p>Não. O Perseu é pago, e os planos começam em R$ 27 por conta, por mês.</p>
+        </details>
+        <details>
+          <summary>Já dá para pagar pelo site?</summary>
+          <p>Sim. Você paga com cartão ou Pix, na página Planos do painel.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final ps-claro" aria-labelledby="final-titulo">
+    <canvas class="final-pontos" aria-hidden="true"></canvas>
+    <div class="lp-recipiente">
+      <h2 class="ps-display" id="final-titulo">Distribua seu produto hoje</h2>
+      <p>Conecte uma conta, envie o vídeo e marque o horário.</p>
+      <a class="ps-btn" href="/comecar">Começar</a>
     </div>
   </section>
 </main>
 
 <footer class="lp-rodape">
-  <div class="lp-recipiente lp-rodape-grade">
-    <div class="lp-rodape-chamada">
-      <p>Distribua seu produto.<br>Comece hoje.</p>
-      <a class="ps-btn ps-btn--primario" href="/comecar">Começar</a>
-    </div>
+  <div class="lp-recipiente">
     <nav class="lp-rodape-links" aria-label="Rodapé">
       <div>
-        <p>Perseu</p>
+        <p>Produto</p>
         <ul>
           <li><a class="ps-link" href="#como-funciona">Como funciona</a></li>
           <li><a class="ps-link" href="#lia">A Lia</a></li>
-          <li><a class="ps-link" href="#perguntas">Perguntas</a></li>
+          <li><a class="ps-link" href="#passo-a-passo">Passo a passo</a></li>
+          <li><a class="ps-link" href="#jeitos">Jeitos de agendar</a></li>
         </ul>
       </div>
       <div>
@@ -660,7 +685,13 @@
       <div>
         <p>Ajuda</p>
         <ul>
+          <li><a class="ps-link" href="#perguntas">Perguntas</a></li>
           <li><a class="ps-link" href="/ajuda.html">Central de ajuda</a></li>
+        </ul>
+      </div>
+      <div>
+        <p>Legal</p>
+        <ul>
           <li><a class="ps-link" href="/privacidade.html">Privacidade</a></li>
           <li><a class="ps-link" href="/termos.html">Termos</a></li>
         </ul>
@@ -668,6 +699,7 @@
     </nav>
     <p class="lp-rodape-fim">© 2026 Perseu</p>
   </div>
+  <p class="lp-rodape-nome" aria-hidden="true">Perseu</p>
 </footer>
 </body>
 </html>

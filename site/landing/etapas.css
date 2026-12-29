@@ -2,13 +2,6 @@
    A cada etapa que passa na rolagem, etapas.js troca o data-etapa, e a cena ganha mais uma janela. */
 
 .etapas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-.etapas-rotulo {
-  margin: 0 0 var(--s-3);
-  color: var(--azul-ceu);
-  font: 700 var(--t-apoio)/1 var(--font-pixel);
-  letter-spacing: var(--t-rotulo-ls);
-  text-transform: uppercase;
-}
 
 .etapas-lista { margin: 0; padding: 0; list-style: none; }
 .etapas-lista li {

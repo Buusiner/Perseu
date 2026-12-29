@@ -1,4 +1,4 @@
-// "Como funciona": a etapa ativa acompanha a rolagem enquanto o texto e a lista ficam presos na tela.
+// "Do vídeo ao feed": a janela e a barra de cada etapa acompanham a rolagem enquanto a seção fica presa na tela.
 
 const secao = document.querySelector('.passos');
 const itens = [...secao.querySelectorAll('.passos-lista li')];
@@ -21,8 +21,11 @@ function medir() {
   quadro = 0;
   const caixa = secao.getBoundingClientRect();
   const percurso = caixa.height - innerHeight;
-  const progresso = percurso > 0 ? Math.min(Math.max(-caixa.top / percurso, 0), 0.999) : 0;
-  ativar(Math.floor(progresso * itens.length));
+  // Em tela baixa a seção não fica presa: vale a passagem dela pela tela
+  const andado = percurso > 0 ? -caixa.top / percurso : (innerHeight - caixa.top) / (innerHeight + caixa.height);
+  const progresso = Math.min(Math.max(andado, 0), 0.999) * itens.length;
+  itens.forEach((item, i) => item.style.setProperty('--feito', Math.min(Math.max(progresso - i, 0), 1)));
+  ativar(Math.floor(progresso));
 }
 
 addEventListener('scroll', () => {

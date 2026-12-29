@@ -6,7 +6,7 @@
 /* A parte da faixa em que o branco já domina: conta como setor claro para o menu */
 .virada-branco { position: absolute; bottom: 100%; width: 100%; height: calc(var(--virada) * var(--virada-clara)); pointer-events: none; }
 .claro { position: relative; background: var(--bg); color: var(--text); }
-.claro .etapas-rotulo { color: var(--acento); }
+.claro .lp-rotulo { color: var(--acento); }
 .lp-topo,
 .lp-topo .ps-nav { transition: background-color var(--dur-botao) var(--ease-botao); }
 .lp-topo.ps-claro { --bg-barra: var(--bg); --grad-neutro: linear-gradient(var(--bg-elev-2), var(--bg-elev-2)); color: var(--text); }
