@@ -71,9 +71,9 @@ function imagens() {
 }
 
 // Roda no navegador: as imagens escolhidas e ainda não enviadas de uma caixa de mensagem.
-// o = { form, ta, area (onde aparecem), botao (que abre a escolha, se houver), fechar (ícone), mudou() }
+// o = { form, ta, area (onde aparecem), botao (que abre a escolha, se houver), fechar (ícone), dica (o que fazer com um vídeo), mudou() }
 function anexos(IM, o) {
-  var lista = [], ta = o.ta, escolhe = document.createElement('input');
+  var lista = [], ta = o.ta, dica = o.dica || 'Para usar um vídeo, envie pela página Vídeos.', escolhe = document.createElement('input');
   escolhe.type = 'file'; escolhe.accept = 'image/*'; escolhe.multiple = true; escolhe.hidden = true; o.form.appendChild(escolhe);
   function cria(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
   function pinta(aviso) {
@@ -91,14 +91,14 @@ function anexos(IM, o) {
   }
   function tira(a) { var i = lista.indexOf(a); if (i > -1) lista.splice(i, 1); }
   function anexa(arquivos, coladas) {
-    var todos = Array.prototype.slice.call(arquivos || []), fs = todos.filter(IM.ehImagem), cabe = Math.max(0, IM.MAX - lista.length);
+    var todos = Array.prototype.slice.call(arquivos || []), fs = todos.filter(IM.ehImagem), cabe = Math.max(0, IM.MAX - lista.length), limite = fs.length > cabe ? 'Até ' + IM.MAX + ' imagens por mensagem.' : '';
     if (!todos.length) return;
-    if (!fs.length) return pinta(todos.some(function (f) { return /^video\//.test(f.type); }) ? 'Aqui entram só imagens. Envie vídeos na página Vídeos.' : 'Esse arquivo não é uma imagem.');
+    if (!fs.length) return pinta(todos.some(function (f) { return /^video\//.test(f.type); }) ? 'Aqui entram só imagens. ' + dica : 'Esse arquivo não é uma imagem.');
     fs.slice(0, cabe).forEach(function (f) {
       var a = { url: '', nome: coladas ? 'Imagem colada' : f.name || 'Imagem' }; lista.push(a);
-      IM.reduz(f).then(function (u) { a.url = u; pinta(); }, function () { tira(a); pinta('Não consegui abrir essa imagem. Tente em PNG ou JPG.'); });
+      IM.reduz(f).then(function (u) { a.url = u; pinta(limite); }, function () { tira(a); pinta('Não consegui abrir essa imagem. Tente em PNG ou JPG.'); });
     });
-    pinta(fs.length > cabe ? 'Até ' + IM.MAX + ' imagens por mensagem.' : '');
+    pinta(limite);
   }
   // Alguns navegadores só entregam a imagem copiada em items
   function coladas(dt) {
@@ -129,7 +129,7 @@ function anexos(IM, o) {
     tela = cria('div', 'ch-solta' + (serve ? '' : ' nao')); tela.setAttribute('role', 'status');
     cx.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="8.6" cy="9.4" r="1.7"/><path d="m3.6 17 4.6-4.4a2 2 0 0 1 2.7 0l2.3 2.1 1.8-1.7a2 2 0 0 1 2.7 0l3 2.8"/></svg>';
     cx.append(cria('b', '', serve ? 'Solte para usar no chat' : 'Aqui entram só imagens'),
-      cria('span', '', serve ? 'A imagem vai junto com a sua mensagem. Até ' + IM.MAX + ' por vez.' : 'Para usar um vídeo, envie pela página Vídeos.'));
+      cria('span', '', serve ? 'A imagem vai junto com a sua mensagem. Até ' + IM.MAX + ' por vez.' : dica));
     tela.appendChild(cx); document.body.appendChild(tela);
   }
   addEventListener('dragover', function (e) { if (vale(e)) { e.preventDefault(); mostraTela(e.dataTransfer); } });
@@ -142,6 +142,8 @@ function anexos(IM, o) {
     // Todas já reduzidas: dá para enviar
     prontos: function () { return lista.every(function (a) { return a.url; }); },
     esvazia: function () { var us = lista.map(function (a) { return a.url; }); lista = []; pinta(); return us; },
+    // O envio falhou: as imagens voltam para a caixa, antes das anexadas enquanto isso
+    devolve: function (us) { lista = us.map(function (u) { return { url: u, nome: 'Imagem' }; }).concat(lista).slice(0, IM.MAX); pinta(); },
   };
 }
 

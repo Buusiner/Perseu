@@ -4,6 +4,8 @@ const { randomUUID } = require('crypto');
 
 const ASSUNTOS = { conta: 'Conta e login', planos: 'Planos e pagamento', publicacao: 'Publicação no TikTok', agentes: 'Agentes e chat', sugestao: 'Sugestão', outros: 'Outros' };
 const MAX_TEXTO = 2000, MAX_ABERTOS = 3, MAX_POR_DIA = 10, MAX_SEGUIDAS = 20, JANELA = 10 * 6e4;
+// MAX_GUARDADAS: arquivos num atendimento, contando os que subiram e não foram enviados
+const MAX_GUARDADAS = 40;
 const MAX_IMAGENS = 4, MAX_IMAGEM = 10 * 1048576, TIPOS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -42,6 +44,7 @@ const noBanco = {
   apaga: (id) => bd('/suporte_pedidos?id=eq.' + id, { method: 'DELETE' }),
   mensagens: (id, desde) => bd(`/suporte_mensagens?pedido_id=eq.${id}&id=gt.${desde}&select=*&order=id.asc&limit=1000`),
   fala: (m) => bd('/suporte_mensagens', grava('POST', m)),
+  guardadas: async (id) => (await arquivos('/object/list/' + BALDE, { prefix: id, limit: MAX_GUARDADAS })).length,
   // Onde o navegador entrega o arquivo, e os links que abrem as imagens por um dia: { caminho: link }
   envio: async (caminho) => endereco((await arquivos(`/object/upload/sign/${BALDE}/${caminho}`, {})).url),
   links: async (paths) => Object.fromEntries((await arquivos(`/object/sign/${BALDE}`, { expiresIn: 86400, paths })).filter((x) => x.signedURL).map((x) => [x.path, endereco(x.signedURL)])),
@@ -64,6 +67,17 @@ async function comLinks(loja, mensagens) {
   const caminhos = mensagens.flatMap((m) => m.imagens || []);
   const links = caminhos.length ? await loja.links(caminhos).catch(() => ({})) : {};
   return mensagens.map((m) => ({ ...m, imagens: (m.imagens || []).map((c) => links[c] || '') }));
+}
+function imagensDe(p, imagens = []) {
+  if (!Array.isArray(imagens) || imagens.length > MAX_IMAGENS || !imagens.every((c) => daPasta(p.id, c))) throw falha(400, 'Imagem inválida.');
+  return imagens;
+}
+// Prepara o envio de uma imagem: o navegador entrega o arquivo direto no armazenamento e depois manda o caminho com a mensagem
+async function preparaImagem(loja, p, { tipo, tamanho }) {
+  if (!Object.hasOwn(TIPOS, String(tipo))) throw falha(415, 'Use uma imagem PNG, JPG, WEBP ou GIF.');
+  if (!(tamanho > 0 && tamanho <= MAX_IMAGEM)) throw falha(413, 'A imagem precisa ter até 10 MB.');
+  const caminho = `${p.id}/${randomUUID()}.${TIPOS[tipo]}`;
+  return { caminho, envio: await loja.envio(caminho) };
 }
 async function escreve(loja, p, de, { texto, imagens = [], autor = '' }) {
   // A mensagem e o atendimento levam a mesma hora: é ela que o "visto" compara
@@ -94,12 +108,17 @@ const daPessoa = {
     try { await loja.fala({ pedido_id: p.id, de: 'pessoa', autor: '', texto: t }); } catch (e) { await loja.apaga(p.id).catch(() => {}); throw e; }
     return { id: p.id };
   },
-  async responde(loja, uid, { id, texto }) {
-    const t = textoDe(texto), p = await acha(loja, id, uid);
+  async imagem(loja, uid, corpo) {
+    const p = await acha(loja, corpo.id, uid);
+    if (await loja.guardadas(p.id) >= MAX_GUARDADAS) throw falha(409, `Este atendimento já chegou a ${MAX_GUARDADAS} imagens. Continue só com texto.`);
+    return preparaImagem(loja, p, corpo);
+  },
+  async responde(loja, uid, { id, texto, imagens }) {
+    const p = await acha(loja, id, uid), fotos = imagensDe(p, imagens), t = textoDe(texto, fotos.length > 0);
     if (p.estado === 'resolvido') cabeMais((await loja.pedidos(uid)).filter((x) => x.estado === 'aberto'));
     const recentes = (await loja.mensagens(p.id, 0)).filter((m) => m.de === 'pessoa' && Date.now() - new Date(m.criado_em) < JANELA);
     if (recentes.length >= MAX_SEGUIDAS) throw falha(429, 'Muitas mensagens seguidas. Espere alguns minutos.');
-    await escreve(loja, p, 'pessoa', { texto: t });
+    await escreve(loja, p, 'pessoa', { texto: t, imagens: fotos });
     return { ok: true };
   },
   async resolve(loja, uid, { id }) { await loja.muda((await acha(loja, id, uid)).id, { estado: 'resolvido' }); return { ok: true }; },
@@ -107,20 +126,12 @@ const daPessoa = {
 const daEquipe = {
   lista: async (loja) => ({ pedidos: await loja.pedidos() }),
   async ver(loja, { id, desde }) { const p = await acha(loja, id); return { pedido: p, mensagens: await comLinks(loja, await loja.mensagens(p.id, desdeDe(desde))) }; },
-  async responder(loja, { id, texto, imagens = [] }, email) {
-    const p = await acha(loja, id);
-    if (!Array.isArray(imagens) || imagens.length > MAX_IMAGENS || !imagens.every((c) => daPasta(p.id, c))) throw falha(400, 'Imagem inválida.');
-    await escreve(loja, p, 'equipe', { texto: textoDe(texto, imagens.length > 0), imagens, autor: email });
+  async responder(loja, { id, texto, imagens }, email) {
+    const p = await acha(loja, id), fotos = imagensDe(p, imagens);
+    await escreve(loja, p, 'equipe', { texto: textoDe(texto, fotos.length > 0), imagens: fotos, autor: email });
     return { ok: true };
   },
-  // Prepara o envio de uma imagem: o navegador entrega o arquivo direto no armazenamento e depois manda o caminho em "responder"
-  async imagem(loja, { id, tipo, tamanho }) {
-    const p = await acha(loja, id);
-    if (!Object.hasOwn(TIPOS, String(tipo))) throw falha(415, 'Use uma imagem PNG, JPG, WEBP ou GIF.');
-    if (!(tamanho > 0 && tamanho <= MAX_IMAGEM)) throw falha(413, 'A imagem precisa ter até 10 MB.');
-    const caminho = `${p.id}/${randomUUID()}.${TIPOS[tipo]}`;
-    return { caminho, envio: await loja.envio(caminho) };
-  },
+  imagem: async (loja, corpo) => preparaImagem(loja, await acha(loja, corpo.id), corpo),
   async resolver(loja, { id }) { await loja.muda((await acha(loja, id)).id, { estado: 'resolvido' }); return { ok: true }; },
 };
 
@@ -132,13 +143,13 @@ async function atende(json, faz) {
   }
 }
 // GET: a lista, ou um atendimento com ?id (e &desde=<última mensagem que já tem>).
-// POST: { assunto, texto } abre · { id, texto } responde · { id, resolvido: true } encerra
+// POST: { assunto, texto } abre · { id, tipo, tamanho } prepara uma imagem · { id, texto, imagens } responde · { id, resolvido: true } encerra
 function pessoa(loja, uid, email, req, corpo, json) {
   const q = new URL(req.url, 'http://x').searchParams;
   if (req.method === 'GET') return atende(json, () => (q.get('id') ? daPessoa.ve(loja, uid, { id: q.get('id'), desde: q.get('desde') }) : daPessoa.lista(loja, uid)));
   // O cookie é SameSite=Lax; o tipo JSON barra formulários de fora
   if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return json(405, {});
-  return atende(json, () => (!corpo.id ? daPessoa.abre(loja, uid, email, corpo) : corpo.resolvido ? daPessoa.resolve(loja, uid, corpo) : daPessoa.responde(loja, uid, corpo)));
+  return atende(json, () => (!corpo.id ? daPessoa.abre(loja, uid, email, corpo) : corpo.resolvido ? daPessoa.resolve(loja, uid, corpo) : corpo.tipo ? daPessoa.imagem(loja, uid, corpo) : daPessoa.responde(loja, uid, corpo)));
 }
 // POST { acao: 'lista' | 'ver' | 'imagem' | 'responder' | 'resolver', id, desde, texto, imagens, tipo, tamanho }
 function equipe(loja, corpo, email, json) {
