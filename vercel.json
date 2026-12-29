@@ -106,21 +106,33 @@
     {
       "source": "/painel",
       "destination": "/api/painel"
-    },
-    {
-      "source": "/_next/image",
-      "destination": "/api/image"
-    },
-    {
-      "source": "/ingest/:path*",
-      "destination": "/api/noop"
-    },
-    {
-      "source": "/cdn-cgi/:path*",
-      "destination": "/api/noop"
     }
   ],
   "headers": [
+    {
+      "source": "/(assets|landing)/(.*)\\.(png|jpg|webp|svg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(assets|landing)/(.*)\\.(css|js)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
     {
       "source": "/(landing|assets)/(.*)",
       "has": [
@@ -151,15 +163,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=2592000"
-        }
-      ]
-    },
-    {
-      "source": "/_next/static/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

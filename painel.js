@@ -30,51 +30,9 @@ function logoValido(l) {
 const arquivo = require('./arquivo');
 const SIMBOLO_PERSEU = `<img class="pm" src="${arquivo('/landing/perseu-marca.png')}" alt="">`;
 
-const TZ = 'America/Sao_Paulo';
-function agora() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric' })
-    .formatToParts(new Date()).map((x) => [x.type, x.value]));
-  return { hora: +p.hour, data: new Date(Date.UTC(+p.year, +p.month - 1, +p.day, 12)) };
-}
-const saudacao = (h) => (h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite');
-const fmt = (d, o) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...o }).format(d);
-const addDias = (d, n) => new Date(d.getTime() + n * 864e5);
 
 // Ícones de traço (24x24)
-const I = {
-  inicio: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
-  agente: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
-  estudio: '<path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9z"/>',
-  calendario: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  quadro: '<rect x="4" y="4" width="5" height="16" rx="1.5"/><rect x="11" y="4" width="4" height="10" rx="1.5"/><rect x="17" y="4" width="3" height="13" rx="1.5"/>',
-  contas: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M18 19a5.5 5.5 0 0 0-2.5-4.6"/>',
-  acervo: '<path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="m4 12 8 3.5 8-3.5M4 16.5 12 20l8-3.5"/>',
-  conversas: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 3.5V17H6a2 2 0 0 1-2-2z"/>',
-  metricas: '<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
-  seta: '<path d="m9 6 6 6-6 6"/>',
-  posts: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15l3-3 2.5 2.5L16 12"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1-1"/>',
-  pedido: '<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/>',
-  passos: '<path d="m5 12 4 4L19 6"/>',
-  visao: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-  ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>',
-  sair: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
-  enviar: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-};
 // Ícones cheios da lateral, no estilo do modelo (bandeja, estrela, folha, avião, arquivo...).
-const F = {
-  inicio: '<path d="M3 13.5V18a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4.5h-4.6a.9.9 0 0 0-.8.5l-.5 1a2 2 0 0 1-1.8 1h-2.6a2 2 0 0 1-1.8-1l-.5-1a.9.9 0 0 0-.8-.5Z"/><path d="M3.2 11.5h4.4a2.9 2.9 0 0 1 2.6 1.6l.4.9h2.8l.4-.9a2.9 2.9 0 0 1 2.6-1.6h4.4L18.6 5.6A2.5 2.5 0 0 0 16.2 4H7.8a2.5 2.5 0 0 0-2.4 1.6Z"/>',
-  agente: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
-  estudio: '<rect x="2" y="5.5" width="14" height="13" rx="2.8"/><path d="M17.5 10.3l3.6-2.3a.6.6 0 0 1 .9.5v7a.6.6 0 0 1-.9.5l-3.6-2.3Z"/>',
-  calendario: '<path d="M21.6 2.4a.6.6 0 0 0-.7-.1L2.9 9.4c-.7.3-.7 1.3 0 1.6l7 2.9 2.9 7c.3.7 1.3.7 1.6 0l7.1-18a.6.6 0 0 0 .1-.5Z"/>',
-  quadro: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="9.5" y="3" width="5" height="12" rx="1.5"/><rect x="16" y="3" width="5" height="15" rx="1.5"/>',
-  contas: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/><circle cx="17" cy="9" r="3"/><path d="M16.4 13.6c3.2 0 5.6 2.3 5.6 5.4a1 1 0 0 1-1 1h-3.3c.2-.4.3-.8.3-1.2 0-2-.6-3.8-1.6-5.2Z"/>',
-  acervo: '<rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path fill-rule="evenodd" d="M4 10h16v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5Zm5.5 2.5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2Z"/>',
-  automacao: '<path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
-  conversas: '<path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5h-9l-4.6 3.7c-.4.3-.9 0-.9-.4v-3.3A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5Z"/>',
-  metricas: '<rect x="3" y="12" width="4.5" height="9" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="17" rx="1.2"/><rect x="16.5" y="8" width="4.5" height="13" rx="1.2"/>',
-};
-const icf = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="currentColor">${F[n]}</svg>`;
 // Ícones da lateral: Hugeicons stroke-rounded (pacote @hugeicons/core-free-icons, licença MIT), copiados como SVG.
 const L = {
   raio: '<path d="M13 3 5 13.5h6l-1 7.5 8-10.5h-6l1-7.5Z"/>',
@@ -132,16 +90,6 @@ const L = {
   busca: '<path d="M17 17L21 21"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"/>',
 };
 const icl = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${L[n]}</svg>`;
-const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-
-// Gráfico vazio: só a grade e as datas reais (sem conta conectada não há números).
-function graficoVazio(rotulos, W = 900) {
-  const H = 200, x0 = 40, x1 = W - 12, y0 = 14, y1 = 190, n = rotulos.length;
-  const ys = [0, 1, 2, 3].map((k) => y1 - k * (y1 - y0) / 3);
-  const grade = ys.map((y, k) => `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="${k ? 'g-trac' : 'g-base'}"/><text x="${x0 - 12}" y="${y + 4}" text-anchor="end" class="g-txt">${k ? '—' : '0'}</text>`).join('');
-  const xs = rotulos.map((t, i) => `<text x="${x0 + (i + 0.5) * (x1 - x0) / n}" y="${H - 6}" text-anchor="middle" class="g-txt">${t}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="graf">${grade}${xs}</svg>`;
-}
 
 // [cor, nome, cor dos olhos (escuros nas cores claras)]
 const CORES = [['#0533d6', 'Azul'], ['#f4f4f5', 'Branco', '#1d1b2e'], ['#8b5a3c', 'Marrom'], ['#e5343d', 'Vermelho'], ['#f97316', 'Laranja'],
@@ -521,11 +469,7 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   if (avisoPagamento) pendencias.push(avisoPagamento);
   if (!plano.escolhido) pendencias.push(['Escolher um plano', 'Você pulou essa etapa na criação da conta', 'PENDENTE']);
 
-  const { hora, data } = agora();
   const primeiro = esc(String(nome || email || '').split(/[\s@]/)[0] || 'você');
-  const dataTxt = fmt(data, { weekday: 'long', day: 'numeric', month: 'long' });
-  const mes = fmt(data, { month: 'long' });
-  const dia = (n) => fmt(addDias(data, n), { day: 'numeric', month: 'short' }).replace(' de ', ' ').replace('.', '');
 
   const pa = paginaAgentes({ ws, redesConectadas, dados, previa: base !== '/painel', inicio: base, email });
   const avatar = foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(primeiro.charAt(0).toUpperCase())}</span>`;
@@ -590,8 +534,6 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   // Equipe: você + agentes da conta
   const avs = `<span class="pl-av pl-av-eu" title="${esc(email)}">${avatar}</span>` + agentesDe(dados).slice(0, 4).map((a) => `<span class="pl-av" title="${esc(a.nome)}" style="--cor:${a.cor};--olho:${olhoDe(a.cor)};--contorno:${contornoDe(a.cor)}">${bicho(a.forma)}</span>`).join('');
   // Boas-vindas: quem ainda não soltou o primeiro vídeo vê esta tela no lugar do pipeline.
-  const iniciais = esc((String(nome || email || '').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('') || 'P').toUpperCase());
-  const nomeExib = esc(String(nome || '').trim() || primeiro);
   // Arte das telas vazias: grade com a onda azul e, no centro, a pasta (Início) ou o botão de enviar (Vídeos).
   const arteGrade = (centro) => {
     const W = 600, H = 230, C = 38, cx = W / 2, cy = 128;
@@ -650,7 +592,6 @@ ${centro === 'subir' ? `
         <path d="M247 117.5h106" stroke="#fff" stroke-linecap="round"/>
       </g>`}</svg>`;
   };
-  const arteBV = arteGrade('pasta');
   // Vídeos: só organização e envio. A pessoa sobe os vídeos, eles entram agrupados por dia, e aqui ela
   // busca, fixa, renomeia, baixa, remove e assiste. Cada linha mostra se o vídeo já foi publicado e qual agente publicou.
   // shortcut: os arquivos ficam neste navegador (IndexedDB) até existir o armazenamento no servidor;

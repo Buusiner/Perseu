@@ -1,6 +1,6 @@
 // Servidor local do Perseu: imita o que a Vercel faz (ver vercel.json).
 //   - arquivos estáticos de ./site, com /login servindo login.html (cleanUrls)
-//   - funções de ./api para o login, /painel e /_next/image
+//   - funções de ./api para o login e /painel
 //   - páginas que não existem: 404.html (que leva ao /login)
 // Uso: node server.js   (ou: npm run dev)
 const http = require('http');
@@ -57,12 +57,10 @@ const routes = {
   '/comecar': require('./api/comecar'),
   '/api/onboarding': require('./api/onboarding'),
   '/api/ler-link': require('./api/ler-link'),
-  '/_next/image': require('./api/image'),
   '/admin': require('./api/admin'),
   '/api/track': require('./api/track'),
   '/api/eu': require('./api/eu'),
 };
-const noop = require('./api/noop');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -136,7 +134,6 @@ async function videosPrevia(req, res, q) {
 }
 async function handle(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
-  if (/^\/(ingest|cdn-cgi)\//.test(pathname)) return noop(req, res);
   // Mesma regra do vercel.json: quem já tem o painel não passa pela página inicial.
   if (pathname === '/' && /(?:^|; )perseu_painel=1(?:;|$)/.test(req.headers.cookie || '')) return auth.redirect(res, '/painel');
   if (routes[pathname]) return routes[pathname](req, res);

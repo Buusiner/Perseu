@@ -5,7 +5,7 @@ Site do Perseu (landing page, login e painel), hospedado na Vercel.
 ## Como funciona
 
 - `site/` — arquivos estáticos (servidos direto pela Vercel)
-- `api/` — funções serverless: login com Google via Supabase, `/painel` e `/_next/image`
+- `api/` — funções serverless: login com Google via Supabase, `/painel`
 - `auth.js` — lógica do login, usada pelas funções e pelo servidor local
 - `vercel.json` — rotas, cabeçalhos e pasta publicada
 
