@@ -1,10 +1,5 @@
-// Tema preto do painel: o CSS do painel é escrito em tons claros e sai daqui com as cores
-// do design system da landing (site/landing/perseu-system.css).
-const CSS_BASE = `
-:root{--fundo:var(--bg);--app:var(--bg);--app2:var(--bg-elev);--linha:var(--line-strong);--linha2:var(--line-strong);
-  --txt:var(--text-forte);--txt2:var(--text);--txt3:var(--text-3);--sub:var(--text-3);--sub2:var(--text-3);
-  --campo:var(--bg-elev);--sup:var(--bg-elev);--sup2:var(--bg-elev-2);
-  --acento:var(--azul);--acento-bg:rgba(78,156,246,.12);--acento-borda:rgba(78,156,246,.3);--acento-txt:var(--bg);--verde:#4ade80;color-scheme:dark}`;
+// Tema preto do painel: o CSS de cada tela é escrito em tons claros e sai daqui com as cores do design system
+// (site/landing/perseu-system.css). A base comum, já no preto, é site/assets/painel.css.
 
 // O que a troca de cor sozinha não resolve: no preto, os botões pretos viram claros
 // e o que flutua sobre a página precisa de uma superfície mais alta.
@@ -12,11 +7,11 @@ const CSS_AJUSTES = `
 .app .pl-enviar,.vx-abas button[aria-pressed=true],.ct-bt.escuro{border-color:var(--text-forte);background:var(--text-forte);color:var(--bg)}
 .ct-bt.escuro:hover{background:var(--text)}
 .ct-vagas i::after{background:var(--text-forte)}
-.topo-logo,.vid-logo{background:var(--bg-elev-2)}
+.topo-logo{background:var(--bg-elev-2)}
 .vx-cel{box-shadow:inset 0 0 0 1.5px var(--bg-elev-2),0 0 0 1px var(--line-strong),var(--sombra-neutra)}
 .ct-sw::after{background:#fff}
 .vid-solta{background:rgba(28,28,27,.88)}
-.topo-menu,.vx-menu,.vid-pop,.pl-menu,.ch-menu,.ct-pop,.ln-pop{background:var(--bg-elev)}
+.topo-menu,.vx-menu,.pl-menu,.ch-menu,.ct-pop,.ln-pop{background:var(--bg-elev)}
 .vx-massa,.vid-toast,.ct-toast{background:var(--bg-modal);box-shadow:0 0 0 1px var(--line-strong),var(--sombra-neutra)}`;
 
 function lerHex(hex) {
@@ -87,6 +82,6 @@ function escureceBloco(bloco) {
 // Só dentro dos blocos de declaração, para não tocar em seletores como #cab.
 const escureceCss = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{([^{}]*)\}/g, (m, bloco) => '{' + escureceBloco(bloco) + '}');
 
-const cssEscuro = (css) => CSS_BASE + escureceCss(css) + CSS_AJUSTES;
+const cssEscuro = (css) => escureceCss(css) + CSS_AJUSTES;
 
 module.exports = { cssEscuro };

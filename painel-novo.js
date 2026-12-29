@@ -310,20 +310,20 @@ ${IMG.css}.ln-caixa .ch-anexos{box-sizing:border-box;padding:var(--s-3) var(--s-
   // a cada 7 s. Cada pontinho acende conforme a distância até a faixa (curva gaussiana), sem nada sorteado.
   var cv=$('#ln-brilho');
   if(cv&&cv.getContext&&!calma.matches){
-    var cx=cv.getContext('2d'),P=7,W=0,H=0,quadro=0,CICLO=7000,PASSA=4200,LARG=70,INCL=.55;
+    var cx=cv.getContext('2d'),P=7,W=0,H=0,CICLO=7000,PASSA=4200,LARG=70,INCL=.55;
     function mede(){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);}
     function suave(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
-    function desenha(t){quadro=requestAnimationFrame(desenha);if(document.hidden||!W)return;
-      cx.clearRect(0,0,W,H);
-      var f=(t%CICLO)/PASSA;if(f>1)return;
+    function desenha(t){cx.clearRect(0,0,W,H);
+      // Entre uma onda e outra não há o que desenhar: dorme até a próxima
+      var f=(t%CICLO)/PASSA;if(f>1||!W)return setTimeout(function(){requestAnimationFrame(desenha);},CICLO-t%CICLO);
+      requestAnimationFrame(desenha);
       // posição da frente da onda: entra antes da borda esquerda e sai depois da direita
       var ini=-LARG*3-H*INCL,fim=W+LARG*3,frente=ini+(fim-ini)*suave(f),forca=Math.sin(Math.PI*f);
       var c0=Math.max(0,Math.floor((frente-LARG*3)/P)),c1=Math.min(Math.ceil(W/P),Math.ceil((frente+LARG*3+H*INCL)/P));
       for(var l=0,rows=Math.ceil(H/P);l<rows;l++){var y=l*P+3.5,queda=1-y/H;
         for(var c=c0;c<=c1;c++){var x=c*P+3.5,d=(x-y*INCL)-frente,a=Math.exp(-(d*d)/(2*LARG*LARG))*forca*queda;
           if(a<.03)continue;cx.fillStyle='rgba(78,156,246,'+(a*.95).toFixed(3)+')';cx.beginPath();cx.arc(x,y,1.1+a*.7,0,6.2832);cx.fill();}}}
-    mede();addEventListener('resize',mede);quadro=requestAnimationFrame(desenha);
-    addEventListener('pagehide',function(){cancelAnimationFrame(quadro);});
+    mede();addEventListener('resize',mede);requestAnimationFrame(desenha);
   }
 })();
 </script>`;

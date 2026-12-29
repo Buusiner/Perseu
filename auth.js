@@ -314,10 +314,9 @@ async function salvarOnboarding(cu, { passo, dados, concluir }) {
 async function comecar(req, res) {
   const cu = await currentUser(req);
   if (!cu) return redirect(res, '/login'); // sem apagar o cookie: pode ser só uma falha passageira do Supabase
-  const ob = await lerOnboarding(cu);
   const m = cu.user.user_metadata || {};
   // Com a cobrança ligada, só a assinatura diz se já há um plano; o cadastro é gravado pelo navegador
-  const a = require('./configuracoes').acessoLivre() ? null : await require('./assinatura').situacaoDe(cu.user.id).catch((e) => { console.error('[comecar]', e.message); return null; });
+  const [ob, a] = await Promise.all([lerOnboarding(cu), require('./configuracoes').acessoLivre() ? null : require('./assinatura').situacaoDe(cu.user.id).catch((e) => { console.error('[comecar]', e.message); return null; })]);
   const html = require('./onboarding').render({
     admin: require('./admin').ehAdmin(cu.user.email),
     planoAtivo: a && a.acesso ? { id: a.plano, cortesia: a.estado === 'cortesia' } : null,

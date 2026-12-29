@@ -234,7 +234,6 @@ function paginaContas({ icl, ags, plano, email, base, tiktok }) {
 .ct-th{height:36px;border-bottom:1px solid #EEF0F3;font-size:11.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#6B7280}
 .ct-l{min-height:52px;border-bottom:1px solid #F1F2F4}
 .ct-l:last-child{border-bottom:0}
-@keyframes ct-novo{0%,40%{background:#F0F6FF}}
 .ct-conta{display:flex;align-items:center;gap:10px;min-width:0}
 .ct-av{position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#F3F4F6;font-size:12px;font-weight:600;color:#374151}
 .ct-av-rede{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #E5E7EB}
