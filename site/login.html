@@ -22,10 +22,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
 <link rel="stylesheet" href="/landing/landing.css?v=15">
-<link rel="stylesheet" href="/landing/login.css?v=8">
+<link rel="stylesheet" href="/landing/login.css?v=9">
 <script src="/assets/login.js?v=4" defer></script>
 <script src="/assets/login-cena.js?v=2" defer></script>
-<script src="/landing/halftone.js?v=3" defer></script>
+<script src="/landing/coluna.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 </head>
 <body class="ps lp">
@@ -65,8 +65,7 @@
 
   <aside class="lp-moldura login-lado" aria-hidden="true">
     <div class="lp-quadro">
-      <halftone-field class="login-ceu" mask="circulo" origin="100% 100%" radius="1.1" density="14" dot-color="--azul" intensity="1" base-color="--azul-ceu" base-size="2.5"></halftone-field>
-      <halftone-field class="login-ceu" mask="circulo" origin="100% 0%" radius=".5" density="14" dot-color="--azul" intensity="1"></halftone-field>
+      <canvas class="login-coluna"></canvas>
       <div class="login-lado-texto">
         <p class="ps-selo"><img class="login-selo-mascote" src="/assets/mascote/perseu.svg?v=2" alt="" width="20" height="20">Perseu</p>
         <p class="login-lado-titulo">Seus apps com <span class="lp-pontos">mais visualizações</span>.</p>
