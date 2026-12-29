@@ -241,14 +241,20 @@
     if (document.body.contains(fone)) { viuConversa = true; $('#bt-prox').disabled = false; }
   }
 
+  // Contas de exemplo, com o nome da marca da pessoa: cada uma tem foto e @ próprios e uma linha até o Perseu
   P[9] = function () {
-    var contas = 6, html = '';
-    for (var i = 0; i < contas; i++) {
-      var ang = -Math.PI / 2 + i * (2 * Math.PI / contas), R = 124;
-      html += '<span class="rede" style="left:' + (155 + R * Math.cos(ang)).toFixed(1) + 'px;top:' + (155 + R * Math.sin(ang)).toFixed(1) + 'px;animation-delay:' + (i * -0.45) + 's">' + REDE.tiktok + '</span>';
-    }
+    var marca = nomeMarca().normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'suamarca';
+    var inicial = '<b>' + marca.charAt(0).toUpperCase() + '</b>', linhas = '', contas = '';
+    ['', '.dicas', '.app', '.br', '.oficial', '.clips'].forEach(function (fim, i) {
+      var ang = (i * 60 - 90) * Math.PI / 180, x = 180 + 130 * Math.cos(ang), y = 144 + 116 * Math.sin(ang), atraso = 'animation-delay:' + i * 120 + 'ms';
+      var d = ' d="M180 144L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" pathLength="100"/>';
+      linhas += '<path' + d + '<path class="envio"' + d;
+      contas += '<div class="conta" style="left:' + (x / 3.6).toFixed(2) + '%;top:' + (y / 3.22).toFixed(2) + '%;' + atraso + '">' +
+        '<span class="conta-foto"' + (i ? ' style="background-position:' + (i - 1) * 25 + '% 0"' : '') + '>' + (i ? '' : inicial + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : '')) + '<i>' + REDE.tiktok + '</i></span>' +
+        '<small>@' + marca + fim + '</small></div>';
+    });
     return titulo('Conecte as suas contas do TikTok.', 'O Perseu publica o mesmo vídeo em todas elas.') +
-      '<div class="orbita" aria-hidden="true"><div class="halo"></div><div class="anel"></div><div class="centro">' + SIMB_COR + '</div>' + html + '</div>' +
+      '<div class="orbita" aria-hidden="true"><svg viewBox="0 0 360 322">' + linhas + '</svg><div class="centro">' + SIMB_COR + '</div>' + contas + '</div>' +
       '<p class="centrado">Você conecta as contas depois de criar a sua conta no Perseu, no guia do Início.</p>' + acoes();
   };
 

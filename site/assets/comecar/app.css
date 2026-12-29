@@ -202,21 +202,21 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;background:var(--bg-elev-2);color:var(--text-2)}
 .surge{animation:entra .5s var(--ease) both}
 
-/* Passo 9 — órbita */
-.orbita{position:relative;width:310px;height:310px;margin:4px auto 6px}
-.orbita .anel{position:absolute;inset:34px;border-radius:50%;border:1px dashed var(--line-strong);animation:gira 60s linear infinite}
-.orbita .halo{position:absolute;inset:60px;border-radius:50%;background:radial-gradient(circle,rgba(70,148,237,.18) 0,rgba(70,148,237,.07) 42%,transparent 70%)}
-/* Cartão do Perseu no centro: vidro claro com ondas que saem para as redes */
-.orbita .centro{position:absolute;left:50%;top:50%;z-index:1;width:96px;height:96px;margin:-48px;border-radius:26px;display:grid;place-items:center;
-  background:var(--bg-elev-2);box-shadow:var(--brilho-interno),0 0 0 1px var(--linha),0 24px 44px -18px rgba(58,122,236,.6)}
-.orbita .centro::before,.orbita .centro::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;border:1.5px solid rgba(45,132,232,.4);animation:onda 3.6s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
-.orbita .centro::after{animation-delay:1.8s}
-@keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
-.orbita .centro svg{width:44px;height:44px}
-.rede{position:absolute;width:52px;height:52px;margin:-26px;border-radius:14px;background:var(--bg);display:grid;place-items:center;box-shadow:0 8px 20px -12px rgba(0,0,0,.35),0 0 0 1px var(--line-strong);transition:transform .35s var(--ease),box-shadow .35s;animation:flutua 4s ease-in-out infinite}
-.rede:hover{transform:scale(1.14);box-shadow:0 14px 26px -12px rgba(0,0,0,.4),0 0 0 1px var(--line-strong);z-index:2}
-.rede svg{width:26px;height:26px}
-@keyframes flutua{50%{translate:0 -4px}}
+/* Passo 9 — as contas em volta do Perseu: o vídeo sai do centro e chega em todas ao mesmo tempo */
+.orbita{position:relative;width:min(360px,100%);aspect-ratio:360/322;margin:0 auto var(--s-2)}
+.orbita>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line-strong);stroke-width:1.5}
+.orbita .envio{stroke:var(--azul-ceu);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:12 200;stroke-dashoffset:13;animation:envia 2.8s ease-in-out .9s infinite}
+@keyframes envia{60%,100%{stroke-dashoffset:-100}}
+.orbita .centro{position:absolute;left:50%;top:44.7%;width:84px;height:84px;margin:-42px;border-radius:var(--r-moldura);display:grid;place-items:center;
+  background:var(--bg-elev-2);box-shadow:var(--brilho-interno),0 0 0 1px var(--linha),0 24px 44px -18px color-mix(in srgb,var(--azul-fundo) 60%,transparent)}
+.conta{position:absolute;display:grid;place-items:start center;width:128px;height:52px;margin:-26px -64px;animation:entra .5s var(--ease) both}
+.conta-foto{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:url(/assets/comecar/contas.webp) 0 0/500% 100%;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line-strong)}
+.conta-foto:has(b){background:var(--grad-acento)}
+.conta-foto b{font-size:20px;font-weight:600;color:#fff}
+.conta-foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.conta-foto i{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg-lista);box-shadow:0 0 0 2px var(--bg)}
+.conta-foto svg{width:12px;height:12px}
+.conta small{max-width:100%;margin-top:6px;padding:0 4px;background:var(--bg);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .centrado{text-align:center;color:var(--sub);font-size:12.5px;margin:8px 0 0}
 
 /* Planos */
@@ -327,7 +327,7 @@ a.seguir:hover{transform:translateY(-1px)}
 @media (max-width:560px){.esq{padding:var(--s-5) var(--s-4)}.progresso i{width:64px}.acoes{gap:10px}.acoes .bt-sec{padding:0 10px;white-space:nowrap}.acoes .bt{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.apps{overflow-x:auto}.apps-trilho{animation:none!important}.apps-grupo[aria-hidden]{display:none}.orbita *,.orbita *::before,.orbita *::after{animation:none!important}}
 
-.pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:54px;height:54px;animation:gira 40s linear infinite}
+.pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:48px;height:48px;animation:gira 40s linear infinite}
 
 /* Termos de uso: 1ª tela do passo a passo */
 .termos-resumo{margin:var(--s-5) 0 0;color:var(--sub);font-size:14px;line-height:1.55}
