@@ -20,17 +20,7 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
     mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     amigos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.4M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
-    pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
-    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
-    metricas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
-    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
-    planos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>',
-    postados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>',
-    calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-    agente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9 13v1M15 13v1"/></svg>',
-    tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
-    subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
-    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>'
   };
   var REDE = {
     instagram: '<svg viewBox="0 0 24 24"><defs><linearGradient id="gi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdc468"/><stop offset=".45" stop-color="#df4996"/><stop offset="1" stop-color="#6c48d8"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5" fill="url(#gi)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>',
@@ -62,8 +52,6 @@
   var aceitou = function () { return !!(D.aceite && D.aceite.versao === INI.termosVersao); };
 
   var nomeMarca = function () { return (D.marca.nome || '').trim(); };
-  var corMarca = function () { return D.marca.cores[0] || '#2f5bd3'; };
-  var tomTxt = function () { return D.marca.tom.length ? D.marca.tom.join(', ') : 'próximo'; };
   var brl = function (n) { return 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); };
 
   /* ---------- Salvar ---------- */
@@ -326,58 +314,42 @@
     if (passo === 11 && aceitou()) { j.style.display = 'none'; pedido(); return; }
     j.style.display = ''; if (ped) ped.remove();
 
-    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : (nome ? '<span style="font-size:7px;font-weight:700">' + esc(nome.charAt(0).toUpperCase()) + '</span>' : '');
-    var paginas = [['chat', 'Novo chat'], ['metricas', 'Métricas'], ['video', 'Vídeos'], ['planos', 'Planos'], ['postados', 'Conteúdos postados']];
-    var ferramentas = [['calendario', 'Calendário e publicação'], ['agente', 'Agentes'], ['amigos', 'Contas'], ['tarefas', 'Tarefas']];
-    var item = function (m) { return '<div class="j-item">' + I[m[0]] + m[1] + '</div>'; };
-    var contas = '<div class="j-item vazio"><span class="q"></span>Uma conta</div>';
-    var agentes = passo >= 5 ? '<div class="j-item"><span class="m" style="background:#a3c25a"></span>Lia' + (passo >= 6 ? '<span class="dot"></span>' : '') + '</div>' : '<div class="j-item vazio"><span class="q"></span>Seu primeiro agente</div>';
-    var pe = D.time.length ? 'Você + ' + D.time.length : 'Só você';
+    var s = j.shadowRoot; if (!s) return;
+    var logo = D.marca.logo || '', img = $('summary .topo-logo img', s);
+    var simbolo = function () { img.onerror = null; img.className = 'pm'; img.src = '/landing/perseu-marca.png'; };
+    if ((img.dataset.logo || '') !== logo) {
+      img.dataset.logo = logo;
+      if (logo) { img.onerror = simbolo; img.className = ''; img.src = logo; } else simbolo();
+    }
+    $$('[data-ws]', s).forEach(function (e) { e.textContent = nome || 'Seu projeto'; });
 
-    var lado = '<div class="j-item proj' + (nome ? '' : ' vazio') + '"><span class="q"' + (D.marca.logo ? '' : ' style="background:' + (nome ? corMarca() + ';color:#fff;border:0' : '') + '"') + '>' + logo + '</span>' + esc(nome || 'Seu projeto') + '</div>' +
-      paginas.map(item).join('') + '<div class="j-sec">Ferramentas</div>' + ferramentas.map(item).join('') +
-      '<div class="j-sec">Suas contas</div>' + contas + '<div class="j-sec">Seus agentes</div>' + agentes +
-      '<div class="j-pe"><span class="av">' + esc((INI.nome || INI.email || 'V').charAt(0).toUpperCase()) + '</span>' + pe + '</div>';
+    // Primeiros passos: o que falta em cima, o que já foi feito embaixo, como no painel
+    var feitas = { marca: passo > 4 && !!nome, time: D.time.length > 0, plano: !!INI.planoAtivo };
+    var lista = $('.cartao-lista', s), passos = $$('li', lista);
+    passos.forEach(function (li) { li.classList.toggle('feito', !!feitas[li.dataset.passo]); });
+    var ehFeito = function (li) { return li.classList.contains('feito'); }, faltam = passos.filter(function (li) { return !ehFeito(li); });
+    faltam.concat(passos.filter(ehFeito)).forEach(function (li) { lista.appendChild(li); });
+    var pct = Math.round((passos.length - faltam.length) / passos.length * 100), arco = $('.cartao-arco', s);
+    $('.cartao-pct', s).textContent = pct + '%';
+    arco.setAttribute('stroke-dasharray', pct + ' 100'); arco.style.display = pct ? '' : 'none';
 
-    var at = '';
-    if (nome && passo >= 4) at += '<div class="ativ"><span class="q">' + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : '') + '</span>Você criou <b>' + esc(nome) + '</b></div>';
-    if (nome && passo >= 5) at += '<div class="ativ"><span class="bola" style="background:' + corMarca() + '"></span><b>Brand Kit pronto</b>· ' + Math.max(1, D.marca.cores.length) + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') + ', tom ' + esc(tomTxt()) + '</div>';
-    // O Início do painel, montado com as respostas: os mesmos "Primeiros passos" que a conta vai ter
-    var primeiro = (INI.nome || '').trim().split(/\s+/)[0];
-    var hora = new Date().getHours(), oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
-    var pps = [
-      ['Criar a marca', passo > 4 && !!nome, nome ? esc(nome) + (D.marca.cores.length ? ' · ' + D.marca.cores.length + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') : '') : 'Nome, cores e tom de voz', 4],
-      ['Escolher os agentes', passo > 5, passo > 5 ? 'A Lia agenda e publica' : 'Quem publica os seus vídeos', 5],
-      ['Chamar o time', D.time.length > 0, D.time.length ? D.time.length + ' convite' + (D.time.length > 1 ? 's' : '') : 'Quem aprova ou edita', 8],
-      ['Conectar uma rede', false, passo >= 9 ? 'Logo depois de criar a conta' : 'As suas contas do TikTok', 9],
-      ['Publicar o primeiro vídeo', false, passo >= 7 ? '<span id="pp-lia"></span>' : 'Envie o vídeo e escolha o horário', 7],
-    ];
-    var feitos = pps.filter(function (x) { return x[1]; }).length;
-    var lista = pps.map(function (x) {
-      return '<div class="pp' + (x[1] ? ' ok' : x[3] === passo ? ' agora' : '') + '"><i>' + I.check + '</i><b>' + x[0] + '</b><small>' + x[2] + '</small></div>';
+    // Início de uma conta nova: a saudação, o que falta fazer e o resumo do dia
+    var primeiro = (INI.nome || '').indexOf('@') < 0 ? (INI.nome || '').trim().split(/\s+/)[0] : '';
+    var h = new Date().getHours(), oi = h < 5 || h > 17 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde';
+    $('#ln-oi', s).textContent = oi + (primeiro ? ', ' + primeiro : '') + '.';
+    $('#ln-prox', s).innerHTML = 'Vamos agendar <a href="#">o seu primeiro vídeo</a>';
+    $('#ln-txt', s).placeholder = 'Peça qualquer coisa ao Perseu';
+    $('#ln-mic', s).hidden = false;
+    var n = D.marca.cores.length, marca = nome && esc(nome) + (n ? ' · ' + n + (n > 1 ? ' cores' : ' cor') : '');
+    $('#ln-lista', s).innerHTML = faltam.map(function (li) {
+      var a = $('a', li);
+      return '<li class="ln-item"><i class="ln-cx"></i><div class="ln-link"><b>' + esc(a.textContent.trim()) + '</b><span>' + (li.dataset.passo === 'marca' && marca || esc(a.title)) + '</span></div>' + $('#ln-quem', s).innerHTML + '</li>';
     }).join('');
-    var main = '<div class="ini-cab"><small>' + oi + (primeiro ? ', ' + esc(primeiro) : '') + '.</small><b>Vamos agendar o seu primeiro vídeo</b>' +
-      '</div>' +
-      '<div class="j-pedir">Peça qualquer coisa ao Perseu<i>' + I.subir + '</i></div>' +
-      '<div class="passos-c"><header>Primeiros passos<span>' + feitos + ' de ' + pps.length + '</span></header>' + lista + '</div>' +
-      '<h4>Atividade</h4>' + (at || '<p>O que você responder ao lado aparece aqui, na hora.</p>');
-
-    // Só o que é novo entra animado; o que já estava na janela fica parado
-    var SEL = '.j-item,.ativ', ja = {}, tinhaProj = !!$('.proj', j);
-    $$(SEL, j).forEach(function (e) { ja[e.outerHTML.replace(/ style="animation: none;"/, '')] = 1; });
-    $('.j-lado', j).innerHTML = lado;
-    $('.j-main', j).innerHTML = main;
-    $$(SEL, j).forEach(function (e) { if (ja[e.outerHTML] || (tinhaProj && e.classList.contains('proj'))) e.style.animation = 'none'; });
-    trabalho();
-  }
-  var trabPasso = 0, tTrab;
-  // A Lia organizando a semana, dentro do item "Publicar o primeiro vídeo"
-  function trabalho() {
-    var el = $('#pp-lia'); if (!el) return;
-    var itens = ['Organizando os vídeos', 'Escrevendo as legendas', 'Marcando os horários'];
-    el.innerHTML = trabPasso < itens.length ? '<i class="giro-lia"></i>Lia · ' + itens[trabPasso] : 'Falta enviar o vídeo e conectar uma rede';
-    clearTimeout(tTrab);
-    if (trabPasso < itens.length) tTrab = setTimeout(function () { trabPasso++; trabalho(); }, 2600);
+    $('#ln-dia-t', s).innerHTML = '<span>Nada na agenda hoje –</span> mas ' + ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'][faltam.length] + ' coisas esperam por você';
+    $('#ln-avisos', s).innerHTML = '<p><a href="#">Sua conta do TikTok</a> ainda não está conectada. Os vídeos esperam por ela.</p><span class="ln-vai">Conectar conta</span>' +
+      '<p><a href="#">A agenda da semana</a> está vazia. Envie um vídeo e escolha o horário.</p><span class="ln-vai">Enviar vídeo</span>';
+    $('#lado-parados', s).hidden = false; $('#lado-parados small', s).textContent = 'Comece a conversa'; $('.lado-nota', s).hidden = true;
+    $('.ln', s).classList.add('pronto');
   }
   // O quadro dos planos: o convite para o Instagram sobre o banner da Grécia e, embaixo, o plano escolhido
   function mostraResumo(corpo) {

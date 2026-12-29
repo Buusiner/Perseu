@@ -4,7 +4,7 @@ const { css: cssLateral, botaoAbrir, lateral, secaoChats, scriptChats } = requir
 const { dialogo } = require('./painel-excluir');
 const { css: cssTransicoes, cabeca: cabecaTransicoes, script: scriptTransicoes } = require('./painel-transicoes');
 const { rumoOlhar, andaOlhar, script: scriptOlhar } = require('./painel-olhar');
-const { css: cssPassos, cartao: cartaoPassos, script: scriptPassos } = require('./painel-passos');
+const { css: cssPassos, cartao: cartaoPassos, tarefasDe, script: scriptPassos } = require('./painel-passos');
 const { css: cssAvisos, script: scriptAvisos } = require('./painel-avisos');
 const SUPORTE = require('./painel-suporte-vigia');
 const { script: scriptNuvem, MAX_NUVEM, MAX_ENTRADA } = require('./painel-nuvem');
@@ -503,14 +503,7 @@ function render({ nome, foto, email, dados, pagina = 'novo', base = '/painel', t
   // Tarefas do cartão da lateral (painel-passos.js). "post" é conferida no navegador; "rede" também, se não houver conta do login oficial.
   // Marca, time e plano são escolhidos na criação da conta.
   const comecar = previa ? '/comecar-previa' : '/comecar';
-  const tarefas = [
-    { id: 'marca', texto: 'Criar a marca', dica: 'Nome, cores e tom de voz da sua marca.', feito: !!marca, href: comecar },
-    { id: 'agentes', texto: 'Escolher os agentes', dica: 'Quem agenda e publica por você.', feito: agentesDe(dados).length > 0, href: base + '/agentes' },
-    { id: 'time', texto: 'Chamar o time', dica: 'Quem aprova ou edita com você.', feito: time.length > 0, href: comecar },
-    { id: 'plano', texto: 'Escolher o plano', dica: 'O plano da sua conta.', feito: !!plano.escolhido, href: base + '/planos' },
-    { id: 'rede', texto: 'Conectar uma conta', dica: 'Adicione o @ da sua conta do TikTok.', feito: redesConectadas > 0, href: base + '/contas#tiktok' },
-    { id: 'post', texto: 'Agendar o primeiro post', dica: 'Escolha um vídeo e o horário no calendário.', href: base + '/calendario' },
-  ];
+  const tarefas = tarefasDe({ marca: !!marca, agentes: agentesDe(dados).length > 0, time: time.length > 0, plano: !!plano.escolhido, rede: redesConectadas > 0 }, base, comecar);
   const feitos = passos.filter((p) => p[1]).length;
   const proximo = passos.find((p) => !p[1]);
 

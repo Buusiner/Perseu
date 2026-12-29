@@ -32,6 +32,16 @@ li:not(.feito)>.passo .passo-ok,.feito>.passo .passo-falta{display:none}
 @media (prefers-reduced-motion:reduce){.passo,.cartao-mais{transition:none}}
 `;
 
+// feitas: { marca, agentes, time, plano, rede }
+const tarefasDe = (feitas, base, comecar) => [
+  ['marca', 'Criar a marca', 'Nome, cores e tom de voz da sua marca.', comecar],
+  ['agentes', 'Escolher os agentes', 'Quem agenda e publica por você.', base + '/agentes'],
+  ['time', 'Chamar o time', 'Quem aprova ou edita com você.', comecar],
+  ['plano', 'Escolher o plano', 'O plano da sua conta.', base + '/planos'],
+  ['rede', 'Conectar uma conta', 'Adicione o @ da sua conta do TikTok.', base + '/contas#tiktok'],
+  ['post', 'Agendar o primeiro post', 'Escolha um vídeo e o horário no calendário.', base + '/calendario'],
+].map(([id, texto, dica, href]) => ({ id, texto, dica, href, feito: !!feitas[id] }));
+
 // tarefas: [{ id, texto, dica, feito, href }]
 function cartao(tarefas) {
   const linha = (t) => `<li data-passo="${t.id}"${t.feito ? ' class="feito"' : ''}><a class="passo" href="${esc(t.href)}" target="_top" title="${esc(t.dica)}">${BOLINHAS}${CHECK}<span>${esc(t.texto)}</span></a></li>`;
@@ -84,4 +94,4 @@ const script = (email) => `(function(){
   addEventListener('pageshow',function(e){if(e.persisted)confere();});
 })();`;
 
-module.exports = { css, cartao, script };
+module.exports = { css, tarefasDe, cartao, script };
