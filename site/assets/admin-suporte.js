@@ -4,10 +4,14 @@ window.AdminSuporte = function (A) {
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, URL_API = A.D.acoesSuporte || '/api/auth/admin-suporte', LISTA = 10000, CONVERSA = 2000, MAX_IMAGENS = 4;
   var ASSUNTOS = A.D.assuntos || {}, caixa = $('#caixa'), lado = matchMedia('(min-width:801px)');
-  var naTela = false, id = '', ultima = 0, anterior = null, enviando = false, relogio, relogioLista, rascunhos = {}, anexos = {}, saindo = [], busca = '', soFila = false, semRede = false, noFim = true;
+  var naTela = false, id = '', ultima = 0, anterior = null, enviando = false, relogio, relogioLista, rascunhos = {}, anexos = {}, saindo = [], busca = '', filtro = 'todas', fica = '', semRede = false, noFim = true;
   var EMOJIS = ['😀', '😊', '😉', '😅', '🥳', '😍', '🤔', '😕', '👋', '👍', '👌', '🙏', '👏', '💪', '❤️', '💙', '✅', '⚠️', '🎉', '🚀', '⏳', '🔧', '📎', '📹'];
   var ESTADOS = { esperando: 'Esperando resposta', respondido: 'Respondido', resolvido: 'Resolvido' };
   var GRUPOS = [['esperando', 'Esperando resposta'], ['respondido', 'Respondidos'], ['resolvido', 'Resolvidos']];
+  var FILTROS = [['todas', 'Todas', 'Ninguém pediu ajuda ainda.'], ['novas', 'Novas', 'Nenhuma mensagem nova.', 'A equipe ainda não respondeu'], ['naoLidas', 'Não lidas', 'Nenhuma mensagem não lida.', 'Você ainda não abriu neste navegador'], ['naoResolvidas', 'Não resolvidas', 'Nenhum atendimento em aberto.', 'Atendimentos em aberto']];
+  // shortcut: o que já foi lido fica neste navegador; se a equipe precisar da mesma marca em todo lugar, criar visto_equipe_em em suporte_pedidos
+  var GUARDA = 'perseu-suporte-lidas', lidas = {};
+  try { lidas = JSON.parse(localStorage.getItem(GUARDA)) || {}; } catch (e) { /* começa sem nada lido */ }
   var SILHUETA = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><ellipse cx="20" cy="32" rx="12" ry="8"/></svg>';
 
   function pede(corpo) {
@@ -22,6 +26,15 @@ window.AdminSuporte = function (A) {
   }
 
   function situacao(p) { return p.estado === 'resolvido' ? 'resolvido' : p.ultima_de === 'pessoa' ? 'esperando' : 'respondido'; }
+  function naoLida(p) { return p.ultima_de === 'pessoa' && !(new Date(lidas[p.id]) >= new Date(p.ultima_em)); }
+  function passa(f, p) { return f === 'novas' ? situacao(p) === 'esperando' : f === 'naoLidas' ? naoLida(p) : f !== 'naoResolvidas' || p.estado === 'aberto'; }
+  function leu(p) {
+    if (!naoLida(p)) return;
+    lidas[p.id] = p.ultima_em;
+    Object.keys(lidas).forEach(function (x) { if (!pedido(x)) delete lidas[x]; });
+    try { localStorage.setItem(GUARDA, JSON.stringify(lidas)); } catch (e) { /* vale só nesta visita */ }
+    pintaLista();
+  }
   function assunto(p) { return ASSUNTOS[p.assunto] || p.assunto; }
   function numero(p) { return 'Nº ' + p.id.slice(0, 8).toUpperCase(); }
   function nome(p) { return (A.pessoa(p.user_id) || {}).nome || p.email.split('@')[0]; }
@@ -38,24 +51,26 @@ window.AdminSuporte = function (A) {
 
   /* ---------- Lista ---------- */
   function linha(p) {
-    var s = situacao(p);
-    return '<li><button type="button" class="cx-item" data-pedido="' + A.esc(p.id) + '"' + (p.id === id ? ' aria-current="true"' : '') + '>' + '<span class="cx-quem">' + foto(p) + '<i class="cx-luz ' + s + '"></i></span>' +
-      '<span class="cx-txt"><b>' + A.esc(nome(p)) + '</b><time>' + quando(p.ultima_em) + '</time><small>' + (p.ultima_de === 'equipe' ? visto(viu(p, p.ultima_em)) : '') + A.esc(p.ultima) + '</small>' + (s === 'esperando' ? '<i class="cx-novo" role="img" aria-label="Esperando resposta"></i>' : '') + '</span></button></li>';
+    var s = situacao(p), nova = naoLida(p);
+    return '<li><button type="button" class="cx-item' + (nova ? ' nova' : '') + '" data-pedido="' + A.esc(p.id) + '"' + (p.id === id ? ' aria-current="true"' : '') + '>' + '<span class="cx-quem">' + foto(p) + '<i class="cx-luz ' + s + '"></i></span>' +
+      '<span class="cx-txt"><b>' + A.esc(nome(p)) + '</b><time>' + quando(p.ultima_em) + '</time><small>' + (p.ultima_de === 'equipe' ? visto(viu(p, p.ultima_em)) : '') + A.esc(p.ultima) + '</small>' + (nova ? '<i class="cx-novo" role="img" aria-label="Não lida"></i>' : '') + '</span></button></li>';
   }
   function pintaLista() {
-    var q = busca.toLowerCase(), todos = A.pedidos(), fila = todos.filter(function (p) { return situacao(p) === 'esperando'; }).length;
-    var vis = todos.filter(function (p) { return (!soFila || situacao(p) === 'esperando') && (!q || [nome(p), p.email, p.titulo, p.ultima, assunto(p), numero(p)].join(' ').toLowerCase().indexOf(q) >= 0); });
+    var q = busca.toLowerCase(), todos = A.pedidos();
+    var vis = todos.filter(function (p) { return (passa(filtro, p) || (filtro === 'naoLidas' && p.id === fica)) && (!q || [nome(p), p.email, p.titulo, p.ultima, assunto(p), numero(p)].join(' ').toLowerCase().indexOf(q) >= 0); });
     var foco = document.activeElement && document.activeElement.dataset.pedido;
     $('#cx-lista').innerHTML = GRUPOS.map(function (g) {
       var l = vis.filter(function (p) { return situacao(p) === g[0]; });
       // Quem espera há mais tempo aparece primeiro
       if (g[0] === 'esperando') l.reverse();
       return l.length ? '<h3>' + g[1] + '</h3><ul>' + l.map(linha).join('') + '</ul>' : '';
-    }).join('') || '<p class="nada">' + (!A.D.suporte ? 'O suporte ainda não foi ligado.' : !todos.length ? 'Ninguém pediu ajuda ainda.' : q ? 'Nada encontrado.' : 'Ninguém esperando resposta.') + '</p>';
+    }).join('') || '<p class="nada">' + (!A.D.suporte ? 'O suporte ainda não foi ligado.' : !todos.length ? FILTROS[0][2] : q ? 'Nada encontrado.' : FILTROS.filter(function (f) { return f[0] === filtro; })[0][2]) + '</p>';
     $('#cx-vazio').textContent = todos.length ? 'Escolha um atendimento para ler e responder.' : 'As conversas aparecem aqui.';
     if (foco) { var b = $('#cx-lista [data-pedido="' + foco + '"]'); if (b) b.focus(); }
-    $('#cx-fila').innerHTML = A.ic('carta') + (fila ? '<span class="conta" aria-hidden="true">' + (fila > 99 ? '99+' : fila) + '</span>' : '');
-    $('#cx-fila').setAttribute('aria-label', 'Só quem espera resposta (' + fila + ')');
+    caixa.querySelectorAll('[data-filtro]').forEach(function (b) {
+      var f = b.dataset.filtro, n = f === 'todas' ? 0 : todos.filter(function (p) { return passa(f, p); }).length;
+      b.setAttribute('aria-pressed', String(f === filtro)); b.lastChild.textContent = n > 99 ? '99+' : n || '';
+    });
   }
 
   /* ---------- Conversa ---------- */
@@ -109,7 +124,7 @@ window.AdminSuporte = function (A) {
   function confere() {
     clearTimeout(relogio);
     var de = id;
-    return pede({ acao: 'ver', id: id, desde: ultima }).then(function (j) { if (de !== id) return; pinta(j); if (semRede) { semRede = false; $('#cx-erro').textContent = ''; } A.mudou(A.pedidos().map(function (p) { return p.id === de ? j.pedido : p; })); }, function (e) { if (de === id) { semRede = true; $('#cx-erro').textContent = e.message; } })
+    return pede({ acao: 'ver', id: id, desde: ultima }).then(function (j) { if (de !== id) return; pinta(j); if (naTela && !document.hidden) leu(j.pedido); if (semRede) { semRede = false; $('#cx-erro').textContent = ''; } A.mudou(A.pedidos().map(function (p) { return p.id === de ? j.pedido : p; })); }, function (e) { if (de === id) { semRede = true; $('#cx-erro').textContent = e.message; } })
       .then(function () { clearTimeout(relogio); if (naTela && id && de === id && !document.hidden) relogio = setTimeout(confere, CONVERSA); });
   }
   function cabe() { var t = $('#cx-texto'); $('#cx-manda').disabled = enviando || !(t.value.trim() || (anexos[id] || []).length); t.style.height = ''; t.style.height = Math.min(200, Math.max(44, t.scrollHeight)) + 'px'; }
@@ -175,23 +190,23 @@ window.AdminSuporte = function (A) {
     var b = de && $('#cx-lista [data-pedido="' + de + '"]'); if (b) b.focus();
   }
 
-  caixa.innerHTML = '<section class="cx-lado" aria-label="Atendimentos"><header><h2>Mensagens</h2><button type="button" class="cx-bt" id="cx-fila" aria-pressed="false" title="Só quem espera resposta"></button><button type="button" class="cx-bt" id="cx-abre-busca" aria-label="Buscar nos atendimentos" title="Buscar" aria-expanded="false" aria-controls="cx-busca">' + A.ic('lupa') + '</button></header>' +
-    '<input type="search" id="cx-busca" placeholder="Buscar por nome, e-mail ou mensagem" aria-label="Buscar nos atendimentos" hidden><div class="cx-lista" id="cx-lista"></div></section>' +
+  caixa.innerHTML = '<section class="cx-lado" aria-label="Atendimentos"><header><h2>Mensagens</h2><button type="button" class="cx-bt" id="cx-abre-busca" aria-label="Buscar nos atendimentos" title="Buscar" aria-expanded="false" aria-controls="cx-busca">' + A.ic('lupa') + '</button></header>' +
+    '<input type="search" id="cx-busca" placeholder="Buscar por nome, e-mail ou mensagem" aria-label="Buscar nos atendimentos" hidden><div class="cx-filtros" role="group" aria-label="Filtrar as mensagens">' + FILTROS.map(function (f) { return '<button type="button" data-filtro="' + f[0] + '"' + (f[3] ? ' title="' + f[3] + '"' : '') + '>' + f[1] + ' <span></span></button>'; }).join('') + '</div><div class="cx-lista" id="cx-lista"></div></section>' +
     '<section class="cx-conversa" aria-label="Conversa"><p class="cx-vazio" id="cx-vazio"></p><div class="cx-aberta" id="cx-aberta" hidden>' +
-    '<header><button type="button" class="cx-bt cx-volta" aria-label="Voltar para a lista">' + A.ic('volta') + '</button><span id="cx-foto"></span><div class="cx-cab"><div><h2 id="cx-nome"></h2><span class="cx-estado" id="cx-estado"></span></div><p id="cx-meta"></p></div><div class="cx-acoes"><button type="button" class="bt" id="cx-pessoa">Ver usuário</button><button type="button" class="bt" id="cx-resolve">Marcar como resolvido</button></div></header>' +
+    '<header><button type="button" class="cx-bt cx-volta" aria-label="Voltar para a lista">' + A.ic('volta') + '</button><span id="cx-foto"></span><div class="cx-cab"><div><h2 id="cx-nome"></h2><span class="cx-estado" id="cx-estado"></span></div><p id="cx-meta"></p></div><div class="cx-acoes"><button type="button" class="bt" id="cx-resolve">Marcar como resolvido</button><button type="button" class="bt" id="cx-pessoa" aria-haspopup="dialog">' + A.ic('pessoa') + 'Dados do usuário</button></div></header>' +
     '<div class="cx-falas" id="cx-falas" role="log" aria-label="Mensagens" tabindex="0"></div>' +
     '<form class="cx-pe"><p class="erro" id="cx-erro" role="alert"></p><div><div class="cx-anexos" id="cx-anexos"></div><textarea id="cx-texto" rows="1" maxlength="2000" aria-label="Sua resposta"></textarea><button type="button" class="cx-bt" id="cx-clipe" aria-label="Enviar imagens" title="Enviar imagens (ou cole aqui)">' + A.ic('clipe') + '</button><input type="file" id="cx-arquivo" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden><button type="button" class="cx-bt" id="cx-emoji" popovertarget="cx-emojis" aria-label="Colocar um emoji" title="Emoji">' + A.ic('rosto') + '</button><button class="cx-manda" id="cx-manda">Enviar' + A.ic('sobe') + '</button></div></form>' +
     '<div class="cx-emojis" id="cx-emojis" popover>' + EMOJIS.map(function (e) { return '<button type="button" data-emoji="' + e + '">' + e + '</button>'; }).join('') + '</div></div></section>';
 
   caixa.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pedido) abre(b.dataset.pedido, lado.matches);
+    if (b.dataset.pedido) { fica = b.dataset.pedido; abre(fica, lado.matches); }
+    else if (b.dataset.filtro) { filtro = b.dataset.filtro; fica = ''; pintaLista(); }
     else if (b.dataset.emoji) { $('#cx-emojis').hidePopover(); var t = $('#cx-texto'); t.focus(); t.setRangeText(b.dataset.emoji, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
     else if (b.classList.contains('cx-volta')) fecha();
     else if (b.id === 'cx-resolve') faz(Promise.resolve({ acao: 'resolver' }));
     else if (b.id === 'cx-clipe') $('#cx-arquivo').click();
     else if (b.dataset.tira) { anexos[id].splice(+b.dataset.tira, 1); pintaAnexos(); $('#cx-texto').focus(); }
-    else if (b.id === 'cx-fila') { soFila = !soFila; b.setAttribute('aria-pressed', String(soFila)); pintaLista(); }
     else if (b.id === 'cx-abre-busca') {
       var c = $('#cx-busca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', String(!c.hidden));
       if (c.hidden) { c.value = busca = ''; pintaLista(); } else c.focus();

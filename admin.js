@@ -74,6 +74,7 @@ async function coletar() {
   }));
   if (!acessoLivre() && Array.isArray(ob) && Array.isArray(as)) comAssinaturas(ob, as);
   const lista = (x) => (Array.isArray(x) ? x : []);
+  for (const x of usuarios) x.reembolsoAte = require('./reembolso').prazo(lista(as).filter((l) => l.user_id === x.id));
   const { agentesDe } = require('./painel');
   const agentes = lista(ob).flatMap((o) => agentesDe(o.dados).map((a) => ({ user_id: o.user_id, nome: a.nome })));
   return { usuarios, onboarding: lista(ob).map(semPerfil), visitas: lista(pv), contas: lista(ct), publicacoes: lista(pb), agentes, assinaturas: Array.isArray(as) ? as.map(require('./assinatura').emVigor).map(comCobranca) : null, uso: Array.isArray(ia) ? ia : null, reembolsos: Array.isArray(rb) ? rb : null, suporte: Array.isArray(su) ? su : null, cobranca: !acessoLivre(), avisos };
@@ -98,14 +99,22 @@ async function soAdmin(req, res) {
   return { json, corpo: (await readBody(req)) || {}, email: cu.user.email };
 }
 
-// POST /api/auth/admin-reembolso { id, acao: 'devolver' | 'negar' | 'conferir' } — ver reembolso.js
+// O pedido em nome da pessoa: entra na fila de Reembolsos, e o dinheiro só volta quando um admin aprovar lá
+async function solicitaPor(id) {
+  const alvo = await servico('/auth/v1/admin/users/' + id);
+  if (!alvo || alvo.erro) throw Object.assign(new Error('Não achei essa conta.'), { st: 404 });
+  const { cobrancas, ...pedido } = await require('./reembolso').solicita(alvo);
+  return { ok: true, pedido };
+}
+// POST /api/auth/admin-reembolso — ver reembolso.js:
+//   { id, acao: 'devolver' | 'negar' | 'conferir' }  id do pedido · { id, acao: 'solicitar' }  id da pessoa
 async function mudaReembolso(req, res) {
   const quem = await soAdmin(req, res);
   if (!quem) return;
   const { id, acao } = quem.corpo, { devolve, nega, conferePedido } = require('./reembolso');
-  if (!Number.isSafeInteger(id) || !['devolver', 'negar', 'conferir'].includes(acao)) return quem.json(400, { erro: 'Pedido inválido.' });
+  if (acao === 'solicitar' ? !UUID.test(id || '') : !Number.isSafeInteger(id) || !['devolver', 'negar', 'conferir'].includes(acao)) return quem.json(400, { erro: 'Pedido inválido.' });
   try {
-    const r = acao === 'devolver' ? await devolve(id, quem.email) : acao === 'negar' ? await nega(id, quem.email) : await conferePedido(id);
+    const r = acao === 'solicitar' ? await solicitaPor(id) : acao === 'devolver' ? await devolve(id, quem.email) : acao === 'negar' ? await nega(id, quem.email) : await conferePedido(id);
     console.log('[admin]', quem.email, acao, 'reembolso', id);
     quem.json(200, r);
   } catch (e) {
@@ -171,11 +180,12 @@ function render(dados, email) {
 <html lang="pt-BR" class="ps-claro"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin — Perseu</title><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/landing/perseu-system.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=15">
+<link rel="stylesheet" href="/landing/perseu-system.css?v=9"><link rel="stylesheet" href="/assets/admin.css?v=19">
 </head><body>
 <a class="pula" href="#titulo">Pular para o conteúdo</a>
 <header class="topo">
-  <div class="marca"><button type="button" class="atalho" id="abre-lado" aria-label="Menu" aria-expanded="false" aria-controls="lado"><i data-ic="menu"></i></button><img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu Admin</b></div>
+  <div class="marca"><button type="button" class="atalho" id="abre-lado" aria-label="Menu" aria-expanded="false" aria-controls="lado"><i data-ic="menu"></i></button>
+    <img src="/assets/perseu-simbolo-azul.png" alt=""><b>Perseu Admin</b></div>
   <div class="procura" role="search"><i data-ic="lupa"></i><input id="procura" type="search" placeholder="Buscar…" aria-label="Buscar usuário ou página" role="combobox" aria-expanded="false" aria-controls="achados" aria-autocomplete="list" autocomplete="off"><ul class="menu" id="achados" role="listbox" aria-label="Resultados" hidden></ul></div>
   <div class="atalhos">
     <button type="button" class="chave" id="ocultar" role="switch" aria-checked="false"><span>Ocultar valores</span><i data-ic="olho"></i><b aria-hidden="true"></b></button>
@@ -206,10 +216,10 @@ function render(dados, email) {
 <script>window.__ADMIN__=${json};</script>
 <script src="/assets/admin-linhas.js?v=1"></script>
 <script src="/assets/admin-graficos.js?v=1"></script>
-<script src="/assets/admin-lado.js?v=3"></script>
+<script src="/assets/admin-lado.js?v=7"></script>
 <script src="/assets/admin-topo.js?v=3"></script>
-<script src="/assets/admin-suporte.js?v=3"></script>
-<script src="/assets/admin.js?v=14"></script>
+<script src="/assets/admin-suporte.js?v=4"></script>
+<script src="/assets/admin.js?v=19"></script>
 </body></html>`;
 }
 

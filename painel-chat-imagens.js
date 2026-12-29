@@ -71,7 +71,7 @@ function imagens() {
 }
 
 // Roda no navegador: as imagens escolhidas e ainda não enviadas de uma caixa de mensagem.
-// o = { form, ta, area (onde aparecem), botao (que abre a escolha, se houver), fechar (ícone), dica (o que fazer com um vídeo), mudou() }
+// o = { form, ta, area (onde aparecem), botao (que abre a escolha, se houver), fechar (ícone), dica (o que fazer com um vídeo), suporte (a mensagem é para a equipe, não para a IA), mudou() }
 function anexos(IM, o) {
   var lista = [], ta = o.ta, dica = o.dica || 'Para usar um vídeo, envie pela página Vídeos.', escolhe = document.createElement('input');
   escolhe.type = 'file'; escolhe.accept = 'image/*'; escolhe.multiple = true; escolhe.hidden = true; o.form.appendChild(escolhe);
@@ -81,7 +81,7 @@ function anexos(IM, o) {
     lista.forEach(function (a) {
       var d = cria('div', 'ch-anexo'), foto = cria('span', 'ch-anexo-foto'), txt = cria('span', 'ch-anexo-txt'), x = cria('button');
       if (a.url) { var im = cria('img'); im.src = a.url; im.alt = ''; foto.appendChild(im); }
-      txt.append(cria('b', '', a.nome), cria('small', '', a.url ? 'Será usada no chat' : 'Preparando…'));
+      txt.append(cria('b', '', a.nome), cria('small', '', a.url ? o.suporte ? 'Vai para o suporte' : 'Será usada no chat' : 'Preparando…'));
       x.type = 'button'; x.innerHTML = o.fechar; x.title = 'Remover ' + a.nome; x.setAttribute('aria-label', x.title);
       x.onclick = function () { tira(a); pinta(); ta.focus(); };
       d.append(foto, txt, x); o.area.appendChild(d);
@@ -128,7 +128,7 @@ function anexos(IM, o) {
     var serve = !tipos.length || tipos.some(function (t) { return /^image\//.test(t); }), cx = cria('div', 'ch-solta-caixa');
     tela = cria('div', 'ch-solta' + (serve ? '' : ' nao')); tela.setAttribute('role', 'status');
     cx.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="8.6" cy="9.4" r="1.7"/><path d="m3.6 17 4.6-4.4a2 2 0 0 1 2.7 0l2.3 2.1 1.8-1.7a2 2 0 0 1 2.7 0l3 2.8"/></svg>';
-    cx.append(cria('b', '', serve ? 'Solte para usar no chat' : 'Aqui entram só imagens'),
+    cx.append(cria('b', '', serve ? o.suporte ? 'Solte para enviar ao suporte' : 'Solte para usar no chat' : 'Aqui entram só imagens'),
       cria('span', '', serve ? 'A imagem vai junto com a sua mensagem. Até ' + IM.MAX + ' por vez.' : dica));
     tela.appendChild(cx); document.body.appendChild(tela);
   }

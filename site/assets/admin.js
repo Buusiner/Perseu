@@ -10,7 +10,6 @@
   var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u || ''; } };
   var PLANOS = { basic: 'Basic', pro: 'Pro', plus: 'Plus', ultra: 'Business', agency: 'Agency' };
   var ORIGENS = { instagram: 'Instagram', x: 'X (Twitter)', whatsapp: 'WhatsApp', amigo: 'Amigo indicou', outro: 'Outro' };
-  var OBJ = { criar: 'Criar e postar', dms: 'DMs e comentários', ambos: 'Os dois' };
 
   var ob = {}; D.onboarding.forEach(function (o) { ob[o.user_id] = o; });
   var porId = {}; D.usuarios.forEach(function (u) { porId[u.id] = u; });
@@ -22,7 +21,7 @@
   var busca = '', vista = '', aba = '', ordem = null, pagina = 1, filtros = {}, marcados = {}, GUARDA_OCULTO = 'perseu-admin-oculto', oculto = false;
   try { oculto = localStorage.getItem(GUARDA_OCULTO) === '1'; } catch (e) { /* sem guardar, começa à mostra */ }
   var POR_PAGINA = 10, ATIVO_DIAS = 30, PARADO_DIAS = 2, ATRASO_MIN = 30;
-  var ESTADOS = { ativo: 'Ativo', ativa: 'Ativo', cortesia: 'Grátis', cancelada: 'Cancelado', vencida: 'Vencido', estornada: 'Estornado', aguardando: 'Aguardando pagamento', aguardando_pagamento: 'Aguardando pagamento', depois: '' };
+  var ESTADOS = { ativo: 'Ativo', ativa: 'Ativo', cortesia: 'Cortesia', cancelada: 'Cancelado', vencida: 'Vencido', estornada: 'Estornado', aguardando: 'Aguardando pagamento', aguardando_pagamento: 'Aguardando pagamento', depois: '' };
 
   // Agrupa visitas por uma chave: [chave, visitas, visitantes únicos]
   function agrupa(lista, f) {
@@ -116,9 +115,8 @@
     SUPORTE.filter(esperando).forEach(function (p) { poe(p.user_id, 'Suporte sem resposta', p.ultima, p.ultima_em); });
     D.contas.filter(vencida).forEach(function (c) { poe(c.user_id, 'Conexão do TikTok expirou', c.nome, c.refresh_expira_em); });
     D.onboarding.forEach(function (o) {
-      var h = (o.dados || {}).hosted || {}, p = (o.dados || {}).plano || {};
+      var p = (o.dados || {}).plano || {};
       if (D.cobranca && p.status === 'vencida') poe(o.user_id, 'Pagamento vencido', PLANOS[p.escolhido], p.pagoAte);
-      if (!h.pulou && h.contas && h.contas.length) poe(o.user_id, 'Pediu contas Hosted', h.contas.length + (h.contas.length > 1 ? ' contas' : ' conta'), o.atualizado_em);
     });
     D.usuarios.forEach(function (u) {
       if (u.bloqueado) return;
@@ -178,7 +176,7 @@
   function planoDe(id) {
     var p = ((ob[id] || {}).dados || {}).plano || {}, g = gratis(id);
     if (p.escolhido && p.status !== 'cortesia' && !(g && !D.cobranca)) return PLANOS[p.escolhido] + (p.status === 'aguardando_pagamento' ? ' (a pagar)' : p.status === 'vencida' ? ' (vencido)' : '');
-    return g ? PLANOS[g.plano] + ' (grátis)' : '';
+    return g ? PLANOS[g.plano] + ' (cortesia)' : '';
   }
   function situacaoDe(u) { return u.bloqueado ? 'Bloqueado' : ativo(u) ? 'Ativo' : 'Inativo'; }
   function cadastroDe(id) { var o = ob[id]; return !o ? 'Não começou' : o.concluido_em ? 'Concluído' : 'Passo ' + o.passo; }
@@ -192,11 +190,11 @@
     usuarios: function () {
       return {
         col: [['Usuário', 'u'], ['E-mail', '', true], ['Função', 'f'], ['Situação'], ['Plano'], ['Cadastro'], ['TikTok', 'n'], ['Entrou em', 'dia'],
-          ['Objetivo', '', true], ['Conheceu por', '', true], ['Marca', '', true], ['Link do app', '', true], ['Tom', '', true], ['Frase', '', true], ['Agentes', '', true]],
+          ['Conheceu por', '', true], ['Marca', '', true], ['Link do app', '', true], ['Tom', '', true], ['Frase', '', true], ['Agentes', '', true]],
         lin: D.usuarios.map(function (u) {
           var d = (ob[u.id] || {}).dados || {}, m = d.marca || {};
           return comId(u.id, [u.nome || (u.email || '').split('@')[0], u.email, u.admin ? 'Administrador' : 'Usuário', situacaoDe(u), planoDe(u.id), cadastroDe(u.id), de(D.contas, u.id).length, u.criado,
-            OBJ[d.objetivo] || '', (ORIGENS[d.origem] || '') + (d.origemOutro ? ': ' + d.origemOutro : ''), m.nome || '', m.link || '', [].concat(m.tom || []).join(', '), m.frase || '', nomes(D.agentes, u.id)]);
+            (ORIGENS[d.origem] || '') + (d.origemOutro ? ': ' + d.origemOutro : ''), m.nome || '', m.link || '', [].concat(m.tom || []).join(', '), m.frase || '', nomes(D.agentes, u.id)]);
         }),
       };
     },
@@ -212,10 +210,9 @@
     pedidos: function () {
       var lin = [];
       D.onboarding.forEach(function (o) {
-        var d = o.dados || {}, p = d.plano || {}, h = d.hosted || {}, poe = function (l) { lin.push(comId(o.user_id, [email(o.user_id)].concat(l, o.atualizado_em))); };
+        var d = o.dados || {}, p = d.plano || {}, poe = function (l) { lin.push(comId(o.user_id, [email(o.user_id)].concat(l, o.atualizado_em))); };
         // Com a cobrança ligada, quem assina já está na aba Assinaturas
         if (!D.cobranca && p.escolhido) poe(['Plano ' + PLANOS[p.escolhido], ESTADOS[p.status] || '', p.ciclo === 'anual' ? 'Anual' : 'Mensal']);
-        if (!h.pulou && h.contas && h.contas.length) poe(['Contas Hosted', 'Aguardando criação', h.contas.map(function (c) { return (c.rede === 'tiktok' ? 'TikTok' : 'IG') + ' @' + c.handle; }).join(', ')]);
         (d.time || []).forEach(function (e) { poe(['Convite de time', 'Convite pendente', e]); });
       });
       return { col: [['E-mail'], ['Pedido'], ['Situação'], ['Detalhes'], ['Atualizado', 'd']], lin: lin };
@@ -276,7 +273,7 @@
     if (/^(Bloqueado|Vencido|Cancelado|Estornado|Com erro|Falhou|Atrasado)$/.test(txt)) return '<span class="tag vermelha ponto">' + txt + '</span>';
     if (/^(Agendado|Publicando|Enviando|Processando)$/.test(txt)) return '<span class="tag azul">' + txt + '</span>';
     if (/^(Inativo|Não começou|Rascunho)$/.test(txt)) return '<span class="tag cinza">' + txt + '</span>';
-    if (/^Grátis$/.test(txt)) return '<span class="tag gelo">' + txt + '</span>';
+    if (/^Cortesia$/.test(txt)) return '<span class="tag gelo">' + txt + '</span>';
     if (/^(Aguardando|Passo|Convite pendente)/.test(txt)) return '<span class="tag amarela">' + esc(txt) + '</span>';
     return esc(txt);
   }
@@ -341,7 +338,7 @@
     },
     receita: function () {
       var est = function (s) { return conta(ASSINATURAS, function (a) { return estadoDe(a) === s; }); };
-      return [['Entra por mês', dinheiro(MENSAL), 'o anual conta como 1/12'], ['Em dia', EM_DIA.length, 'pagando' + (est('cortesia') ? ', mais ' + est('cortesia') + ' grátis' : '')], ['Sem pagar', est('vencida') + est('aguardando'), 'vencidas ou esperando'], ['Cancelaram', est('cancelada'), 'não renovam mais']];
+      return [['Entra por mês', dinheiro(MENSAL), 'o anual conta como 1/12'], ['Em dia', EM_DIA.length, 'pagando' + (est('cortesia') ? ', mais ' + est('cortesia') + ' cortesia' : '')], ['Sem pagar', est('vencida') + est('aguardando'), 'vencidas ou esperando'], ['Cancelaram', est('cancelada'), 'não renovam mais']];
     },
     videos: function () {
       return [['Vídeos', VIDEOS.length, 'enviados'], ['Agendados', conta(VIDEOS, sit('Agendado')), 'com horário marcado'], ['Publicados', conta(VIDEOS, sit('Publicado')), 'já no ar'],
@@ -446,12 +443,20 @@
   }
   function fichaPlano(id) {
     var p = ((ob[id] || {}).dados || {}).plano || {}, g = gratis(id), ls = ASSINATURAS.filter(function (x) { return x.user_id === id && x.estado !== 'substituida' && x.estado !== 'cortesia'; });
-    // A que vale hoje: a ativa, depois a cancelada ainda paga, depois o plano grátis
+    // A que vale hoje: a ativa, depois a cancelada ainda paga, depois a cortesia
     var paga = function (estado) { return ls.filter(function (x) { return x.estado === estado && x.pago_ate >= HOJE; })[0]; };
     var a = paga('ativa') || paga('cancelada') || (g ? null : ls[0]);
     if (a) return dados([['Plano', PLANOS[a.plano] + (a.ciclo === 'anual' ? ' anual' : ' mensal')], ['Situação', ESTADOS[estadoDe(a)] || a.estado], ['Valor', Number(a.valor), 'rs'], ['Pagamento', a.forma === 'pix' ? 'Pix' : a.forma ? 'Cartão' : ''], ['Vale até', a.pago_ate, 'br']]);
-    if (g) return dados([['Plano', PLANOS[g.plano]], ['Situação', 'Grátis']]);
+    if (g) return dados([['Plano', PLANOS[g.plano]], ['Situação', 'Cortesia']]);
     return p.escolhido ? dados([['Plano', PLANOS[p.escolhido]], ['Situação', D.cobranca ? ESTADOS[p.status] : 'Sem cobrança']]) : '<p class="vazio">Sem plano.</p>';
+  }
+  // Quem decide de verdade é o servidor; aqui o botão só fica desligado quando já se sabe que não dá, com o motivo ao lado
+  function fichaReembolso(u) {
+    var r = de(REEMBOLSOS, u.id)[0], valor = r && dinheiro(Number(r.valor)), pagou = ASSINATURAS.some(function (a) { return a.user_id === u.id && a.pago_em && !(r && r.estado === 'reembolsado' && a.pago_em < r.pedido_em); });
+    if (r && (r.estado === 'pedido' || r.estado === 'andamento')) return '<div class="devolve"><p role="status">' + (r.estado === 'pedido' ? 'Reembolso de ' + valor + ' pedido em ' + dia(r.pedido_em) + '. Falta decidir.' : 'Devolução de ' + valor + ' em andamento.') + '</p><button type="button" class="bt" data-v="reembolsos" data-aba="' + (r.estado === 'pedido' ? 'pedidos_reembolso' : 'andamento') + '">Ver em Reembolsos</button></div>';
+    var pode = pagou && u.reembolsoAte;
+    return '<div class="devolve"><p>' + (pode ? 'Dá para pedir até ' + diaBr(u.reembolsoAte) + '. A assinatura deixa de renovar, e o dinheiro só volta quando você aprovar em Reembolsos.' : pagou ? 'O prazo de reembolso, de 7 dias depois do primeiro pagamento, já passou.' : r && r.estado === 'reembolsado' ? 'Reembolso de ' + valor + ' feito em ' + dia(r.reembolsado_em) + '.' : 'Não há pagamento para devolver.') + '</p>' +
+      '<button type="button" class="bt perigo" data-solicita' + (pode ? '' : ' disabled') + '>Solicitar reembolso</button><p class="erro" id="devolve-erro" role="alert"></p></div>';
   }
   function fichaTikTok(id) {
     var cs = de(D.contas, id);
@@ -459,13 +464,13 @@
   }
   function fichaAcoes(u) {
     var g = gratis(u.id), ops = [['', 'Nenhum'], ['basic', 'Basic'], ['pro', 'Pro'], ['plus', 'Plus'], ['ultra', 'Business']];
-    return '<div class="muda"><label for="gratis">Plano grátis<small>' + (D.cobranca ? 'Libera o plano sem cobrar.' : 'Passa a valer quando a cobrança for ligada.') + '</small></label><select id="gratis">' + ops.map(function (x) { return '<option value="' + x[0] + '"' + ((g ? g.plano : '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><button type="button" class="bt" data-acao="gratis">Salvar</button></div>' +
+    return '<div class="muda"><label for="gratis">Plano cortesia<small>' + (D.cobranca ? 'Libera o plano sem cobrar.' : 'Passa a valer quando a cobrança for ligada.') + '</small></label><select id="gratis">' + ops.map(function (x) { return '<option value="' + x[0] + '"' + ((g ? g.plano : '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><button type="button" class="bt" data-acao="gratis">Salvar</button></div>' +
       (u.admin ? '' : '<div class="muda"><span>' + (u.bloqueado ? 'Conta bloqueada<small>A pessoa não entra nem publica.</small>' : 'Bloquear a conta<small>A pessoa sai e não entra mais. Se ela assina, a assinatura é cancelada. Nada é apagado.</small>') + '</span><button type="button" class="bt' + (u.bloqueado ? '' : ' perigo') + '" data-acao="' + (u.bloqueado ? 'liberar' : 'bloquear') + '">' + (u.bloqueado ? 'Desbloquear' : 'Bloquear') + '</button></div>') +
       '<p class="erro" id="ficha-erro" role="alert"></p>';
   }
   function ficha(id) {
     var u = porId[id]; if (!u) return;
-    var d = (ob[id] || {}).dados || {}, h = d.hosted || {}, m = d.marca || {}, a = d.automacao || {}, mail = (u.email || '').toLowerCase();
+    var d = (ob[id] || {}).dados || {}, m = d.marca || {}, mail = (u.email || '').toLowerCase();
     var vs = D.visitas.filter(function (v) { return (v.email || '').toLowerCase() === mail; }), tempo = tempoNoSite(vs), videos = de(VIDEOS, id), pags = porPagina(vs), us = de(USO, id);
     var ultima = vs.reduce(function (x, v) { return !x || v.criado_em > x.criado_em ? v : x; }, null);
     var vistaEm = {}; vs.forEach(function (v) { if (!(vistaEm[v.caminho] > v.criado_em)) vistaEm[v.caminho] = v.criado_em; });
@@ -475,12 +480,12 @@
         '<div class="fichas"><button type="button" class="chip" data-copia="' + esc(u.email) + '" aria-label="Copiar o e-mail ' + esc(u.email) + '">' + ic('carta') + '<span aria-live="polite">' + esc(u.email) + '</span></button>' + celula(situacaoDe(u), '') + (u.admin ? celula('Administrador', 'f') : '') + '</div></div></div>' +
       '<div class="tres-n">' + card('Tempo no site', tempo.txt, 'estimado, ' + plural(tempo.sessoes, 'sessão', 'sessões')) + card('Visitas', num(vs.length), plural(pags.length, 'página diferente', 'páginas diferentes')) +
         (D.uso ? card('Mensagens para a IA', num(us.length), us.length ? 'última ' + ha(us[0].criado_em) : 'ainda não usou') : card('Vídeos', num(videos.length), plural(conta(videos, sit('Publicado')), 'publicado', 'publicados'))) + '</div>' +
-      '<div class="par">' + blocoFicha('conexao', 'TikTok', fichaTikTok(id)) + blocoFicha('cartao', 'Assinatura', fichaPlano(id)) + '</div>' +
+      '<div class="par">' + blocoFicha('conexao', 'TikTok', fichaTikTok(id)) + blocoFicha('cartao', 'Assinatura', fichaPlano(id) + fichaReembolso(u)) + '</div>' +
       blocoFicha('olho', 'Última página', lista(ultima ? [[ultima.caminho, '', '<time>' + ha(ultima.criado_em) + '</time>']] : [], 'Nenhuma visita com a conta aberta.')) +
       (pags.length > 1 ? blocoFicha('grafico', 'Páginas mais vistas', lista(pags.slice(0, 5).map(function (p) { return [p[0], '', '<time>' + ha(vistaEm[p[0]]) + '</time><span class="vezes">' + num(p[1]) + '×</span>']; }))) : '') +
       blocoFicha('video', 'Vídeos', lista(videos.slice().sort(function (x, y) { return y.v.criado - x.v.criado; }).slice(0, 5).map(function (x) { return [x.v.nome || 'Sem nome', x.sit === 'Com erro' ? x.v.erro : x.v.agendado ? 'Marcado para ' + data(x.v.agendado) : '', celula(x.sit, '')]; }), 'Nenhum vídeo enviado.') + (videos.length > 5 ? '<p class="vazio">E mais ' + (videos.length - 5) + '.</p>' : '')) +
-      blocoFicha('pessoa', 'Marca e cadastro', dados([['Cadastro', cadastroDe(id)], ['Entrou com', u.provedor === 'google' ? 'Google' : 'E-mail e senha'], ['Marca', m.nome], ['Link do app', m.link], ['Tom', [].concat(m.tom || []).join(', ')], ['Frase', m.frase], ['Objetivo', OBJ[d.objetivo]], ['Conheceu por', (ORIGENS[d.origem] || '') + (d.origemOutro ? ': ' + d.origemOutro : '')],
-        ['Quer responder', [a.comentarios && 'Comentários', a.dms && 'DMs'].filter(Boolean).join(' e ')], ['Agentes', nomes(D.agentes, id)], ['Contas Hosted', !h.pulou && h.contas && h.contas.length ? h.contas.length : '']])) +
+      blocoFicha('pessoa', 'Marca e cadastro', dados([['Cadastro', cadastroDe(id)], ['Entrou com', u.provedor === 'google' ? 'Google' : 'E-mail e senha'], ['Marca', m.nome], ['Link do app', m.link], ['Tom', [].concat(m.tom || []).join(', ')], ['Frase', m.frase], ['Conheceu por', (ORIGENS[d.origem] || '') + (d.origemOutro ? ': ' + d.origemOutro : '')],
+        ['Agentes', nomes(D.agentes, id)]])) +
       blocoFicha('escudo', 'Ações', fichaAcoes(u)) + '</div>';
     $('#ficha').dataset.id = id;
     if (!$('#ficha').open) $('#ficha').showModal();
@@ -502,11 +507,22 @@
     }
     envia('/api/auth/admin-reembolso', { id: id, acao: faz }, b, txt, $('#avisos'));
   }
-  function envia(url, corpo, b, txt, erro) {
+  // Sem recarregar a página: a resposta que estava sendo escrita no Suporte continua lá
+  function solicita(b) {
+    var id = $('#ficha').dataset.id;
+    if (!b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar pedido'; return; }
+    envia('/api/auth/admin-reembolso', { id: id, acao: 'solicitar' }, b, 'Solicitar reembolso', $('#devolve-erro'), function (j) {
+      REEMBOLSOS = [j.pedido].concat(REEMBOLSOS.filter(function (r) { return r.id !== j.pedido.id; }));
+      ASSINATURAS.forEach(function (a) { if (a.user_id === id) a.estado = { ativa: 'cancelada', aguardando: 'substituida' }[a.estado] || a.estado; });
+      ATENCAO = listaAtencao(); barraLateral.atualiza(); barraTopo.sino(); topo(); desenha();
+      if ($('#ficha').open && $('#ficha').dataset.id === id) { ficha(id); $('#ficha .devolve button').focus(); }
+    });
+  }
+  function envia(url, corpo, b, txt, erro, pronto) {
     b.disabled = true; b.textContent = 'Um momento…'; erro.textContent = '';
     fetch(D.acoes || url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || 'Não deu certo agora. Tente de novo.'); }); })
-      .then(function () { location.reload(); }, function (e) { erro.textContent = e instanceof TypeError ? 'Sem internet. Tente de novo.' : e.message; b.disabled = false; b.textContent = txt; });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || 'Não deu certo agora. Tente de novo.'); return j; }); })
+      .then(pronto || function () { location.reload(); }, function (e) { delete b.dataset.certeza; erro.textContent = e instanceof TypeError ? 'Sem internet. Tente de novo.' : e.message; b.disabled = false; b.textContent = txt; });
   }
 
   document.addEventListener('click', function (e) {
@@ -516,10 +532,11 @@
     if (tr && !e.target.closest('.marca-l') && !String(getSelection())) return ficha(tr.dataset.linha);
     if (!b) return;
     var x = b.dataset;
-    if (x.v) { abre(x.v, x.aba); $('#titulo').focus({ preventScroll: true }); $('main').scrollTo(0, 0); window.scrollTo(0, 0); }
+    if (x.v) { $('#ficha').close(); abre(x.v, x.aba); $('#titulo').focus({ preventScroll: true }); $('main').scrollTo(0, 0); window.scrollTo(0, 0); }
     else if (x.aba) trocaAba(x.aba);
     else if (x.acao) muda(b);
     else if (x.reembolso) mudaReembolso(b);
+    else if ('solicita' in x) solicita(b);
     else if (x.c) { ordem = { c: +x.c, dir: ordem && ordem.c === +x.c ? -ordem.dir : 1 }; desenha(); $('#tabela [data-c="' + x.c + '"]').focus(); }
     else if (x.p) { pagina = +x.p; desenha(); }
     else if (x.ficha) ficha(x.ficha);
@@ -556,7 +573,7 @@
     if (vista === 'atencao') { topo(); desenha(); }
   } });
   var graficos = window.AdminGraficos({ D: D, assinaturas: ASSINATURAS, emDia: EM_DIA, mensal: MENSAL, num: num, dinheiro: dinheiro, dataBr: diaBr, soLeitor: soLeitor, ic: ic, mudou: redesenha });
-  var barraLateral = window.AdminLado({ vistas: VISTAS, pendentes: pendentes, ic: ic, soLeitor: soLeitor });
+  var barraLateral = window.AdminLado({ vistas: VISTAS, pendentes: pendentes, soLeitor: soLeitor });
   var barraTopo = window.AdminTopo({ vistas: VISTAS, usuarios: D.usuarios, exportar: EXPORTAR, pendentes: pendentes, esc: esc, ic: ic, soLeitor: soLeitor, abre: abre, ficha: ficha, exporta: exporta, oculto: oculto,
     ocultar: function (sim) { oculta(sim); try { localStorage.setItem(GUARDA_OCULTO, sim ? '1' : ''); } catch (e) { /* vale só nesta visita */ } topo(); desenha(); } });
   var onde = location.hash.slice(1).split('/');

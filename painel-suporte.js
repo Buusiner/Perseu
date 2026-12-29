@@ -6,11 +6,18 @@ const { ferramentas } = require('./painel-chat-lista');
 const { css: cssChat, ditado, IC } = require('./painel-chat');
 const { imagens, anexos } = require('./painel-chat-imagens');
 
+const SELO = '<svg viewBox="0 0 16 16" role="img" aria-label="Verificado"><path d="M5.67 2.36A2.55 2.55 0 0 1 10.33 2.36A2.55 2.55 0 0 1 13.64 5.67A2.55 2.55 0 0 1 13.64 10.33A2.55 2.55 0 0 1 10.33 13.64A2.55 2.55 0 0 1 5.67 13.64A2.55 2.55 0 0 1 2.36 10.33A2.55 2.55 0 0 1 2.36 5.67A2.55 2.55 0 0 1 5.67 2.36z"/><path d="m5.5 8.2 1.8 1.8 3.3-3.7"/></svg>';
+
 const css = `${cssChat}
 .app.suporte{height:100dvh}.app.suporte .principal{overflow:hidden}.app.moldura.suporte,.app.suporte :is(.lado,.lado-topo){background:var(--bg-lista)}
 .app.suporte :is(.ch,.ch-vazio){--chat-fundo:var(--bg-fundo);--fala-pessoa:var(--bg-elev);flex:1;background:var(--chat-fundo)}
-.app.suporte .ch-lista{position:relative}.sp-txt{white-space:pre-wrap}
-.sp-fotos{display:flex;flex-wrap:wrap;gap:var(--s-2);color:var(--text-2);font-size:13px}.sp-fotos+.sp-txt{margin-top:var(--s-3)}.sp-fotos a{display:block;border-radius:var(--r-card);overflow:hidden}.sp-fotos a:focus-visible{outline:none;box-shadow:var(--anel-foco)}.sp-fotos img{display:block;max-width:100%;max-height:320px}.ch-eu .sp-fotos{justify-content:flex-end;max-width:73%}.ch-eu .sp-fotos img{max-height:220px}.ch-eu .sp-fotos+.ch-bolha{margin-top:var(--s-2)}
+.app.suporte .ch-lista{position:relative}
+.sp-fotos{display:flex;flex-wrap:wrap;gap:var(--s-2);color:var(--text-2);font-size:13px}.sp-fotos a{display:block;border-radius:var(--r-card);overflow:hidden}.sp-fotos a:focus-visible{outline:none;box-shadow:var(--anel-foco)}.sp-fotos img{display:block;max-width:100%;max-height:320px}.ch-eu .sp-fotos{justify-content:flex-end;max-width:73%}.ch-eu .sp-fotos img{max-height:220px}.ch-eu .sp-fotos+.ch-bolha{margin-top:var(--s-2)}
+.sp-equipe{flex-direction:row;gap:var(--s-3)}.ch-lista>.sp-equipe:not(.sp-segue,:first-child){margin-top:var(--s-4)}.sp-segue{padding-left:calc(36px + var(--s-3))}
+.sp-logo{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--grad-acento)}/* O desenho fica no canto de cima, à direita, do arquivo: o deslocamento põe no centro */.sp-logo img{width:27px;height:27px;object-fit:contain;transform:translate(-11%,10.5%)}
+.sp-corpo{display:grid;flex:1;justify-items:start;gap:var(--s-2);min-width:0}.sp-corpo .sp-fotos{max-width:73%}.sp-corpo .sp-fotos img{max-height:220px}
+.sp-quem{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0;color:var(--text-2);font-size:13px;line-height:18px}.sp-quem b{color:var(--text-forte);font-size:14px;font-weight:600}.sp-quem svg{width:16px;height:16px;fill:var(--azul-fundo)}.sp-quem svg path+path{fill:none;stroke:var(--text-forte);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-linha{display:flex;align-items:flex-end;gap:var(--s-1);width:100%}.sp-linha .ch-bolha{background:var(--grad-acento-soft)}.sp-linha .ch-acoes{margin:0}
 .sp-nota{margin:var(--s-5) 0 0;color:var(--text-2);font-size:13px;line-height:18px;text-align:center;text-wrap:balance}
 .sp-info{margin:0;padding:var(--s-2) 10px;color:var(--text-2);font-size:13px;line-height:18px;white-space:pre-line}
 .sp-recado{max-width:var(--coluna);margin:0 auto var(--s-2)}.sp-recado:empty{display:none}
@@ -51,7 +58,7 @@ const html = (base) => `
 function conversa(F, DITADO, IM, ANEXOS, ic, INTERVALO) {
   var S = window.perseuSuporte, el = F.el, $ = function (id) { return document.getElementById(id); };
   var lista = $('ch-lista'), rolo = $('ch-rolo'), ta = $('ch-txt'), env = $('ch-env'), tit = $('ch-tit'), menu = $('ch-menu'), resolve = document.querySelectorAll('.sp-resolve');
-  var id = new URLSearchParams(location.search).get('id'), estado, ultima = 0, ultimaHora = 0, enviando = false, perto = true, saindo = [], relogio, nota = el('p', 'sp-nota');
+  var id = new URLSearchParams(location.search).get('id'), estado, ultima = 0, ultimaHora = 0, enviando = false, perto = true, saindo = [], ultimaDe = '', relogio, nota = el('p', 'sp-nota');
   var calmo = matchMedia('(prefers-reduced-motion:reduce)');
 
   function vazio(titulo, txt, novo) {
@@ -75,18 +82,30 @@ function conversa(F, DITADO, IM, ANEXOS, ic, INTERVALO) {
     });
     return d;
   }
-  // Como no Chat: a sua mensagem num balão, a resposta solta, e a hora só quando passa mais de uma hora entre duas
+  // Só quem passa pelo login do /admin responde como equipe (soAdmin, em admin.js): é isso que o selo diz
+  function quem() {
+    var p = el('p', 'sp-quem'); p.innerHTML = '<b>Perseu</b>' + ic.selo + '<span>Administrador oficial</span>'; return p;
+  }
+  // A sua mensagem à direita; a da equipe à esquerda, com quem respondeu na primeira de cada sequência. A hora só aparece quando passa mais de uma hora entre duas
   function fala(m) {
     var em = Date.parse(m.criado_em), minha = m.de === 'pessoa', w = el('div', 'ch-msg ' + (minha ? 'ch-eu' : 'ch-ia'));
     if (m.id) ultima = m.id;
     // A mensagem de verdade toma o lugar da que já aparecia enquanto era enviada
     if (m.id && minha && saindo.length) { w.dataset.troca = '1'; saindo.shift().remove(); }
-    if (em - ultimaHora > 36e5) lista.append(el('p', 'ch-hora', F.dia(em) + ' ' + F.hora(em)));
+    if (em - ultimaHora > 36e5) { lista.append(el('p', 'ch-hora', F.dia(em) + ' ' + F.hora(em))); ultimaDe = ''; }
     ultimaHora = em;
-    w.append(el('span', 'ch-sr', minha ? 'Você:' : 'Suporte:'));
-    if (m.imagens && m.imagens.length) w.append(fotos(m.imagens, minha));
-    if (m.texto) w.append(el('div', minha ? 'ch-bolha' : 'ch-md sp-txt', m.texto));
-    if (!minha && m.texto) w.append(copiar(m.texto));
+    var corpo = minha ? w : el('div', 'sp-corpo'), segue = !minha && ultimaDe === m.de, linha;
+    ultimaDe = m.de;
+    if (minha || segue) corpo.append(el('span', 'ch-sr', minha ? 'Você:' : 'Perseu, administrador oficial:'));
+    if (!minha) {
+      w.classList.add('sp-equipe');
+      if (segue) w.classList.add('sp-segue');
+      else { var logo = el('span', 'sp-logo'); logo.innerHTML = '<img src="/assets/perseu-glyph-white.png" alt="">'; w.append(logo); corpo.append(quem()); }
+      w.append(corpo);
+    }
+    if (m.imagens && m.imagens.length) corpo.append(fotos(m.imagens, minha));
+    if (m.texto && minha) corpo.append(el('div', 'ch-bolha', m.texto));
+    else if (m.texto) { linha = el('div', 'sp-linha'); linha.append(el('div', 'ch-bolha', m.texto), copiar(m.texto)); corpo.append(linha); }
     lista.append(w);
     return w;
   }
@@ -119,7 +138,7 @@ function conversa(F, DITADO, IM, ANEXOS, ic, INTERVALO) {
   rolo.addEventListener('scroll', function () { perto = rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80; }, { passive: true });
   var tamanho = new ResizeObserver(function () { if (perto) rolo.scrollTop = rolo.scrollHeight; }); tamanho.observe(lista); tamanho.observe(rolo);
 
-  var anexos = ANEXOS(IM, { form: $('ch-form'), ta: ta, area: $('ch-anexos'), botao: $('ch-mais'), fechar: ic.fechar, dica: 'Mande um print da tela.', mudou: ajusta });
+  var anexos = ANEXOS(IM, { form: $('ch-form'), ta: ta, area: $('ch-anexos'), botao: $('ch-mais'), fechar: ic.fechar, dica: 'Mande um print da tela.', suporte: true, mudou: ajusta });
   function ajusta() { env.disabled = enviando || !anexos.prontos() || !(ta.value.trim() || anexos.tem()); ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; }
   // Entrega as imagens no armazenamento e devolve os caminhos delas
   function sobe(urls) {
@@ -169,7 +188,7 @@ function conversa(F, DITADO, IM, ANEXOS, ic, INTERVALO) {
 
 const paginaSuporte = ({ base }) => ({
   css, html: html(base),
-  js: `<script>(${conversa.toString()})((${ferramentas.toString()})(),${ditado.toString()},(${imagens.toString()})(),${anexos.toString()},${JSON.stringify({ copiar: IC.copiar, ok: IC.ok, fechar: IC.fechar })},2000);</script>`,
+  js: `<script>(${conversa.toString()})((${ferramentas.toString()})(),${ditado.toString()},(${imagens.toString()})(),${anexos.toString()},${JSON.stringify({ copiar: IC.copiar, ok: IC.ok, fechar: IC.fechar, selo: SELO })},2000);</script>`,
 });
 
 module.exports = { paginaSuporte };

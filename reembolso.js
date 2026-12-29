@@ -39,22 +39,22 @@ async function cobranca(id) {
   return r.body;
 }
 
-/* ---------- Pedido da pessoa ---------- */
+/* ---------- Pedido ---------- */
+// Feito pela pessoa em Planos ou por um admin em nome dela. Devolve a linha do pedido.
 async function solicita(user) {
   const { conferidas, cobrancas, naoRenova, PAGOS } = require('./assinatura'); // aqui dentro porque assinatura.js usa este arquivo
   const ls = await conferidas(user.id);
-  if (!prazo(ls)) throw falha(409, `O reembolso só pode ser pedido até ${PRAZO_DIAS} dias depois da primeira assinatura. Você ainda pode cancelar.`);
+  if (!prazo(ls)) throw falha(409, `O reembolso só pode ser pedido até ${PRAZO_DIAS} dias depois da primeira assinatura. Ainda dá para cancelar.`);
   const pagas = [];
   for (const l of ls.filter((x) => x.pago_em)) pagas.push(...(await cobrancas(l.id, true)).filter((p) => PAGOS.includes(p.status) && !devolvida(p) && !devolvendo(p)));
   if (!pagas.length) throw falha(404, 'Não achei um pagamento para devolver.');
 
   const dados = { email: user.email || '', valor: Math.round(pagas.reduce((s, p) => s + Number(p.value) * 100, 0)) / 100, cobrancas: pagas.map((p) => p.id), pedido_em: new Date().toISOString() };
   // Já havia um pedido aberto (a tentativa anterior parou no meio, ou a pessoa assinou de novo): ele é atualizado
-  if (!(await tabela('POST', '', { user_id: user.id, ...dados })) && !(await tabela('PATCH', `?user_id=eq.${encodeURIComponent(user.id)}&estado=eq.pedido`, dados)).length) {
-    throw falha(409, 'Já estamos devolvendo um pagamento seu. Espere terminar para pedir outro.');
-  }
+  const [pedido] = (await tabela('POST', '', { user_id: user.id, ...dados })) || (await tabela('PATCH', `?user_id=eq.${encodeURIComponent(user.id)}&estado=eq.pedido`, dados));
+  if (!pedido) throw falha(409, 'Já existe uma devolução em andamento. Espere terminar para pedir outra.');
   await naoRenova(ls);
-  return { ok: true };
+  return pedido;
 }
 
 /* ---------- Admin ---------- */
