@@ -58,7 +58,7 @@ const script = (base) => `
   var forma=$('#cs-forma'),duvida=$('#cs-texto'),mandar=forma.querySelector('button'),recadoSu=forma.querySelector('.cj-recado'),mandando=false;
   function pintaAtendimentos(l){$('#cs-nada').textContent=l.length?'':'Você ainda não abriu nenhum atendimento.';
     $('#cs-lista').replaceChildren.apply($('#cs-lista'),l.map(function(p){var li=document.createElement('li'),a=document.createElement('a'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('span');
-      a.href=${JSON.stringify(base + '/suporte?p=')}+p.id;a.target='_top';b.textContent=p.titulo;s.textContent=[perseuSuporte.assunto(p),perseuSuporte.dia(p.criado_em),perseuSuporte.numero(p)].join(' · ');t.append(b,s);
+      a.href=${JSON.stringify(base + '/suporte?id=')}+p.id;a.target='_top';b.textContent=p.titulo;s.textContent=[perseuSuporte.assunto(p),perseuSuporte.dia(p.criado_em),perseuSuporte.numero(p)].join(' · ');t.append(b,s);
       e.className='cs-selo '+(p.novo?'novo':p.estado);e.textContent=p.novo?'Nova resposta':p.estado==='aberto'?'Aberto':'Resolvido';
       a.append(t,e);a.insertAdjacentHTML('beforeend',${JSON.stringify(ic('abre'))});li.append(a);return li;}));}
   function atendimentos(){perseuSuporte.busca().catch(function(e){$('#cs-nada').textContent=e.message;$('#cs-lista').replaceChildren();});}
@@ -66,7 +66,7 @@ const script = (base) => `
   function podeMandar(){mandar.disabled=mandando||!duvida.value.trim();}
   duvida.oninput=function(){recado(recadoSu,'');podeMandar();};podeMandar();
   forma.onsubmit=function(e){e.preventDefault();if(mandar.disabled)return;mandando=true;podeMandar();recado(recadoSu,'');mandar.firstChild.textContent='Enviando…';
-    perseuSuporte.pede('',{assunto:$('#cs-assunto').value,texto:duvida.value}).then(function(j){duvida.value='';top.location.href=${JSON.stringify(base + '/suporte?p=')}+j.id;})
+    perseuSuporte.pede('',{assunto:$('#cs-assunto').value,texto:duvida.value}).then(function(j){duvida.value='';top.location.href=${JSON.stringify(base + '/suporte?id=')}+j.id;})
       .catch(function(x){recado(recadoSu,x.message,true);}).then(function(){mandando=false;mandar.firstChild.textContent='Enviar';podeMandar();});};
 `;
 

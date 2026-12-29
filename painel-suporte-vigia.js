@@ -16,14 +16,14 @@ const script = ({ base, email, assuntos }) => `
 (function(){
   var API=${J(base === '/painel' ? '/api/auth/suporte' : '/api/suporte-previa')},LINK=${J(base + '/suporte')},K=${J('perseu:suporte:' + (email || ''))},ASSUNTOS=${J(assuntos)},AVATAR=${J(avatarSuporte())};
   var caixas=document.querySelectorAll('.lado-suporte'),desenhado,relogio;
-  var atual=location.pathname===LINK?new URLSearchParams(location.search).get('p'):null;
+  var atual=location.pathname===LINK?new URLSearchParams(location.search).get('id'):null;
   // guarda = { pedidos, avisados: { id: a última resposta já avisada } }; fica no navegador para a linha aparecer sem esperar o servidor
   function guarda(){try{var g=JSON.parse(localStorage.getItem(K));if(g&&Array.isArray(g.pedidos))return g}catch(e){}return {pedidos:[],avisados:{}};}
   function grava(g){try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}}
   function aberto(p){return p.estado==='aberto';}
 
   function linha(p){var a=document.createElement('a'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),i;
-    a.className='nav conversa';a.target='_top';a.href=LINK+'?p='+p.id;a.dataset.dica='Suporte';a.title=p.titulo;
+    a.className='nav conversa';a.target='_top';a.href=LINK+'?id='+p.id;a.dataset.dica='Suporte';a.title=p.titulo;
     if(p.id===atual){a.classList.add('ativo');a.setAttribute('aria-current','page');}
     a.innerHTML=AVATAR;t.className='conversa-txt';b.textContent=ASSUNTOS[p.assunto]||ASSUNTOS.outros;s.textContent=(p.ultima_de==='pessoa'?'Você: ':'')+p.ultima;t.append(b,s);a.append(t);
     if(p.novo){i=document.createElement('i');i.className='por-ver';i.setAttribute('role','img');i.setAttribute('aria-label','Resposta nova');a.append(i);}
@@ -40,7 +40,7 @@ const script = ({ base, email, assuntos }) => `
   // Quem está com o atendimento aberto na tela já vê a resposta chegar
   function avisa(pedidos){var g=guarda();
     pedidos.forEach(function(p){if(!p.novo||g.avisados[p.id]===p.ultima_em||(p.id===atual&&!document.hidden))return;
-      g.avisados[p.id]=p.ultima_em;perseuAviso({titulo:'O suporte respondeu',cor:'var(--azul)',texto:p.ultima,link:LINK+'?p='+p.id,rotulo:'Abrir o atendimento',id:'suporte-'+p.id});});
+      g.avisados[p.id]=p.ultima_em;perseuAviso({titulo:'O suporte respondeu',cor:'var(--azul)',texto:p.ultima,link:LINK+'?id='+p.id,rotulo:'Abrir o atendimento',id:'suporte-'+p.id});});
     g.pedidos=pedidos;grava(g);}
   function busca(){clearTimeout(relogio);
     return pede().then(function(j){avisa(j.pedidos);pinta();dispatchEvent(new CustomEvent('perseu:suporte',{detail:j.pedidos}));return j.pedidos;})

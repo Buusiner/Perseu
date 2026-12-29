@@ -100,6 +100,20 @@ function md(src) {
   return h.join('');
 }
 
+// Ditado por voz, quando o navegador tem. Roda no navegador; o Suporte também usa.
+function ditado(mic, ta, mudou) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, antes = '';
+  if (!SR) return;
+  mic.hidden = false;
+  mic.onclick = function () {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = true; antes = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = antes + t; mudou(); };
+    rec.onend = rec.onerror = function () { rec = null; mic.setAttribute('aria-pressed', 'false'); ta.focus(); };
+    try { rec.start(); mic.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
+  };
+}
+
 // Tudo daqui até paginaChat roda no navegador (C = configuração vinda do servidor). ES5, como o resto do painel.
 
 // Uma conversa dentro da tela dela (raiz). Devolve null se a conversa não existe mais.
@@ -406,18 +420,7 @@ function conversa(C, F, raiz, id) {
   ta.addEventListener('input', function () { if (ta.value === '/') { ta.value = ''; mais.abre('comandos'); } ajusta(); });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!ctl) manda(); } });
 
-  // Ditado por voz, quando o navegador tem
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#ch-mic');
-  if (SR) {
-    mic.hidden = false; var rec = null, antes = '';
-    mic.onclick = function () {
-      if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = true; antes = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
-      rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = antes + t; ajusta(); };
-      rec.onend = rec.onerror = function () { rec = null; mic.setAttribute('aria-pressed', 'false'); ta.focus(); };
-      try { rec.start(); mic.setAttribute('aria-pressed', 'true'); } catch (e) { rec = null; }
-    };
-  }
+  DITADO($('#ch-mic'), ta, ajusta);
 
   // Menu do título: ver o agente, publicação pelos agentes e limpar
   var tit = $('#ch-tit'), menu = $('#ch-menu');
@@ -543,57 +546,8 @@ function trocaConversas(C, F, conversa) {
   if (atual && busca.get('t')) { atual.escreve(busca.get('t')); history.replaceState(null, '', endereco(inicial)); }
 }
 
-function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = false }) {
-  const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-  const cfg = {
-    mascote: require('./painel-mascote').avatar(),
-    chave: 'perseu:chats:' + String(email || ''),
-    // Contas para onde publicar (aba Contas): sem nenhuma, o Perseu não agenda pelo chat
-    contasK: 'perseu:contas-destino:' + String(email || ''), pedidas,
-    base, ags,
-    // A prévia local não tem login: usa a rota de teste do server.js.
-    api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
-    videos: base === '/painel' ? '/api/videos' : '/api/videos-previa',
-    ic: { ir: IC.ir, semData: IC.semData, copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, fechar: IC.fechar },
-  };
-
-  const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
-  const html = `
-    <div class="duo">${L.html({ chats, lixo: IC.lixo })}
-    <div class="ch-vazio" id="cl-vazio" hidden>${silhueta}<h1>Crie um agente para conversar</h1><p>Ele aparece aqui à esquerda assim que estiver pronto.</p><a href="${base}/agentes">Criar agente</a></div>
-    <section class="ch" id="ch" aria-label="Conversa" hidden>
-      <header class="ch-cab">
-        <div class="ch-lado">
-          <a class="topo-bt ch-volta" href="${base}/chat" target="_top" title="Todas as conversas" aria-label="Todas as conversas">${IC.volta}</a>
-        </div>
-        <div class="ch-tit-w">
-          <button class="ch-tit" id="ch-tit" type="button" aria-haspopup="menu" aria-expanded="false"><span id="ch-tit-txt">Conversa</span>${IC.chev}</button>
-          <div class="ch-menu" id="ch-menu" role="menu" hidden>
-            <a id="ch-ver-menu" target="_top" role="menuitem" hidden>${IC.pessoa}<span>Ver agente</span></a>
-            <button type="button" role="menuitem" id="ch-permissao">${IC.escudo}<span>Publicação pelos agentes</span></button>
-            <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Limpar conversa</span></button>
-          </div>
-        </div>
-        <div class="ch-lado"><a class="ch-ver" id="ch-ver" target="_top" hidden>Ver agente</a></div>
-      </header>
-      <div class="ch-rolo" id="ch-rolo">
-        <div class="ch-lista" id="ch-lista" aria-live="polite"></div>
-        <div class="ch-inicio"><h2 id="ch-inicio-tit">Comece a conversa</h2><p>Peça ideias de posts, roteiros de vídeo ou legendas para o seu produto.</p></div>
-      </div>
-      <div class="ch-pe">
-        <form class="ch-caixa" id="ch-form" autocomplete="off">
-          <div class="ch-anexos" hidden></div>
-          <button class="ch-bt ch-mais" type="button" title="Adicionar" aria-label="Adicionar à conversa" aria-haspopup="menu" aria-expanded="false">${IC.mais}</button>${MAIS.html({ base })}
-          <label class="ch-sr" for="ch-txt">Mensagem para o Perseu</label>
-          <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
-          <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
-          <button class="ch-env" type="submit" id="ch-env" aria-label="Enviar" title="Enviar" disabled>${IC.sobe}${IC.parar}</button>
-        </form>
-      </div>
-    </section>
-    </div>${dialogo({ lixo: IC.lixo, email, base })}${PERMISSAO.html({ fechar: IC.fechar })}`;
-
-  const css = `${L.css}${IMG.css}
+// A página do Suporte (painel-suporte.js) usa este mesmo estilo
+const css = `${L.css}${IMG.css}
 /* Conversa com o agente: coluna central, o nome flutuando no topo (as falas somem por trás dele) e a caixa presa no pé */
 .app.chat .principal{overflow:hidden}.app.moldura.chat,.app.chat :is(.lado,.lado-topo){background:var(--bg-lista)}
 .ch{--coluna:680px;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -702,10 +656,61 @@ function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = fa
 .ch-libera button:focus-visible{outline:none;box-shadow:var(--anel-foco)}
 ${TOPO.css}${PASSOS.css}${PERMISSAO.css}${MAIS.css}`;
 
+function paginaChat({ email, base, ags, chats, corpo, pedidas = 0, liberada = false }) {
+  const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+  const cfg = {
+    mascote: require('./painel-mascote').avatar(),
+    chave: 'perseu:chats:' + String(email || ''),
+    // Contas para onde publicar (aba Contas): sem nenhuma, o Perseu não agenda pelo chat
+    contasK: 'perseu:contas-destino:' + String(email || ''), pedidas,
+    base, ags,
+    // A prévia local não tem login: usa a rota de teste do server.js.
+    api: base === '/painel' ? '/api/chat' : '/api/chat-previa',
+    videos: base === '/painel' ? '/api/videos' : '/api/videos-previa',
+    ic: { ir: IC.ir, semData: IC.semData, copiar: IC.copiar, ok: IC.ok, bom: IC.bom, ruim: IC.ruim, ouvir: IC.ouvir, refazer: IC.refazer, fechar: IC.fechar },
+  };
+
+  const silhueta = `<svg viewBox="14 12 72 72" aria-hidden="true">${corpo}</svg>`;
+  const html = `
+    <div class="duo">${L.html({ chats, lixo: IC.lixo })}
+    <div class="ch-vazio" id="cl-vazio" hidden>${silhueta}<h1>Crie um agente para conversar</h1><p>Ele aparece aqui à esquerda assim que estiver pronto.</p><a href="${base}/agentes">Criar agente</a></div>
+    <section class="ch" id="ch" aria-label="Conversa" hidden>
+      <header class="ch-cab">
+        <div class="ch-lado">
+          <a class="topo-bt ch-volta" href="${base}/chat" target="_top" title="Todas as conversas" aria-label="Todas as conversas">${IC.volta}</a>
+        </div>
+        <div class="ch-tit-w">
+          <button class="ch-tit" id="ch-tit" type="button" aria-haspopup="menu" aria-expanded="false"><span id="ch-tit-txt">Conversa</span>${IC.chev}</button>
+          <div class="ch-menu" id="ch-menu" role="menu" hidden>
+            <a id="ch-ver-menu" target="_top" role="menuitem" hidden>${IC.pessoa}<span>Ver agente</span></a>
+            <button type="button" role="menuitem" id="ch-permissao">${IC.escudo}<span>Publicação pelos agentes</span></button>
+            <button type="button" role="menuitem" class="ch-perigo" id="ch-apagar">${IC.lixo}<span>Limpar conversa</span></button>
+          </div>
+        </div>
+        <div class="ch-lado"><a class="ch-ver" id="ch-ver" target="_top" hidden>Ver agente</a></div>
+      </header>
+      <div class="ch-rolo" id="ch-rolo">
+        <div class="ch-lista" id="ch-lista" aria-live="polite"></div>
+        <div class="ch-inicio"><h2 id="ch-inicio-tit">Comece a conversa</h2><p>Peça ideias de posts, roteiros de vídeo ou legendas para o seu produto.</p></div>
+      </div>
+      <div class="ch-pe">
+        <form class="ch-caixa" id="ch-form" autocomplete="off">
+          <div class="ch-anexos" hidden></div>
+          <button class="ch-bt ch-mais" type="button" title="Adicionar" aria-label="Adicionar à conversa" aria-haspopup="menu" aria-expanded="false">${IC.mais}</button>${MAIS.html({ base })}
+          <label class="ch-sr" for="ch-txt">Mensagem para o Perseu</label>
+          <textarea id="ch-txt" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
+          <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
+          <button class="ch-env" type="submit" id="ch-env" aria-label="Enviar" title="Enviar" disabled>${IC.sobe}${IC.parar}</button>
+        </form>
+      </div>
+    </section>
+    </div>${dialogo({ lixo: IC.lixo, email, base })}${PERMISSAO.html({ fechar: IC.fechar })}`;
+
   const js = `
 <script>
 (function(){
 var md=${md.toString()};
+var DITADO=${ditado.toString()};
 var IM=(${IMG.imagens.toString()})(),ANEXOS=${IMG.anexos.toString()};
 var TOPO=${TOPO.topo.toString()};
 var PASSOS=${PASSOS.passos.toString()};
@@ -722,4 +727,4 @@ IM.limpa(perseuChats.le().reduce(function(l,c){(c.msgs||[]).forEach(function(m){
   return { html, css, js };
 }
 
-module.exports = { paginaChat, md };
+module.exports = { paginaChat, md, css, ditado, IC };

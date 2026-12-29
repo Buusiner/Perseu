@@ -1,75 +1,87 @@
-// Página do atendimento (/painel/suporte?p=<id>): a conversa com a equipe do Perseu. Quem responde é gente, pelo /admin; a IA não entra aqui.
+// Página do atendimento (/painel/suporte?id=<id>): a mesma conversa do Chat, só que com a equipe do Perseu. Quem responde é gente, pelo /admin; a IA não entra aqui.
 const { MAX_TEXTO } = require('./suporte');
 const { avatarSuporte } = require('./painel-mascote');
+const { botaoAbrir } = require('./painel-lateral');
+const { ferramentas } = require('./painel-chat-lista');
+const { css: cssChat, ditado, IC } = require('./painel-chat');
 
-const css = `
-.app.suporte{height:100dvh}.app.suporte .principal{overflow:hidden}
-.sp{--coluna:680px;flex:1;min-height:0;display:flex;flex-direction:column}.sp [hidden]{display:none}
-.sp-cab{display:flex;align-items:center;gap:var(--s-3);flex:none;width:100%;max-width:calc(var(--coluna) + 2*var(--s-5));margin:0 auto;padding:var(--s-3) var(--s-5) var(--s-4)}
-.sp-cab>div{flex:1;min-width:0}.sp-cab h1{margin:0;overflow:hidden;color:var(--text-forte);font-size:16px;font-weight:600;line-height:22px;text-overflow:ellipsis;white-space:nowrap}
-.sp-cab p{margin:0;color:var(--text-3);font-size:13px;line-height:18px}
-.sp-bt{display:inline-flex;align-items:center;justify-content:center;flex:none;height:34px;padding:0 var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-botao);background:var(--bg-elev);color:var(--text-forte);font-size:13px;font-weight:500}.sp-bt:hover{background:var(--bg-elev-2)}.sp-bt:disabled{opacity:.6;cursor:default}
-.sp-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.sp-lista{display:flex;flex-direction:column;gap:var(--s-2);max-width:calc(var(--coluna) + 2*var(--s-5));margin:0 auto;padding:var(--s-2) var(--s-5) var(--s-5)}
-.sp-dia{margin:var(--s-4) 0 var(--s-3);color:var(--fala-hora);font-size:13px;line-height:18px;text-align:center}
-.sp-fala{display:grid;justify-items:start;gap:var(--s-1);max-width:80%}.sp-fala.eu{align-self:flex-end;justify-items:end}
-.sp-fala p{margin:0;padding:var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--bg-elev-2);color:var(--fala-texto);font-size:15px;line-height:23px;white-space:pre-wrap;overflow-wrap:anywhere}.sp-fala.eu p{background:var(--fala-pessoa)}
-.sp-fala small{color:var(--text-3);font-size:12px;line-height:16px}.sp-fala+.sp-fala:not(.segue){margin-top:var(--s-3)}
-.sp-nota{margin:var(--s-4) 0 0;color:var(--text-3);font-size:13px;line-height:18px;text-align:center;text-wrap:balance}
-.sp-pe{flex:none;padding:0 var(--s-5) var(--s-4)}
-.sp-pe form{display:flex;align-items:flex-end;gap:var(--s-2);max-width:var(--coluna);margin:0 auto;padding:var(--s-2);border:1px solid var(--line-strong);border-radius:var(--r-moldura);background:var(--bg-elev);box-shadow:var(--sombra-neutra)}
-.sp-pe form:focus-within{border-color:var(--azul)}
-.sp-pe textarea{flex:1;min-width:0;height:40px;max-height:200px;padding:var(--s-2) var(--s-3);border:0;outline:0;resize:none;background:none;color:var(--text-forte);font-size:15px;line-height:24px}.sp-pe textarea::placeholder{color:var(--text-3);opacity:1}
-.sp-env{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--azul-fundo);color:var(--text-forte)}.sp-env svg{width:19px;height:19px}.sp-env:hover:not(:disabled){opacity:.88}.sp-env:disabled{background:var(--bg-elev-2);color:var(--text-3);cursor:default}
-.sp-recado{max-width:var(--coluna);margin:0 auto;padding:0 var(--s-3) var(--s-2);color:var(--erro);font-size:13px;line-height:18px}.sp-recado:empty{display:none}
-.sp-vazio{display:grid;place-content:center;justify-items:center;gap:var(--s-3);flex:1;padding:var(--s-5);text-align:center;color:var(--text-2)}
-.sp-cab .ag-av{width:36px;height:36px}.sp-vazio .ag-av{width:80px;height:80px}.sp-vazio h2{margin:0;color:var(--text-forte);font-size:20px;font-weight:600;line-height:26px}.sp-vazio p{max-width:340px;margin:0;line-height:21px;text-wrap:balance}
-.sp :is(.sp-bt,.sp-env):focus-visible{outline:0;box-shadow:var(--anel-foco)}
-@media (max-width:800px){.app.suporte .principal{height:100dvh}.sp-cab{flex-wrap:wrap;gap:var(--s-2) var(--s-3);padding:var(--s-2) var(--s-4) var(--s-3)}.sp-cab>div{flex-basis:calc(100% - 60px)}.sp-cab .sp-bt{margin-left:46px}.sp-lista{padding:var(--s-2) var(--s-4) var(--s-4)}.sp-fala{max-width:88%}.sp-pe{padding:0 10px 10px}.sp-pe textarea{font-size:16px}}`;
+const css = `${cssChat}
+.app.suporte{height:100dvh}.app.suporte .principal{overflow:hidden}.app.moldura.suporte,.app.suporte :is(.lado,.lado-topo){background:var(--bg-lista)}
+.app.suporte :is(.ch,.ch-vazio){--chat-fundo:var(--bg-fundo);--fala-pessoa:var(--bg-elev);flex:1;background:var(--chat-fundo)}
+.app.suporte .ch-lista{position:relative}.sp-txt{white-space:pre-wrap}
+.sp-nota{margin:var(--s-5) 0 0;color:var(--text-2);font-size:13px;line-height:18px;text-align:center;text-wrap:balance}
+.sp-info{margin:0;padding:var(--s-2) 10px;color:var(--text-2);font-size:13px;line-height:18px;white-space:pre-line}
+.sp-recado{max-width:var(--coluna);margin:0 auto var(--s-2)}.sp-recado:empty{display:none}
+.ch-vazio .ag-av{width:88px;height:88px}.ch-vazio .ag-av svg{width:100%;height:100%}.ch-vazio .mascote .corpo{fill:url(#m-pele)}
+.ch-vazio p{max-width:340px;line-height:22px;text-wrap:balance}.ch-vazio [hidden]{display:none}.ch-vazio a:focus-visible{outline:none;box-shadow:var(--anel-foco)}
+@media (min-width:801px){.ch #sp-resolve-menu{display:none}}`;
 
 const html = (base) => `
-    <div class="sp" id="sp">
-      <div class="sp-vazio" id="sp-vazio">${avatarSuporte()}<h2 id="sp-vazio-tit" role="status">Carregando…</h2><p id="sp-vazio-txt"></p><a class="sp-bt" id="sp-novo" href="${base}/configuracoes#suporte" target="_top" hidden>Abrir um atendimento</a></div>
-      <header class="sp-cab" hidden>${avatarSuporte()}<div><h1 id="sp-tit"></h1><p id="sp-meta"></p></div><button class="sp-bt" id="sp-resolve" type="button">Marcar como resolvido</button></header>
-      <div class="sp-rolo" id="sp-rolo" tabindex="-1" hidden><div class="sp-lista" id="sp-lista" role="log" aria-label="Mensagens do atendimento"></div></div>
-      <div class="sp-pe" hidden><p class="sp-recado" id="sp-recado" role="alert"></p>
-        <form id="sp-forma"><textarea id="sp-texto" rows="1" maxlength="${MAX_TEXTO}" placeholder="Mensagem para a equipe" aria-label="Mensagem para a equipe"></textarea>
-          <button class="sp-env" aria-label="Enviar" title="Enviar" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
-    </div>`;
+    <div class="ch-vazio" id="sp-vazio">${avatarSuporte()}<h1 id="sp-vazio-tit" role="status">Carregando…</h1><p id="sp-vazio-txt"></p><a id="sp-novo" href="${base}/configuracoes#suporte" target="_top" hidden>Abrir um atendimento</a></div>
+    <section class="ch" id="ch" aria-label="Conversa com o suporte" hidden>
+      <header class="ch-cab">
+        <div class="ch-lado">${botaoAbrir}<a class="topo-bt ch-volta" href="${base}/chat" target="_top" title="Todas as conversas" aria-label="Todas as conversas">${IC.volta}</a></div>
+        <div class="ch-tit-w">
+          <button class="ch-tit" id="ch-tit" type="button" aria-expanded="false" aria-controls="ch-menu">${avatarSuporte()}<span id="ch-tit-txt">Suporte</span>${IC.chev}</button>
+          <div class="ch-menu" id="ch-menu" hidden>
+            <p class="sp-info" id="sp-info"></p>
+            <button type="button" class="sp-resolve" id="sp-resolve-menu">${IC.ok}<span>Marcar como resolvido</span></button>
+            <a href="${base}/configuracoes#suporte" target="_top">${IC.mais}<span>Abrir outro atendimento</span></a>
+          </div>
+        </div>
+        <div class="ch-lado"><button type="button" class="ch-ver sp-resolve">Marcar como resolvido</button></div>
+      </header>
+      <div class="ch-rolo" id="ch-rolo" tabindex="-1"><div class="ch-lista" id="ch-lista" role="log" aria-label="Mensagens do atendimento"></div></div>
+      <div class="ch-pe">
+        <p class="ch-erro sp-recado" id="sp-recado" role="alert"></p>
+        <form class="ch-caixa" id="ch-form" autocomplete="off">
+          <label class="ch-sr" for="ch-txt">Mensagem para o suporte</label>
+          <textarea id="ch-txt" rows="1" maxlength="${MAX_TEXTO}" placeholder="Mensagem para o suporte"></textarea>
+          <button class="ch-bt ch-mic" type="button" id="ch-mic" title="Falar" aria-label="Falar a mensagem" aria-pressed="false" hidden>${IC.mic}</button>
+          <button class="ch-env" type="submit" id="ch-env" aria-label="Enviar" title="Enviar" disabled>${IC.sobe}</button>
+        </form>
+      </div>
+    </section>`;
 
 // Roda no navegador
-function conversa(INTERVALO) {
-  var S = window.perseuSuporte, $ = function (id) { return document.getElementById(id); }, partes = document.querySelectorAll('#sp>:not(.sp-vazio)');
-  var id = new URLSearchParams(location.search).get('p'), estado, ultima = 0, antes = null, enviando = false, relogio, nota = document.createElement('p');
-  nota.className = 'sp-nota';
+function conversa(F, DITADO, ic, INTERVALO) {
+  var S = window.perseuSuporte, el = F.el, $ = function (id) { return document.getElementById(id); };
+  var lista = $('ch-lista'), rolo = $('ch-rolo'), ta = $('ch-txt'), env = $('ch-env'), tit = $('ch-tit'), menu = $('ch-menu'), resolve = document.querySelectorAll('.sp-resolve');
+  var id = new URLSearchParams(location.search).get('id'), estado, ultima = 0, ultimaHora = 0, enviando = false, perto = true, relogio, nota = el('p', 'sp-nota');
+  var calmo = matchMedia('(prefers-reduced-motion:reduce)');
 
-  function vazio(tit, txt, novo) {
-    partes.forEach(function (e) { e.hidden = true; }); $('sp-vazio').hidden = false;
-    $('sp-vazio-tit').textContent = tit; $('sp-vazio-txt').textContent = txt; $('sp-novo').hidden = !novo;
+  function vazio(titulo, txt, novo) {
+    $('ch').hidden = true; $('sp-vazio').hidden = false;
+    $('sp-vazio-tit').textContent = titulo; $('sp-vazio-txt').textContent = txt; $('sp-novo').hidden = !novo;
   }
-  function diaDe(s) {
-    var d = new Date(s), zero = function (x) { return new Date(x).setHours(0, 0, 0, 0); }, n = Math.round((zero(Date.now()) - zero(d)) / 864e5);
-    return n === 0 ? 'Hoje' : n === 1 ? 'Ontem' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  function copiar(t) {
+    var a = el('div', 'ch-acoes'), b = el('button'); b.type = 'button'; b.title = 'Copiar'; b.setAttribute('aria-label', 'Copiar'); b.innerHTML = ic.copiar;
+    b.onclick = function () { navigator.clipboard.writeText(t).then(function () { b.innerHTML = ic.ok; setTimeout(function () { b.innerHTML = ic.copiar; }, 1500); }, function () {}); };
+    a.append(b); return a;
   }
+  // Como no Chat: a sua mensagem num balão, a resposta solta, e a hora só quando passa mais de uma hora entre duas
   function fala(m) {
-    if (m.id <= ultima) return; ultima = m.id;
-    var dia = diaDe(m.criado_em), e = document.createElement('div'), p = document.createElement('p'), h = document.createElement('small'), d;
-    if (!antes || diaDe(antes.criado_em) !== dia) { d = document.createElement('p'); d.className = 'sp-dia'; d.textContent = dia; $('sp-lista').append(d); antes = null; }
-    e.className = 'sp-fala' + (m.de === 'pessoa' ? ' eu' : '') + (antes && antes.de === m.de ? ' segue' : '');
-    p.textContent = m.texto; h.textContent = (m.de === 'pessoa' ? 'Você' : 'Equipe Perseu') + ' · ' + new Date(m.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    e.append(p, h); $('sp-lista').append(e); antes = m;
+    var em = Date.parse(m.criado_em), minha = m.de === 'pessoa', w = el('div', 'ch-msg ' + (minha ? 'ch-eu' : 'ch-ia'));
+    ultima = m.id;
+    if (em - ultimaHora > 36e5) lista.append(el('p', 'ch-hora', F.dia(em) + ' ' + F.hora(em)));
+    ultimaHora = em;
+    w.append(el('span', 'ch-sr', minha ? 'Você:' : 'Suporte:'), el('div', minha ? 'ch-bolha' : 'ch-md sp-txt', m.texto));
+    if (!minha) w.append(copiar(m.texto));
+    lista.append(w);
+    return w;
   }
+  function entra(w) { if (!calmo.matches) w.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); }
   function pinta(j) {
-    var p = j.pedido, rolo = $('sp-rolo'), noFim = !antes || rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80, chegou = j.mensagens.some(function (m) { return m.id > ultima; }), mudou = chegou || p.estado !== estado;
+    var p = j.pedido, novas = j.mensagens.filter(function (m) { return m.id > ultima; }), mudou = novas.length > 0 || p.estado !== estado, aberto = p.estado === 'aberto', historico = !ultima;
     estado = p.estado;
-    $('sp-vazio').hidden = true; partes.forEach(function (e) { e.hidden = false; });
-    $('sp-tit').textContent = p.titulo;
-    $('sp-meta').textContent = [S.assunto(p), S.dia(p.criado_em), S.numero(p), p.estado === 'aberto' ? 'Aberto' : 'Resolvido'].join(' · ');
-    $('sp-resolve').hidden = p.estado !== 'aberto';
-    j.mensagens.forEach(fala);
-    nota.textContent = p.estado === 'resolvido' ? 'Atendimento resolvido. Se você escrever de novo, ele volta a abrir.' : p.ultima_de === 'pessoa' ? 'Recebemos a sua mensagem. A resposta chega aqui, e você pode sair desta página.' : '';
-    if (chegou || nota.parentNode !== $('sp-lista')) $('sp-lista').append(nota);
-    if (chegou && noFim) rolo.scrollTop = rolo.scrollHeight;
+    $('sp-vazio').hidden = true; $('ch').hidden = false;
+    $('sp-info').textContent = S.assunto(p) + '\n' + S.numero(p) + ' · ' + (aberto ? 'Aberto' : 'Resolvido');
+    resolve.forEach(function (b) { b.hidden = !aberto; });
+    novas = novas.map(fala); if (!historico) novas.forEach(entra);
+    if (mudou) {
+      nota.textContent = !aberto ? 'Atendimento resolvido. Se você escrever de novo, ele volta a abrir.' : p.ultima_de === 'pessoa' ? 'Recebemos a sua mensagem. A resposta chega aqui, e você pode sair desta página.' : '';
+      if (nota.textContent) lista.append(nota); else nota.remove();
+    }
     return mudou;
   }
   function busca() {
@@ -83,34 +95,48 @@ function conversa(INTERVALO) {
     }).then(function () { clearTimeout(relogio); if (id && !document.hidden) relogio = setTimeout(busca, INTERVALO); });
   }
 
-  var texto = $('sp-texto'), env = document.querySelector('.sp-env');
-  function cabe() { env.disabled = enviando || !texto.value.trim(); texto.style.height = ''; texto.style.height = Math.min(200, Math.max(40, texto.scrollHeight)) + 'px'; }
+  // Quem está no fim da conversa continua no fim quando ela cresce
+  rolo.addEventListener('scroll', function () { perto = rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 80; }, { passive: true });
+  new ResizeObserver(function () { if (perto) rolo.scrollTop = rolo.scrollHeight; }).observe(lista);
+
+  function ajusta() { env.disabled = enviando || !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; }
   function manda(corpo, deu) {
-    enviando = true; cabe(); $('sp-recado').textContent = '';
+    enviando = true; ajusta(); $('sp-recado').textContent = '';
     corpo.id = id;
     return S.pede('', corpo).then(function () { if (deu) deu(); return busca(); }).then(function () { return S.busca().catch(function () {}); }, function (e) { $('sp-recado').textContent = e.message; })
-      .then(function () { enviando = false; cabe(); });
+      .then(function () { enviando = false; ajusta(); });
   }
-  texto.oninput = cabe;
-  texto.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('sp-forma').requestSubmit(); } };
-  $('sp-forma').onsubmit = function (e) {
+  ta.oninput = ajusta;
+  ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ch-form').requestSubmit(); } };
+  $('ch-form').onsubmit = function (e) {
     e.preventDefault(); if (env.disabled) return;
-    var t = texto.value; $('sp-rolo').scrollTop = $('sp-rolo').scrollHeight;
+    var t = ta.value; perto = true; rolo.scrollTop = rolo.scrollHeight;
     // O que a pessoa escreveu enquanto enviava continua na caixa
-    manda({ texto: t }, function () { if (texto.value === t) texto.value = ''; });
+    manda({ texto: t }, function () { if (ta.value === t) ta.value = ''; });
   };
-  $('sp-resolve').onclick = function () { var b = this; b.disabled = true; manda({ resolvido: true }).then(function () { b.disabled = false; texto.focus(); }); };
+  DITADO($('ch-mic'), ta, ajusta);
+
+  function abreMenu(sim) { menu.hidden = !sim; tit.setAttribute('aria-expanded', String(sim)); }
+  tit.onclick = function () { abreMenu(menu.hidden); };
+  document.addEventListener('click', function (e) { if (!e.target.closest('.ch-tit-w')) abreMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { abreMenu(false); tit.focus(); } });
+  resolve.forEach(function (b) {
+    b.onclick = function () { abreMenu(false); resolve.forEach(function (x) { x.disabled = true; }); manda({ resolvido: true }).then(function () { resolve.forEach(function (x) { x.disabled = false; }); ta.focus(); }); };
+  });
   document.addEventListener('visibilitychange', function () { if (id && !document.hidden) busca(); });
 
   if (id) return busca();
-  // Sem ?p, abre o atendimento em aberto mais recente
+  // Sem ?id, abre o atendimento em aberto mais recente
   S.busca().then(function (l) {
     var p = l.filter(function (x) { return x.novo || x.estado === 'aberto'; })[0];
     if (!p) return vazio('Nenhum atendimento aberto', 'Conte o que aconteceu e a equipe do Perseu responde por aqui.', true);
-    id = p.id; history.replaceState(null, '', location.pathname + '?p=' + id); S.abre(id); busca();
+    id = p.id; history.replaceState(null, '', location.pathname + '?id=' + id); S.abre(id); busca();
   }, function (e) { vazio('Não deu para abrir', e.message, false); });
 }
 
-const paginaSuporte = ({ base }) => ({ css, html: html(base), js: `<script>(${conversa.toString()})(6000);</script>` });
+const paginaSuporte = ({ base }) => ({
+  css, html: html(base),
+  js: `<script>(${conversa.toString()})((${ferramentas.toString()})(),${ditado.toString()},${JSON.stringify({ copiar: IC.copiar, ok: IC.ok })},6000);</script>`,
+});
 
 module.exports = { paginaSuporte };
