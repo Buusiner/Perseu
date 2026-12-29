@@ -13,6 +13,7 @@ const IC = {
   destaque: svg('<path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'),
   conta: svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
   repetido: svg('<rect x="3.5" y="7.5" width="11" height="13" rx="2.5"/><path d="M8.5 4.5h8.5a3 3 0 0 1 3 3v9.5"/>'),
+  relogio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   agenda: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 2.8V6.5M16 2.8V6.5"/>'),
 };
 const PERIODOS = [7, 28, 90];
@@ -24,7 +25,7 @@ function paginaMetricas({ base, ws }) {
     <div class="mt" id="mt">
       <div class="mt-meio">
         <header class="mt-cab">
-          <div><p><span data-ws>${ws}</span> · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas${previa ? '<span class="mt-previa">Dados de exemplo</span>' : ''}</h1></div>
+          <div><p><span data-ws>${ws}</span> · TikTok<span class="mt-lido" id="mt-lido" role="status"></span></p><h1>Métricas${previa ? '<span class="mt-previa">Dados de exemplo</span>' : ''}</h1><p class="mt-prox" id="mt-prox" hidden>${IC.relogio}<span></span></p></div>
           <div class="mt-filtros">
             <label class="sr" for="mt-conta">Conta</label><select class="mt-conta" id="mt-conta" hidden></select>
             <div class="mt-periodo"><p>${IC.agenda}<span id="mt-datas"></span></p><div class="mt-seg" role="group" aria-label="Período">${PERIODOS.map((n) => `<button type="button" data-dias="${n}" aria-label="Últimos ${n} dias" aria-pressed="${n === 28}">${n}d</button>`).join('')}</div></div>
@@ -102,6 +103,7 @@ function paginaMetricas({ base, ws }) {
 @keyframes mt-gira{to{transform:rotate(360deg)}}
 .mt-cab .mt-lido:not(:empty)::before{content:" · "}
 .mt-barras .mt-lido{font-size:13px;line-height:18px;color:var(--text-3)}
+.mt-cab .mt-prox{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--text-2);font-variant-numeric:tabular-nums}.mt-cab .mt-prox[hidden]{display:none}.mt-prox .ic{width:16px;height:16px;flex:none}
 .mt-previa{padding:4px 9px;border-radius:var(--r-botao);background:var(--grad-acento-soft);font-size:12px;font-weight:500;line-height:16px;letter-spacing:0;color:var(--azul-ceu)}
 .mt :is(button,select,a):focus-visible{outline:0;box-shadow:var(--anel-foco)}
 
@@ -219,6 +221,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   function maisDias(t,n){var d=new Date(t);d.setDate(d.getDate()+n);return d.getTime();}
   function dia(t){return new Date(t).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','').replace(' de ',' ');}
   function hora(t){var n=Math.round((meia(Date.now())-meia(t))/DIA);return (n===0?'hoje':n===1?'ontem':dia(t))+', '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+  function tempo(t){var m=Math.max(1,Math.ceil(t/6e4)),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min';}
   function soma(l,k){return l.reduce(function(t,p){return t+p[k]},0);}
 
   function dados(){var ini=maisDias(meia(Date.now()),1-dias),antes=maisDias(ini,-dias),r={ini:ini,posts:[],antes:[],em:Infinity,desde:0,compara:true};
@@ -339,7 +342,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
     return nota||(Date.now()-d.em>DIA?'Números desatualizados, de '+hs:'Última leitura: '+hs);}
 
   function pinta(){var sel=$('#mt-conta'),bt=$('#mt-atualiza');
-    $('#mt-datas').textContent=dia(maisDias(meia(Date.now()),1-dias))+' – '+dia(Date.now());
+    relogio();$('#mt-datas').textContent=dia(maisDias(meia(Date.now()),1-dias))+' – '+dia(Date.now());
     if(!D){if(falha)mostraAviso('Não consegui abrir as métricas',falha,botao('Tentar de novo',carrega));else mostraAviso('Abrindo as suas métricas','Só um instante.');return;}
     var cs=D.contas;if(conta&&!cs.some(function(c){return c.open_id===conta}))conta='';
     sel.hidden=cs.length<2;poe(sel,[new Option('Todas as contas','')].concat(cs.map(function(c){return new Option(arroba(c),c.open_id)})));sel.value=conta;
@@ -353,14 +356,24 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
 
   function pede(opts){return fetch(API,opts).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não consegui ler as métricas agora. Tente de novo.');return j;});},
     function(){throw new Error(navigator.onLine===false?'Você está sem internet.':'Não consegui falar com o Perseu agora. Tente de novo.');});}
+  // Quanto falta: para a leitura em andamento terminar (costuma levar até 35 segundos) ou para a próxima começar sozinha
+  function relogio(){var p=$('#mt-prox'),fs=D?D.contas.filter(function(f){return !conta||f.open_id===conta}):[],agora=Date.now(),txt='';
+    var l=fs.filter(emLeitura),ini=Math.max.apply(null,[0].concat(l.map(function(f){return lendo[f.open_id]||0}))),s=Math.ceil((ini+35e3-agora)/5e3)*5;
+    var f=fs.filter(function(x){return x.alvo&&x.estado!=='reconectar'}).sort(function(a,b){return a.alvo-b.alvo})[0];
+    if(l.length)txt='Lendo agora. '+(!ini?'Leva uns 30 segundos':s>0?'Faltam uns '+s+' segundos':'Quase pronto');
+    else if(f)txt=(f.erro?'Nova tentativa em ':'Próxima leitura em ')+tempo(f.alvo-agora);
+    p.hidden=!txt;if(p.lastChild.textContent!==txt)p.lastChild.textContent=txt;
+    // Chegou a hora com a página aberta: confere de novo, e a conta pode ser lida outra vez nesta visita
+    var hora=D&&!document.hidden?D.contas.filter(function(x){return x.alvo&&x.alvo<=agora}):[];
+    if(hora.length){hora.forEach(function(x){x.alvo=0;delete tentadas[x.open_id]});carrega();}}
   // Pega o que está guardado e, em seguida, lê no TikTok as contas vencidas (uma vez por visita)
   function carrega(){clearTimeout(espera);
-    return pede().then(function(j){D=j;falha='';
+    return pede().then(function(j){D=j;falha='';j.contas.forEach(function(c){c.alvo=c.falta>0?Date.now()+c.falta:0});
       j.contas.filter(function(c){return c.ler&&!lendo[c.open_id]&&!tentadas[c.open_id]}).forEach(function(c){tentadas[c.open_id]=1;leConta(c.open_id);});
       // Leitura começada em outra aba: confere de novo até acabar
       if(j.contas.some(function(c){return c.estado==='lendo'&&!lendo[c.open_id]}))espera=setTimeout(carrega,8000);
     },function(e){falha=e.message;}).then(pinta);}
-  function leConta(id){lendo[id]=1;var erro='';
+  function leConta(id){lendo[id]=Date.now();var erro='';
     return pede({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({open_id:id})})
       .then(function(j){if(j.recente)nota='Os números já são recentes. Última leitura: '+hora(D.contas.filter(function(c){return c.open_id===id})[0].lidaEm);},function(e){erro=e.message;})
       .then(function(){delete lendo[id];return carrega();}).then(function(){if(erro){falha=erro;pinta();}});}
@@ -370,7 +383,7 @@ a.mt-v:hover b{text-decoration:underline;text-underline-offset:.2em;text-decorat
   $('#mt-conta').onchange=function(){conta=this.value;pinta();};
   function grupo(attr,faz){$$('[data-'+attr+']').forEach(function(b){b.onclick=function(){faz(b.dataset[attr]);$$('[data-'+attr+']').forEach(function(x){x.setAttribute('aria-pressed',x===b)});pinta();};});}
   grupo('dias',function(v){dias=+v;});grupo('ordem',function(v){ordem=v;});
-  pinta();carrega();
+  pinta();carrega();setInterval(relogio,1000);
 })();
 </script>`;
 
