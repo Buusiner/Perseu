@@ -13,6 +13,7 @@ const ICONES = {
   novo: '<path d="M12 5v14M5 12h14"/>',
   opcoes: '<path stroke-width="2.6" d="M6 12h.01M12 12h.01M18 12h.01"/>',
   conversa: '<path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/>',
+  atendimento: '<path d="M12 3.4a8.6 8.6 0 1 1-4.1 16.2L3.6 20.6l1-4.3A8.6 8.6 0 0 1 12 3.4Z"/>' + ponto(8.3, 12, 1) + ponto(12, 12, 1) + ponto(15.7, 12, 1),
   metricas: '<g fill="currentColor" stroke="none"><rect x="3.2" y="3.1" width="7.8" height="7.8" rx="1.9"/><rect x="3.2" y="13" width="7.8" height="7.8" rx="1.9"/><rect x="13" y="13" width="7.8" height="7.8" rx="1.9"/><rect x="13.5" y="3.3" width="6.9" height="6.9" rx="1.5" transform="rotate(45 16.95 6.75)"/></g>',
   postados: '<path d="M5.4 7.4H4.3a.9.9 0 0 0-.9.9v7.4c0 .5.4.9.9.9h1.1M10 5.1h-.9a.9.9 0 0 0-.9.9v12c0 .5.4.9.9.9h.9M13.6 3.2v17.6l5.6-2.6a2 2 0 0 0 1.2-1.8V7.6a2 2 0 0 0-1.2-1.8Z"/>',
   planos: '<path d="M9.6 12.5H5.4a1.5 1.5 0 0 0-1.5 1.5v2.7a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V9.5A1.5 1.5 0 0 0 18.9 8h-4.3M9.6 18.2V4.9a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v13.3"/>',
@@ -239,4 +240,4 @@ function lateral({ base, links, pagina, ws, email, logo, plano, rodape, icl, age
   </aside>`;
 }
 
-module.exports = { css, botaoAbrir, lateral, secaoChats, scriptChats };
+module.exports = { css, ic, botaoAbrir, lateral, secaoChats, scriptChats };
