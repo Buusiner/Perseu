@@ -332,7 +332,7 @@ async function comecar(req, res) {
 
 // GET/POST /api/onboarding — lê e grava o progresso.
 // Versão dos textos em site/termos.html e site/privacidade.html; trocar quando eles mudarem (o app pede o aceite de novo).
-const TERMOS_VERSAO = '2026-12-11';
+const TERMOS_VERSAO = '2026-12-29';
 const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
 
 async function onboardingApi(req, res) {
@@ -382,6 +382,8 @@ async function onboardingApi(req, res) {
   const doServidor = (atual.linha && atual.linha.dados) || {};
   b.dados = { ...(b.dados || {}) };
   for (const k of ['videos', 'perfil', 'permissao', 'agentes']) { if (k in doServidor) b.dados[k] = doServidor[k]; else delete b.dados[k]; }
+  // O aceite de uma versão anterior continua guardado: é o registro de que a pessoa aceitou
+  if (!b.dados.aceite && doServidor.aceite) b.dados.aceite = doServidor.aceite;
   const r = await salvarOnboarding(cu, b);
   if (!r.ok) console.error('[onboarding] falha ao salvar:', r.status, JSON.stringify(r.body).slice(0, 300));
   json(r.ok ? 200 : 503, { ok: r.ok });

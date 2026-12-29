@@ -37,7 +37,7 @@ const EXEMPLO = {
 function exemplo() {
   const agora = Date.now();
   const contas = EXEMPLO.contas.map(([user, seguidores], i) => ({
-    open_id: user, user, nome: user, foto: '', seguidores, estado: 'lida', lidaEm: agora, desde: 0, erro: '', ler: false,
+    open_id: user, user, nome: user, foto: '', seguidores, estado: 'lida', lidaEm: agora, desde: 0, erro: '', ler: false, falta: 312 * 6e4,
     posts: EXEMPLO.posts.filter((p) => p[1] === i).map(([dias, , views, curtidas, comentarios, envios, texto], n) => ({ id: `${i}${n}`, texto, url: '', capa: '', em: agora - dias * 864e5, seg: 30, views, curtidas, comentarios, envios, lido: agora })),
   }));
   return { regra: REGRA, contas: analisa(contas) };
