@@ -16,12 +16,13 @@ const limpa = (p) => {
 };
 
 // Passa a permissão para os vídeos que os agentes já agendaram, só nas contas pedidas no chat (v.paraContas).
-// Sem permissão (null), nenhum vídeo que ainda não saiu fica com as escolhas de publicação.
+// Sem permissão (null), nenhum deles que ainda não saiu fica com as escolhas de publicação.
+// O agendado no Calendário não tem paraContas: as escolhas são da pessoa para aquele post e não mudam aqui.
 function repassa(videos, permissao) {
   const agora = Date.now();
   return videos.map((v) => {
-    if (!v || v.publicado || typeof v.publicando === 'number') return v;
-    const pedidas = permissao && v.agendado > agora && Array.isArray(v.paraContas) ? v.paraContas : [];
+    if (!v || v.publicado || typeof v.publicando === 'number' || !Array.isArray(v.paraContas)) return v;
+    const pedidas = permissao && v.agendado > agora ? v.paraContas : [];
     if (!v.publicar && !pedidas.length) return v;
     const novo = { ...v, mudou: agora }, contas = pedidas.length ? permissao.contas.filter((c) => pedidas.includes(c.open_id)) : [];
     delete novo.publicar;

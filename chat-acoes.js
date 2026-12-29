@@ -133,10 +133,13 @@ function aplica(chamada, lista, cx) {
   if (chamada.name !== 'agendar_video' && chamada.name !== 'publicar_agora') return nao('Ferramenta desconhecida.');
   if (cx.semConta) return nao('Nenhuma conta foi adicionada. Para agendar ou publicar, adicione uma conta do TikTok na aba Contas.');
   if (cx.semLeitura) return nao('Não consegui ler as contas do TikTok agora. Nada mudou: tente de novo em instantes.');
-  const d = destino(v, a.contas, chamada.name === 'agendar_video' && v.agendado > 0, cx);
+  const mantem = chamada.name === 'agendar_video' && v.agendado > 0;
+  // Agendado no Calendário: as contas e as escolhas são da pessoa para esse post, e só mudar o horário não mexe nelas
+  const daPessoa = mantem && !(Array.isArray(a.contas) && a.contas.length) && !v.paraContas && v.publicar;
+  const d = daPessoa ? { com: v.publicar.contas, sem: [] } : destino(v, a.contas, mantem, cx);
   if (d.erro) return nao(d.erro);
-  novo.paraContas = d.alvo.map((c) => c.open_id);
-  if (d.com.length) novo.publicar = { ...cx.permissao, contas: d.com, legenda: legenda || v.legenda || (v.publicar && v.publicar.legenda) || '' };
+  if (!daPessoa) novo.paraContas = d.alvo.map((c) => c.open_id);
+  if (d.com.length) novo.publicar = { ...(daPessoa || cx.permissao), contas: d.com, legenda: legenda || v.legenda || (v.publicar && v.publicar.legenda) || '' };
   else delete novo.publicar;
 
   if (chamada.name === 'publicar_agora') {
