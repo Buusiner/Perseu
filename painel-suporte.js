@@ -9,6 +9,7 @@ const css = `${cssChat}
 .app.suporte{height:100dvh}.app.suporte .principal{overflow:hidden}.app.moldura.suporte,.app.suporte :is(.lado,.lado-topo){background:var(--bg-lista)}
 .app.suporte :is(.ch,.ch-vazio){--chat-fundo:var(--bg-fundo);--fala-pessoa:var(--bg-elev);flex:1;background:var(--chat-fundo)}
 .app.suporte .ch-lista{position:relative}.sp-txt{white-space:pre-wrap}
+.sp-fotos{display:flex;flex-wrap:wrap;gap:var(--s-2);color:var(--text-2);font-size:13px}.sp-fotos+.sp-txt{margin-top:var(--s-3)}.sp-fotos a{display:block;border-radius:var(--r-card);overflow:hidden}.sp-fotos a:focus-visible{outline:none;box-shadow:var(--anel-foco)}.sp-fotos img{display:block;max-width:100%;max-height:320px}
 .sp-nota{margin:var(--s-5) 0 0;color:var(--text-2);font-size:13px;line-height:18px;text-align:center;text-wrap:balance}
 .sp-info{margin:0;padding:var(--s-2) 10px;color:var(--text-2);font-size:13px;line-height:18px;white-space:pre-line}
 .sp-recado{max-width:var(--coluna);margin:0 auto var(--s-2)}.sp-recado:empty{display:none}
@@ -47,7 +48,7 @@ const html = (base) => `
 function conversa(F, DITADO, ic, INTERVALO) {
   var S = window.perseuSuporte, el = F.el, $ = function (id) { return document.getElementById(id); };
   var lista = $('ch-lista'), rolo = $('ch-rolo'), ta = $('ch-txt'), env = $('ch-env'), tit = $('ch-tit'), menu = $('ch-menu'), resolve = document.querySelectorAll('.sp-resolve');
-  var id = new URLSearchParams(location.search).get('id'), estado, ultima = 0, ultimaHora = 0, enviando = false, perto = true, relogio, nota = el('p', 'sp-nota');
+  var id = new URLSearchParams(location.search).get('id'), estado, ultima = 0, ultimaHora = 0, enviando = false, perto = true, saindo = [], relogio, nota = el('p', 'sp-nota');
   var calmo = matchMedia('(prefers-reduced-motion:reduce)');
 
   function vazio(titulo, txt, novo) {
@@ -59,14 +60,30 @@ function conversa(F, DITADO, ic, INTERVALO) {
     b.onclick = function () { navigator.clipboard.writeText(t).then(function () { b.innerHTML = ic.ok; setTimeout(function () { b.innerHTML = ic.copiar; }, 1500); }, function () {}); };
     a.append(b); return a;
   }
+  function fotos(urls) {
+    var d = el('div', 'sp-fotos');
+    urls.forEach(function (url) {
+      var a = el(url ? 'a' : 'span'), img;
+      if (url) {
+        a.href = url; a.target = '_blank'; a.rel = 'noopener'; img = new Image(); img.alt = 'Imagem do suporte, abrir em outra aba';
+        img.onerror = function () { a.replaceWith('Imagem indisponível'); }; img.src = url; a.append(img);
+      } else a.textContent = 'Imagem indisponível';
+      d.append(a);
+    });
+    return d;
+  }
   // Como no Chat: a sua mensagem num balão, a resposta solta, e a hora só quando passa mais de uma hora entre duas
   function fala(m) {
     var em = Date.parse(m.criado_em), minha = m.de === 'pessoa', w = el('div', 'ch-msg ' + (minha ? 'ch-eu' : 'ch-ia'));
-    ultima = m.id;
+    if (m.id) ultima = m.id;
+    // A mensagem de verdade toma o lugar da que já aparecia enquanto era enviada
+    if (m.id && minha && saindo.length) { w.dataset.troca = '1'; saindo.shift().remove(); }
     if (em - ultimaHora > 36e5) lista.append(el('p', 'ch-hora', F.dia(em) + ' ' + F.hora(em)));
     ultimaHora = em;
-    w.append(el('span', 'ch-sr', minha ? 'Você:' : 'Suporte:'), el('div', minha ? 'ch-bolha' : 'ch-md sp-txt', m.texto));
-    if (!minha) w.append(copiar(m.texto));
+    w.append(el('span', 'ch-sr', minha ? 'Você:' : 'Suporte:'));
+    if (m.imagens && m.imagens.length) w.append(fotos(m.imagens));
+    if (m.texto) w.append(el('div', minha ? 'ch-bolha' : 'ch-md sp-txt', m.texto));
+    if (!minha && m.texto) w.append(copiar(m.texto));
     lista.append(w);
     return w;
   }
@@ -77,7 +94,7 @@ function conversa(F, DITADO, ic, INTERVALO) {
     $('sp-vazio').hidden = true; $('ch').hidden = false;
     $('sp-info').textContent = S.assunto(p) + '\n' + S.numero(p) + ' · ' + (aberto ? 'Aberto' : 'Resolvido');
     resolve.forEach(function (b) { b.hidden = !aberto; });
-    novas = novas.map(fala); if (!historico) novas.forEach(entra);
+    novas = novas.map(fala); if (!historico) novas.forEach(function (w) { if (!w.dataset.troca) entra(w); });
     if (mudou) {
       nota.textContent = !aberto ? 'Atendimento resolvido. Se você escrever de novo, ele volta a abrir.' : p.ultima_de === 'pessoa' ? 'Recebemos a sua mensagem. A resposta chega aqui, e você pode sair desta página.' : '';
       if (nota.textContent) lista.append(nota); else nota.remove();
@@ -100,19 +117,20 @@ function conversa(F, DITADO, ic, INTERVALO) {
   new ResizeObserver(function () { if (perto) rolo.scrollTop = rolo.scrollHeight; }).observe(lista);
 
   function ajusta() { env.disabled = enviando || !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(200, Math.max(38, ta.scrollHeight)) + 'px'; }
-  function manda(corpo, deu) {
+  function manda(corpo, falhou) {
     enviando = true; ajusta(); $('sp-recado').textContent = '';
     corpo.id = id;
-    return S.pede('', corpo).then(function () { if (deu) deu(); return busca(); }).then(function () { return S.busca().catch(function () {}); }, function (e) { $('sp-recado').textContent = e.message; })
+    return S.pede('', corpo).then(function () { busca(); }, function (e) { if (falhou) falhou(); $('sp-recado').textContent = e.message; })
       .then(function () { enviando = false; ajusta(); });
   }
   ta.oninput = ajusta;
   ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ch-form').requestSubmit(); } };
   $('ch-form').onsubmit = function (e) {
     e.preventDefault(); if (env.disabled) return;
-    var t = ta.value; perto = true; rolo.scrollTop = rolo.scrollHeight;
-    // O que a pessoa escreveu enquanto enviava continua na caixa
-    manda({ texto: t }, function () { if (ta.value === t) ta.value = ''; });
+    var t = ta.value.trim(), w; perto = true; ta.value = '';
+    // Aparece na hora; se não for, volta para a caixa, antes do que foi escrito enquanto isso
+    w = fala({ de: 'pessoa', texto: t, criado_em: new Date().toISOString() }); saindo.push(w); entra(w);
+    manda({ texto: t }, function () { saindo = saindo.filter(function (x) { return x !== w; }); w.remove(); ta.value = [t, ta.value].filter(Boolean).join('\n'); });
   };
   DITADO($('ch-mic'), ta, ajusta);
 
@@ -136,7 +154,7 @@ function conversa(F, DITADO, ic, INTERVALO) {
 
 const paginaSuporte = ({ base }) => ({
   css, html: html(base),
-  js: `<script>(${conversa.toString()})((${ferramentas.toString()})(),${ditado.toString()},${JSON.stringify({ copiar: IC.copiar, ok: IC.ok })},6000);</script>`,
+  js: `<script>(${conversa.toString()})((${ferramentas.toString()})(),${ditado.toString()},${JSON.stringify({ copiar: IC.copiar, ok: IC.ok })},2000);</script>`,
 });
 
 module.exports = { paginaSuporte };

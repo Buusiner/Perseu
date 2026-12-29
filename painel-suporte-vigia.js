@@ -45,12 +45,14 @@ const script = ({ base, email, assuntos }) => `
   function busca(){clearTimeout(relogio);
     return pede().then(function(j){avisa(j.pedidos);pinta();dispatchEvent(new CustomEvent('perseu:suporte',{detail:j.pedidos}));return j.pedidos;})
       // Só segue conferindo quem tem atendimento aberto
-      .finally(function(){clearTimeout(relogio);if(guarda().pedidos.some(aberto))relogio=setTimeout(function(){busca().catch(function(){});},30000);});}
+      .finally(function(){clearTimeout(relogio);if(guarda().pedidos.some(aberto))relogio=setTimeout(function(){busca().catch(function(){});},document.hidden?30000:10000);});}
 
   window.perseuSuporte={pede:pede,busca:busca,assunto:function(p){return ASSUNTOS[p.assunto]||ASSUNTOS.outros},
     numero:function(p){return 'Nº '+p.id.slice(0,8).toUpperCase()},dia:function(s){return new Date(s).toLocaleDateString('pt-BR')},
     abre:function(id){atual=id;pinta();}};
   pinta();busca().catch(function(){});
+  // Quem volta para a aba vê a resposta na hora
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&guarda().pedidos.some(aberto))busca().catch(function(){})});
   addEventListener('storage',function(e){if(e.key===K)pinta()});
 })();`;
 
