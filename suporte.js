@@ -1,15 +1,18 @@
 // Suporte: a pessoa abre um atendimento e conversa com a equipe; a equipe responde pelo /admin.
 // Tabelas em supabase/suporte.sql. As regras não sabem onde os dados ficam: recebem uma "loja" (o banco aqui, a memória na prévia).
+const { randomUUID } = require('crypto');
+
 const ASSUNTOS = { conta: 'Conta e login', planos: 'Planos e pagamento', publicacao: 'Publicação no TikTok', agentes: 'Agentes e chat', sugestao: 'Sugestão', outros: 'Outros' };
 const MAX_TEXTO = 2000, MAX_ABERTOS = 3, MAX_POR_DIA = 10, MAX_SEGUIDAS = 20, JANELA = 10 * 6e4;
+const MAX_IMAGENS = 4, MAX_IMAGEM = 10 * 1048576, TIPOS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const falha = (st, erro) => Object.assign(new Error(erro), { st });
 const agora = () => new Date().toISOString();
 const comeco = (t, n) => { const s = t.replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
-function textoDe(t) {
+function textoDe(t, podeVazio) {
   const s = typeof t === 'string' ? t.trim() : '';
-  if (!s) throw falha(400, 'Escreva a mensagem.');
+  if (!s && !podeVazio) throw falha(400, 'Escreva a mensagem.');
   if (s.length > MAX_TEXTO) throw falha(400, `A mensagem passa de ${MAX_TEXTO} caracteres. Divida em duas.`);
   return s;
 }
@@ -22,6 +25,14 @@ async function bd(caminho, opts) {
   console.error('[suporte]', r.status, JSON.stringify(r.body).slice(0, 200));
   throw falha(503, r.status === 404 ? 'O atendimento por aqui ainda não foi ligado. Escreva para o nosso e-mail.' : 'Não deu certo agora. Tente de novo.');
 }
+const BALDE = 'suporte-imagens';
+async function arquivos(caminho, corpo) {
+  const r = await require('./tiktok').storage(caminho, { method: 'POST', body: JSON.stringify(corpo) });
+  if (r.ok && r.body) return r.body;
+  console.error('[suporte] imagem', r.status, JSON.stringify(r.body).slice(0, 200));
+  throw falha(503, 'Não deu para usar a imagem agora. Tente de novo.');
+}
+const endereco = (s) => require('./auth').env().url + '/storage/v1' + s;
 const grava = (method, body, volta) => ({ method, headers: { prefer: volta ? 'return=representation' : 'return=minimal' }, body: JSON.stringify(body) });
 const noBanco = {
   pedidos: (uid) => bd(`/suporte_pedidos?select=${CAMPOS}&order=ultima_em.desc&limit=${uid ? 100 : 1000}${uid ? '&user_id=eq.' + uid : ''}`),
@@ -29,14 +40,18 @@ const noBanco = {
   cria: async (p) => (await bd('/suporte_pedidos', grava('POST', p, true)))[0],
   muda: (id, campos) => bd('/suporte_pedidos?id=eq.' + id, grava('PATCH', campos)),
   apaga: (id) => bd('/suporte_pedidos?id=eq.' + id, { method: 'DELETE' }),
-  mensagens: (id, desde) => bd(`/suporte_mensagens?pedido_id=eq.${id}&id=gt.${desde}&select=id,de,autor,texto,criado_em&order=id.asc&limit=1000`),
+  mensagens: (id, desde) => bd(`/suporte_mensagens?pedido_id=eq.${id}&id=gt.${desde}&select=*&order=id.asc&limit=1000`),
   fala: (m) => bd('/suporte_mensagens', grava('POST', m)),
+  // Onde o navegador entrega o arquivo, e os links que abrem as imagens por um dia: { caminho: link }
+  envio: async (caminho) => endereco((await arquivos(`/object/upload/sign/${BALDE}/${caminho}`, {})).url),
+  links: async (paths) => Object.fromEntries((await arquivos(`/object/sign/${BALDE}`, { expiresIn: 86400, paths })).filter((x) => x.signedURL).map((x) => [x.path, endereco(x.signedURL)])),
 };
 
 /* ---------- Regras ---------- */
 // O que a pessoa vê de um pedido. novo: a equipe respondeu e ela ainda não abriu.
 const paraPessoa = ({ user_id, email, visto_pessoa_em, ...p }) => ({ ...p, novo: p.ultima_de === 'equipe' && new Date(p.ultima_em) > new Date(visto_pessoa_em) });
-const semAutor = ({ autor, ...m }) => m;
+const semAutor = ({ autor, pedido_id, ...m }) => m;
+const daPasta = (id, c) => typeof c === 'string' && c.startsWith(id + '/') && /^[0-9a-f-]{36}\.(png|jpg|webp|gif)$/.test(c.slice(id.length + 1));
 const desdeDe = (d) => (Number.isSafeInteger(+d) && +d > 0 ? +d : 0);
 
 async function acha(loja, id, uid) {
@@ -44,10 +59,18 @@ async function acha(loja, id, uid) {
   if (!p || (uid && p.user_id !== uid)) throw falha(404, 'Não achei esse atendimento.');
   return p;
 }
-async function escreve(loja, p, de, texto, autor = '') {
-  await loja.fala({ pedido_id: p.id, de, autor, texto });
+// Troca os caminhos das imagens por links. Uma imagem sem link não derruba a conversa: vai como ''.
+async function comLinks(loja, mensagens) {
+  const caminhos = mensagens.flatMap((m) => m.imagens || []);
+  const links = caminhos.length ? await loja.links(caminhos).catch(() => ({})) : {};
+  return mensagens.map((m) => ({ ...m, imagens: (m.imagens || []).map((c) => links[c] || '') }));
+}
+async function escreve(loja, p, de, { texto, imagens = [], autor = '' }) {
+  // A mensagem e o atendimento levam a mesma hora: é ela que o "visto" compara
+  const em = agora();
+  await loja.fala({ pedido_id: p.id, de, autor, texto, criado_em: em, ...(imagens.length && { imagens }) });
   // Responder um atendimento resolvido abre ele de novo
-  await loja.muda(p.id, { ultima: comeco(texto, 120), ultima_de: de, ultima_em: agora(), estado: 'aberto', ...(de === 'pessoa' && { visto_pessoa_em: agora() }) });
+  await loja.muda(p.id, { ultima: comeco(texto, 120) || (imagens.length > 1 ? imagens.length + ' imagens' : 'Imagem'), ultima_de: de, ultima_em: em, estado: 'aberto', ...(de === 'pessoa' && { visto_pessoa_em: em }) });
 }
 function cabeMais(abertos) {
   if (abertos.length >= MAX_ABERTOS) throw falha(409, `Você já tem ${MAX_ABERTOS} atendimentos abertos. Continue em um deles ou marque um como resolvido.`);
@@ -57,8 +80,9 @@ const daPessoa = {
   lista: async (loja, uid) => ({ pedidos: (await loja.pedidos(uid)).map(paraPessoa) }),
   async ve(loja, uid, { id, desde }) {
     const p = await acha(loja, id, uid), mensagens = await loja.mensagens(p.id, desdeDe(desde)), visto = paraPessoa(p);
-    if (visto.novo) await loja.muda(p.id, { visto_pessoa_em: agora() });
-    return { pedido: { ...visto, novo: false }, mensagens: mensagens.map(semAutor) };
+    // Visto só até onde a pessoa recebeu: uma resposta que chegou depois desta leitura continua como nova
+    if (visto.novo) await loja.muda(p.id, { visto_pessoa_em: new Date(Math.max(...[p.ultima_em, ...mensagens.map((m) => m.criado_em)].map((d) => new Date(d)))).toISOString() });
+    return { pedido: { ...visto, novo: false }, mensagens: (await comLinks(loja, mensagens)).map(semAutor) };
   },
   async abre(loja, uid, email, { assunto, texto }) {
     const t = textoDe(texto), meus = await loja.pedidos(uid);
@@ -75,15 +99,28 @@ const daPessoa = {
     if (p.estado === 'resolvido') cabeMais((await loja.pedidos(uid)).filter((x) => x.estado === 'aberto'));
     const recentes = (await loja.mensagens(p.id, 0)).filter((m) => m.de === 'pessoa' && Date.now() - new Date(m.criado_em) < JANELA);
     if (recentes.length >= MAX_SEGUIDAS) throw falha(429, 'Muitas mensagens seguidas. Espere alguns minutos.');
-    await escreve(loja, p, 'pessoa', t);
+    await escreve(loja, p, 'pessoa', { texto: t });
     return { ok: true };
   },
   async resolve(loja, uid, { id }) { await loja.muda((await acha(loja, id, uid)).id, { estado: 'resolvido' }); return { ok: true }; },
 };
 const daEquipe = {
   lista: async (loja) => ({ pedidos: await loja.pedidos() }),
-  async ver(loja, { id, desde }) { const p = await acha(loja, id); return { pedido: p, mensagens: await loja.mensagens(p.id, desdeDe(desde)) }; },
-  async responder(loja, { id, texto }, email) { const t = textoDe(texto); await escreve(loja, await acha(loja, id), 'equipe', t, email); return { ok: true }; },
+  async ver(loja, { id, desde }) { const p = await acha(loja, id); return { pedido: p, mensagens: await comLinks(loja, await loja.mensagens(p.id, desdeDe(desde))) }; },
+  async responder(loja, { id, texto, imagens = [] }, email) {
+    const p = await acha(loja, id);
+    if (!Array.isArray(imagens) || imagens.length > MAX_IMAGENS || !imagens.every((c) => daPasta(p.id, c))) throw falha(400, 'Imagem inválida.');
+    await escreve(loja, p, 'equipe', { texto: textoDe(texto, imagens.length > 0), imagens, autor: email });
+    return { ok: true };
+  },
+  // Prepara o envio de uma imagem: o navegador entrega o arquivo direto no armazenamento e depois manda o caminho em "responder"
+  async imagem(loja, { id, tipo, tamanho }) {
+    const p = await acha(loja, id);
+    if (!Object.hasOwn(TIPOS, String(tipo))) throw falha(415, 'Use uma imagem PNG, JPG, WEBP ou GIF.');
+    if (!(tamanho > 0 && tamanho <= MAX_IMAGEM)) throw falha(413, 'A imagem precisa ter até 10 MB.');
+    const caminho = `${p.id}/${randomUUID()}.${TIPOS[tipo]}`;
+    return { caminho, envio: await loja.envio(caminho) };
+  },
   async resolver(loja, { id }) { await loja.muda((await acha(loja, id)).id, { estado: 'resolvido' }); return { ok: true }; },
 };
 
@@ -103,7 +140,7 @@ function pessoa(loja, uid, email, req, corpo, json) {
   if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return json(405, {});
   return atende(json, () => (!corpo.id ? daPessoa.abre(loja, uid, email, corpo) : corpo.resolvido ? daPessoa.resolve(loja, uid, corpo) : daPessoa.responde(loja, uid, corpo)));
 }
-// POST { acao: 'lista' | 'ver' | 'responder' | 'resolver', id, texto, desde }
+// POST { acao: 'lista' | 'ver' | 'imagem' | 'responder' | 'resolver', id, desde, texto, imagens, tipo, tamanho }
 function equipe(loja, corpo, email, json) {
   if (!Object.hasOwn(daEquipe, String(corpo.acao))) return json(400, { erro: 'Pedido inválido.' });
   return atende(json, () => daEquipe[corpo.acao](loja, corpo, email));

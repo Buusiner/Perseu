@@ -24,12 +24,23 @@ create table if not exists public.suporte_mensagens (
   pedido_id  uuid not null references public.suporte_pedidos (id) on delete cascade,
   de         text not null check (de in ('pessoa', 'equipe')),
   autor      text not null default '',                  -- o e-mail de quem respondeu pela equipe
-  texto      text not null check (char_length(texto) between 1 and 2000),
+  texto      text not null,
+  imagens    text[] not null default '{}',              -- caminhos no bucket suporte-imagens
   criado_em  timestamptz not null default now()
 );
+-- Quem já tinha a tabela ganha as imagens; a mensagem precisa de texto ou de imagem
+alter table public.suporte_mensagens add column if not exists imagens text[] not null default '{}';
+alter table public.suporte_mensagens drop constraint if exists suporte_mensagens_texto_check;
+alter table public.suporte_mensagens add constraint suporte_mensagens_texto_check
+  check (char_length(texto) <= 2000 and cardinality(imagens) <= 4 and (texto <> '' or cardinality(imagens) > 0));
 create index if not exists suporte_mensagens_pedido on public.suporte_mensagens (pedido_id, id);
 
 alter table public.suporte_pedidos enable row level security;
 alter table public.suporte_mensagens enable row level security;
 revoke all on public.suporte_pedidos, public.suporte_mensagens from anon, authenticated;
 grant select, insert, update, delete on public.suporte_pedidos, public.suporte_mensagens to service_role;
+
+-- As imagens que a equipe manda. Bucket privado e sem regra de acesso: só abre com um link assinado pelo servidor.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('suporte-imagens', 'suporte-imagens', false, 10485760, array['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+on conflict (id) do nothing;

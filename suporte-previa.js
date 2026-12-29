@@ -12,6 +12,8 @@ const loja = {
   muda: async (id, campos) => { Object.assign(pedidos.find((p) => p.id === id), campos); },
   apaga: async (id) => { pedidos.splice(pedidos.findIndex((p) => p.id === id), 1); },
   mensagens: async (id, desde) => falas.filter((m) => m.pedido_id === id && m.id > desde).map(({ pedido_id, ...m }) => m),
+  envio: async () => { throw Object.assign(new Error('Na prévia não dá para enviar imagens.'), { st: 409 }); },
+  links: async () => ({}),
   fala: async (m) => { falas.push({ id: falas.length + 1, criado_em: agora(), ...m }); },
 };
 
