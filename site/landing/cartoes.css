@@ -1,0 +1,204 @@
+/* Cartões da Lia: cada função do painel numa janela sobre a paisagem em pontos (paisagens.js).
+   As setas são do carrossel.js; sem elas, o trilho rola com o dedo, o trackpad ou o teclado. */
+
+.cartoes-palco { position: relative; }
+.cartoes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--s-4)) / 3);
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.cartoes::-webkit-scrollbar { display: none; }
+
+.cartao {
+  position: relative;
+  overflow: hidden;
+  height: 540px;
+  border-radius: var(--r-card);
+  background: var(--text-forte);
+  color: var(--bg);
+  scroll-snap-align: start;
+}
+.paisagem { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cartao h3 {
+  position: relative;
+  margin: var(--s-5) var(--s-5) var(--s-3);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.cartao-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--s-5);
+  border-radius: var(--s-1);
+  /* O azul da marca escurecido: 5:1 sobre o cartão claro */
+  color: color-mix(in srgb, var(--azul-fundo) 75%, var(--bg));
+  font-size: var(--t-corpo);
+  line-height: var(--t-corpo-lh);
+  text-decoration: none;
+}
+.cartao-link::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--seta) center / contain no-repeat;
+  mask: var(--seta) center / contain no-repeat;
+  transition: transform var(--dur-botao) var(--ease-botao);
+}
+.cartao-link:hover::after { transform: translateX(3px); }
+.cartao-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* A janela sai por baixo do cartão, como se continuasse */
+.cartao-janela {
+  position: absolute;
+  left: var(--s-3);
+  right: var(--s-3);
+  top: 300px;
+  bottom: 0;
+  overflow: hidden;
+  padding: var(--s-4);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--bg-elev);
+  color: var(--text-forte);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cartao--chat .cartao-janela {
+  left: var(--s-4);
+  right: auto;
+  top: 196px;
+  width: 218px;
+  padding: var(--s-3);
+  border: 5px solid var(--bg-fundo);
+  border-bottom: 0;
+  border-radius: var(--s-6) var(--s-6) 0 0;
+}
+.cartao-janela p { margin: 0; }
+.cartao-topo { display: flex; align-items: center; gap: var(--s-2); font-weight: 500; }
+
+.cartao-selo {
+  position: absolute;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--text-forte);
+  border-radius: 20px;
+  background: var(--bg-fundo);
+  color: var(--azul-ceu);
+}
+
+/* Chat */
+.cartao--chat .cartao-topo { justify-content: center; padding-bottom: var(--s-3); border-bottom: 1px solid var(--line-strong); }
+.cartao-falas { display: grid; gap: var(--s-3); padding-top: var(--s-3); color: var(--text); }
+.cartao-voce {
+  justify-self: end;
+  max-width: 92%;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--fala-pessoa);
+  color: var(--fala-texto);
+}
+.cartao-anexo { display: flex; align-items: center; gap: var(--s-1); color: var(--azul-ceu); font-size: 12px; }
+.cartao-anexo svg { width: 14px; height: 14px; }
+
+/* Calendário */
+.cartao-dias,
+.cartao-semana { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cartao-dias { margin: var(--s-3) 0 6px !important; color: var(--text-3); font-size: 12px; }
+.cartao-semana { grid-auto-rows: 48px; }
+.cartao-evento {
+  display: grid;
+  overflow: hidden;
+  align-content: center;
+  padding-left: var(--s-2);
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  box-shadow: inset 2px 0 0 var(--cor);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.cartao-evento b { color: var(--text-forte); font-weight: 500; }
+.cartao-data { display: grid; justify-items: center; color: var(--text-forte); font-size: 19px; font-weight: 500; line-height: 1.2; }
+.cartao-data i { color: var(--azul-ceu); font-size: 12px; font-style: normal; }
+
+/* Contas */
+.cartao-video { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); color: var(--text-2); }
+.cartao-video img { width: 36px; height: 48px; border-radius: 6px; object-fit: cover; }
+.cartao-video b { display: block; color: var(--text-forte); font-weight: 500; }
+.cartao .lp-destinos li { gap: var(--s-2); }
+.cartao-estado { margin-left: auto; color: var(--text-3); font-size: 12px; }
+.cartao .lp-marcado { flex: none; margin-left: 0; }
+
+/* Métricas */
+.cartao-barras { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; padding: 0; list-style: none; color: var(--text-2); font-size: 12px; }
+.cartao-barras i { display: block; width: var(--v); height: 14px; margin-top: var(--s-1); border-radius: var(--r-chip); background: color-mix(in srgb, var(--text-3) 45%, var(--bg-elev)); }
+.cartao-barras .is-certo { color: var(--text-forte); }
+.cartao-barras .is-certo i { background: var(--grad-acento); }
+
+/* Legenda */
+.cartao-legenda { margin: var(--s-3) 0; padding: var(--s-3); border-radius: var(--r-campo); background: var(--bg-elev-2); color: var(--text); }
+.cartao-legenda span { color: var(--azul-ceu); }
+.cartao-tons { display: flex; gap: 6px; color: var(--text-2); font-size: 12px; }
+.cartao-tons span { padding: 2px var(--s-2); border-radius: var(--r-chip); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cartao-aa { color: var(--text-forte); font-size: 30px; font-weight: 400; letter-spacing: -0.03em; }
+
+/* Setas do carrossel */
+.cartoes-seta {
+  position: absolute;
+  top: calc(50% - 20px);
+  right: -64px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  color: var(--text-forte);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--sombra-neutra);
+  cursor: pointer;
+  transition: opacity var(--dur-botao) var(--ease-botao);
+}
+.cartoes-seta::before {
+  content: "";
+  position: absolute;
+  inset: var(--s-2);
+  background: currentColor;
+  -webkit-mask: var(--seta) center / contain no-repeat;
+  mask: var(--seta) center / contain no-repeat;
+}
+.cartoes-seta:first-of-type { right: auto; left: -64px; }
+.cartoes-seta:first-of-type::before { transform: scaleX(-1); }
+.cartoes-seta:disabled { opacity: 0.35; cursor: default; }
+.cartoes-seta:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+
+@media (max-width: 1260px) {
+  .cartoes-seta { right: -18px; }
+  .cartoes-seta:first-of-type { left: -18px; }
+  .cartoes-seta:disabled { opacity: 0; }
+}
+@media (max-width: 1000px) { .cartoes { grid-auto-columns: calc((100% - var(--s-4)) / 2); } }
+@media (max-width: 720px) {
+  /* No celular o trilho vai de uma borda da tela à outra */
+  .cartoes-palco { margin-inline: calc(-1 * var(--s-4)); }
+  .cartoes { grid-auto-columns: min(320px, 88%); gap: var(--s-3); padding-inline: var(--s-4); scroll-padding-inline: var(--s-4); }
+  .cartoes-seta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao-link::after,
+  .cartoes-seta { transition: none; }
+}

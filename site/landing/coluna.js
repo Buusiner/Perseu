@@ -2,6 +2,8 @@
 // O tamanho de cada ponto é a sombra naquele lugar. As nuvens passam, a luz gira em volta da coluna
 // e um brilho percorre o meandro.
 
+import { limitar, suave, ruido } from '/landing/pontos.js?v=1';
+
 const canvas = document.querySelector('.login-coluna');
 const contexto = canvas.getContext('2d');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,23 +34,6 @@ let meandro = [];
 let tempo = 0;
 let ultimo = null;
 let pedido = 0;
-
-const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const suave = (a, b, v) => { const t = limitar((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-
-function acaso(x, y) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return n - Math.floor(n);
-}
-function ruido(x, y) {
-  const i = Math.floor(x);
-  const j = Math.floor(y);
-  const u = suave(0, 1, x - i);
-  const v = suave(0, 1, y - j);
-  const cima = acaso(i, j) * (1 - u) + acaso(i + 1, j) * u;
-  const baixo = acaso(i, j + 1) * (1 - u) + acaso(i + 1, j + 1) * u;
-  return cima * (1 - v) + baixo * v;
-}
 
 // Capitel e base são desenhados numa tela pequena, com um pixel por ponto, e lidos de volta como sombra
 function esculpir(eixo, raio, topo, chao) {

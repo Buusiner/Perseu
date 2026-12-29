@@ -6,7 +6,11 @@
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.lp { margin: 0; }
+.lp {
+  margin: 0;
+  /* Seta em pontos, para usar como máscara */
+  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.75h1.5v1.5h-1.5zM10.5 8.25h1.5v1.5h-1.5zM12 9.75h1.5v1.5h-1.5zM13.5 11.25h1.5v1.5h-1.5zM12 12.75h1.5v1.5h-1.5zM10.5 14.25h1.5v1.5h-1.5zM9 15.75h1.5v1.5h-1.5z'/%3E%3C/svg%3E");
+}
 
 .lp-recipiente {
   width: min(1120px, 100% - var(--s-7));
@@ -333,9 +337,8 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   border-radius: var(--s-1);
   background: var(--azul-ceu);
   /* Um quadrado leve com a seta em pontos dentro */
-  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M0 0h24v24H0z' opacity='.16'/%3E%3Cpath d='M9 6.75h1.5v1.5h-1.5zM10.5 8.25h1.5v1.5h-1.5zM12 9.75h1.5v1.5h-1.5zM13.5 11.25h1.5v1.5h-1.5zM12 12.75h1.5v1.5h-1.5zM10.5 14.25h1.5v1.5h-1.5zM9 15.75h1.5v1.5h-1.5z'/%3E%3C/svg%3E") center / contain no-repeat;
-  -webkit-mask: var(--seta);
-  mask: var(--seta);
+  -webkit-mask: var(--seta) center / contain no-repeat, linear-gradient(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16));
+  mask: var(--seta) center / contain no-repeat, linear-gradient(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16));
 }
 .marcas-lista li:nth-child(odd) a::before,
 .marcas-lista li:nth-child(odd) a::after,
@@ -354,6 +357,7 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 .marcas-nota { margin: var(--s-3) 0 0; color: var(--text-3); font-size: var(--t-rotulo); text-align: center; }
 
 .lp-cabeca { max-width: 520px; margin-bottom: var(--s-7); }
+.lp-cabeca--meio { margin-inline: auto; text-align: center; }
 .lp-cabeca .ps-corpo,
 .passos-texto .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); }
 
@@ -400,69 +404,6 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
 .passo-cena .lp-janela { width: min(380px, 80vw); }
 .passo-cena .lp-autor { justify-self: end; align-self: end; transform: translate(45%, 70%); }
 .passo-cena.is-ativo { opacity: 1; transform: none; }
-
-/* Lia, as contas e a marca */
-.lp-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.lp-card h3 {
-  margin: var(--s-5) 0 var(--s-2);
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--text);
-}
-.lp-card p { margin: 0; font-size: var(--t-apoio); line-height: var(--t-apoio-lh); color: var(--text-2); }
-.lp-card-arte {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 260px;
-  border-radius: var(--r-card);
-  background: var(--bg-elev);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.lp-etiqueta {
-  position: absolute;
-  left: var(--s-4);
-  top: var(--s-4);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 700 11px/1 var(--font-pixel);
-  letter-spacing: var(--t-rotulo-ls);
-  text-transform: uppercase;
-  color: var(--text-2);
-}
-.lp-etiqueta::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--azul);
-}
-.lp-mini-post {
-  display: grid;
-  gap: 6px;
-  width: 160px;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--bg-modal);
-  box-shadow: inset 0 0 0 1px var(--line-strong), var(--sombra-neutra);
-}
-.lp-mini-post .lp-post-img { height: 72px; }
-.lp-mini-post .lp-post-linha { height: 6px; }
-.lp-card-arte .lp-destinos { width: 180px; font-size: 13px; color: var(--text); }
-.lp-mini-marca { display: flex; align-items: center; gap: var(--s-4); }
-.lp-aa { font-size: 52px; line-height: 1; letter-spacing: -0.03em; color: var(--text-forte); }
-.lp-cores { display: flex; gap: 6px; }
-.lp-cores i { width: 16px; height: 16px; border-radius: 50%; background: var(--azul-fundo); }
-.lp-cores i:nth-child(2) { background: var(--azul); }
-.lp-cores i:nth-child(3) { background: var(--azul-ceu); }
 
 /* Destaque: cartão grande pontilhado */
 .lp-destaque .lp-quadro { height: 520px; }
@@ -606,9 +547,6 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   .passo-cena .lp-janela { width: min(300px, 74vw); }
   .passo-cena .lp-post-img { height: 72px; }
 
-  .lp-cards { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-  .lp-card-arte { height: 220px; }
-
   .lp-destaque .lp-quadro { height: 440px; }
   .lp-destaque-texto { left: var(--s-5); right: var(--s-5); bottom: var(--s-5); }
   .lp-destaque-marca { left: var(--s-5); }
@@ -624,27 +562,3 @@ html { color-scheme: dark; background: var(--bg); scroll-behavior: smooth; }
   .marcas-lista a::before,
   .marcas-lista a::after { transition: none; }
 }
-
-/* Cartão da Lia: o mesmo vídeo passando de conta em conta */
-.lp-post-img--carrossel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--s-2);
-  background: linear-gradient(160deg, var(--azul-gelo) 0%, var(--azul-ceu) 100%);
-  color: var(--bg-modal);
-}
-.lp-carrossel-topo {
-  display: flex;
-  justify-content: space-between;
-  font: 700 9px/1 var(--font-pixel);
-  letter-spacing: var(--t-rotulo-ls);
-  text-transform: uppercase;
-}
-.lp-carrossel-titulo { font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.lp-carrossel-pontos { display: flex; gap: 3px; }
-.lp-carrossel-pontos i { width: 4px; height: 4px; border-radius: 50%; background: rgba(38, 38, 38, 0.3); }
-.lp-carrossel-pontos i.on { width: 10px; border-radius: 2px; background: var(--bg-modal); }
-
-/* Carrossel da Lia: o título desliza a cada slide (passos.js) */
-.lp-carrossel-titulo { display: block; }

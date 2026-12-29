@@ -1,62 +1,21 @@
-// Cartão da Lia: o mesmo vídeo passa de conta em conta (título, contador e pontos).
+// Setas do carrossel da Lia: andam um cartão por vez e apagam nas pontas.
 
-const carrossel = document.querySelector('.lp-post-img--carrossel');
-const SLIDES = [
-  'Publicado na conta 1',
-  'Publicado na conta 2',
-  'Publicado na conta 3',
-  'Publicado na conta 4',
-  'Publicado na conta 5',
-];
+const trilho = document.querySelector('.cartoes');
+const [volta, vai] = document.querySelectorAll('.cartoes-seta');
 
-if (carrossel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const titulo = carrossel.querySelector('.lp-carrossel-titulo');
-  const contador = carrossel.querySelector('.lp-carrossel-topo span:last-child');
-  const pontos = [...carrossel.querySelectorAll('.lp-carrossel-pontos i')];
-  let atual = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    const saida = titulo.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-16px)' }],
-      { duration: 220, easing: 'ease-in', fill: 'forwards' },
-    );
-    saida.onfinish = () => {
-      atual = (atual + 1) % SLIDES.length;
-      titulo.textContent = SLIDES[atual];
-      contador.textContent = `${atual + 1}/${SLIDES.length}`;
-      pontos.forEach((p, i) => p.classList.toggle('on', i === atual));
-      saida.cancel();
-      titulo.animate(
-        [{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 280, easing: 'ease-out' },
-      );
-    };
-  }, 2400);
+function conferir() {
+  volta.disabled = trilho.scrollLeft < 2;
+  vai.disabled = trilho.scrollLeft > trilho.scrollWidth - trilho.clientWidth - 2;
 }
-
-// Cena "Seu vídeo": a cada volta da barra de progresso, aparece outro vídeo da pessoa (gancho e duração).
-const videoPost = document.querySelector('.lp-post-img--video');
-const VIDEOS = [
-  ['0:15', 'POV: você achou o app que organiza a sua semana inteira'],
-  ['0:22', 'Testei esse app por 7 dias e olha o que mudou'],
-  ['0:18', '3 truques do app que ninguém te conta'],
-  ['0:12', 'Minha rotina antes e depois desse app'],
-];
-
-if (videoPost) {
-  const selo = videoPost.querySelector('.lp-post-selo');
-  const gancho = videoPost.querySelector('.lp-post-gancho');
-  let atualVideo = 0;
-  videoPost.querySelector('.lp-post-play i').addEventListener('animationiteration', () => {
-    atualVideo = (atualVideo + 1) % VIDEOS.length;
-    const [duracao, texto] = VIDEOS[atualVideo];
-    const saida = [selo, gancho].map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
-    saida[1].onfinish = () => {
-      selo.textContent = `Vídeo · ${duracao}`;
-      gancho.textContent = texto;
-      saida.forEach((a) => a.cancel());
-      gancho.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
-      selo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-    };
+function andar(lado) {
+  const [primeiro, segundo] = trilho.children;
+  trilho.scrollBy({
+    left: lado * (segundo.offsetLeft - primeiro.offsetLeft),
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
 }
+
+volta.addEventListener('click', () => andar(-1));
+vai.addEventListener('click', () => andar(1));
+trilho.addEventListener('scroll', conferir, { passive: true });
+new ResizeObserver(conferir).observe(trilho);

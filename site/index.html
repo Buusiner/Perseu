@@ -32,12 +32,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/landing/perseu-system.css?v=4">
-<link rel="stylesheet" href="/landing/landing.css?v=16">
+<link rel="stylesheet" href="/landing/landing.css?v=17">
+<link rel="stylesheet" href="/landing/cartoes.css?v=1">
 <link rel="stylesheet" href="/landing/hero.css?v=19">
 <script src="/landing/pontilhado.js?v=4" type="module"></script>
 <script src="/landing/hero.js?v=20" type="module"></script>
-<script src="/landing/passos.js?v=4" type="module"></script>
-<script src="/landing/carrossel.js?v=3" type="module"></script>
+<script src="/landing/passos.js?v=5" type="module"></script>
+<script src="/landing/carrossel.js?v=4" type="module"></script>
+<script src="/landing/paisagens.js?v=1" type="module"></script>
 <script src="/assets/visita.js" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/login*","/ajuda*","/termos*","/privacidade*"]},"eagerness":"eager"}]}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://useperseu.app/#organizacao","name":"Perseu","url":"https://useperseu.app/","logo":"https://useperseu.app/apple-icon.png","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas."},{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://useperseu.app/#app","name":"Perseu","url":"https://useperseu.app/","description":"Distribuição para SaaS e apps no TikTok. Você envia o vídeo pronto, e a Lia agenda e publica em todas as suas contas.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"pt-BR","publisher":{"@id":"https://useperseu.app/#organizacao"}}]</script>
@@ -254,36 +256,73 @@
 
   <section class="lp-secao" id="lia" aria-labelledby="lia-titulo">
     <div class="lp-recipiente">
-      <div class="lp-cabeca">
+      <div class="lp-cabeca lp-cabeca--meio">
         <h2 class="ps-titulo" id="lia-titulo">A Lia cuida da sua <span class="lp-pontos">distribuição</span>.</h2>
         <p class="ps-corpo">Ela é a agente que leva o seu vídeo até o feed, no horário que você marcar.</p>
       </div>
-      <ul class="lp-cards">
-        <li class="lp-card">
-          <div class="lp-card-arte" aria-hidden="true">
-            <div class="lp-mini-post"><span class="lp-post-img lp-post-img--carrossel"><span class="lp-carrossel-topo"><span>Seu vídeo</span><span>1/5</span></span><span class="lp-carrossel-titulo">Publicado na conta 1</span><span class="lp-carrossel-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></span><span class="lp-post-linha"></span><span class="lp-post-linha lp-post-linha--curta"></span></div>
-            <span class="lp-etiqueta">Lia</span>
-          </div>
-          <h3>Lia</h3>
-          <p>Agenda os seus vídeos prontos e publica cada um na hora marcada.</p>
-        </li>
-        <li class="lp-card">
-          <div class="lp-card-arte" aria-hidden="true">
-            <ul class="lp-destinos"><li><span class="lp-destino-icone"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7.5 5.8v8.4l6.6-4.2z"/></svg></span>Conta 1<span class="lp-marcado"></span></li><li><span class="lp-destino-icone"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7.5 5.8v8.4l6.6-4.2z"/></svg></span>Conta 2<span class="lp-marcado"></span></li><li><span class="lp-destino-icone"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7.5 5.8v8.4l6.6-4.2z"/></svg></span>Conta 3<span class="lp-marcado"></span></li></ul>
-            <span class="lp-etiqueta">Contas</span>
-          </div>
-          <h3>Suas contas</h3>
-          <p>O mesmo vídeo em todas as contas do TikTok que você conectar.</p>
-        </li>
-        <li class="lp-card">
-          <div class="lp-card-arte" aria-hidden="true">
-            <div class="lp-mini-marca"><span class="lp-aa">Aa</span><span class="lp-cores"><i></i><i></i><i></i></span></div>
-            <span class="lp-etiqueta">Sua marca</span>
-          </div>
-          <h3>Sua marca</h3>
-          <p>O mesmo tom em toda legenda.</p>
-        </li>
-      </ul>
+      <div class="cartoes-palco">
+        <ul class="cartoes">
+          <li class="cartao cartao--chat">
+            <canvas class="paisagem" data-motivo="coluna" aria-hidden="true"></canvas>
+            <h3>Peça no chat e a Lia agenda</h3>
+            <a class="cartao-link" href="/painel">Chat</a>
+            <div class="cartao-janela" aria-hidden="true">
+              <p class="cartao-topo"><img src="/assets/mascote/perseu.svg?v=2" alt="" width="24" height="24" loading="lazy">Lia</p>
+              <div class="cartao-falas">
+                <p class="cartao-voce"><span class="cartao-anexo"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M7 5.2v9.6a.8.8 0 0 0 1.2.7l7.6-4.8a.8.8 0 0 0 0-1.4L8.2 4.5A.8.8 0 0 0 7 5.2z"/></svg>lancamento.mp4</span>Agenda este vídeo para amanhã às 19h, em todas as contas</p>
+                <p>Pronto. Ele sai amanhã, às 19:00, nas suas 4 contas.</p>
+                <p class="cartao-voce">E o próximo na sexta?</p>
+                <p>Marquei para sexta, às 18:00.</p>
+              </div>
+            </div>
+            <span class="cartao-selo" aria-hidden="true"><img src="/assets/mascote/perseu.svg?v=2" alt="" width="46" height="46" loading="lazy"></span>
+          </li>
+          <li class="cartao cartao--semana">
+            <canvas class="paisagem" data-motivo="sol" aria-hidden="true"></canvas>
+            <h3>A sua semana inteira no calendário</h3>
+            <a class="cartao-link" href="/painel/calendario">Calendário</a>
+            <div class="cartao-janela" aria-hidden="true">
+              <p class="cartao-topo">Esta semana</p>
+              <p class="cartao-dias"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span></p>
+              <div class="cartao-semana"><span class="cartao-evento" style="grid-area:1/1;--cor:var(--azul-ceu)"><b>Treino</b>12:30</span><span class="cartao-evento" style="grid-area:1/3;--cor:var(--azul-gelo)"><b>Receitas</b>12:30</span><span class="cartao-evento" style="grid-area:2/2;--cor:var(--azul)"><b>Finanças</b>18:00</span><span class="cartao-evento" style="grid-area:2/4;--cor:var(--azul-ceu)"><b>Treino</b>18:00</span><span class="cartao-evento" style="grid-area:3/1;--cor:var(--azul-gelo)"><b>Receitas</b>19:00</span><span class="cartao-evento" style="grid-area:3/3;--cor:var(--azul)"><b>Finanças</b>19:00</span></div>
+            </div>
+            <span class="cartao-selo" aria-hidden="true"><b class="cartao-data"><i>Sex</i>19h</b></span>
+          </li>
+          <li class="cartao cartao--contas">
+            <canvas class="paisagem" data-motivo="navio" aria-hidden="true"></canvas>
+            <h3>Um vídeo em todas as suas contas</h3>
+            <a class="cartao-link" href="/painel/contas">TikTok</a>
+            <div class="cartao-janela" aria-hidden="true">
+              <div class="cartao-video"><img src="/landing/hero-capa-2.jpg" alt="" width="440" height="782" loading="lazy"><p><b>lancamento.mp4</b>Hoje, 19:00</p></div>
+              <ul class="lp-destinos"><li>Conta 1<span class="cartao-estado">Publicado</span><span class="lp-marcado"></span></li><li>Conta 2<span class="cartao-estado">Publicado</span><span class="lp-marcado"></span></li><li>Conta 3<span class="cartao-estado">Publicado</span><span class="lp-marcado"></span></li><li>Conta 4<span class="cartao-estado">Publicado</span><span class="lp-marcado"></span></li></ul>
+            </div>
+            <span class="cartao-selo" aria-hidden="true"><img src="/landing/marcas/tiktok.svg" alt="" width="40" height="40" loading="lazy"></span>
+          </li>
+          <li class="cartao cartao--metricas">
+            <canvas class="paisagem" data-motivo="templo" aria-hidden="true"></canvas>
+            <h3>Descubra qual vídeo deu certo</h3>
+            <a class="cartao-link" href="/painel/metricas">Métricas</a>
+            <div class="cartao-janela" aria-hidden="true">
+              <p class="cartao-topo">Visualizações por vídeo</p>
+              <ul class="cartao-barras"><li class="is-certo"><span>Testei por 7 dias</span><i style="--v:92%"></i></li><li><span>Passo a passo do app</span><i style="--v:54%"></i></li><li><span>Antes e depois</span><i style="--v:41%"></i></li><li><span>Bastidores</span><i style="--v:27%"></i></li></ul>
+            </div>
+            <span class="cartao-selo" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" fill="currentColor"><rect x="6" y="21" width="7" height="13" rx="2"/><rect x="16.5" y="13" width="7" height="21" rx="2"/><rect x="27" y="6" width="7" height="28" rx="2"/></svg></span>
+          </li>
+          <li class="cartao cartao--legenda">
+            <canvas class="paisagem" data-motivo="lira" aria-hidden="true"></canvas>
+            <h3>Legendas no tom da sua marca</h3>
+            <a class="cartao-link" href="/painel">Legendas</a>
+            <div class="cartao-janela" aria-hidden="true">
+              <p class="cartao-topo">Legenda</p>
+              <blockquote class="cartao-legenda">Uma semana inteira organizada em 5 minutos.<br><br>Testei o app por 7 dias e não volto para a planilha. Baixe e comece hoje.<br><span>#app #rotina #organização</span></blockquote>
+              <p class="cartao-tons"><span>Direto</span><span>Leve</span><span>Próximo</span></p>
+            </div>
+            <span class="cartao-selo" aria-hidden="true"><b class="cartao-aa">Aa</b></span>
+          </li>
+        </ul>
+        <button class="cartoes-seta" type="button" aria-label="Cartões anteriores" disabled></button>
+        <button class="cartoes-seta" type="button" aria-label="Próximos cartões"></button>
+      </div>
     </div>
   </section>
 
