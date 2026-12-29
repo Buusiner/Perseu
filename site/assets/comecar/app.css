@@ -161,7 +161,7 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 /* Passo 5: o celular com a conversa. A altura não muda: a tela não pula enquanto as mensagens chegam */
 /* A moldura é uma imagem por cima (celular.webp, 632x1280); a tela entra um pouco por baixo da borda dela */
 .fone{position:relative;flex:none;width:min(310px,100%);aspect-ratio:632/1280;margin:0 auto;container-type:inline-size}
-.dir.com-fone :is(.dir-topo,.janela){display:none}
+.dir.com-fone{background:none}.dir.com-fone :is(.templo,.dir-topo,.janela){display:none}
 .dir .fone{width:auto;height:min(100% - 2*var(--s-4),820px);margin:auto;animation:entra .55s var(--ease) both}
 .fone-moldura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fone .fone-msg[hidden]{display:none}
@@ -179,7 +179,7 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .fone-msg ul{display:grid;gap:2px;margin:var(--s-2) 0 0;padding:6px;border-radius:var(--r-card);background:var(--bg-elev);list-style:none}
 @container (max-width:300px){.fone-msgs{padding:0 var(--s-1)}.fone .fone-msg ul{padding:2px}}
 .fone-msg li{display:flex;align-items:center;gap:var(--s-2);padding:6px}
-.fone-msg li i{flex:none;display:grid;place-items:center;width:28px;height:36px;border-radius:6px;background:color-mix(in srgb,var(--cor) 55%,var(--bg-elev-2));color:var(--txt)}
+.fone-msg li i{flex:none;display:grid;place-items:center;width:28px;height:36px;border-radius:6px;background:var(--grad-acento);color:var(--text-forte)}
 .fone-msg li i svg{width:14px;height:14px}
 .fone-msg li span{flex:1;min-width:0}.fone-msg li b{display:block;font-size:12px;font-weight:500;line-height:15px;color:var(--txt);text-wrap:balance}
 .fone-msg li small{font-size:11px;line-height:15px;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -265,24 +265,24 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .tp td svg{width:14px;height:14px;vertical-align:middle}
 .tp thead th.sel,.tp td.sel{transition:background .3s}
 
-/* Quadro da direita, o mesmo do login: claro, com o céu em pontos. Em cima, a constelação; embaixo, a prévia do painel. */
-.dir{position:relative;display:flex;flex-direction:column;margin:var(--s-3) var(--s-3) var(--s-3) 0;border-radius:var(--r-modal);background:var(--text-forte);overflow:hidden;container-type:inline-size}
-.ceu{position:absolute;inset:0;pointer-events:none}
-.ceu canvas{display:block;width:100%;height:100%}
-.dir-topo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);padding:var(--s-5) var(--s-7) var(--s-4)}
+/* Quadro da direita: a noite na Grécia. Em cima, a constelação; no meio, o templo; embaixo, a prévia do painel na frente da colina.
+   --chao: do pé do quadro até o alto da prévia; o pé do templo fica nessa linha (a 37% do pé da arte, 16:9). */
+.dir{--chao:min(524px,100% - 250px);position:relative;display:flex;flex-direction:column;margin:var(--s-3) var(--s-3) var(--s-3) 0;border-radius:var(--r-modal);background:color-mix(in srgb,var(--azul-fundo) 16%,var(--bg-lista));overflow:hidden;container-type:inline-size}
+.templo{--h:max(640px,(100% - var(--chao))*1.6,56.3cqi);position:absolute;left:0;right:0;bottom:calc(var(--chao) - var(--h)*.37);height:var(--h);background:url(/landing/hero-templo-night-1280.jpg) 12% 0/auto 100%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.dir-topo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);padding:var(--s-5) var(--s-6) 0}
 .dir-topo p{margin:0}
-.dir-tit{font-size:28px;line-height:1.1;letter-spacing:-.025em;color:var(--bg);text-wrap:balance}
-.dir-topo .dir-sub{max-width:240px;margin-top:var(--s-2);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);color:var(--bg-elev-2)}
-.constelacao{flex:none;width:min(340px,48cqi);overflow:visible}
-.constelacao line{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:.02 .05}
-.constelacao line.feita{stroke:var(--azul-fundo);stroke-width:2.5;stroke-dasharray:none}
-.constelacao .estrela{fill:var(--text-3)}
-.constelacao .feita .estrela,.constelacao .agora .estrela{fill:var(--azul-fundo)}
+.dir-tit{font-size:28px;line-height:1.1;letter-spacing:-.025em;color:var(--text-forte);text-wrap:balance}
+.dir-topo .dir-sub{max-width:240px;margin-top:var(--s-2);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);color:var(--text)}
+.constelacao{flex:none;width:min(290px,40cqi);overflow:visible}
+.constelacao line{stroke:var(--text-2);stroke-width:1.5;stroke-dasharray:.02 .05}
+.constelacao line.feita{stroke:var(--azul-ceu);stroke-width:2.5;stroke-dasharray:none}
+.constelacao .estrela{fill:var(--text-2)}
+.constelacao .feita .estrela,.constelacao .agora .estrela{fill:var(--azul-gelo)}
 .constelacao .halo{fill:var(--azul);opacity:.25;animation:pulsa 2.4s ease-in-out infinite}
 @keyframes pulsa{50%{transform:scale(1.35);opacity:.12}}
-.constelacao text{font:500 14px var(--font);fill:var(--bg)}
-@container (max-width:560px){.dir-topo{flex-direction:column-reverse;align-items:flex-start;padding:var(--s-5) var(--s-6)}}
-.janela{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:204px 1fr;margin:0 var(--s-7) var(--s-7);border-radius:var(--r-card);background:var(--bg-fundo);box-shadow:var(--sombra-neutra);overflow:hidden;font-size:12.5px}
+.constelacao text{font:500 16px var(--font);fill:var(--text-forte)}
+@container (max-width:560px){.dir-topo .dir-sub{display:none}}
+.janela{position:relative;flex:none;height:calc(var(--chao) - var(--s-5));display:grid;grid-template-columns:204px 1fr;margin:auto var(--s-6) var(--s-5);border-radius:var(--r-card);background:var(--bg-fundo);box-shadow:var(--sombra-neutra);overflow:hidden;font-size:12.5px}
 .j-lado{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:var(--s-3) var(--s-2);background:var(--bg-lista)}
 .j-item{display:flex;align-items:center;gap:8px;flex:none;padding:5px 8px;border-radius:6px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:entra .5s var(--ease) both}
 .j-item.vazio{color:var(--text-3)}
@@ -331,7 +331,7 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 
 /* Resumo do pedido (planos) */
 .ob.planos .dir{overflow:auto;background:var(--azul-fundo)}
-.ob.planos :is(.dir-topo,.ceu),.ob:not(.planos) .grecia{display:none}
+.ob.planos :is(.dir-topo,.templo),.ob:not(.planos) .grecia{display:none}
 /* Banner da Grécia: a arte das colunas com o azul do Perseu por cima; escurece onde há texto */
 .grecia{position:absolute;inset:0;isolation:isolate;background:url(/landing/hero-perseu.jpg) 50% 50%/cover}
 .grecia::before,.grecia::after{content:"";position:absolute;inset:0}

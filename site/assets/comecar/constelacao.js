@@ -25,7 +25,7 @@
       var o = ESTRELAS[e.de];
       if (o) linhas += '<line class="' + (i <= atual ? 'feita' : '') + '" x1="' + o.x + '" y1="' + o.y + '" x2="' + e.x + '" y2="' + e.y + '" pathLength="1"/>';
       pontos += '<g class="' + estado + '" transform="translate(' + e.x + ' ' + e.y + ')">' + (estado === 'agora' ? '<circle class="halo" r="15"/>' : '') + '<circle class="estrela" r="' + (estado ? 7 : 5) + '"/>' +
-        (estado === 'agora' ? '<text y="33" text-anchor="middle">' + nome + '</text>' : '') + '</g>';
+        (estado === 'agora' ? '<text y="42" text-anchor="middle">' + nome + '</text>' : '') + '</g>';
     });
     svg.innerHTML = linhas + pontos;
   };

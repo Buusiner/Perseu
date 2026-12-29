@@ -197,7 +197,7 @@
     var icone = $('#mascote').innerHTML;
     var msg = function (quem, corpo, visivel) { return '<div class="fone-msg ' + quem + '"' + (visivel ? '' : ' hidden') + '>' + (quem === 'perseu' ? icone + '<div>' + corpo + '</div>' : corpo) + '</div>'; };
     var videos = AGENDA.map(function (v) {
-      return '<li><i style="--cor:' + esc(corMarca()) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span><b>' + v[1] + '</b><small>Amanhã, ' + v[0] + '</small></span>' + I.check + '</li>';
+      return '<li><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span><b>' + v[1] + '</b><small>Amanhã, ' + v[0] + '</small></span>' + I.check + '</li>';
     }).join('');
     return titulo('Peça, e o Perseu publica.', 'Você envia os vídeos prontos e diz os horários no chat. Ele agenda no seu TikTok.') +
       '<div id="lugar-fone" role="img" aria-label="Exemplo de conversa. A pessoa pede para publicar 3 vídeos amanhã, às 9h, às 13h e às 19h. O Perseu mostra as legendas, a pessoa aprova e os 3 vídeos ficam agendados.">' +

@@ -21,7 +21,7 @@ function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo, assin
 <meta name="theme-color" content="#1C1C1B">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=31">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=32">
 <style>${mascote.css}</style>
 </head><body>
 ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
@@ -34,7 +34,7 @@ ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
     <div class="palco" id="palco"></div>
   </section>
   <aside class="dir" id="dir" aria-hidden="true">
-    <halftone-field class="ceu" mask="circulo" origin="100% 100%" radius=".8" density="14" dot-color="--azul" intensity="1" base-color="--azul-ceu" base-size="2.5"></halftone-field>
+    <div class="templo"></div>
     <div class="grecia"></div>
     <div class="dir-topo">
       <div><p class="dir-tit">Seu painel toma forma</p><p class="dir-sub">Cada resposta acende uma estrela de Perseu.</p></div>
@@ -44,9 +44,8 @@ ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
   </aside>
 </div>
 <script>window.__PERSEU__=${ini};</script>
-<script src="/assets/comecar/constelacao.js?v=2"></script>
-<script src="/assets/comecar/app.js?v=52"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
-<script src="/landing/halftone.js?v=3" defer></script>
+<script src="/assets/comecar/constelacao.js?v=3"></script>
+<script src="/assets/comecar/app.js?v=53"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
 <script src="/assets/visita.js" defer></script>
 </body></html>`;
 }
