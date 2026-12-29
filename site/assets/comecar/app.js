@@ -10,6 +10,7 @@
   var SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
   var SIMB_COR = SIMB;
   var I = {
+    sinal: '<svg viewBox="0 0 46 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/><rect x="22.5" y=".5" width="20" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="24.5" y="2.5" width="16" height="7" rx="2"/><rect x="44" y="4" width="1.5" height="4" rx=".75" opacity=".45"/></svg>',
     apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.9-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.3c-.3.3-.5.7-.5 1.3v14.8c0 .6.2 1 .5 1.3l8.3-8.7zM14.1 13.4l2.6 2.7-10.3 5.9c-.5.3-1 .3-1.3.1zM14.1 10.6 5.1 1.9c.3-.2.8-.2 1.3.1l10.3 5.9zM17.9 8.6l3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-2.8-2.9z"/></svg>',
     globo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
@@ -19,19 +20,7 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
     mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     amigos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.4M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
-    pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
-    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
-    metricas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
-    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
-    planos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>',
-    postados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>',
-    calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-    agente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9 13v1M15 13v1"/></svg>',
-    tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
-    subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
-    divide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6L5 7M12 14l7-7M5 12V7h5M19 12V7h-5"/></svg>',
-    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>'
   };
   var REDE = {
     instagram: '<svg viewBox="0 0 24 24"><defs><linearGradient id="gi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdc468"/><stop offset=".45" stop-color="#df4996"/><stop offset="1" stop-color="#6c48d8"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5" fill="url(#gi)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>',
@@ -55,16 +44,14 @@
   var passo = Math.max(1, Math.min(11, (INI.estado && INI.estado.passo) || (salvo && salvo._passo) || 1));
   // Passos que saíram do quiz: 1, 6, 7 e 10.
   // A numeração interna fica, porque o estado salvo usa esses números; a navegação anda por VISIVEIS.
-  var VISIVEIS = [2, 3, 4, 5, 8, 9];
-  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Lia', 'Time', 'TikTok'];
-  passo = { 1: 2, 6: 8, 7: 8, 10: 11 }[passo] || passo;
+  var VISIVEIS = [2, 3, 4, 5, 9];
+  var ESTRELAS = ['Origem', 'Ideia', 'Marca', 'Chat', 'TikTok'];
+  passo = { 1: 2, 6: 9, 7: 9, 8: 9, 10: 11 }[passo] || passo;
   var direcao = 'entra';
   // Termos de uso: 1ª tela, antes das perguntas. Sem o aceite desta versão, nenhum passo abre (o servidor também confere).
   var aceitou = function () { return !!(D.aceite && D.aceite.versao === INI.termosVersao); };
 
   var nomeMarca = function () { return (D.marca.nome || '').trim(); };
-  var corMarca = function () { return D.marca.cores[0] || '#2f5bd3'; };
-  var tomTxt = function () { return D.marca.tom.length ? D.marca.tom.join(', ') : 'próximo'; };
   var brl = function (n) { return 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); };
 
   /* ---------- Salvar ---------- */
@@ -188,80 +175,86 @@
       acoes({ desabilitado: !nomeMarca(), extra: opcao('Usar o link') });
   };
 
-  // Passo 5: a Lia divide a semana em tarefas, e a árvore se completa ao vivo (animarSemana)
-  var POSTS = [
-    ['Seg', function (n) { return 'Eu não sabia que dava para fazer isso com ' + n; }],
-    ['Ter', function (n) { return 'Testei ' + n + ' por uma semana'; }],
-    ['Qua', function (n) { return n + ' em 15 segundos'; }],
-    ['Qui', function (n) { return 'Respondendo: ' + n + ' vale a pena?'; }],
-    ['Sex', function (n) { return 'O que mudou na minha rotina com ' + n; }],
-  ];
-  function tarefasDaSemana() {
-    var tom = D.marca.tom;
-    return [
-      ['Organizar os seus vídeos', '5 vídeos na fila do TikTok', 'Um para cada dia, de segunda a sexta.'],
-      ['Escrever as legendas', '5 legendas em tom ' + esc((tom.length ? tom : ['próximo']).join(' e ')), 'Você pode trocar qualquer legenda antes de publicar.'],
-      ['Marcar os horários', 'Um vídeo por dia, de segunda a sexta', 'Você muda qualquer horário no calendário.'],
-    ];
-  }
+  // Passo 5: um celular com uma conversa que acontece na hora (animarConversa). O Continuar abre quando ela termina.
+  // O celular ocupa o quadro da direita; quando o quadro some (telas estreitas), fica no próprio passo (poeCelular).
+  // Segue o chat de verdade: os vídeos já estão na conta, e o Perseu mostra as legendas antes de agendar (chat-instrucoes.js).
+  var PEDIDO = 'Publica meus 3 vídeos amanhã: um às 9h, um às 13h e um às 19h.', RESPOSTA = 'Pode agendar!';
+  var AGENDA = [['9h', 'Antes e depois em 15 segundos'], ['13h', '3 dicas que eu queria saber antes'], ['19h', 'Respondendo à pergunta de vocês']];
+  var viuConversa = false; // quem já viu e voltou não espera de novo
   P[5] = function () {
-    var nome = nomeMarca() || 'seu app', n = esc(nome), ini = esc(nome.charAt(0).toUpperCase());
-    // O logo lido do site; sem ele (ou se não carregar), a inicial na cor da marca
-    var inicial = '<span class="lia-logo" style="background:' + esc(corMarca()) + '">' + ini + '</span>';
-    var logo = D.marca.logo ? '<img class="lia-logo" src="' + esc(D.marca.logo) + '" alt="" onerror="this.nextElementSibling.hidden=false;this.remove()">' + inicial.replace('<span', '<span hidden') : inicial;
-    var sinal = '<span class="lia-sinal">' + SIMB + I.check + '</span>';
-    var tarefas = tarefasDaSemana().map(function (t, i) {
-      return '<li class="lia-tarefa"><button class="lia-linha" data-a="abre-tarefa" aria-expanded="false" aria-controls="lia-det' + i + '">' + sinal + '<b>' + t[0] + '</b><span class="lia-conta">0 de 5</span>' + I.chev + '</button>' +
-        '<p class="lia-detalhe" id="lia-det' + i + '" hidden>' + t[2] + '</p>' +
-        '<p class="lia-linha lia-resultado">' + sinal + '<span>' + t[1] + '</span></p></li>';
+    var icone = $('#mascote').innerHTML;
+    var msg = function (quem, corpo, visivel) { return '<div class="fone-msg ' + quem + '"' + (visivel ? '' : ' hidden') + '>' + (quem === 'perseu' ? icone + '<div>' + corpo + '</div>' : corpo) + '</div>'; };
+    var videos = AGENDA.map(function (v) {
+      return '<li><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span><b>' + v[1] + '</b><small>Amanhã, ' + v[0] + '</small></span>' + I.check + '</li>';
     }).join('');
-    var posts = POSTS.map(function (p) {
-      return '<li class="lia-post"><small>' + p[0] + '</small><span>' + p[1](n) + '</span><i title="TikTok">' + REDE.tiktok + '</i></li>';
-    }).join('');
-    return titulo('A Lia organiza a semana de ' + n + '.', 'Você envia os vídeos prontos. Ela marca os horários e publica nas suas contas.') +
-      '<div class="lia" id="lia"><header>' + logo + '<div><b>Semana 1 · ' + n + '</b><small>Exemplo de uma semana com a Lia</small></div></header>' +
-        '<div class="lia-ramo"><p class="lia-linha"><i class="lia-ponto"></i>5 vídeos seus sobre ' + n + '</p>' +
-        '<p class="lia-linha lia-divide">' + I.divide + 'Dividido em 3 tarefas</p><ul>' + tarefas + '</ul></div>' +
-        '<div class="lia-final"><p class="lia-linha">' + sinal + '<b>Semana agendada</b></p><ol>' + posts + '</ol></div>' +
-        '<p class="lia-linha lia-agora" role="status">' + SIMB + '<span id="lia-agora">Organizando os vídeos…</span></p></div>' +
-      acoes();
+    return titulo('Peça, e o Perseu publica.', 'Você envia os vídeos prontos e diz os horários no chat. Ele agenda no seu TikTok.') +
+      '<div id="lugar-fone" role="img" aria-label="Exemplo de conversa. A pessoa pede para publicar 3 vídeos amanhã, às 9h, às 13h e às 19h. O Perseu mostra as legendas, a pessoa aprova e os 3 vídeos ficam agendados.">' +
+      '<div class="fone" id="fone"><div class="fone-tela">' +
+        '<div class="fone-barra"><span>9:41</span>' + I.sinal + '</div>' +
+        '<header>' + icone + '<b>Perseu</b></header>' +
+        '<div class="fone-msgs"><div class="fone-lista">' +
+          msg('perseu', 'Oi! O que vamos publicar?', true) +
+          msg('pessoa', PEDIDO) +
+          msg('perseu', 'Combinado. Posso usar estas legendas?<ul>' + videos + '</ul>') +
+          msg('pessoa', RESPOSTA) +
+          msg('perseu', 'Pronto! Os 3 vídeos saem amanhã, cada um no seu horário.') +
+          msg('fone-pontos', SIMB + '<i></i><i></i><i></i>') +
+        '</div></div>' +
+        '<div class="fone-campo"><span></span><i>' + I.seta + '</i></div>' +
+      '</div><img class="fone-moldura" src="/assets/comecar/celular.webp" width="632" height="1280" alt=""></div></div>' +
+      '<p class="dica centrado">Exemplo de conversa. Quantos vídeos saem por dia depende do plano.</p>' +
+      acoes({ desabilitado: !viuConversa });
   };
-  function animarSemana() {
-    var lia = $('#lia'), final = $('.lia-final', lia), fim = 0;
-    var parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var em = function (ms, fn) { if (parado) fn(); else setTimeout(function () { if (document.body.contains(lia)) fn(); }, ms); };
-    $$('.lia-tarefa', lia).forEach(function (li, i) {
-      var inicio = 500 + i * 250, porPost = 300 + i * 110;
-      em(inicio, function () { li.classList.add('agora'); });
-      POSTS.forEach(function (_, k) { em(inicio + (k + 1) * porPost, function () { $('.lia-conta', li).textContent = (k + 1) + ' de 5'; }); });
-      fim = inicio + 5 * porPost + 150;
-      em(fim, function () { li.classList.add('ok'); });
-    });
-    var diz = function (txt) { return function () { $('#lia-agora', lia).textContent = txt; }; };
-    em(1500, diz('Escrevendo as legendas…'));
-    em(2500, diz('Marcando os horários…'));
-    em(fim + 250, diz('Montando a semana…'));
-    em(fim + 250, function () { final.classList.add('agora'); });
-    $$('.lia-post', lia).forEach(function (li, i) { em(fim + 450 + i * 160, function () { li.classList.add('ok'); }); });
-    em(fim + 1350, function () { lia.classList.add('pronta'); final.classList.add('ok'); diz('Pronto. Cada vídeo sai no horário marcado.')(); });
+  var comQuadro = matchMedia('(min-width:1101px)'); // o mesmo corte em que o app.css esconde o .dir
+  function poeCelular() { var f = $('#fone'); if (f) (comQuadro.matches ? $('#dir') : $('#lugar-fone')).appendChild(f); }
+  comQuadro.addEventListener('change', poeCelular);
+  async function animarConversa() {
+    var fone = $('#fone'), lista = $('.fone-lista', fone), campo = $('.fone-campo', fone), texto = $('span', campo);
+    var msgs = $$('.fone-msg', lista), pontos = msgs.pop(), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var espera = function (ms) { return parado ? null : new Promise(function (ok) { setTimeout(ok, ms); }); };
+    // A conversa sobe para dar lugar ao que chega
+    var mostra = function (el) {
+      var topo = lista.getBoundingClientRect().top;
+      pontos.hidden = el !== pontos; el.hidden = false;
+      if (parado) return;
+      var jeito = { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' };
+      lista.animate({ transform: ['translateY(' + (topo - lista.getBoundingClientRect().top) + 'px)', 'none'] }, jeito);
+      el.animate({ opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, jeito);
+    };
+    var pessoa = async function (el, fala) {
+      campo.classList.add('escreve');
+      for (var i = 1; i <= fala.length && !parado; i++) { texto.textContent = fala.slice(0, i); await espera(32); }
+      await espera(350);
+      texto.textContent = ''; campo.classList.remove('escreve'); mostra(el);
+    };
+    var perseu = async function (el, ms) { await espera(450); mostra(pontos); await espera(ms); mostra(el); };
+
+    await espera(700);
+    await pessoa(msgs[1], PEDIDO);
+    await perseu(msgs[2], 1300);
+    await espera(2000);
+    await pessoa(msgs[3], RESPOSTA);
+    await espera(350);
+    for (var li of $$('li', fone)) { li.classList.add('ok'); var quando = $('small', li); quando.textContent = 'Agendado: ' + quando.textContent.toLowerCase(); await espera(280); }
+    await perseu(msgs[4], 700);
+    await espera(500);
+    if (document.body.contains(fone)) { viuConversa = true; $('#bt-prox').disabled = false; }
   }
 
-  P[8] = function () {
-    var em = D.time.map(function (e, i) { return '<span class="email">' + esc(e) + '<button data-a="tira-email" data-v="' + i + '" aria-label="Remover">×</button></span>'; }).join('');
-    return titulo('Chame o seu time.', 'Quem aprova ou edita com você. Escolha quem entra agora.') +
-      '<div class="convite"><input class="input" id="email8" type="email" placeholder="Ou convide por e-mail: nome@empresa.com"><button class="chip-bt" data-a="add-email">' + I.mais + 'Adicionar</button></div>' +
-      '<div class="emails">' + em + '</div><p class="dica" id="erro8">Entram só para ver o projeto. Para criar e aprovar, mude o papel depois, em Equipe.</p>' +
-      acoes({ rotulo: D.time.length ? 'Continuar' : 'Pular por agora' });
-  };
-
+  // Contas de exemplo, com o nome da marca da pessoa: cada uma tem foto e @ próprios e uma linha até o Perseu
   P[9] = function () {
-    var contas = 6, html = '';
-    for (var i = 0; i < contas; i++) {
-      var ang = -Math.PI / 2 + i * (2 * Math.PI / contas), R = 124;
-      html += '<span class="rede" style="left:' + (155 + R * Math.cos(ang)).toFixed(1) + 'px;top:' + (155 + R * Math.sin(ang)).toFixed(1) + 'px;animation-delay:' + (i * -0.45) + 's">' + REDE.tiktok + '</span>';
-    }
+    var marca = nomeMarca().normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'suamarca';
+    var inicial = '<b>' + marca.charAt(0).toUpperCase() + '</b>', linhas = '', contas = '';
+    ['', '.dicas', '.app', '.br', '.oficial', '.clips'].forEach(function (fim, i) {
+      var ang = (i * 60 - 90) * Math.PI / 180, x = 180 + 130 * Math.cos(ang), y = 144 + 116 * Math.sin(ang), atraso = 'animation-delay:' + i * 120 + 'ms';
+      var d = ' d="M180 144L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" pathLength="100"/>';
+      linhas += '<path' + d + '<path class="envio"' + d;
+      contas += '<div class="conta" style="left:' + (x / 3.6).toFixed(2) + '%;top:' + (y / 3.22).toFixed(2) + '%;' + atraso + '">' +
+        '<span class="conta-foto"' + (i ? ' style="background-position:' + (i - 1) * 25 + '% 0"' : '') + '>' + (i ? '' : inicial + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : '')) + '<i>' + REDE.tiktok + '</i></span>' +
+        '<small>@' + marca + fim + '</small></div>';
+    });
     return titulo('Conecte as suas contas do TikTok.', 'O Perseu publica o mesmo vídeo em todas elas.') +
-      '<div class="orbita" aria-hidden="true"><div class="halo"></div><div class="anel"></div><div class="centro">' + SIMB_COR + '</div>' + html + '</div>' +
+      '<div class="orbita" aria-hidden="true"><svg viewBox="0 0 360 322">' + linhas + '</svg><div class="centro">' + SIMB_COR + '</div>' + contas + '</div>' +
       '<p class="centrado">Você conecta as contas depois de criar a sua conta no Perseu, no guia do Início.</p>' + acoes();
   };
 
@@ -327,58 +320,42 @@
     if (passo === 11 && aceitou()) { j.style.display = 'none'; pedido(); return; }
     j.style.display = ''; if (ped) ped.remove();
 
-    var logo = D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : (nome ? '<span style="font-size:7px;font-weight:700">' + esc(nome.charAt(0).toUpperCase()) + '</span>' : '');
-    var paginas = [['chat', 'Novo chat'], ['metricas', 'Métricas'], ['video', 'Vídeos'], ['planos', 'Planos'], ['postados', 'Conteúdos postados']];
-    var ferramentas = [['calendario', 'Calendário e publicação'], ['agente', 'Agentes'], ['amigos', 'Contas'], ['tarefas', 'Tarefas']];
-    var item = function (m) { return '<div class="j-item">' + I[m[0]] + m[1] + '</div>'; };
-    var contas = '<div class="j-item vazio"><span class="q"></span>Uma conta</div>';
-    var agentes = passo >= 5 ? '<div class="j-item"><span class="m" style="background:#a3c25a"></span>Lia' + (passo >= 6 ? '<span class="dot"></span>' : '') + '</div>' : '<div class="j-item vazio"><span class="q"></span>Seu primeiro agente</div>';
-    var pe = D.time.length ? 'Você + ' + D.time.length : 'Só você';
+    var s = j.shadowRoot; if (!s) return;
+    var logo = D.marca.logo || '', img = $('summary .topo-logo img', s);
+    var simbolo = function () { img.onerror = null; img.className = 'pm'; img.src = '/landing/perseu-marca.png'; };
+    if ((img.dataset.logo || '') !== logo) {
+      img.dataset.logo = logo;
+      if (logo) { img.onerror = simbolo; img.className = ''; img.src = logo; } else simbolo();
+    }
+    $$('[data-ws]', s).forEach(function (e) { e.textContent = nome || 'Seu projeto'; });
 
-    var lado = '<div class="j-item proj' + (nome ? '' : ' vazio') + '"><span class="q"' + (D.marca.logo ? '' : ' style="background:' + (nome ? corMarca() + ';color:#fff;border:0' : '') + '"') + '>' + logo + '</span>' + esc(nome || 'Seu projeto') + '</div>' +
-      paginas.map(item).join('') + '<div class="j-sec">Ferramentas</div>' + ferramentas.map(item).join('') +
-      '<div class="j-sec">Suas contas</div>' + contas + '<div class="j-sec">Seus agentes</div>' + agentes +
-      '<div class="j-pe"><span class="av">' + esc((INI.nome || INI.email || 'V').charAt(0).toUpperCase()) + '</span>' + pe + '</div>';
+    // Primeiros passos: o que falta em cima, o que já foi feito embaixo, como no painel
+    var feitas = { marca: passo > 4 && !!nome, time: D.time.length > 0, plano: !!INI.planoAtivo };
+    var lista = $('.cartao-lista', s), passos = $$('li', lista);
+    passos.forEach(function (li) { li.classList.toggle('feito', !!feitas[li.dataset.passo]); });
+    var ehFeito = function (li) { return li.classList.contains('feito'); }, faltam = passos.filter(function (li) { return !ehFeito(li); });
+    faltam.concat(passos.filter(ehFeito)).forEach(function (li) { lista.appendChild(li); });
+    var pct = Math.round((passos.length - faltam.length) / passos.length * 100), arco = $('.cartao-arco', s);
+    $('.cartao-pct', s).textContent = pct + '%';
+    arco.setAttribute('stroke-dasharray', pct + ' 100'); arco.style.display = pct ? '' : 'none';
 
-    var at = '';
-    if (nome && passo >= 4) at += '<div class="ativ"><span class="q">' + (D.marca.logo ? '<img src="' + esc(D.marca.logo) + '" alt="" onerror="this.remove()">' : '') + '</span>Você criou <b>' + esc(nome) + '</b></div>';
-    if (nome && passo >= 5) at += '<div class="ativ"><span class="bola" style="background:' + corMarca() + '"></span><b>Brand Kit pronto</b>· ' + Math.max(1, D.marca.cores.length) + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') + ', tom ' + esc(tomTxt()) + '</div>';
-    // O Início do painel, montado com as respostas: os mesmos "Primeiros passos" que a conta vai ter
-    var primeiro = (INI.nome || '').trim().split(/\s+/)[0];
-    var hora = new Date().getHours(), oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
-    var pps = [
-      ['Criar a marca', passo > 4 && !!nome, nome ? esc(nome) + (D.marca.cores.length ? ' · ' + D.marca.cores.length + ' cor' + (D.marca.cores.length > 1 ? 'es' : '') : '') : 'Nome, cores e tom de voz', 4],
-      ['Escolher os agentes', passo > 5, passo > 5 ? 'A Lia agenda e publica' : 'Quem publica os seus vídeos', 5],
-      ['Chamar o time', D.time.length > 0, D.time.length ? D.time.length + ' convite' + (D.time.length > 1 ? 's' : '') : 'Quem aprova ou edita', 8],
-      ['Conectar uma rede', false, passo >= 9 ? 'Logo depois de criar a conta' : 'As suas contas do TikTok', 9],
-      ['Publicar o primeiro vídeo', false, passo >= 7 ? '<span id="pp-lia"></span>' : 'Envie o vídeo e escolha o horário', 7],
-    ];
-    var feitos = pps.filter(function (x) { return x[1]; }).length;
-    var lista = pps.map(function (x) {
-      return '<div class="pp' + (x[1] ? ' ok' : x[3] === passo ? ' agora' : '') + '"><i>' + I.check + '</i><b>' + x[0] + '</b><small>' + x[2] + '</small></div>';
+    // Início de uma conta nova: a saudação, o que falta fazer e o resumo do dia
+    var primeiro = (INI.nome || '').indexOf('@') < 0 ? (INI.nome || '').trim().split(/\s+/)[0] : '';
+    var h = new Date().getHours(), oi = h < 5 || h > 17 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde';
+    $('#ln-oi', s).textContent = oi + (primeiro ? ', ' + primeiro : '') + '.';
+    $('#ln-prox', s).innerHTML = 'Vamos agendar <a href="#">o seu primeiro vídeo</a>';
+    $('#ln-txt', s).placeholder = 'Peça qualquer coisa ao Perseu';
+    $('#ln-mic', s).hidden = false;
+    var n = D.marca.cores.length, marca = nome && esc(nome) + (n ? ' · ' + n + (n > 1 ? ' cores' : ' cor') : '');
+    $('#ln-lista', s).innerHTML = faltam.map(function (li) {
+      var a = $('a', li);
+      return '<li class="ln-item"><i class="ln-cx"></i><div class="ln-link"><b>' + esc(a.textContent.trim()) + '</b><span>' + (li.dataset.passo === 'marca' && marca || esc(a.title)) + '</span></div>' + $('#ln-quem', s).innerHTML + '</li>';
     }).join('');
-    var main = '<div class="ini-cab"><small>' + oi + (primeiro ? ', ' + esc(primeiro) : '') + '.</small><b>Vamos agendar o seu primeiro vídeo</b>' +
-      '</div>' +
-      '<div class="j-pedir">Peça qualquer coisa ao Perseu<i>' + I.subir + '</i></div>' +
-      '<div class="passos-c"><header>Primeiros passos<span>' + feitos + ' de ' + pps.length + '</span></header>' + lista + '</div>' +
-      '<h4>Atividade</h4>' + (at || '<p>O que você responder ao lado aparece aqui, na hora.</p>');
-
-    // Só o que é novo entra animado; o que já estava na janela fica parado
-    var SEL = '.j-item,.ativ', ja = {}, tinhaProj = !!$('.proj', j);
-    $$(SEL, j).forEach(function (e) { ja[e.outerHTML.replace(/ style="animation: none;"/, '')] = 1; });
-    $('.j-lado', j).innerHTML = lado;
-    $('.j-main', j).innerHTML = main;
-    $$(SEL, j).forEach(function (e) { if (ja[e.outerHTML] || (tinhaProj && e.classList.contains('proj'))) e.style.animation = 'none'; });
-    trabalho();
-  }
-  var trabPasso = 0, tTrab;
-  // A Lia organizando a semana, dentro do item "Publicar o primeiro vídeo"
-  function trabalho() {
-    var el = $('#pp-lia'); if (!el) return;
-    var itens = ['Organizando os vídeos', 'Escrevendo as legendas', 'Marcando os horários'];
-    el.innerHTML = trabPasso < itens.length ? '<i class="giro-lia"></i>Lia · ' + itens[trabPasso] : 'Falta enviar o vídeo e conectar uma rede';
-    clearTimeout(tTrab);
-    if (trabPasso < itens.length) tTrab = setTimeout(function () { trabPasso++; trabalho(); }, 2600);
+    $('#ln-dia-t', s).innerHTML = '<span>Nada na agenda hoje –</span> mas ' + ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'][faltam.length] + ' coisas esperam por você';
+    $('#ln-avisos', s).innerHTML = '<p><a href="#">Sua conta do TikTok</a> ainda não está conectada. Os vídeos esperam por ela.</p><span class="ln-vai">Conectar conta</span>' +
+      '<p><a href="#">A agenda da semana</a> está vazia. Envie um vídeo e escolha o horário.</p><span class="ln-vai">Enviar vídeo</span>';
+    $('#lado-parados', s).hidden = false; $('#lado-parados small', s).textContent = 'Comece a conversa'; $('.lado-nota', s).hidden = true;
+    $('.ln', s).classList.add('pronto');
   }
   // O quadro dos planos: o convite para o Instagram sobre o banner da Grécia e, embaixo, o plano escolhido
   function mostraResumo(corpo) {
@@ -455,8 +432,9 @@
 
   // Comportamentos que dependem do DOM do passo
   function depois() {
-    if (passo === 5) animarSemana();
-    if (passo === 8) { var e = $('#email8'); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addEmail(); } }); }
+    var velho = $('#dir .fone'); if (velho) velho.remove();
+    $('#dir').classList.toggle('com-fone', passo === 5);
+    if (passo === 5) { poeCelular(); animarConversa(); }
   }
   function redesenharPasso() {
     var p = $('.passo'); if (!p) return;
@@ -464,12 +442,6 @@
     p.innerHTML = P[passo](); p.classList.remove('entra', 'volta');
     depois(); previa();
     if (foco && $('#' + foco)) $('#' + foco).focus();
-  }
-  function addEmail() {
-    var i = $('#email8'), v = i.value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#erro8').textContent = 'Esse e-mail não parece certo.'; $('#erro8').style.color = 'var(--erro)'; return; }
-    if (D.time.indexOf(v) < 0 && D.time.length < 20) D.time.push(v);
-    redesenharPasso(); $('#email8').focus(); salvarDepois();
   }
 
   /* ---------- Eventos ---------- */
@@ -491,9 +463,6 @@
       case 'ler-link': lerLink(b); break;
       case 'modo4': D._manual = v === 'manual'; redesenharPasso(); salvarDepois(); setTimeout(function () { var f = $(D._manual ? '#m-nome' : '#m-link'); f && f.focus(); }, 50); break;
       case 'trocar-link': D._linkOk = false; D.marca.link = ''; redesenharPasso(); salvarDepois(); setTimeout(function () { var l = $('#m-link'); l && l.focus(); }, 50); break;
-      case 'abre-tarefa': var det = b.nextElementSibling; det.hidden = !det.hidden; b.setAttribute('aria-expanded', String(!det.hidden)); break;
-      case 'add-email': addEmail(); break;
-      case 'tira-email': D.time.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
       case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); $('.escolher.on').focus(); if (window.abrePagamento) pagar(); break;
       case 'ciclo': D.plano.ciclo = v; redesenharPlanos(); salvarDepois(); break;
       case 'basic': D.plano.basicContas = Math.max(1, Math.min(50, D.plano.basicContas + (+v))); pedido(); salvarDepois(); break;

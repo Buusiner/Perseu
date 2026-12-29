@@ -158,84 +158,65 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .app i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 7px;border-radius:12px;font-style:normal;font-weight:700;font-size:16px;color:#fff;box-shadow:0 8px 16px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);filter:saturate(1.8) contrast(1.12)}
 .app span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Passo 5: a Lia trabalhando. O símbolo do Perseu gira onde ela está atuando e vira um ok no fim */
-.lia{--ok:color-mix(in srgb,var(--verde) 72%,var(--bg-elev));padding:16px 20px 10px;border-radius:20px;background:var(--bg-elev)}
-.lia p,.lia ul,.lia ol{margin:0;padding:0;list-style:none}
-.lia header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.lia header div{flex:1;min-width:0}
-.lia header b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lia header small{display:block;margin-top:2px;color:var(--sub2);font-size:12.5px}
-.lia-logo{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;object-fit:contain;color:#fff;font-weight:600;font-size:16px}
-.lia-logo[hidden]{display:none}
-.lia-ramo{position:relative;padding-bottom:10px}
-.lia-ramo::before{content:"";position:absolute;left:8px;top:14px;bottom:0;width:1px;background:var(--linha)}
-.lia-linha{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:26px;text-align:left;font-size:13.5px;line-height:1.35}
-.lia-linha b{font-weight:500}
-.lia-ponto{width:17px;height:17px;flex:none;border:5px solid var(--bg-elev);border-radius:50%;background:var(--txt)}
-.lia-divide{color:var(--sub2);font-size:13px}
-.lia-divide svg{width:17px;height:17px;flex:none;padding:1px;background:var(--bg-elev)}
-.lia-sinal{display:grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;background:var(--bg-elev)}
-.lia-sinal::before{content:"";grid-area:1/1;width:7px;height:7px;border-radius:50%;background:var(--linha)}
-.lia-sinal>*{grid-area:1/1}
-.lia-sinal .pm{width:17px;height:17px;opacity:0;transition:opacity .25s}
-.lia-sinal svg{width:15px;height:15px;padding:3px;border-radius:50%;background:var(--ok);color:var(--bg);opacity:0;transform:scale(.5);transition:opacity .25s,transform .35s var(--ease)}
-.lia-tarefa{position:relative;padding:8px 0 0 30px}
-.lia-tarefa::before{content:"";position:absolute;left:8px;top:8px;width:18px;height:14px;border:solid var(--linha);border-width:0 0 1px 1px;border-bottom-left-radius:8px;transition:border-color .4s}
-.lia-tarefa b,.lia-final b{color:var(--sub2);transition:color .3s}
-.lia-tarefa button{border-radius:6px}
-.lia-conta{margin-left:auto;color:var(--sub2);font-size:12px;font-variant-numeric:tabular-nums}
-.lia-tarefa button>svg{width:13px;height:13px;flex:none;color:var(--sub2);transition:transform .25s var(--ease),color .2s}
-.lia-tarefa button:hover>svg{color:var(--txt)}
-.lia-tarefa button[aria-expanded=true]>svg{transform:rotate(90deg)}
-.lia .lia-detalhe{padding:2px 0 4px 29px;color:var(--sub);font-size:12.5px;line-height:1.5}
-.lia-resultado{color:var(--ok);font-size:13px;opacity:0;transition:opacity .35s}
-.lia .agora b{color:var(--txt)}
-.lia .agora:not(.ok) .lia-sinal .pm{opacity:1;animation:gira 1.4s linear infinite}
-.lia .agora .lia-sinal::before,.lia .ok .lia-sinal::before{opacity:0}
-.lia .ok .lia-sinal svg{opacity:1;transform:none}
-.lia-tarefa.ok::before{border-color:var(--ok)}
-.lia-tarefa.ok .lia-resultado{opacity:1}
-.lia .lia-final ol{margin-top:4px;padding-left:29px}
-.lia-post{display:flex;align-items:center;gap:10px;min-height:26px;font-size:13px;opacity:.3;transition:opacity .4s}
-.lia-post.ok{opacity:1}
-.lia-post small{width:32px;flex:none;padding:2px 0;border-radius:6px;background:var(--bg-elev-2);color:var(--sub);font-size:11px;text-align:center}
-.lia-post span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lia .lia-agora{margin-top:12px;font-size:13px}
-.lia-agora .pm{width:17px;height:17px;flex:none;animation:atua 1.8s ease-in-out infinite}
-@keyframes atua{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.82)}100%{transform:rotate(360deg) scale(1)}}
-.lia-agora span{color:transparent;background:linear-gradient(90deg,var(--text-3) 40%,var(--text-forte) 50%,var(--text-3) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:passa-luz 2.2s linear infinite}
-@keyframes passa-luz{to{background-position:0 0}}
-.lia.pronta .lia-agora .pm{animation:none}
-.lia.pronta .lia-agora span{color:var(--sub);background:none;animation:none}
-.lia-post i{display:flex}
-.lia-post i svg{width:13px;height:13px}
+/* Passo 5: o celular com a conversa. A altura não muda: a tela não pula enquanto as mensagens chegam */
+/* A moldura é uma imagem por cima (celular.webp, 632x1280); a tela entra um pouco por baixo da borda dela */
+.fone{position:relative;flex:none;width:min(310px,100%);aspect-ratio:632/1280;margin:0 auto;container-type:inline-size}
+.dir.com-fone{background:none}.dir.com-fone :is(.templo,.dir-topo,.janela){display:none}
+.dir .fone{width:auto;height:min(100% - 2*var(--s-4),820px);margin:auto;animation:entra .55s var(--ease) both}
+.fone-moldura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fone .fone-msg[hidden]{display:none}
+.fone-tela{position:absolute;inset:1.6% 4.2%;display:flex;flex-direction:column;overflow:hidden;padding:0 1.6cqw;border-radius:13.4cqw;background:var(--bg-lista);color:var(--text);font-size:clamp(13px,3.9cqw,15px);line-height:1.4}
+.fone-barra{flex:none;display:flex;align-items:center;justify-content:space-between;height:13.6cqw;padding:1cqw 7cqw 0 9cqw;color:var(--txt);font-size:.95em;font-weight:600}
+.fone-barra svg{width:46px;height:12px}
+.fone header{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-2) 0 var(--s-3);border-bottom:1px solid var(--linha2);color:var(--txt)}
+.fone header b{font-weight:500}
+.fone .m-av{flex:none;display:block;width:28px;height:28px}.fone .bicho{display:block;width:100%;height:100%;overflow:visible}
+/* A conversa começa no alto e, quando enche a tela, sobe */
+.fone-msgs{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:0 var(--s-3)}
+.fone-lista{flex:none;display:flex;flex-direction:column;gap:var(--s-4);margin-bottom:auto;padding:var(--s-4) 0}
+.fone-msg.perseu{display:flex;gap:var(--s-2)}.fone-msg.perseu>div{flex:1;min-width:0;padding-top:4px}
+.fone-msg.pessoa{align-self:flex-end;max-width:86%;padding:var(--s-2) var(--s-3);border-radius:18px 18px 6px;background:var(--bg-elev-2);color:var(--txt)}
+.fone-msg ul{display:grid;gap:2px;margin:var(--s-2) 0 0;padding:6px;border-radius:var(--r-card);background:var(--bg-elev);list-style:none}
+@container (max-width:300px){.fone-msgs{padding:0 var(--s-1)}.fone .fone-msg ul{padding:2px}}
+.fone-msg li{display:flex;align-items:center;gap:var(--s-2);padding:6px}
+.fone-msg li i{flex:none;display:grid;place-items:center;width:28px;height:36px;border-radius:6px;background:var(--grad-acento);color:var(--text-forte)}
+.fone-msg li i svg{width:14px;height:14px}
+.fone-msg li span{flex:1;min-width:0}.fone-msg li b{display:block;font-size:12px;font-weight:500;line-height:15px;color:var(--txt);text-wrap:balance}
+.fone-msg li small{font-size:11px;line-height:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.fone-msg li>svg{flex:none;width:16px;height:16px;padding:3px;border-radius:50%;background:var(--verde);color:var(--bg);opacity:0;transform:scale(.5);transition:opacity .25s,transform .35s var(--ease)}
+.fone-msg li.ok>svg{opacity:1;transform:none}
+.fone-pontos{display:flex;align-items:center;gap:4px;height:28px}
+.fone-pontos .pm{width:24px;height:24px;margin:0 var(--s-2) 0 2px;animation:gira 2.4s linear infinite}
+.fone-pontos i{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:fone-ponto 1.1s ease-in-out infinite}
+.fone-pontos i:nth-of-type(2){animation-delay:.15s}.fone-pontos i:nth-of-type(3){animation-delay:.3s}
+@keyframes fone-ponto{40%{opacity:.35;transform:translateY(-3px)}}
+.fone-campo{flex:none;display:flex;align-items:flex-end;gap:var(--s-2);margin:0 var(--s-2);padding:5px 5px 5px 14px;border-radius:20px;background:var(--bg-elev-2)}
+.fone-tela::after{content:"";flex:none;width:34%;height:4px;margin:var(--s-4) auto var(--s-3);border-radius:var(--r-chip);background:var(--text-2)}
+.fone-campo span{flex:1;min-width:0;padding:5px 0;overflow-wrap:anywhere}
+.fone-campo span:empty::before{content:"Peça ao Perseu";color:var(--sub2)}
+.fone-campo.escreve span::after{content:"";display:inline-block;width:1.5px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--azul)}
+.fone-campo>i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg-modal);color:var(--sub2);transition:background .2s,color .2s}
+.fone-campo.escreve>i{background:var(--grad-acento);color:#fff}
+.fone-campo>i svg{width:14px;height:14px;transform:rotate(-90deg)}
 
 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;background:var(--bg-elev-2);color:var(--text-2)}
 .surge{animation:entra .5s var(--ease) both}
 
-/* Passo 8 */
-.convite{display:flex;gap:8px}
-.convite .input{flex:1}
-.convite .chip-bt{height:44px;color:var(--sub)}
-.emails{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.email{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 10px;border-radius:8px;background:var(--fundo2);font-size:12.5px;animation:entra .35s var(--ease) both}
-.email button{width:18px;height:18px;border-radius:5px;color:var(--sub)}.email button:hover{background:var(--bg-elev-2)}
-
-/* Passo 9 — órbita */
-.orbita{position:relative;width:310px;height:310px;margin:4px auto 6px}
-.orbita .anel{position:absolute;inset:34px;border-radius:50%;border:1px dashed var(--line-strong);animation:gira 60s linear infinite}
-.orbita .halo{position:absolute;inset:60px;border-radius:50%;background:radial-gradient(circle,rgba(70,148,237,.18) 0,rgba(70,148,237,.07) 42%,transparent 70%)}
-/* Cartão do Perseu no centro: vidro claro com ondas que saem para as redes */
-.orbita .centro{position:absolute;left:50%;top:50%;z-index:1;width:96px;height:96px;margin:-48px;border-radius:26px;display:grid;place-items:center;
-  background:var(--bg-elev-2);box-shadow:var(--brilho-interno),0 0 0 1px var(--linha),0 24px 44px -18px rgba(58,122,236,.6)}
-.orbita .centro::before,.orbita .centro::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;border:1.5px solid rgba(45,132,232,.4);animation:onda 3.6s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
-.orbita .centro::after{animation-delay:1.8s}
-@keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
-.orbita .centro svg{width:44px;height:44px}
-.rede{position:absolute;width:52px;height:52px;margin:-26px;border-radius:14px;background:var(--bg);display:grid;place-items:center;box-shadow:0 8px 20px -12px rgba(0,0,0,.35),0 0 0 1px var(--line-strong);transition:transform .35s var(--ease),box-shadow .35s;animation:flutua 4s ease-in-out infinite}
-.rede:hover{transform:scale(1.14);box-shadow:0 14px 26px -12px rgba(0,0,0,.4),0 0 0 1px var(--line-strong);z-index:2}
-.rede svg{width:26px;height:26px}
-@keyframes flutua{50%{translate:0 -4px}}
+/* Passo 9 — as contas em volta do Perseu: o vídeo sai do centro e chega em todas ao mesmo tempo */
+.orbita{position:relative;width:min(360px,100%);aspect-ratio:360/322;margin:0 auto var(--s-2)}
+.orbita>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line-strong);stroke-width:1.5}
+.orbita .envio{stroke:var(--azul-ceu);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:12 200;stroke-dashoffset:13;animation:envia 2.8s ease-in-out .9s infinite}
+@keyframes envia{60%,100%{stroke-dashoffset:-100}}
+.orbita .centro{position:absolute;left:50%;top:44.7%;width:84px;height:84px;margin:-42px;border-radius:var(--r-moldura);display:grid;place-items:center;
+  background:var(--bg-elev-2);box-shadow:var(--brilho-interno),0 0 0 1px var(--linha),0 24px 44px -18px color-mix(in srgb,var(--azul-fundo) 60%,transparent)}
+.conta{position:absolute;display:grid;place-items:start center;width:128px;height:52px;margin:-26px -64px;animation:entra .5s var(--ease) both}
+.conta-foto{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:url(/assets/comecar/contas.webp) 0 0/500% 100%;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line-strong)}
+.conta-foto:has(b){background:var(--grad-acento)}
+.conta-foto b{font-size:20px;font-weight:600;color:#fff}
+.conta-foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.conta-foto i{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg-lista);box-shadow:0 0 0 2px var(--bg)}
+.conta-foto svg{width:12px;height:12px}
+.conta small{max-width:100%;margin-top:6px;padding:0 4px;background:var(--bg);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .centrado{text-align:center;color:var(--sub);font-size:12.5px;margin:8px 0 0}
 
 /* Planos */
@@ -276,73 +257,28 @@ h1+:not(.subtitulo){margin-top:var(--s-5)}
 .tp td svg{width:14px;height:14px;vertical-align:middle}
 .tp thead th.sel,.tp td.sel{transition:background .3s}
 
-/* Quadro da direita, o mesmo do login: claro, com o céu em pontos. Em cima, a constelação; embaixo, a prévia do painel. */
-.dir{position:relative;display:flex;flex-direction:column;margin:var(--s-3) var(--s-3) var(--s-3) 0;border-radius:var(--r-modal);background:var(--text-forte);overflow:hidden;container-type:inline-size}
-.ceu{position:absolute;inset:0;pointer-events:none}
-.ceu canvas{display:block;width:100%;height:100%}
-.dir-topo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);padding:var(--s-5) var(--s-7) var(--s-4)}
+/* Quadro da direita: a noite na Grécia. Em cima, a constelação; no meio, o templo; embaixo, a prévia do painel na frente da colina.
+   --chao: do pé do quadro até o alto da prévia; o pé do templo fica nessa linha (a 37% do pé da arte, 16:9). */
+.dir{--chao:min(524px,100% - 250px);position:relative;display:flex;flex-direction:column;margin:var(--s-3) var(--s-3) var(--s-3) 0;border-radius:var(--r-modal);background:color-mix(in srgb,var(--azul-fundo) 16%,var(--bg-lista));overflow:hidden;container-type:inline-size}
+.templo{--h:max(640px,(100% - var(--chao))*1.6,56.3cqi);position:absolute;left:0;right:0;bottom:calc(var(--chao) - var(--h)*.37);height:var(--h);background:url(/landing/hero-templo-night-1280.jpg) 12% 0/auto 100%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.dir-topo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);padding:var(--s-5) var(--s-6) 0}
 .dir-topo p{margin:0}
-.dir-tit{font-size:28px;line-height:1.1;letter-spacing:-.025em;color:var(--bg);text-wrap:balance}
-.dir-topo .dir-sub{max-width:240px;margin-top:var(--s-2);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);color:var(--bg-elev-2)}
-.constelacao{flex:none;width:min(340px,48cqi);overflow:visible}
-.constelacao line{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:.02 .05}
-.constelacao line.feita{stroke:var(--azul-fundo);stroke-width:2.5;stroke-dasharray:none}
-.constelacao .estrela{fill:var(--text-3)}
-.constelacao .feita .estrela,.constelacao .agora .estrela{fill:var(--azul-fundo)}
+.dir-tit{font-size:28px;line-height:1.1;letter-spacing:-.025em;color:var(--text-forte);text-wrap:balance}
+.dir-topo .dir-sub{max-width:240px;margin-top:var(--s-2);font-size:var(--t-apoio);line-height:var(--t-apoio-lh);color:var(--text)}
+.constelacao{flex:none;width:min(290px,40cqi);overflow:visible}
+.constelacao line{stroke:var(--text-2);stroke-width:1.5;stroke-dasharray:.02 .05}
+.constelacao line.feita{stroke:var(--azul-ceu);stroke-width:2.5;stroke-dasharray:none}
+.constelacao .estrela{fill:var(--text-2)}
+.constelacao .feita .estrela,.constelacao .agora .estrela{fill:var(--azul-gelo)}
 .constelacao .halo{fill:var(--azul);opacity:.25;animation:pulsa 2.4s ease-in-out infinite}
 @keyframes pulsa{50%{transform:scale(1.35);opacity:.12}}
-.constelacao text{font:500 14px var(--font);fill:var(--bg)}
-@container (max-width:560px){.dir-topo{flex-direction:column-reverse;align-items:flex-start;padding:var(--s-5) var(--s-6)}}
-.janela{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:204px 1fr;margin:0 var(--s-7) var(--s-7);border-radius:var(--r-card);background:var(--bg-fundo);box-shadow:var(--sombra-neutra);overflow:hidden;font-size:12.5px}
-.j-lado{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:var(--s-3) var(--s-2);background:var(--bg-lista)}
-.j-item{display:flex;align-items:center;gap:8px;flex:none;padding:5px 8px;border-radius:6px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:entra .5s var(--ease) both}
-.j-item.vazio{color:var(--text-3)}
-.j-item .q{width:12px;height:12px;border-radius:3px;border:1px solid var(--line-strong);flex:none;overflow:hidden;display:grid;place-items:center}
-.j-item .q img{width:100%;height:100%;object-fit:cover}
-.j-item .m{width:12px;height:12px;border-radius:3px;flex:none}
-.j-item .dot{margin-left:auto;width:5px;height:5px;border-radius:50%;background:var(--azul)}
-.j-item svg{width:13px;height:13px;flex:none;color:var(--text-3)}
-.j-item.on svg{color:inherit}
-.j-item.proj{margin-bottom:var(--s-1);font-weight:500}
-.j-sec{margin:var(--s-3) 8px var(--s-1);font-size:11px;color:var(--text-3)}
-.j-pe{margin-top:auto;padding:var(--s-2) 8px 0;display:flex;align-items:center;gap:7px;color:var(--text-2)}
-.j-pe .av{width:14px;height:14px;font-size:8px;background:var(--bg-elev-2);border:1px solid var(--line-strong)}
-.j-main{padding:var(--s-6);overflow:hidden;min-width:0}
-.j-main h4{margin:20px 0 4px;font-size:13px;font-weight:500}
-.j-main p{margin:0;color:var(--text-3);font-size:12px}
-.j-item.on{background:var(--acento-fraco);color:var(--azul)}
-.ini-cab{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s-3);font-size:19px;line-height:1.3;letter-spacing:-.015em}
-.ini-cab small{flex-basis:100%;font-size:inherit;color:var(--text-3)}
-.ini-cab b{font-weight:400;color:var(--txt)}
-.j-pedir{display:flex;align-items:center;justify-content:space-between;margin-top:var(--s-4);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--bg-elev);color:var(--text-3)}
-.j-pedir i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad-acento);color:#fff}
-.j-pedir svg{width:13px;height:13px}
-.passos-c{margin-top:var(--s-5)}
-.passos-c header{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:500}
-.passos-c header span{margin-left:auto;color:var(--text-3);font-weight:400;font-size:12px}
-.pp{display:grid;grid-template-columns:15px 1fr;column-gap:10px;padding:7px 0;border-top:1px solid var(--linha2);align-items:start}
-.pp:first-of-type{border-top:0}
-.pp>i{width:14px;height:14px;margin-top:1px;border-radius:4px;border:1.5px solid rgba(255,255,255,.2);display:grid;place-items:center;transition:.3s}
-.pp>i svg{width:8px;height:8px;color:#fff;opacity:0}
-.pp b{font-weight:500;font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp small{grid-column:2;margin-top:1px;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp.ok>i{background:var(--azul-fundo);border-color:var(--azul-fundo)}.pp.ok>i svg{opacity:1}
-.pp.ok b{color:var(--text-3)}
-.pp.agora{background:var(--acento-fraco);margin:0 -10px;padding:7px 10px;border-color:transparent;border-radius:var(--r-botao)}
-.pp.agora>i{border-color:var(--azul);box-shadow:0 0 0 3px var(--acento-fraco)}
-.pp.agora b{color:var(--txt)}
-.pp.agora small{color:var(--azul)}
-.giro-lia{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:-1px;border-radius:50%;border:1.5px solid var(--azul);border-top-color:transparent;animation:gira .8s linear infinite}
-.ativ{display:block;padding:6px 0;color:var(--text-3);font-size:12px;line-height:1.5;animation:entra .6s var(--ease) both}
-.ativ>.q,.ativ>.bola{display:inline-block;vertical-align:-2px;margin-right:8px}
-.ativ b{color:var(--txt);font-weight:500;margin:0 3px}
-.ativ .q{width:14px;height:11px;border-radius:2px;flex:none;overflow:hidden;background:#3A3A39}
-.ativ .q img{width:100%;height:100%;object-fit:cover}
-.ativ .bola{width:14px;height:14px;border-radius:4px;flex:none}
+.constelacao text{font:500 16px var(--font);fill:var(--text-forte)}
+@container (max-width:560px){.dir-topo .dir-sub{display:none}}
+.janela{position:relative;flex:none;height:calc(var(--chao) - var(--s-5));margin:auto var(--s-6) var(--s-5);border-radius:var(--r-card);background:var(--bg-fundo);box-shadow:var(--sombra-neutra);overflow:hidden}
 
 /* Resumo do pedido (planos) */
 .ob.planos .dir{overflow:auto;background:var(--azul-fundo)}
-.ob.planos :is(.dir-topo,.ceu),.ob:not(.planos) .grecia{display:none}
+.ob.planos :is(.dir-topo,.templo),.ob:not(.planos) .grecia{display:none}
 /* Banner da Grécia: a arte das colunas com o azul do Perseu por cima; escurece onde há texto */
 .grecia{position:absolute;inset:0;isolation:isolate;background:url(/landing/hero-perseu.jpg) 50% 50%/cover}
 .grecia::before,.grecia::after{content:"";position:absolute;inset:0}
@@ -391,7 +327,7 @@ a.seguir:hover{transform:translateY(-1px)}
 @media (max-width:560px){.esq{padding:var(--s-5) var(--s-4)}.progresso i{width:64px}.acoes{gap:10px}.acoes .bt-sec{padding:0 10px;white-space:nowrap}.acoes .bt{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.apps{overflow-x:auto}.apps-trilho{animation:none!important}.apps-grupo[aria-hidden]{display:none}.orbita *,.orbita *::before,.orbita *::after{animation:none!important}}
 
-.pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:54px;height:54px;animation:gira 40s linear infinite}
+.pm{display:block;object-fit:contain}.marca i:has(.pm){background:none}.marca i .pm{width:24px;height:24px}.orbita .centro .pm{width:48px;height:48px;animation:gira 40s linear infinite}
 
 /* Termos de uso: 1ª tela do passo a passo */
 .termos-resumo{margin:var(--s-5) 0 0;color:var(--sub);font-size:14px;line-height:1.55}
