@@ -4,15 +4,15 @@
 const FILTROS = [['todos', 'Todos'], ['agendados', 'Agendados'], ['publicados', 'Publicados'], ['passou', 'Falharam']];
 const VISOES = [['dia', 'Visão diária'], ['semana', 'Visão semanal'], ['mes', 'Visão mensal'], ['ano', 'Visão anual']];
 
-// Agendar: selecionar um ou vários vídeos na lista, escolher data e hora (iguais ou uma para cada) e as contas;
-// ou arrastar um vídeo da lista (ou do calendário) para um horário.
+// Agendar: selecionar um ou vários vídeos na lista e escolher data e hora (iguais ou uma para cada),
+// ou arrastar um vídeo da lista (ou do calendário) para um horário. Antes de gravar, a janela de painel-tiktok.js pergunta
+// as contas, a legenda e quem pode ver.
 // O agendamento fica no próprio vídeo (IndexedDB 'perseu-videos', copiado na conta por painel-nuvem.js): v.agendado em ms
-// e v.agendadoEm = [{rede,user}], vazio = todas as contas. Quem publica no horário é o job de publicacao.js, que usa as
+// e v.agendadoEm = [{rede,user}] (vazio = todas as contas). Quem publica no horário é o job de publicacao.js, que usa as
 // escolhas do TikTok em v.publicar e grava o resultado no vídeo, como descrito em painel-avisos.js.
-// shortcut: o agendamento daqui ainda não pede as escolhas do TikTok (v.publicar); sem elas o vídeo não sai sozinho.
-function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
+function pagina({ base, email, tiktok, ws, icl, migalhas, videosPorDia }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-  const ped = (Array.isArray(pedidas) ? pedidas : []).map((p) => ({ rede: String((p && p.rede) || ''), handle: String((p && p.handle) || '') }));
+  const conectadas = tiktok.map((c) => ({ id: c.open_id, user: c.nome || 'TikTok' }));
   const ok = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const mira = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5l13 6.2-5.6 1.7-1.9 5.6z"/><path d="M13 12l5 5" stroke-linecap="round"/></svg>';
   const IC = { ok, mira, seta: icl('seta'), mais: icl('mais'), tiktok: icl('tiktok'), instagram: icl('instagram'), fechar: icl('fechar'), relogio: icl('relogio') };
@@ -31,7 +31,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
           <div class="cal-folha" aria-hidden="true"><small data-folha-mes></small><b data-folha-dia></b></div>
           <div class="cal-data"><h2 id="cal-data" data-titulo></h2><p data-sub></p></div>
           <p class="cal-aviso" data-aviso role="status" hidden></p>
-          <p class="cal-sem-conta" data-sem-conta hidden><span>Adicione uma conta do TikTok ou do Instagram para agendar vídeos.</span><a href="${base}/contas">${icl('mais')}Adicionar conta</a></p>
+          <p class="cal-sem-conta" data-sem-conta hidden><span>Adicione uma conta do TikTok para agendar vídeos.</span><a href="${base}/contas">${icl('mais')}Adicionar conta</a></p>
           <div class="cal-ferr">
             <button type="button" class="cal-bt-ic" data-busca-ir aria-label="Buscar vídeo" title="Buscar vídeo">${icl('busca')}</button>
             <div class="cal-nav"><button type="button" data-passo="-1" aria-label="Dia anterior">${icl('seta')}</button><button type="button" data-hoje>Hoje</button><button type="button" data-passo="1" aria-label="Próximo dia">${icl('seta')}</button></div>
@@ -67,7 +67,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
     (function(){
       var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
       var raiz=$('#cal');if(!raiz)return;var painel=$('[data-painel]',raiz),fila=$('[data-fila-l]',raiz),busca=$('[data-busca]',raiz);
-      var DONO=${J(String(email || ''))},PEDIDAS=${J(ped)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')},PLANOS=${J(base + '/planos')},POR_DIA=${videosPorDia};
+      var DONO=${J(String(email || ''))},CONECTADAS=${J(conectadas)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')},PLANOS=${J(base + '/planos')},POR_DIA=${videosPorDia};
       var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       var DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],INI=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
       var DIAL=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -107,33 +107,25 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
       function db(){return new Promise(function(ok,falha){if(!window.indexedDB)return falha(new Error('sem indexedDB'));var r=indexedDB.open('perseu-videos',1);
         r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){falha(r.error);};});}
       function loja(modo,fn){return db().then(function(d){return new Promise(function(ok,falha){var t=d.transaction('videos',modo),q=fn(t.objectStore('videos'));t.oncomplete=function(){ok(q&&q.result);if(modo==='readwrite')dispatchEvent(new Event('perseu:passos'));};t.onerror=t.onabort=function(){falha(t.error);};});});}
-      function guarda(l){return loja('readwrite',function(o){var q;l.forEach(function(v){q=o.put(v)});return q;}).then(function(r){perseuNuvem.salva(l);return r;});}
+      function guarda(l){return loja('readwrite',function(o){var q;l.forEach(function(v){q=o.put(v)});return q;}).then(function(r){
+        perseuNuvem.salva(l).then(function(ok){if(!ok)toast('Sem ligação com a sua conta agora. A mudança ficou só neste navegador e vai para a conta quando a internet voltar.');});return r;});}
 
-      // Contas de destino: as mesmas da aba Contas (adicionadas + pedidas à equipe Perseu)
-      function le(k,pad){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?pad:v}catch(e){return pad}}
+      // Contas de destino: as conectadas pelo login oficial do TikTok, onde o Perseu publica no horário
       function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
-      function chaveC(c){return c.rede+':'+limpo(c.user);}
-      function contas(){var vistas={},l=[],X=le('perseu:contas-excluidas:'+DONO,[]);
-        PEDIDAS.forEach(function(p){var c={rede:p.rede,user:limpo(p.handle)},k=chaveC(c);if(!c.user||vistas[k]||X.indexOf(k)>-1)return;vistas[k]=1;l.push(c);});
-        le('perseu:contas-destino:'+DONO,[]).forEach(function(c){if(!c||(c.rede!=='tiktok'&&c.rede!=='instagram'))return;var x={rede:c.rede,user:limpo(c.user),foto:c.perfil&&c.perfil.foto||''},k=chaveC(x);if(!x.user||vistas[k])return;vistas[k]=1;l.push(x);});
-        return l;}
-      var CORES=['#64748B','#7C3AED','#0EA5E9','#F43F5E','#10B981','#F59E0B','#6366F1'];
-      function contaAv(c){var u=limpo(c.user),h=0;for(var i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;
-        return '<span class="cal-cav" style="--c:'+CORES[h%CORES.length]+'">'+(c.foto?'<img src="'+escH(c.foto)+'" alt="">':escH((u.charAt(0)||'?').toUpperCase()))+'</span>';}
       function quandoDe(v){return v.agendado||(typeof v.publicado==='number'?v.publicado:0);}
       function rotContas(v){var l=(v.publicado?v.publicadoEm:v.agendadoEm)||[];l=l.filter(function(c){return c&&c.user});
-        if(!l.length){var t=contas();return t.length===1?'@'+t[0].user:t.length?t.length+' contas':'Todas as contas';}return l.length===1?'@'+limpo(l[0].user):l.length+' contas';}
+        if(!l.length){var t=CONECTADAS;return t.length===1?t[0].user:t.length?t.length+' contas':'Todas as contas';}return l.length===1?'@'+limpo(l[0].user):l.length+' contas';}
 
       // Filtro das abas: todos, só os agendados que ainda vão sair, só os publicados ou os que passaram do horário sem sair
-      function mostra(v){if(filtro==='todos')return true;if(filtro==='publicados')return !!v.publicado;if(v.publicado)return false;return (v.agendado<=Date.now())===(filtro==='passou');}
+      function mostra(v){return filtro==='todos'||stDe(v)==={publicados:'pub',agendados:'ag',passou:'passou'}[filtro];}
       // Índice: dia -> hora -> vídeos naquele horário
       function indexa(){IDX={};vids.forEach(function(v){var t=quandoDe(v);if(!t||!mostra(v))return;var d=new Date(t),k=chave(d),h=d.getHours(),o=IDX[k]||(IDX[k]={n:0,h:{}});o.n++;(o.h[h]||(o.h[h]=[])).push(v);});
         Object.keys(IDX).forEach(function(k){Object.keys(IDX[k].h).forEach(function(h){IDX[k].h[h].sort(function(a,b){return quandoDe(a)-quandoDe(b)})})});}
       function doDia(k){var o=IDX[k],l=[];if(!o)return l;Object.keys(o.h).forEach(function(h){l=l.concat(o.h[h])});return l.sort(function(a,b){return quandoDe(a)-quandoDe(b)});}
 
       // Um horário com vídeos vira um cartão com a capa do vídeo e a situação: verde publicado,
-      // cinza aguardando e vermelho quando o horário passou sem publicar
-      function stDe(v){return v.publicado?'pub':quandoDe(v)<=Date.now()?'passou':'ag';}
+      // cinza aguardando e vermelho quando deu erro ou o horário passou sem publicar (o job leva até 15 minutos)
+      function stDe(v){var e=perseuPosts.estado(v);return v.publicado?'pub':e==='erro'||e==='perdido'?'passou':'ag';}
       var ST={pub:'Publicado',ag:'Aguardando',passou:'Falhou'};
       function marca(v){return (novos[v.id]?' novo':'')+(escolhidos.indexOf(v.id)>-1?' on':'');}
       function dica(v){var st=stDe(v);return escH(titulo(v))+' · '+hhmm(quandoDe(v))+' · '+ST[st].toLowerCase();}
@@ -210,21 +202,20 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
       function padrao(data,hora){var d=data?de(data):(sel<hoje?new Date(hoje):new Date(sel)),h=hora;
         if(h==null){if(igual(d,hoje)){var a=new Date();a.setMinutes(0,0,0);a.setHours(a.getHours()+1);if(a.getHours()===0){d=soma(d,1);h='09:00';}else h=p2(a.getHours())+':00';}else h='09:00';}
         return {data:iso(d),hora:h};}
-      function novoP(data,hora){var p=padrao(data,hora);return {modo:'mesmo',data:p.data,hora:p.hora,cada:{},contas:[],erro:'',slot:!!data};}
+      function novoP(data,hora){var p=padrao(data,hora);return {modo:'mesmo',data:p.data,hora:p.hora,cada:{},erro:'',slot:!!data};}
       function lista(){return escolhidos.map(porId).filter(Boolean);}
       function editando(){var l=lista();return l.length===1&&l[0].agendado&&!l[0].publicado?l[0]:null;}
-      // Ao escolher um vídeo já agendado sozinho, os campos mostram o horário e as contas dele
-      function carregaDe(v){var tem={};contas().forEach(function(c){tem[chaveC(c)]=1});P.data=iso(new Date(v.agendado));P.hora=hhmm(v.agendado);P.contas=(v.agendadoEm||[]).map(chaveC).filter(function(k){return tem[k]});}
+      // Ao escolher um vídeo já agendado sozinho, os campos mostram o horário dele
+      function carregaDe(v){P.data=iso(new Date(v.agendado));P.hora=hhmm(v.agendado);}
       function preencheCada(){escolhidos.forEach(function(id){if(P.cada[id])return;var v=porId(id);P.cada[id]=v&&v.agendado&&v.agendado>Date.now()?{data:iso(new Date(v.agendado)),hora:hhmm(v.agendado)}:{data:P.data,hora:P.hora};});}
       function escolhe(ids,soEsses){if(ids.length&&semConta())return;
         if(soEsses){escolhidos=ids.slice();P=null;}else ids.forEach(function(id){var i=escolhidos.indexOf(id);if(i>-1)escolhidos.splice(i,1);else escolhidos.push(id);});
         if(!escolhidos.length)P=null;else{if(!P)P=novoP();var e=editando();if(e)carregaDe(e);P.erro='';if(P.modo==='cada')preencheCada();}
         pintaFila();pintaPainel();$$('.cal-p').forEach(function(b){b.classList.toggle('on',escolhidos.indexOf(b.dataset.p)>-1)});}
       function fecha(){escolhidos=[];P=null;tiraFant();pintaFila();pintaPainel();$$('.cal-p.on').forEach(function(b){b.classList.remove('on')});}
-      function chips(){var cs=contas(),todas=!P.contas.length;
-        return '<p class="cal-ag-rot">Publicar em</p><div class="cal-ag-chips"><button type="button" class="cal-ag-chip todas'+(todas?' on':'')+'" data-p-conta="*" aria-pressed="'+todas+'">Todas'+(cs.length?'<em>'+cs.length+'</em>':'')+'</button>'+
-          cs.map(function(c){var on=P.contas.indexOf(chaveC(c))>-1;return '<button type="button" class="cal-ag-chip'+(on?' on':'')+'" data-p-conta="'+escH(chaveC(c))+'" aria-pressed="'+on+'">'+contaAv(c)+'@'+escH(c.user)+'</button>';}).join('')+'</div>'+
-          (cs.length?'':'<p class="cal-ag-dica">Nenhuma conta conectada ainda. O vídeo sai nas contas que você <a href="'+CONTAS+'">conectar</a>.</p>');}
+      // As escolhas do TikTok do vídeo já agendado: onde ele sai e o botão para mudar
+      function comoSai(v){var tem=temEscolhas(v);
+        return '<p class="cal-ag-rot">Publicar em</p><div class="cal-ag-como"><span>'+escH(tem?v.publicar.contas.map(function(c){return c.nome}).join(', '):'Falta escolher a conta e quem pode ver. Sem isso, o vídeo não sai sozinho.')+'</span><button type="button" data-p-escolhas>'+(tem?'Mudar':'Escolher')+'</button></div>';}
       function campos(){var hj=iso(hoje);return '<div class="cal-ag-q"><label class="cal-ag-campo"><span>Data</span><input type="date" data-p-data min="'+hj+'" value="'+P.data+'"></label><label class="cal-ag-campo"><span>Hora</span><input type="time" data-p-hora value="'+P.hora+'"></label></div>';}
       // Com vídeo escolhido, o calendário vira o lugar de soltar: aviso em cima e a linha com a hora no ponteiro
       function pintaAviso(){var l=lista(),av=$('[data-aviso]'),e=editando();raiz.classList.toggle('armado',!!l.length);
@@ -243,51 +234,60 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
               '<input type="date" data-p-cd="'+v.id+'" min="'+hj+'" value="'+o.data+'" aria-label="Data de '+escH(titulo(v))+'"><input type="time" data-p-ch="'+v.id+'" value="'+o.hora+'" aria-label="Hora de '+escH(titulo(v))+'"></div>';}).join('')+'</div>';
           else h+=campos();
         }
-        h+=chips()+'<p class="cal-ag-erro" data-p-erro role="alert">'+escH(P.erro)+'</p>';
+        h+=(e?comoSai(e):'')+'<p class="cal-ag-erro" data-p-erro role="alert">'+escH(P.erro)+'</p>';
         h+=form?'<div class="cal-ag-pe">'+(e?'<button type="button" class="cal-ag-sec" data-p-tira>Tirar do calendário</button>':'')+'<button type="button" class="cal-ag-pri" data-p-ok>'+(e?'Salvar':n>1?'Agendar '+n+' vídeos':'Agendar')+'</button></div>'
           :'<button type="button" class="cal-ag-digita" data-p-digita>'+IC.relogio+'Digitar data e hora</button>';
         painel.innerHTML=h;}
       function erro(t){P.erro=t;var el=$('[data-p-erro]',painel);if(el)el.textContent=t;}
-      function emDeP(){var cs=contas();return P.contas.map(function(k){return cs.filter(function(c){return chaveC(c)===k})[0]}).filter(Boolean).map(function(c){return {rede:c.rede,user:c.user}});}
-      // Põe os vídeos num horário (clique no calendário ou soltar). em: contas escolhidas; null mantém as de cada vídeo.
       // Sem nenhuma conta não há para onde publicar: o calendário mostra o aviso e não deixa agendar
-      function semConta(){if(contas().length)return false;toast('Adicione uma conta para agendar vídeos.','Adicionar conta',function(){location.href=CONTAS;});return true;}
-      function pintaConta(){var sem=!contas().length;$('#cal').classList.toggle('sem-conta',sem);$('[data-sem-conta]').hidden=!sem;if(sem&&escolhidos.length)fecha();}
+      function semConta(){if(CONECTADAS.length)return false;toast('Adicione uma conta para agendar vídeos.','Adicionar conta',function(){location.href=CONTAS;});return true;}
+      // As escolhas valem enquanto todas as contas delas seguem conectadas
+      function temEscolhas(v){var p=v.publicar;return !!p&&p.contas.length>0&&p.contas.every(function(c){return CONECTADAS.some(function(x){return x.id===c.open_id})});}
+      // Grava os horários (ts, na ordem de l). Vídeo que entra no calendário, ou que está sem as escolhas do TikTok, passa antes
+      // pela janela; o que só muda de horário guarda as que tinha. refaz: pergunta de novo. depois(vídeos): o que a tela faz ao gravar.
+      function agenda(l,ts,depois,refaz){var mesmo=ts.every(function(t){return t===ts[0]}),n=l.length,quando=n===1||mesmo?quandoTxt(ts[0]):'cada um no seu horário',movido=n===1&&!!l[0].agendado;
+        var faltam=l.filter(function(v){return refaz||!v.agendado||!temEscolhas(v)});
+        function grava(escolhas){if(ts.some(function(t){return t<=Date.now()}))return toast('Esse horário já passou. Escolha um horário no futuro.');
+          // A lista pode ter sido relida com a janela aberta: vale o vídeo de agora
+          var vs=[];l.forEach(function(x,i){var v=porId(x.id),e=escolhas[x.id];if(!v||v.publicado)return;v.agendado=ts[i];delete v.erro;delete v.erroEm;
+            if(e){v.publicar=e;v.legenda=e.legenda;delete v.paraContas;v.agendadoEm=e.contas.map(function(c){return {rede:'tiktok',user:c.nome}});}
+            vs.push(v);});
+          if(!vs.length)return;
+          guarda(vs).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(vs.map(function(v){return v.id}));depois();pintaPainel();carrega();
+            toast(refaz?'Escolhas guardadas.':n>1?n+' vídeos agendados'+(mesmo?' para '+quando:'')+'.':(movido?'Movido para ':'Agendado para ')+quando+'.');},
+            function(){toast('Não deu para salvar. Tente de novo.');});}
+        if(!faltam.length)return grava({});
+        PerseuTikTok.agenda(faltam.map(function(v){return {id:v.id,arquivo:v.arquivo,titulo:titulo(v),duracao:v.duracao,legenda:v.legenda,publicar:v.publicar};}),n>1?n+' vídeos, '+quando:cap(quando),grava);}
       // O limite do plano: o servidor confere de novo na hora de publicar (limites.js). muda = [[vídeo, novo horário]]
       function diaCheio(muda){var ids=muda.map(function(m){return m[0].id}),dias={},cheio=false;
         function quando(v){return v.publicado?(typeof v.publicado==='number'?v.publicado:0):!v.erro&&(typeof v.publicando==='number'||v.agendado>Date.now()-72e5)?v.agendado:0;}
         vids.forEach(function(v){var t=quando(v);if(t&&ids.indexOf(v.id)<0){t=meia(t).getTime();dias[t]=(dias[t]||0)+1;}});
         muda.forEach(function(m){var d=meia(m[1]).getTime(),mesmo=quando(m[0])&&meia(quando(m[0])).getTime()===d;dias[d]=(dias[d]||0)+1;if(dias[d]>POR_DIA&&!mesmo)cheio=true;});
         return cheio?'Seu plano publica até '+(POR_DIA===1?'1 vídeo':POR_DIA+' vídeos')+' por dia. Escolha outro dia ou mude de plano.':'';}
-      function poe(l,t,em){if(semConta())return;l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
+      // Põe os vídeos num horário (clique no calendário ou soltar)
+      function poe(l,t){if(semConta())return;l=l.filter(function(v){return !v.publicado});if(!l.length)return toast('Esse vídeo já foi publicado.');
         if(t.getTime()<=Date.now())return toast('Esse horário já passou. Escolha um horário no futuro.');
-        var movido=l.length===1&&!!l[0].agendado;if(movido&&l[0].agendado===t.getTime())return fecha();
+        if(l.length===1&&l[0].agendado===t.getTime())return fecha();
         var cheio=diaCheio(l.map(function(v){return [v,t.getTime()]}));if(cheio)return toast(cheio,'Ver planos',function(){location.href=PLANOS;});
-        l.forEach(function(v){v.agendado=t.getTime();if(em)v.agendadoEm=em;else if(!v.agendadoEm)v.agendadoEm=[];});
-        guarda(l).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(l.map(function(v){return v.id}));pinta(false);pintaPainel();
-          toast(l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
-          function(){toast('Não deu para salvar. Tente de novo.');});}
+        agenda(l,l.map(function(){return t.getTime()}),function(){pinta(false);});}
       function salva(){if(semConta())return;var l=lista(),cada=P.modo==='cada'&&l.length>1;if(!l.length)return;
         var ts=l.map(function(v){var o=cada?P.cada[v.id]:P;return ms(o.data,o.hora);});
         if(ts.some(isNaN))return erro('Escolha a data e a hora.');
         if(ts.some(function(t){return t<=Date.now()}))return erro(cada?'Um dos horários já passou. Escolha horários no futuro.':'Esse horário já passou. Escolha um horário no futuro.');
         var cheio=diaCheio(l.map(function(v,i){return [v,ts[i]]}));if(cheio)return erro(cheio);
-        var em=emDeP(),edita=!!editando(),mesmo=ts.every(function(t){return t===ts[0]}),pri=Math.min.apply(null,ts);
-        l.forEach(function(v,i){v.agendado=ts[i];v.agendadoEm=em;});
-        guarda(l).then(function(){escolhidos=[];P=null;pintaPainel();marcaNovos(l.map(function(v){return v.id}));if(vis==='ano')vis='semana';vai(meia(pri),new Date(pri).getHours());
-          toast(edita||l.length===1?'Agendado para '+quandoTxt(ts[0])+'.':mesmo?l.length+' vídeos agendados para '+quandoTxt(ts[0])+'.':l.length+' vídeos agendados.');},
-          function(){erro('Não deu para salvar. Tente de novo.');});}
+        var pri=Math.min.apply(null,ts);
+        agenda(l,ts,function(){if(vis==='ano')vis='semana';vai(meia(pri),new Date(pri).getHours());});}
       function desagenda(){tiraDoHorario(editando());}
       function tiraDoHorario(v){if(!v||v.publicado||!v.agendado)return;var antes={a:v.agendado,em:v.agendadoEm};delete v.agendado;delete v.agendadoEm;
         guarda([v]).then(function(){if(escolhidos.indexOf(v.id)>-1){escolhidos=[];P=null;tiraFant();pintaFila();pintaPainel();}pinta(false);
           toast('“'+titulo(v)+'” saiu do horário.','Desfazer',function(){v.agendado=antes.a;v.agendadoEm=antes.em;
             guarda([v]).then(function(){marcaNovos([v.id]);pinta(false);toast('Voltou para '+quandoTxt(v.agendado)+'.');},function(){toast('Não deu para desfazer. Tente de novo.');});});},
           function(){v.agendado=antes.a;v.agendadoEm=antes.em;toast('Não deu para salvar. Tente de novo.');});}
-      painel.addEventListener('click',function(e){var b=e.target.closest('button'),k;if(!b||!P)return;
+      painel.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!P)return;
         if(b.hasAttribute('data-p-fecha'))fecha();
         else if(b.hasAttribute('data-p-digita')){P.digitar=true;var e1=editando();if(!e1){var pd=padrao();P.data=pd.data;P.hora=pd.hora;}if(P.modo==='cada')preencheCada();pintaPainel();var i=$('[data-p-data]',painel);if(i)i.focus();}
         else if(b.dataset.pModo){P.modo=b.dataset.pModo;if(P.modo==='cada')preencheCada();P.erro='';pintaPainel();}
-        else if((k=b.dataset.pConta)){if(k==='*')P.contas=[];else{var j=P.contas.indexOf(k);if(j>-1)P.contas.splice(j,1);else P.contas.push(k);if(P.contas.length>=contas().length)P.contas=[];}pintaPainel();}
+        else if(b.hasAttribute('data-p-escolhas')){var ev=editando();if(ev)agenda([ev],[ev.agendado],function(){pinta(false);},true);}
         else if(b.hasAttribute('data-p-tira'))desagenda();
         else if(b.hasAttribute('data-p-ok'))salva();});
       painel.addEventListener('input',function(e){var i=e.target,d=i.dataset;if(!P)return;
@@ -333,7 +333,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
         var h=e.target.closest('.cal-h');
         if(h&&!b){if(h.classList.contains('foi'))return;
           if(!escolhidos.length)return abreModal(h);
-          return poe(lista(),horaDoPonto(h,e.clientY),emDeP());}
+          return poe(lista(),horaDoPonto(h,e.clientY));}
         if(!b)return;
         if(b.dataset.filtro){filtro=b.dataset.filtro;pinta(false);}
         else if(b.dataset.passo){var n=+b.dataset.passo,d2=new Date(sel);
@@ -380,7 +380,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
         var antes=v.agendado?new Date(v.agendado):null,t;
         if(a.dataset.t)t=horaDoPonto(a,e.clientY);
         else{t=de(a.dataset.d);if(antes)t.setHours(antes.getHours(),antes.getMinutes(),0,0);else t.setHours(9,0,0,0);}
-        poe([v],t,P&&escolhidos.indexOf(v.id)>-1?emDeP():null);});
+        poe([v],t);});
 
       // Lê os vídeos; ?agendar=id1,id2 (vindo da aba Vídeos) já deixa esses vídeos escolhidos
       function carrega(r){return loja('readonly',function(o){return o.getAll()}).then(function(l){vids=(l||[]).filter(function(v){return v.dono===DONO&&(v.arquivo||v.remoto)});})
@@ -392,7 +392,7 @@ function pagina({ base, email, pedidas, ws, icl, migalhas, videosPorDia }) {
       // Volta para esta aba depois de enviar vídeos em outra: relê
       document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')carrega();});
       addEventListener('perseu:videos',function(){carrega();});
-      pintaConta();addEventListener('storage',pintaConta);addEventListener('focus',pintaConta);
+      raiz.classList.toggle('sem-conta',!CONECTADAS.length);$('[data-sem-conta]').hidden=!!CONECTADAS.length;
     })();
     </script>`;
 }
@@ -526,15 +526,10 @@ const css = `
 .cal-ag-item b{grid-column:2/4;overflow:hidden;color:var(--text-forte);font-size:12.5px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
 .cal-ag .cal-ag-item input{height:34px;padding:0 var(--s-2);font-size:12.5px}
 .cal-ag-rot{margin:0 0 var(--s-2);color:var(--text-2);font-size:12px;font-weight:500}
-.cal-ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s-4)}
-.cal-ag-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:32px;padding:0 10px 0 5px;border:1px solid var(--line-strong);border-radius:var(--r-chip);background:none;color:var(--text);font-size:12.5px;white-space:nowrap;transition:border-color var(--dur-botao) var(--ease-botao),background var(--dur-botao) var(--ease-botao)}
-.cal-ag-chip:hover{border-color:var(--text-3)}
-.cal-ag-chip.todas{padding-left:var(--s-3)}
-.cal-ag-chip em{color:var(--text-3);font-style:normal}
-.cal-ag-chip.on{border-color:var(--azul);background:var(--acento-bg);color:var(--azul-ceu)}.cal-ag-chip.on em{color:var(--azul-ceu)}
-.cal-cav{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--c);color:var(--text-forte);font-size:10.5px;font-weight:600}
-.cal-ag-dica{margin:calc(-1 * var(--s-1)) 0 var(--s-3);color:var(--text-3);font-size:12.5px;line-height:1.45}
-.cal-ag-dica a{color:var(--text-forte);text-decoration:underline;text-underline-offset:2px}
+.cal-ag-como{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-4);color:var(--text);font-size:13px;line-height:20px}
+.cal-ag-como span{min-width:0;overflow-wrap:anywhere}
+.cal-ag-como button{flex:none;height:32px;padding:0 var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-botao);background:none;color:var(--text-forte);font-size:13px}
+.cal-ag-como button:hover{background:var(--bg-elev-2)}
 .cal-ag-erro{margin:calc(-1 * var(--s-1)) 0 var(--s-3);color:#DC2626;font-size:12.5px;line-height:1.4}.cal-ag-erro:empty{display:none}
 .cal-ag-pe{display:flex;align-items:center;gap:var(--s-2)}
 .cal-ag-pri{flex:1;height:40px;border:0;border-radius:var(--r-campo);background:var(--azul-fundo);color:var(--text-forte);font-size:13.5px;font-weight:600;transition:background var(--dur-botao) var(--ease-botao)}

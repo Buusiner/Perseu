@@ -708,7 +708,9 @@ ${centro === 'subir' ? `
     <div class="vid-solta" id="vid-solta" hidden><div>${icl('subir')}<b>Solte para enviar para Vídeos</b></div></div>
     <p class="vid-toast" id="vid-toast" role="status" aria-live="polite"></p>`;
 
-  const tk = videos ? require('./painel-tiktok').publicarTikTok({ contas: tiktok || [], contasUrl: base + '/contas' }) : null;
+  // No Calendário só entram as contas que o plano cobre: nas outras o vídeo não sairia no horário (contasCobertas, em limites.js)
+  const tkContas = cal ? (tiktok || []).slice(0, require('./planos').limitesDe(plano).contas) : tiktok || [];
+  const tk = videos || cal ? require('./painel-tiktok').publicarTikTok({ contas: tkContas, contasUrl: base + '/contas' }) : null;
   const scriptVideos = `<script>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -1606,7 +1608,7 @@ ${cssLateral}${cssBicho}${cssMascote}${cal ? CALENDARIO.css : ''}${cssPassos}${c
         <div class="topo-menu"><p>${esc(email)}</p><a href="/ajuda" target="_top">${icl('ajuda')}<span>Ajuda</span></a><a href="/api/auth/sair" target="_top">${icl('sair')}<span>Sair</span></a></div>
       </details>
     </header>`}
-    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : suporte ? pagSuporte.html : cal ? CALENDARIO.pagina({ base, email, pedidas: contasPedidas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
+    ${agentes ? pa : videos ? paginaVideos() : contasPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Contas')}</header>` + pagContas.html : chatPag ? pagChat.html : suporte ? pagSuporte.html : cal ? CALENDARIO.pagina({ base, email, tiktok: tkContas, ws, icl, migalhas, videosPorDia: require('./planos').limitesDe(plano).videos }) : planosPag ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Planos')}</header>` + pagPlanos.html : postados ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Conteúdos postados')}</header>` + pagPostados.html : metricas ? `<header class="mg-barra"><button class="topo-bt" id="bt-mostrar" type="button" aria-label="Mostrar a barra lateral">${icl('lateral')}</button>${migalhas(base, ws, 'Métricas')}<a class="mt-bt mt-chat" href="${LINKS.novo}" target="_top">Novo chat</a></header>` + pagMetricas.html : `${pagNovo.html}
     <div class="inicio" hidden>
       <header class="pl-cab">
         <h1>Pipeline de conteúdo</h1>
@@ -1720,7 +1722,7 @@ ${scriptOlhar}
   $$('.pl-mais[href="#pedido"]').forEach(function(a){a.onclick=function(e){e.preventDefault();ta.focus();}});
 })();
 </script>
-${videos ? scriptVideos + tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}${pagSuporte ? pagSuporte.js : ''}
+${videos ? scriptVideos : ''}${tk ? tk.css + tk.html + tk.script : ''}${contasPag ? pagContas.js : ''}${pagNovo ? pagNovo.js : ''}${pagMetricas ? pagMetricas.js : ''}${pagPostados ? pagPostados.js : ''}${pagPlanos ? pagPlanos.js : ''}${pagChat ? pagChat.js : ''}${pagSuporte ? pagSuporte.js : ''}
 ${CONFIG.janela({
     base, links: LINKS, aberta: configAberta, email, foto, nome: nome === email ? '' : nome, telefone: perfil.telefone, criada, acesso, admin, logo: marca && logoValido(marca.logo) ? marca.logo : '', dados, tiktok: tiktok || [], agentes: agentesDe(dados).length,
     plano, nomePlano: NOMES_PLANO[plano.escolhido], assinatura, livre: require('./configuracoes').acessoLivre(),

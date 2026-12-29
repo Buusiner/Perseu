@@ -37,7 +37,7 @@ const script = (email, link, ajustes) => `
     // O job roda a cada 15 minutos e pode começar até 15 depois: o vídeo com as escolhas do TikTok espera mais
     var passou=Date.now()-v.agendado;return passou<0?'agendado':passou<(v.publicar?ESPERA_JOB:ESPERA)?'espera':'perdido';}
   function motivo(v){var c=(v.publicadoEm||[]).filter(function(x){return x&&x.erro})[0];
-    return v.erro||(c&&c.erro)||(estado(v)!=='perdido'?'':v.publicar?'O horário passou e o Perseu não conseguiu enviar ao TikTok. Publique pela página Vídeos.':'O horário passou e nada foi enviado. A publicação automática no TikTok e no Instagram ainda não está liberada.');}
+    return v.erro||(c&&c.erro)||(estado(v)!=='perdido'?'':v.publicar?'O horário passou e o Perseu não conseguiu enviar ao TikTok. Publique pela página Vídeos.':'O horário passou e nada foi enviado, porque faltou escolher a conta e quem pode ver o vídeo. Agende de novo ou publique pela página Vídeos.');}
   function nome(v){return v.titulo||String(v.nome||'').replace(/\\.[^.]+$/,'').trim()||'Vídeo sem nome';}
   function le(){return new Promise(function(ok){if(!window.indexedDB)return ok([]);var r=indexedDB.open('perseu-videos',1);
     r.onupgradeneeded=function(){r.result.createObjectStore('videos',{keyPath:'id'});};r.onerror=function(){ok([]);};
