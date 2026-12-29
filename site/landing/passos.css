@@ -1,56 +1,33 @@
-/* "Do vídeo ao feed": a janela em cima e as três etapas embaixo, presas na tela enquanto a página rola.
-   A barra de cada etapa enche com a rolagem (--feito, de passos.js). */
+/* Como funciona: o texto e a lista ficam presos enquanto a página rola */
 .passos {
-  --menu: 80px;
   height: calc(100svh + var(--n) * 45svh);
   padding: 0;
 }
 .passos-fixo {
   position: sticky;
-  top: var(--menu);
-  box-sizing: border-box;
+  top: 80px;
   display: grid;
-  grid-template-rows: auto minmax(0, 460px) auto;
-  align-content: center;
-  gap: var(--s-6);
-  height: calc(100svh - var(--menu));
-  padding: var(--s-4) 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: var(--s-8);
+  height: calc(100svh - 80px);
 }
-.passos .lp-cabeca { margin-bottom: 0; }
-.passos .lp-cabeca .ps-corpo { margin-top: var(--s-3); }
-.passos-visual { min-height: 0; }
-.passos-visual .lp-quadro { height: 100%; }
-
+.passos-texto .ps-corpo { margin: var(--s-5) 0 0; color: var(--text-2); }
 .passos-lista {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  margin: 0;
+  margin: var(--s-7) 0 0;
   padding: 0;
   list-style: none;
 }
 .passos-lista li {
-  position: relative;
-  padding: var(--s-4) var(--s-4) 0;
+  padding: 9px var(--s-4);
+  border-left: 1px solid transparent;
+  font-size: var(--t-corpo);
   color: var(--text-3);
-  transition: color var(--dur-card) var(--ease-entrada);
+  transition: color var(--dur-card) var(--ease-entrada), border-color var(--dur-card) var(--ease-entrada);
 }
-.passos-lista li::before,
-.passos-lista li::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--line-strong);
-}
-.passos-lista li::after { background: var(--azul); transform: scaleX(var(--feito, 0)); transform-origin: left; }
-.passos-lista h3 { margin: var(--s-3) 0 var(--s-1); font-size: var(--t-corpo); font-weight: 500; }
-.passos-lista p { max-width: 34ch; margin: 0; color: var(--text-3); font-size: var(--t-apoio); line-height: 1.5; }
-.passos-lista .is-ativo { color: var(--text-forte); }
-.passos-lista .is-ativo svg { color: var(--azul-ceu); }
-.passos-lista .is-ativo p { color: var(--text-2); }
+.passos-lista li.is-ativo { color: var(--text-forte); border-left-color: var(--text); }
 
+.passos-visual .lp-quadro { aspect-ratio: 760 / 500; }
 .passo-cena {
   position: absolute;
   inset: 0;
@@ -66,30 +43,24 @@
 .passo-cena .lp-autor { justify-self: end; align-self: end; transform: translate(45%, 70%); }
 .passo-cena.is-ativo { opacity: 1; transform: none; }
 
-/* No celular cabem três títulos lado a lado, e o texto é só o da etapa atual */
 @media (max-width: 720px) {
-  .passos { --menu: 64px; height: calc(100svh + var(--n) * 40svh); }
-  .passos-fixo { grid-template-rows: auto minmax(0, 340px) auto; gap: var(--s-5); }
-  .passos-lista { gap: var(--s-2); padding-bottom: 52px; }
-  .passos-lista li { position: static; display: grid; align-content: start; padding: 0; }
-  .passos-lista li::before,
-  .passos-lista li::after { position: static; grid-area: 1 / 1; }
-  .passos-lista svg { display: none; }
-  .passos-lista h3 { font-size: var(--t-apoio); }
-  .passos-lista p { position: absolute; inset: auto 0 0; max-width: none; height: 44px; opacity: 0; transition: opacity var(--dur-card) var(--ease-entrada); }
-  .passos-lista .is-ativo p { opacity: 1; }
+  .passos { height: calc(100svh + var(--n) * 40svh); }
+  .passos-fixo {
+    top: 64px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: var(--s-5);
+    height: calc(100svh - 64px);
+  }
+  .passos-lista { margin-top: var(--s-4); }
+  .passos-lista li { padding: 6px var(--s-3); font-size: var(--t-apoio); }
+  .passos-texto .ps-corpo { margin-top: var(--s-3); }
+  .passos-visual .lp-quadro { aspect-ratio: 4 / 3; }
   .passo-cena .lp-janela { width: min(300px, 74vw); }
-  .passo-cena .lp-post-img { height: 108px; }
-}
-
-/* Tela baixa demais para prender tudo: a seção rola normalmente */
-@media (max-height: 600px) {
-  .passos { height: auto; padding: var(--s-8) 0; }
-  .passos-fixo { position: static; grid-template-rows: auto 320px auto; height: auto; }
+  .passo-cena .lp-post-img { height: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .passo-cena,
-  .passos-lista li,
-  .passos-lista p { transition: none; }
+  .passos-lista li { transition: none; }
 }
