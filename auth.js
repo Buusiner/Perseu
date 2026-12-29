@@ -403,37 +403,4 @@ async function onboardingApi(req, res) {
   json(r.ok ? 200 : 503, { ok: r.ok });
 }
 
-// Página estática /auth/callback (gerada em site/auth/callback.html).
-// Tela "Entrando": foto do Partenon e card de vidro fosco, com texto escuro para contraste.
-const VIDRO = `
-:root{color-scheme:light}
-body{background:#2b5fa8 url(/assets/entrando.jpg) center/cover no-repeat;color:#0f1d3a}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.08),rgba(8,20,45,.18))}
-.card{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.10));
-  border:1px solid rgba(255,255,255,.38);
-  -webkit-backdrop-filter:blur(5px) saturate(160%) brightness(1.06);backdrop-filter:blur(5px) saturate(160%) brightness(1.06);
-  box-shadow:0 24px 60px -28px rgba(10,25,60,.45),inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),
-    inset 1.5px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.2),inset 0 0 22px rgba(255,255,255,.12)}
-.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.28),transparent 45%),radial-gradient(90% 50% at 100% 100%,rgba(255,255,255,.14),transparent 50%)}
-.logo{color:#0f1d3a}.logo svg{color:#8a5a14}.logo .pm{filter:none}
-h1,p,.logo{text-shadow:0 0 14px rgba(255,255,255,.75),0 1px 2px rgba(255,255,255,.6)}
-h1{color:#0b1733;font-weight:700}
-p{color:#1c2c52}
-.carregando{width:22px;height:22px;margin:16px auto 0;border-radius:50%;border:2.5px solid rgba(15,29,58,.15);border-top-color:#0f1d3a;animation:gira .8s linear infinite}
-@keyframes gira{to{transform:rotate(360deg)}}`;
-const callbackHtml = () => page('Entrando', `<h1>Entrando…</h1><p>Só um instante.</p><div class="carregando" aria-hidden="true"></div>
-<script>
-(async function(){
-  var h = new URLSearchParams(location.hash.slice(1));
-  var q = new URLSearchParams(location.search);
-  if (h.get('error') || q.get('error') || !h.get('access_token')) { location.replace('/login?erro=google'); return; }
-  var r = await fetch('/api/auth/session', { method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') }) });
-  history.replaceState(null, '', location.pathname);
-  var de = q.get('de');
-  location.replace(r.ok ? (de && de.charAt(0) === '/' && de.charAt(1) !== '/' ? de : '/painel') : '/login?erro=sessao');
-})();
-</script>`, VIDRO);
-
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, callbackHtml, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };

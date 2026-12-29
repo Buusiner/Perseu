@@ -138,6 +138,11 @@ async function handle(req, res) {
   if (pathname === '/' && /(?:^|; )perseu_painel=1(?:;|$)/.test(req.headers.cookie || '')) return auth.redirect(res, '/painel');
   if (routes[pathname]) return routes[pathname](req, res);
   // Só no servidor local: prévia do painel sem login, com um usuário de exemplo.
+  if (pathname === '/entrando-previa') { // a volta do login do Google, com uma sessão de mentira que demora 1,8 s
+    const mentira = "<script>history.replaceState(null,'','?de=/painel-previa#access_token=previa');window.fetch=()=>new Promise((r)=>setTimeout(()=>r({ok:true}),1800))</script>";
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end(require('./entrando').html.replace('<script>', () => mentira + '<script>'));
+  }
   if (pathname === '/comecar-previa') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(require('./onboarding').render({ nome: 'Felipe', email: 'felipe@exemplo.com', estado: null, salvaNoServidor: false }));
