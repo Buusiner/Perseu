@@ -4,6 +4,7 @@ const SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
 // Enquanto o Perseu não cobra, qualquer conta escolhe um plano e entra sem pagar.
 // Para começar a cobrar, COBRAR_PLANOS passa a 1 (ver configuracoes.js).
 const { acessoLivre, precoTeste } = require('./configuracoes');
+const mascote = require('./painel-mascote');
 
 // Endereço do Instagram do Perseu. Vazio, a tela de planos mostra "Em breve"; preenchido, vira o botão de seguir.
 const INSTAGRAM = '';
@@ -20,8 +21,10 @@ function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo, assin
 <meta name="theme-color" content="#1C1C1B">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/landing/perseu-system.css?v=3">
-<link rel="stylesheet" href="/assets/comecar/app.css?v=30">
+<link rel="stylesheet" href="/assets/comecar/app.css?v=31">
+<style>${mascote.css}</style>
 </head><body>
+${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
 <div class="ob" id="ob">
   <section class="esq">
     <div class="topo" id="topo">
@@ -42,7 +45,7 @@ function render({ nome, email, estado, salvaNoServidor, admin, planoAtivo, assin
 </div>
 <script>window.__PERSEU__=${ini};</script>
 <script src="/assets/comecar/constelacao.js?v=2"></script>
-<script src="/assets/comecar/app.js?v=51"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
+<script src="/assets/comecar/app.js?v=52"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
 <script src="/landing/halftone.js?v=3" defer></script>
 <script src="/assets/visita.js" defer></script>
 </body></html>`;

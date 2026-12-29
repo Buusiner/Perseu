@@ -10,6 +10,7 @@
   var SIMB = '<img class="pm" src="/landing/perseu-marca.png" alt="">';
   var SIMB_COR = SIMB;
   var I = {
+    sinal: '<svg viewBox="0 0 46 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/><rect x="22.5" y=".5" width="20" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="24.5" y="2.5" width="16" height="7" rx="2"/><rect x="44" y="4" width="1.5" height="4" rx=".75" opacity=".45"/></svg>',
     apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.9-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.3c-.3.3-.5.7-.5 1.3v14.8c0 .6.2 1 .5 1.3l8.3-8.7zM14.1 13.4l2.6 2.7-10.3 5.9c-.5.3-1 .3-1.3.1zM14.1 10.6 5.1 1.9c.3-.2.8-.2 1.3.1l10.3 5.9zM17.9 8.6l3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-2.8-2.9z"/></svg>',
     globo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
@@ -187,40 +188,50 @@
   };
 
   // Passo 5: um celular com uma conversa que acontece na hora (animarConversa). O Continuar abre quando ela termina.
+  // O celular ocupa o quadro da direita; quando o quadro some (telas estreitas), fica no próprio passo (poeCelular).
   // Segue o chat de verdade: os vídeos já estão na conta, e o Perseu mostra as legendas antes de agendar (chat-instrucoes.js).
   var PEDIDO = 'Publica meus 3 vídeos amanhã: um às 9h, um às 13h e um às 19h.', RESPOSTA = 'Pode agendar!';
   var AGENDA = [['9h', 'Antes e depois em 15 segundos'], ['13h', '3 dicas que eu queria saber antes'], ['19h', 'Respondendo à pergunta de vocês']];
   var viuConversa = false; // quem já viu e voltou não espera de novo
   P[5] = function () {
-    var msg = function (quem, corpo, visivel) { return '<div class="fone-msg ' + quem + '"' + (visivel ? '' : ' hidden') + '>' + corpo + '</div>'; };
+    var icone = $('#mascote').innerHTML;
+    var msg = function (quem, corpo, visivel) { return '<div class="fone-msg ' + quem + '"' + (visivel ? '' : ' hidden') + '>' + (quem === 'perseu' ? icone + '<div>' + corpo + '</div>' : corpo) + '</div>'; };
     var videos = AGENDA.map(function (v) {
       return '<li><i style="--cor:' + esc(corMarca()) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span><b>' + v[1] + '</b><small>Amanhã, ' + v[0] + '</small></span>' + I.check + '</li>';
     }).join('');
     return titulo('Peça, e o Perseu publica.', 'Você envia os vídeos prontos e diz os horários no chat. Ele agenda no seu TikTok.') +
-      '<div class="fone" id="fone" role="img" aria-label="Exemplo de conversa. A pessoa pede para publicar 3 vídeos amanhã, às 9h, às 13h e às 19h. O Perseu mostra as legendas, a pessoa aprova e os 3 vídeos ficam agendados.">' +
-        '<div class="fone-barra"><span>9:41</span><i></i></div>' +
-        '<header>' + SIMB + '<b>Perseu</b></header>' +
+      '<div id="lugar-fone" role="img" aria-label="Exemplo de conversa. A pessoa pede para publicar 3 vídeos amanhã, às 9h, às 13h e às 19h. O Perseu mostra as legendas, a pessoa aprova e os 3 vídeos ficam agendados.">' +
+      '<div class="fone" id="fone"><div class="fone-tela">' +
+        '<div class="fone-barra"><span>9:41</span>' + I.sinal + '</div>' +
+        '<header>' + icone + '<b>Perseu</b></header>' +
         '<div class="fone-msgs"><div class="fone-lista">' +
           msg('perseu', 'Oi! O que vamos publicar?', true) +
           msg('pessoa', PEDIDO) +
           msg('perseu', 'Combinado. Posso usar estas legendas?<ul>' + videos + '</ul>') +
           msg('pessoa', RESPOSTA) +
           msg('perseu', 'Pronto! Os 3 vídeos saem amanhã, cada um no seu horário.') +
-          msg('perseu fone-pontos', '<i></i><i></i><i></i>') +
+          msg('fone-pontos', SIMB + '<i></i><i></i><i></i>') +
         '</div></div>' +
-        '<div class="fone-campo"><span></span><i>' + I.seta + '</i></div></div>' +
+        '<div class="fone-campo"><span></span><i>' + I.seta + '</i></div>' +
+      '</div><img class="fone-moldura" src="/assets/comecar/celular.webp" width="632" height="1280" alt=""></div></div>' +
       '<p class="dica centrado">Exemplo de conversa. Quantos vídeos saem por dia depende do plano.</p>' +
       acoes({ desabilitado: !viuConversa });
   };
+  var comQuadro = matchMedia('(min-width:1101px)'); // o mesmo corte em que o app.css esconde o .dir
+  function poeCelular() { var f = $('#fone'); if (f) (comQuadro.matches ? $('#dir') : $('#lugar-fone')).appendChild(f); }
+  comQuadro.addEventListener('change', poeCelular);
   async function animarConversa() {
     var fone = $('#fone'), lista = $('.fone-lista', fone), campo = $('.fone-campo', fone), texto = $('span', campo);
     var msgs = $$('.fone-msg', lista), pontos = msgs.pop(), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var espera = function (ms) { return parado ? null : new Promise(function (ok) { setTimeout(ok, ms); }); };
     // A conversa sobe para dar lugar ao que chega
     var mostra = function (el) {
-      var antes = lista.offsetHeight;
+      var topo = lista.getBoundingClientRect().top;
       pontos.hidden = el !== pontos; el.hidden = false;
-      if (!parado) lista.animate({ transform: ['translateY(' + (lista.offsetHeight - antes) + 'px)', 'none'] }, { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+      if (parado) return;
+      var jeito = { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' };
+      lista.animate({ transform: ['translateY(' + (topo - lista.getBoundingClientRect().top) + 'px)', 'none'] }, jeito);
+      el.animate({ opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, jeito);
     };
     var pessoa = async function (el, fala) {
       campo.classList.add('escreve');
@@ -451,7 +462,9 @@
 
   // Comportamentos que dependem do DOM do passo
   function depois() {
-    if (passo === 5) animarConversa();
+    var velho = $('#dir .fone'); if (velho) velho.remove();
+    $('#dir').classList.toggle('com-fone', passo === 5);
+    if (passo === 5) { poeCelular(); animarConversa(); }
     if (passo === 8) { var e = $('#email8'); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addEmail(); } }); }
   }
   function redesenharPasso() {
