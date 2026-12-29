@@ -28,8 +28,8 @@ async function bd(caminho, opts) {
   throw falha(503, r.status === 404 ? 'O atendimento por aqui ainda não foi ligado. Escreva para o nosso e-mail.' : 'Não deu certo agora. Tente de novo.');
 }
 const BALDE = 'suporte-imagens';
-async function arquivos(caminho, corpo) {
-  const r = await require('./tiktok').storage(caminho, { method: 'POST', body: JSON.stringify(corpo) });
+async function arquivos(caminho, corpo, method = 'POST') {
+  const r = await require('./tiktok').storage(caminho, { method, body: JSON.stringify(corpo) });
   if (r.ok && r.body) return r.body;
   console.error('[suporte] imagem', r.status, JSON.stringify(r.body).slice(0, 200));
   throw falha(503, 'Não deu para usar a imagem agora. Tente de novo.');
@@ -49,6 +49,19 @@ const noBanco = {
   envio: async (caminho) => endereco((await arquivos(`/object/upload/sign/${BALDE}/${caminho}`, {})).url),
   links: async (paths) => Object.fromEntries((await arquivos(`/object/sign/${BALDE}`, { expiresIn: 86400, paths })).filter((x) => x.signedURL).map((x) => [x.path, endereco(x.signedURL)])),
 };
+
+// Os arquivos ficam fora do banco: apagar a conta leva os atendimentos, mas não as pastas de imagens deles (uma por atendimento).
+// Apaga as pastas sem atendimento. Se o banco não responder, dá erro antes de apagar. Quem chama é o job de publicacao.js.
+async function limpaImagens() {
+  const lista = (prefix, offset = 0) => arquivos('/object/list/' + BALDE, { prefix, offset, limit: 100 }), orfas = [];
+  for (let n = 0, pastas; (pastas = await lista('', n)).length; n += 100) {
+    const ids = pastas.map((p) => p.name).filter((nome) => UUID.test(nome));
+    const vivos = ids.length ? (await bd(`/suporte_pedidos?id=in.(${ids})&select=id`)).map((p) => p.id) : [];
+    orfas.push(...ids.filter((id) => !vivos.includes(id)));
+  }
+  for (const id of orfas) await arquivos('/object/' + BALDE, { prefixes: (await lista(id)).map((f) => `${id}/${f.name}`) }, 'DELETE');
+  if (orfas.length) console.log('[suporte] imagens de', orfas.length, 'atendimentos sem conta apagadas');
+}
 
 /* ---------- Regras ---------- */
 // O que a pessoa vê de um pedido. novo: a equipe respondeu e ela ainda não abriu.
@@ -171,4 +184,4 @@ async function apiEquipe(req, res) {
   return quem && equipe(noBanco, quem.corpo, quem.email, quem.json);
 }
 
-module.exports = { ASSUNTOS, MAX_TEXTO, CAMPOS, pessoa, equipe, api, apiEquipe };
+module.exports = { ASSUNTOS, MAX_TEXTO, CAMPOS, pessoa, equipe, api, apiEquipe, limpaImagens };

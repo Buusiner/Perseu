@@ -237,6 +237,8 @@ async function agendados(req, res) {
   if (veio.length !== certo.length || !crypto.timingSafeEqual(veio, certo)) return sj(401, {});
   if (req.method !== 'GET' && req.method !== 'POST') return sj(405, {});
   const r = await rodada().catch((err) => { console.error('[publicacao] rodada caiu:', err && err.stack); return { ok: false }; });
+  // Carona no único horário marcado do site; uma falha aqui não muda o resultado da publicação
+  await require('./suporte').limpaImagens().catch((err) => console.error('[suporte] limpeza das imagens:', err.message));
   sj(r.ok ? 200 : 503, r);
 }
 
