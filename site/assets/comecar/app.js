@@ -494,12 +494,11 @@
       case 'abre-tarefa': var det = b.nextElementSibling; det.hidden = !det.hidden; b.setAttribute('aria-expanded', String(!det.hidden)); break;
       case 'add-email': addEmail(); break;
       case 'tira-email': D.time.splice(+v, 1); redesenharPasso(); salvarDepois(); break;
-      case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); break;
+      case 'plano': D.plano.id = v; redesenharPlanos(); salvarDepois(); $('.escolher.on').focus(); if (window.abrePagamento) pagar(); break;
       case 'ciclo': D.plano.ciclo = v; redesenharPlanos(); salvarDepois(); break;
       case 'basic': D.plano.basicContas = Math.max(1, Math.min(50, D.plano.basicContas + (+v))); pedido(); salvarDepois(); break;
       case 'assinar': case 'pix':
-        D.plano.escolhido = D.plano.id; D.plano.pagamento = a === 'pix' ? 'pix' : 'cartao'; D.plano.status = 'aguardando_pagamento';
-        concluir('/painel/planos?assinar=' + D.plano.id + '&ciclo=' + D.plano.ciclo + '&contas=' + D.plano.basicContas + '&forma=' + D.plano.pagamento); break;
+        pagar(a === 'pix' ? 'pix' : 'cartao'); break;
       case 'agora-nao-plano': D.plano.status = 'depois'; concluir(); break;
       case 'ir-painel': concluir(); break;
       case 'liberar':
@@ -511,6 +510,8 @@
         break;
     }
   });
+  // A janela de pagamento (painel-pagamento.js) abre por cima dos planos; fechar volta para cá
+  function pagar(forma) { window.abrePagamento(D.plano.id, D.plano.ciclo, D.plano.basicContas, forma); }
   // Administrador: o servidor confere quem é e grava o plano sem pagamento (assinatura.js)
   function trocaPlano() {
     return fetch('/api/auth/assinatura', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao: 'trocar', plano: D.plano.id, ciclo: D.plano.ciclo, contas: D.plano.basicContas }) })
@@ -583,4 +584,6 @@
   window.__perseuIr = ir; // atalho para testes
   desenhar();
   window.addEventListener('pagehide', function () { salvar(false, true); });
+  // O pagamento caiu e a página recarregou com o plano valendo: segue para o painel
+  if (INI.planoAtivo && sessionStorage.getItem('pg-volta')) { sessionStorage.removeItem('pg-volta'); concluir(); }
 })();

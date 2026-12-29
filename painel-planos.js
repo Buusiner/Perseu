@@ -91,8 +91,8 @@ function paginaPlanos({ plano, livre, base, assinatura, nome, email, admin, prec
 .pn-txt{font-size:14px;line-height:18.5px;color:var(--text)}
 .pn-nota{margin-top:20px!important;font-size:12px;line-height:16px;text-align:center;color:var(--text-2)}
 .pn-cards .pn-txt{min-height:37px;max-width:210px;margin-top:24px;text-wrap:balance}
-.pn-bt{flex:none;height:52px;margin-top:20px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-chip);background:color-mix(in srgb,var(--text-forte) 11%,transparent);font-size:15.5px;font-weight:500;letter-spacing:-.015em;color:var(--text-forte);white-space:nowrap;transition:background .15s,transform .15s}
-.pn .pn-bt:hover:not(:disabled){background:color-mix(in srgb,var(--text-forte) 18%,transparent)}.pn-bt:active:not(:disabled){transform:scale(.985)}
+${pagamento.botao}
+.pn .pn-bt:hover:not(:disabled){background:color-mix(in srgb,var(--text-forte) 18%,transparent)}
 .pn .pn-bt:disabled{border-color:rgba(255,255,255,.22);background:none;color:var(--text);cursor:default}
 .pn .pn-bt[aria-busy=true]{opacity:.7}
 .pn :is(a,button):focus-visible{outline:0;box-shadow:var(--anel-foco)}
@@ -143,4 +143,4 @@ function paginaPlanos({ plano, livre, base, assinatura, nome, email, admin, prec
   return { html, css, js };
 }
 
-module.exports = { paginaPlanos };
+module.exports = { paginaPlanos, logoPerseu };

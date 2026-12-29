@@ -321,12 +321,13 @@ async function comecar(req, res) {
   const html = require('./onboarding').render({
     admin: require('./admin').ehAdmin(cu.user.email),
     planoAtivo: a && a.acesso ? { id: a.plano, cortesia: a.estado === 'cortesia' } : null,
+    assinatura: a,
     nome: m.full_name || m.name || '',
     email: cu.user.email,
     estado: ob.linha || null,
     salvaNoServidor: ob.ok,
   });
-  send(res, 200, html, cu.cookie ? { 'set-cookie': cu.cookie } : {});
+  send(res, 200, html, { 'content-security-policy': "frame-ancestors 'self'", ...(cu.cookie && { 'set-cookie': cu.cookie }) }); // tem pagamento: outro site não pode embutir
 }
 
 // GET/POST /api/onboarding — lê e grava o progresso.
