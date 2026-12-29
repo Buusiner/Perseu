@@ -1,4 +1,4 @@
-// Permissão para os agentes publicarem no TikTok pelo chat, dada uma vez pela pessoa (janela de painel-permissao.js).
+// Permissão para o Perseu publicar no TikTok o que a pessoa agenda no Calendário ou pede no chat, dada uma vez (janela de painel-permissao.js).
 // Fica em onboarding.dados.permissao, no mesmo formato de v.publicar (publicacao.js), sem a legenda:
 //   { contas: [{ open_id, nome, privacidade, comentarios, duet, stitch }], marcaPropria, marcaParceria, aceitoEm }
 // Quem pode ver, comentários, Duet, Stitch e conteúdo comercial são escolhas da pessoa: o agente nunca muda nenhuma.
@@ -15,7 +15,18 @@ const limpa = (p) => {
   return e;
 };
 
-// Passa a permissão para os vídeos que os agentes já agendaram, só nas contas pedidas no chat (v.paraContas).
+// Até esta hora a janela só falava do chat: quem liberou antes confirma de novo para valer no Calendário.
+const CALENDARIO_DESDE = 1798510625983;
+const doCalendario = (p) => { const e = limpa(p); return e && e.aceitoEm >= CALENDARIO_DESDE ? e : null; };
+
+// O navegador só publica dentro da permissão que está na conta: a cópia dele pode ser de antes de a pessoa tirar ou mudar.
+function dentro(v, permissao) {
+  if (!v || !v.publicar) return v;
+  const p = limpa(permissao), ids = (Array.isArray(v.publicar.contas) ? v.publicar.contas : []).map((c) => c && c.open_id);
+  return { ...v, publicar: { ...p, legenda: v.publicar.legenda, contas: p ? p.contas.filter((c) => ids.includes(c.open_id)) : [] } };
+}
+
+// Passa a permissão para os vídeos já agendados, só nas contas pedidas no chat ou no Calendário (v.paraContas).
 // Sem permissão (null), nenhum vídeo que ainda não saiu fica com as escolhas de publicação.
 function repassa(videos, permissao) {
   const agora = Date.now();
@@ -73,4 +84,4 @@ async function api(req, res) {
   sj(200, { ok: true, permissao }, [cookieGravou(req)]);
 }
 
-module.exports = { api, limpa, repassa };
+module.exports = { api, limpa, repassa, doCalendario, dentro };

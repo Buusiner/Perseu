@@ -10,6 +10,7 @@
 const { currentUser, readBody, lerOnboarding, salvarOnboarding, cookieGravou, env } = require('./auth');
 const { storage, BUCKET, MAX_VIDEO } = require('./tiktok');
 const { escolhas } = require('./publicacao');
+const { dentro } = require('./permissoes');
 
 const MAX_VIDEOS = 500;
 const okId = (s) => /^[\w-]{1,48}$/.test(String(s || ''));
@@ -22,7 +23,7 @@ const caminhoCapa = (uid, v) => `${pasta(uid)}/${v.id}-capa.${v.capaExt}`;
 // Só o que a página precisa para mostrar, agendar e marcar como publicado; o resto do objeto local fica no navegador.
 const TEXTO = { nome: 200, titulo: 120, erro: 300, legenda: 2200 };
 const NUMERO = ['tamanho', 'duracao', 'ar', 'criado', 'agendado', 'publicado', 'erroEm', 'mudou'];
-// paraContas: contas do TikTok pedidas ao agendar pelo chat (chat-acoes.js)
+// paraContas: contas do TikTok pedidas ao agendar pelo chat (chat-acoes.js) ou pelo Calendário
 const LISTA = ['agendadoEm', 'publicadoEm', 'publicadoPor', 'paraContas'];
 // O navegador manda o vídeo inteiro: o que ele não manda foi tirado (menos os arquivos, que só o envio troca)
 function limpa(v, antes) {
@@ -117,7 +118,7 @@ async function api(req, res) {
     if (!video) return sj(res, 503, { erro: 'Não deu para preparar o envio agora.' });
     return sj(res, 200, { video, capa }, cookies.length ? { 'set-cookie': cookies } : {});
   }
-  if (Array.isArray(b.salva)) return grava(junta(lista, b.salva));
+  if (Array.isArray(b.salva)) return grava(junta(lista, b.salva.map((v) => dentro(v, dados.permissao))));
   if (Array.isArray(b.apaga)) {
     const ids = b.apaga.filter(okId), sai = lista.filter((v) => ids.includes(v.id));
     const arquivos = sai.flatMap((v) => [v.ext && caminho(uid, v), v.capaExt && caminhoCapa(uid, v)].filter(Boolean));

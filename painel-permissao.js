@@ -1,13 +1,13 @@
-// Janela "Publicação pelos agentes" do chat: a pessoa libera, uma vez por conta do TikTok, a publicação pedida no chat.
+// Janela em que a pessoa libera, uma vez por conta do TikTok, a publicação do que ela agenda no Calendário ou pede no chat.
 // As escolhas que o TikTok exige são dela e começam vazias ou desligadas; o servidor fica em permissoes.js.
 const MUSICA = 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en';
 const MARCA = 'https://www.tiktok.com/legal/page/global/bc-policy/en';
 
-const html = ({ fechar }) => `
+const html = ({ fechar, titulo = 'Publicação pelos agentes' }) => `
 <dialog class="pm-jan" id="pm-jan" aria-labelledby="pm-tit">
   <form method="dialog" novalidate>
-    <header><h2 id="pm-tit">Publicação pelos agentes</h2><button type="button" class="pm-x" aria-label="Fechar">${fechar}</button></header>
-    <p class="pm-intro">Com a sua permissão, o Perseu e os seus agentes publicam no TikTok o que você pedir no chat, na hora ou no horário marcado. As escolhas abaixo valem para todos esses posts.</p>
+    <header><h2 id="pm-tit">${titulo}</h2><button type="button" class="pm-x" aria-label="Fechar">${fechar}</button></header>
+    <p class="pm-intro">Com a sua permissão, o Perseu publica no TikTok o que você agendar no Calendário e o que você pedir a ele ou aos seus agentes no chat. As escolhas abaixo valem para todos esses posts.</p>
     <div class="pm-corpo" aria-live="polite"></div>
     <p class="pm-erro" role="alert" hidden></p>
     <footer hidden>
@@ -17,7 +17,7 @@ const html = ({ fechar }) => `
   </form>
 </dialog>`;
 
-// Roda no navegador (vai para a página com toString). abre(feito): feito() é chamado depois de liberar; liberada(): se há permissão.
+// Roda no navegador (vai para a página com toString). abre(feito): feito(permissao) é chamado depois de liberar; liberada(): se há permissão.
 function janela(previa, dada) {
   var API = '/api/auth/tiktok-permissao', dlg = document.getElementById('pm-jan'), feito = null, contas = [];
   var $ = function (s) { return dlg.querySelector(s); };
@@ -73,7 +73,7 @@ function janela(previa, dada) {
   }
   function grava(pedido, fim) {
     falha(); ok.disabled = tira.disabled = true;
-    pede(pedido).then(function (j) { dada = !!j.permissao; perseuNuvem.sincroniza(); dlg.close(); if (fim) fim(); }, function (e) { falha(e.message); }).then(function () { ok.disabled = tira.disabled = false; });
+    pede(pedido).then(function (j) { dada = !!j.permissao; perseuNuvem.sincroniza(); dlg.close(); if (fim) fim(j.permissao); }, function (e) { falha(e.message); }).then(function () { ok.disabled = tira.disabled = false; });
   }
   $('.pm-x').onclick = function () { dlg.close(); };
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });

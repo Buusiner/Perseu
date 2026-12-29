@@ -9,8 +9,12 @@ const VISOES = [['dia', 'Visão diária'], ['semana', 'Visão semanal'], ['mes',
 // O agendamento fica no próprio vídeo (IndexedDB 'perseu-videos', copiado na conta por painel-nuvem.js): v.agendado em ms
 // e v.agendadoEm = [{rede,user,oauth?}], vazio = todas as contas (oauth: open_id de quem entrou pelo login do TikTok). Quem publica no horário é o job de publicacao.js, que usa as
 // escolhas do TikTok em v.publicar e grava o resultado no vídeo, como descrito em painel-avisos.js.
-// shortcut: o agendamento daqui ainda não pede as escolhas do TikTok (v.publicar); sem elas o vídeo não sai sozinho.
-function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia }) {
+// As escolhas vêm da permissão dada uma vez na janela de painel-permissao.js; sem ela o vídeo não sai sozinho.
+const PERMISSAO = require('./painel-permissao');
+const { doCalendario } = require('./permissoes');
+const { noAr } = require('./publicacao');
+
+function pagina({ base, email, tiktok, permissao, pedidas, ws, icl, migalhas, videosPorDia }) {
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const ped = (Array.isArray(pedidas) ? pedidas : []).map((p) => ({ rede: String((p && p.rede) || ''), handle: String((p && p.handle) || '') }));
   const oauth = (Array.isArray(tiktok) ? tiktok : []).map((c) => ({ rede: 'tiktok', user: String(c.nome || 'TikTok').slice(0, 80), oauth: String(c.open_id), foto: /^data:image\/(jpeg|png|webp);base64,/.test(c.foto || '') ? c.foto : '' }));
@@ -64,11 +68,13 @@ function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia 
       <div class="cal-modal-grade" data-modal-grade></div>
     </dialog>
     <p class="vid-toast" id="cal-toast" role="status" aria-live="polite"></p>
+    ${PERMISSAO.html({ fechar: icl('fechar'), titulo: 'Publicação automática' })}
     <script>
     (function(){
       var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
       var raiz=$('#cal');if(!raiz)return;var painel=$('[data-painel]',raiz),fila=$('[data-fila-l]',raiz),busca=$('[data-busca]',raiz);
       var DONO=${J(String(email || ''))},PEDIDAS=${J(ped)},OAUTH=${J(oauth)},IC=${J(IC)},VIDEOS=${J(base + '/videos')},CONTAS=${J(base + '/contas')},PLANOS=${J(base + '/planos')},POR_DIA=${videosPorDia};
+      var AUTO=${J(base === '/painel' && noAr() && oauth.length > 0)},PERM=${J(doCalendario(permissao))},JANELA=(${PERMISSAO.janela.toString()})(${J(base !== '/painel')},${J(!!permissao)});
       var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       var DIA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],INI=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
       var DIAL=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -115,13 +121,25 @@ function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia 
       function limpo(u){return String(u||'').trim().replace(/^@+/,'').toLowerCase();}
       function chaveC(c){return c.oauth?'tiktok:oauth:'+c.oauth:c.rede+':'+limpo(c.user);}
       function nomeC(c){return c.oauth?c.user:'@'+limpo(c.user);}
-      // Agendado pelo chat: as contas estão em v.paraContas (open_ids)
+      // v.paraContas: as contas do login do TikTok (open_ids) para onde o vídeo vai
       function contasDoVideo(v){var l=(v.agendadoEm||[]).filter(function(c){return c&&c.user}),p=v.paraContas||[];
-        if(l.length||!p.length)return l;l=OAUTH.filter(function(c){return p.indexOf(c.oauth)>-1});return l.length===contas().length?[]:l;}
-      // Escolher contas aqui também tira as outras do que o chat já tinha liberado para publicar
-      function poeContas(v,em){v.agendadoEm=em;if(!em.length)return;var ids=em.map(function(c){return c.oauth}).filter(Boolean);
-        if(v.paraContas)v.paraContas=ids;
-        if(v.publicar){var cs=v.publicar.contas.filter(function(c){return ids.indexOf(c.open_id)>-1});if(cs.length)v.publicar=Object.assign({},v.publicar,{contas:cs});else delete v.publicar;}}
+        if(l.length||!p.length)return l;l=OAUTH.filter(function(c){return p.indexOf(c.oauth)>-1});return l.length===OAUTH.length?[]:l;}
+      function poeContas(v,em){v.agendadoEm=em;v.paraContas=(em.length?em:OAUTH).map(function(c){return c.oauth}).filter(Boolean);libera(v);}
+      // Só as contas do vídeo que têm permissão entram em v.publicar (é o que o job publica)
+      function libera(v){var f=PERM||v.publicar,cs=f?f.contas.filter(function(c){return (v.paraContas||[]).indexOf(c.open_id)>-1}):[];
+        if(cs.length)v.publicar=Object.assign({},f,{contas:cs,legenda:v.legenda||(v.publicar&&v.publicar.legenda)||''});else delete v.publicar;}
+      // Depois de agendar: diz se sai sozinho e, se falta a permissão, abre a janela
+      function agendou(l,txt){
+        if(!AUTO||!l.some(function(v){return v.paraContas&&v.paraContas.length}))return toast(txt);
+        var ids=l.map(function(v){return v.id});
+        function abre(){$('#pm-jan').addEventListener('close',function(){diz();},{once:true});
+          JANELA.abre(function(p){PERM=p;var vs=ids.map(porId).filter(function(v){return v&&v.agendado&&!v.publicado});vs.forEach(libera);
+            guarda(vs).then(null,function(){toast('Não deu para salvar. Agende de novo.');});});}
+        function diz(){var vs=ids.map(porId).filter(Boolean),fora=vs.filter(function(v){return !v.publicar}).length,parte=vs.some(function(v){return v.publicar&&v.publicar.contas.length<v.paraContas.length});
+          if(fora)toast(txt+' Sem a sua permissão, não sai sozinho no TikTok.','Liberar',abre);
+          else if(parte)toast(txt+' Só sai sozinho nas contas liberadas.','Liberar as outras',abre);
+          else toast(txt+' Sai sozinho no TikTok.');}
+        if(l.some(function(v){return !v.publicar}))abre();else diz();}
       function contas(){var vistas={},l=OAUTH.slice(),X=le('perseu:contas-excluidas:'+DONO,[]);
         PEDIDAS.forEach(function(p){var c={rede:p.rede,user:limpo(p.handle)},k=chaveC(c);if(!c.user||vistas[k]||X.indexOf(k)>-1)return;vistas[k]=1;l.push(c);});
         le('perseu:contas-destino:'+DONO,[]).forEach(function(c){if(!c||(c.rede!=='tiktok'&&c.rede!=='instagram'))return;var x={rede:c.rede,user:limpo(c.user),foto:c.perfil&&c.perfil.foto||''},k=chaveC(x);if(!x.user||vistas[k])return;vistas[k]=1;l.push(x);});
@@ -272,9 +290,9 @@ function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia 
         if(t.getTime()<=Date.now())return toast('Esse horário já passou. Escolha um horário no futuro.');
         var movido=l.length===1&&!!l[0].agendado;if(movido&&l[0].agendado===t.getTime())return fecha();
         var cheio=diaCheio(l.map(function(v){return [v,t.getTime()]}));if(cheio)return toast(cheio,'Ver planos',function(){location.href=PLANOS;});
-        l.forEach(function(v){v.agendado=t.getTime();if(em)poeContas(v,em);else if(!v.agendadoEm)v.agendadoEm=[];});
+        l.forEach(function(v){v.agendado=t.getTime();if(em||!v.paraContas)poeContas(v,em||v.agendadoEm||[]);else libera(v);});
         guarda(l).then(function(){escolhidos=[];P=null;tiraFant();marcaNovos(l.map(function(v){return v.id}));pinta(false);pintaPainel();
-          toast(l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
+          agendou(l,l.length>1?l.length+' vídeos agendados para '+quandoTxt(t.getTime())+'.':(movido?'Movido para ':'Agendado para ')+quandoTxt(t.getTime())+'.');},
           function(){toast('Não deu para salvar. Tente de novo.');});}
       function salva(){if(semConta())return;var l=lista(),cada=P.modo==='cada'&&l.length>1;if(!l.length)return;
         var ts=l.map(function(v){var o=cada?P.cada[v.id]:P;return ms(o.data,o.hora);});
@@ -284,7 +302,7 @@ function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia 
         var em=emDeP(),edita=!!editando(),mesmo=ts.every(function(t){return t===ts[0]}),pri=Math.min.apply(null,ts);
         l.forEach(function(v,i){v.agendado=ts[i];poeContas(v,em);});
         guarda(l).then(function(){escolhidos=[];P=null;pintaPainel();marcaNovos(l.map(function(v){return v.id}));if(vis==='ano')vis='semana';vai(meia(pri),new Date(pri).getHours());
-          toast(edita||l.length===1?'Agendado para '+quandoTxt(ts[0])+'.':mesmo?l.length+' vídeos agendados para '+quandoTxt(ts[0])+'.':l.length+' vídeos agendados.');},
+          agendou(l,edita||l.length===1?'Agendado para '+quandoTxt(ts[0])+'.':mesmo?l.length+' vídeos agendados para '+quandoTxt(ts[0])+'.':l.length+' vídeos agendados.');},
           function(){erro('Não deu para salvar. Tente de novo.');});}
       function desagenda(){tiraDoHorario(editando());}
       function tiraDoHorario(v){if(!v||v.publicado||!v.agendado)return;var antes={a:v.agendado,em:v.agendadoEm};delete v.agendado;delete v.agendadoEm;
@@ -406,7 +424,7 @@ function pagina({ base, email, tiktok, pedidas, ws, icl, migalhas, videosPorDia 
     </script>`;
 }
 
-const css = `
+const css = `${PERMISSAO.css}
 .principal:has(.cal){overflow:hidden}
 .cal{--hh:120px;--horas:64px;--fim:44px;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--s-5) var(--s-5);color:var(--text)}
 .cal button,.cal select{font:inherit;color:inherit;cursor:pointer}
