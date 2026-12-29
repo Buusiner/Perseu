@@ -1,20 +1,7 @@
 /* "Seu produto no feed": três etapas de um lado e, do outro, uma cena sobre ondas em pontos (ondas.js).
    A cada etapa que passa na rolagem, etapas.js troca o data-etapa, e a cena ganha mais uma janela. */
 
-.etapas {
-  /* clip corta os cantos sem prender a cena, que é sticky no celular */
-  overflow: clip;
-  border-radius: var(--r-moldura);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-.etapas-cabeca {
-  grid-column: 1 / -1;
-  padding: var(--s-8) var(--s-5);
-  border-bottom: 1px solid var(--line-strong);
-  text-align: center;
-}
+.etapas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .etapas-rotulo {
   margin: 0 0 var(--s-3);
   color: var(--azul-ceu);
@@ -22,7 +9,6 @@
   letter-spacing: var(--t-rotulo-ls);
   text-transform: uppercase;
 }
-.etapas-cabeca .ps-corpo { margin: var(--s-4) 0 0; color: var(--text-2); }
 
 .etapas-lista { margin: 0; padding: 0; list-style: none; }
 .etapas-lista li {
@@ -67,6 +53,7 @@
   place-items: center;
   padding-bottom: var(--s-8);
   overflow: hidden;
+  border-radius: var(--r-moldura);
   background: var(--bg-lista);
   color: var(--bg);
   font-size: 13px;
@@ -142,7 +129,6 @@
 @media (max-width: 720px) {
   /* A cena fica no alto da tela enquanto as etapas passam por baixo */
   .etapas { grid-template-columns: minmax(0, 1fr); }
-  .etapas-cabeca { padding: var(--s-7) var(--s-4); }
   .etapas-cena { position: sticky; top: 64px; z-index: 1; order: 1; height: 46svh; min-height: 300px; padding: 0; font-size: 12px; }
   .etapas-lista { order: 2; }
   .etapas-lista li { min-height: 40svh; }
