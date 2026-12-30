@@ -97,4 +97,4 @@ Disallow: /studio
 Disallow: /video
 Disallow: /ingest/
 
-Sitemap: https://useperseu.app/sitemap.xml
+Sitemap: https://www.perseu.dev/sitemap.xml
