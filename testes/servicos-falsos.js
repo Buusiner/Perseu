@@ -11,7 +11,7 @@ Object.assign(process.env, {
 });
 
 const agora = () => new Date().toISOString();
-const novo = () => ({ assinaturas: [], meta_compras: [], reembolsos: [], configuracoes: [], onboarding: [], cobrancas: [], meta: [], respostaMeta: () => [200, { events_received: 1 }], semTabelaMeta: false, usuario: { id: UID, email: EMAIL, created_at: '2026-01-01T00:00:00Z', last_sign_in_at: agora() } });
+const novo = () => ({ assinaturas: [], meta_compras: [], reembolsos: [], configuracoes: [], onboarding: [], cobrancas: [], meta: [], respostaMeta: () => [200, { events_received: 1 }], semTabelaMeta: false, vault: () => [200, null], leiturasVault: 0, usuario: { id: UID, email: EMAIL, created_at: '2026-01-01T00:00:00Z', last_sign_in_at: agora() } });
 const mundo = novo();
 const zera = () => { Object.assign(mundo, novo()); delete process.env.META_CAPI_ACCESS_TOKEN; };
 
@@ -23,6 +23,7 @@ function supabase(url, metodo, corpo) {
   if (url.pathname === '/auth/v1/user' || url.pathname.startsWith('/auth/v1/admin/users/')) return resposta(200, mundo.usuario);
   if (url.pathname === '/auth/v1/admin/users') return corpo.email === 'repetido@exemplo.com' ? resposta(422, { msg: 'already registered' }) : resposta(200, { id: UID });
   if (url.pathname === '/auth/v1/token') return resposta(200, { access_token: 'a', refresh_token: 'r', user: mundo.usuario });
+  if (url.pathname === '/rest/v1/rpc/meta_capi_token') { mundo.leiturasVault++; return resposta(...mundo.vault()); }
   const nome = url.pathname.replace('/rest/v1/', '');
   if (nome === 'meta_compras' && mundo.semTabelaMeta) return resposta(404, { message: 'tabela não existe' });
   const filtros = [...url.searchParams].filter(([c]) => !['select', 'order', 'limit', 'on_conflict'].includes(c));

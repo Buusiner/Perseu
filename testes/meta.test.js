@@ -19,6 +19,14 @@ const assina = (mais) => pede(assinatura.api, 'POST', '/api/auth/assinatura', pe
 const confere = () => pede(assinatura.api, 'GET', '/api/auth/assinatura?conferir=1', null, NAVEGADOR);
 const aviso = (id = 'pay_1', event = 'PAYMENT_CONFIRMED') => pede(assinatura.webhook, 'POST', '/api/auth/asaas', { event, payment: { id, subscription: id.replace('pay', 'sub') } }, { cookie: '', 'asaas-access-token': 'webhook' });
 
+// Um meta.js novo, sem nada na memória, como numa instância nova da Vercel
+function metaNova() {
+  delete require.cache[require.resolve('../meta')];
+  return require('../meta');
+}
+const LINHA = { id: 'sub_9', user_id: UID, plano: 'pro', ciclo: 'mensal' }, COBRANCA = { value: 249 };
+const enviados = () => mundo.meta.map((m) => m.corpo.access_token);
+
 let erros;
 test.beforeEach((t) => { zera(); erros = []; t.mock.method(console, 'error', (...a) => erros.push(a.join(' '))); });
 
@@ -139,4 +147,84 @@ test('o pixel do navegador é o mesmo do servidor, e a tag escapa os dados', () 
   assert.ok(arquivo.includes(`'${meta.PIXEL}'`));
   assert.doesNotMatch(meta.tagPixel({ id: '"><script>' }), /"><script>/);
   assert.doesNotMatch(meta.tagPixel(null), /data-compra/);
+});
+
+test('token: o das variáveis de ambiente vale primeiro, sem consultar o Supabase', async () => {
+  process.env.META_CAPI_ACCESS_TOKEN = TOKEN_META;
+  mundo.vault = () => [200, 'token-do-vault'];
+  await metaNova().enviaCompra(LINHA, COBRANCA);
+  assert.deepEqual(enviados(), [TOKEN_META]);
+  assert.equal(mundo.leiturasVault, 0);
+});
+
+test('token: vem do Supabase e fica guardado; uma troca vale depois de alguns minutos', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const nova = metaNova();
+  mundo.vault = () => [200, ' token-do-vault\n'];
+  await Promise.all([nova.enviaCompra(LINHA, COBRANCA), nova.enviaCompra(LINHA, COBRANCA)]);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.deepEqual(enviados(), ['token-do-vault', 'token-do-vault', 'token-do-vault']);
+  assert.equal(mundo.leiturasVault, 1);
+  mundo.vault = () => [200, 'token-trocado'];
+  t.mock.timers.tick(6 * 60e3);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.equal(enviados().at(-1), 'token-trocado');
+  assert.equal(mundo.leiturasVault, 2);
+});
+
+test('token: sem nenhum, nada sai e o Supabase não é consultado a cada compra; salvar passa a valer sozinho', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const nova = metaNova();
+  await nova.enviaCompra(LINHA, COBRANCA);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.equal(mundo.leiturasVault, 1);
+  assert.equal(mundo.meta.length, 0);
+  assert.equal(erros.length, 0, 'não ter token não é erro');
+  mundo.vault = () => [200, 'token-do-vault'];
+  t.mock.timers.tick(6 * 60e3);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.deepEqual(enviados(), ['token-do-vault']);
+});
+
+test('token: se a leitura falha, a compra segue e vale o token que já se sabia, sem ele ir para o log', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const nova = metaNova();
+  for (const falha of [() => { throw new Error('caiu'); }, () => [404, { message: 'função não existe' }], () => [200, { valor: 'x' }]]) {
+    mundo.vault = falha;
+    await nova.enviaCompra(LINHA, COBRANCA);
+    t.mock.timers.tick(6 * 60e3);
+  }
+  assert.equal(mundo.meta.length, 0);
+  mundo.vault = () => [200, 'token-do-vault'];
+  await nova.enviaCompra(LINHA, COBRANCA);
+  t.mock.timers.tick(6 * 60e3);
+  mundo.vault = () => [500, { message: 'token-do-vault' }];
+  mundo.respostaMeta = () => [400, { error: { code: 190, message: 'Malformed access token token-do-vault' } }];
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.deepEqual(enviados(), ['token-do-vault', 'token-do-vault']);
+  assert.ok(erros.length >= 4);
+  assert.doesNotMatch(erros.join('\n'), /token-do-vault/);
+});
+
+test('token: uma falha na leitura não vale como falta de token por minutos', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const nova = metaNova();
+  mundo.vault = () => [503, {}];
+  await nova.enviaCompra(LINHA, COBRANCA);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.equal(mundo.leiturasVault, 1);
+  mundo.vault = () => [200, 'token-do-vault'];
+  t.mock.timers.tick(6e3);
+  await nova.enviaCompra(LINHA, COBRANCA);
+  assert.deepEqual(enviados(), ['token-do-vault']);
+});
+
+test('token: com o Supabase falhando na leitura, a assinatura é liberada', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 60 * 60e3 });
+  mundo.vault = () => { throw new Error('caiu'); };
+  assert.ok((await assina()).corpo.pix);
+  mundo.cobrancas[0].status = 'RECEIVED';
+  assert.equal((await aviso()).st, 200);
+  assert.equal(mundo.assinaturas[0].estado, 'ativa');
+  assert.ok(mundo.leiturasVault > 0);
 });

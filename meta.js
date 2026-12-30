@@ -1,6 +1,6 @@
 // Meta: a tag do pixel (site/assets/pixel.js) e o envio da compra pela API de Conversões.
 // O navegador e o servidor mandam a mesma compra com o mesmo event_id: a Meta conta uma vez só.
-// O envio só funciona com META_CAPI_ACCESS_TOKEN nas variáveis de ambiente. Nada aqui lança erro: a assinatura não depende da Meta.
+// O envio só funciona com o META_CAPI_ACCESS_TOKEN, das variáveis de ambiente ou do Supabase Vault (supabase/meta.sql). Nada aqui lança erro: a assinatura não depende da Meta.
 const crypto = require('crypto');
 const { origin, ipDe, emailDe } = require('./auth');
 const { banco } = require('./tiktok');
@@ -12,7 +12,6 @@ const RECENTE = 24 * 36e5; // a Meta junta os dois envios se chegarem em até 48
 const GUARDA_DIAS = 30;    // origem de quem não pagou
 const ESPERA = 4e3;
 
-const token = () => (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
 const idCompra = (assinatura) => 'purchase_' + assinatura;
 const sha256 = (s) => crypto.createHash('sha256').update(String(s).trim().toLowerCase()).digest('hex');
 const tenta = async (oque, fn) => { try { return await fn(); } catch (e) { console.error('[meta]', oque, e.name === 'TimeoutError' ? 'sem resposta' : e.message); return null; } };
@@ -29,6 +28,29 @@ function tagPixel(compra) {
   return `<script src="/assets/pixel.js?v=1" defer${dados}></script>`;
 }
 
+/* ---------- Token ---------- */
+// O do Vault fica na memória por alguns minutos, também quando não há nenhum: salvar ou trocar vale sem publicar de novo.
+// Se a leitura falhar, vale o que já se sabia, e ela é refeita em poucos segundos. O valor nunca vai para o log.
+const TOKEN_VALE = 5 * 60e3, FALHA_VALE = 5e3;
+let guardado = '', valeAte = 0, lendo = null;
+async function leVault() {
+  const valor = await tenta('não li o token no Supabase (falta rodar supabase/meta.sql?):', async () => {
+    const r = await banco('/rpc/meta_capi_token', { method: 'POST', body: '{}', signal: AbortSignal.timeout(ESPERA) });
+    if (!r.ok) throw new Error('resposta ' + r.status);
+    return typeof r.body === 'string' ? r.body.trim() : '';
+  });
+  if (valor !== null) guardado = valor;
+  valeAte = Date.now() + (valor === null ? FALHA_VALE : TOKEN_VALE);
+  return guardado;
+}
+async function lerToken() {
+  const doAmbiente = (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
+  if (doAmbiente) return doAmbiente;
+  if (Date.now() < valeAte) return guardado;
+  lendo = lendo || leVault().finally(() => { lendo = null; });
+  return lendo;
+}
+
 /* ---------- De onde veio o pedido (supabase/meta.sql) ---------- */
 // Quem confirma o Pix é o aviso do Asaas, que não sabe nada do navegador: o que a Meta usa fica guardado ao assinar
 const cookieMeta = (req, nome) => ((req.headers.cookie || '').match(new RegExp(`(?:^|; )${nome}=(fb\\.\\d\\.\\d+\\.[\\w.-]{1,500})(?:;|$)`)) || [])[1] || null;
@@ -36,7 +58,7 @@ function paginaDe(req) {
   try { const u = new URL(req.headers.referer); return u.origin + u.pathname; } catch { return origin(req); }
 }
 async function guardaOrigem(req, assinatura) {
-  if (!token()) return;
+  if (!(await lerToken())) return;
   await tenta('não guardei a origem da compra (falta rodar supabase/meta.sql?):', async () => {
     const linha = { assinatura_id: assinatura, ip: ipDe(req) || null, navegador: String(req.headers['user-agent'] || '').slice(0, 500) || null, fbp: cookieMeta(req, '_fbp'), fbc: cookieMeta(req, '_fbc'), pagina: paginaDe(req) };
     const velhas = new Date(Date.now() - GUARDA_DIAS * 864e5).toISOString();
@@ -55,10 +77,10 @@ async function lerOrigem(assinatura) {
 
 /* ---------- Envio ---------- */
 // O corpo da resposta não vai para o log: a mensagem de erro da Meta pode repetir o token
-async function manda(evento) {
+async function manda(evento, token) {
   for (let vez = 1; vez <= 2; vez++) {
     const r = await tenta('compra não enviada:', () => fetch(API, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [evento], access_token: token() }), signal: AbortSignal.timeout(ESPERA),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [evento], access_token: token }), signal: AbortSignal.timeout(ESPERA),
     }));
     if (r && r.ok) return true;
     if (!r) continue;
@@ -71,7 +93,8 @@ async function manda(evento) {
 
 // l: a linha da assinatura; cobranca: o pagamento confirmado, lido no Asaas. Quem chama garante que é a primeira compra.
 async function enviaCompra(l, cobranca) {
-  if (!token()) return;
+  const token = await lerToken();
+  if (!token) return;
   await tenta('compra não enviada:', async () => {
     const [origem, email] = await Promise.all([
       tenta('não li a origem da compra:', () => lerOrigem(l.id)).then((o) => o || {}),
@@ -86,7 +109,7 @@ async function enviaCompra(l, cobranca) {
         ...(origem.fbp && { fbp: origem.fbp }), ...(origem.fbc && { fbc: origem.fbc }),
       },
       custom_data: { value: Number(cobranca.value), currency: 'BRL', content_name: 'Perseu ' + PLANOS[l.plano].nome, content_ids: [l.plano], content_type: 'product', content_category: l.ciclo },
-    });
+    }, token);
     if (enviou && origem.assinatura_id) await banco(filtroOrigem(l.id), { method: 'DELETE', headers: { prefer: 'return=minimal' }, signal: AbortSignal.timeout(ESPERA) });
   });
 }
