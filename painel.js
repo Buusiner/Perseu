@@ -1053,7 +1053,7 @@ ${CONFIG.janela({
     plano, nomePlano: NOMES_PLANO[plano.escolhido], assinatura, livre: require('./configuracoes').acessoLivre(),
   })}
 <script>${scriptTransicoes}</script>
-<script src="/assets/visita.js" defer></script>
+<script src="/assets/visita.js" defer></script>${pagPlanos ? '\n' + require('./meta').tagPixel(assinatura && assinatura.compra) : ''}
 <i id="fim" hidden></i>
 </body></html>`;
   return html.replace(/(<style>)([\s\S]*?)(<\/style>)/, (m, abre, css, fecha) => abre + cssEscuro(css) + fecha);

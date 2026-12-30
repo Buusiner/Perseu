@@ -9,12 +9,13 @@
 // Quem libera o plano é a cobrança lida no Asaas, nunca o navegador nem o corpo do webhook: assim um aviso
 // repetido, atrasado ou falso não muda nada.
 const crypto = require('crypto');
-const { currentUser, readBody, cookieGravou } = require('./auth');
+const { currentUser, readBody, cookieGravou, ipDe } = require('./auth');
 const { banco } = require('./tiktok');
 const { asaas, configurado } = require('./asaas');
 const { pedidoDe, mensalDe, valorDe, PLANOS } = require('./planos');
 const { valor, acessoLivre, precoTeste } = require('./configuracoes');
 const reembolso = require('./reembolso');
+const meta = require('./meta');
 
 const PAGOS = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];
 const DEVOLVIDOS = ['REFUNDED', 'REFUND_REQUESTED', 'REFUND_IN_PROGRESS', 'CHARGEBACK_REQUESTED', 'CHARGEBACK_DISPUTE', 'AWAITING_CHARGEBACK_REVERSAL'];
@@ -43,11 +44,13 @@ async function linhas(filtro) {
   if (!r.ok || !Array.isArray(r.body)) throw new Error('não li as assinaturas (falta rodar supabase/assinaturas.sql?): ' + r.status);
   return r.body.map(emVigor);
 }
-async function grava(id, campos) {
-  const r = await banco('/assinaturas?id=eq.' + encodeURIComponent(id), {
-    method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ ...campos, atualizado_em: new Date().toISOString() }),
+// Devolve se gravou: com um filtro a mais, a linha pode já não estar como se esperava
+async function grava(id, campos, filtro = '') {
+  const r = await banco('/assinaturas?id=eq.' + encodeURIComponent(id) + filtro + '&select=id', {
+    method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify({ ...campos, atualizado_em: new Date().toISOString() }),
   });
   if (!r.ok) throw new Error('não gravei a assinatura: ' + r.status);
+  return Array.isArray(r.body) && r.body.length > 0;
 }
 const daPessoa = (uid) => linhas(`user_id=eq.${encodeURIComponent(uid)}&order=criado_em.desc`);
 
@@ -62,12 +65,14 @@ function vigente(ls) {
 function situacao(todas) {
   const ls = todas.map(emVigor);
   const v = vigente(ls), ativa = ls.find((l) => l.estado === 'ativa'), espera = ls.find((l) => l.estado === 'aguardando');
+  const compra = meta.compraRecente(ls);
   const l = v || ativa || null, reembolsoAte = v && v.estado !== 'cortesia' ? reembolso.prazo(ls) : '';
   return {
     acesso: !!v,
     ...(l && { plano: l.plano, ciclo: l.ciclo, contas: l.contas, forma: l.forma, estado: v ? l.estado : 'vencida', valor: Number(l.valor), pagoAte: l.pago_ate, proximo: l.proximo }),
     ...(v && v.estado !== 'cortesia' && { credito: credito(v) }),
     ...(reembolsoAte && { reembolsoAte }),
+    ...(compra && { compra }),
     ...(espera && { aguardando: { plano: espera.plano, ciclo: espera.ciclo, contas: espera.contas, forma: espera.forma } }),
   };
 }
@@ -101,23 +106,28 @@ async function aplica(l, p) {
     return encerra(l.id);
   }
   if (!PAGOS.includes(p.status) || l.estado === 'substituida') return;
+  let primeiroPagamento = false;
   if (!l.pago_de || p.dueDate > l.pago_de) {
     // O plano agendado entra na primeira cobrança do período novo; paga adiantada, só quando o período começa
     const proximo = l.proximo && !l.proximo.em && l.pago_ate && p.dueDate >= l.pago_ate ? { ...l.proximo, em: p.dueDate } : l.proximo;
     const { plano, ciclo, contas, valor, proximo: falta } = emVigor({ ...l, proximo });
-    await grava(l.id, {
+    // O aviso do Asaas e a tela de pagar podem chegar juntos: o primeiro pagamento é de quem gravar primeiro
+    const gravou = await grava(l.id, {
       plano, ciclo, contas, valor, proximo: falta || null, estado: l.estado === 'cancelada' ? 'cancelada' : 'ativa', pagamento_id: p.id, pago_de: p.dueDate, pago_em: l.pago_em || new Date().toISOString(),
       pago_ate: proximoVencimento(p.dueDate, falta && falta.em ? falta.ciclo : ciclo, l.dia),
-    });
+    }, l.pago_em ? '' : '&pago_em=is.null');
+    primeiroPagamento = gravou && !l.pago_em;
   } else if (p.id !== l.pagamento_id) return;
   // Pagou uma assinatura nova: as mais antigas da mesma pessoa deixam de cobrar. As mais novas ficam: podem ser uma troca em andamento
-  for (const o of await daPessoa(l.user_id)) {
+  const ls = await daPessoa(l.user_id);
+  for (const o of ls) {
     if (o.id === l.id || o.criado_em > l.criado_em || !['ativa', 'aguardando', 'cancelada'].includes(o.estado)) continue;
     // A cancelada vale até o fim do que foi pago, se a nova só começa depois
     if (o.estado === 'cancelada' && p.dueDate > hoje()) continue;
     if (o.estado !== 'cancelada') await encerra(o.id);
     await grava(o.id, { estado: 'substituida' });
   }
+  if (primeiroPagamento && !ls.some((o) => o.id !== l.id && o.pago_em)) await meta.enviaCompra(l, p);
 }
 
 // O que falta do período pago, em R$, quando a pessoa sobe de plano no meio dele
@@ -163,11 +173,10 @@ function cartaoDe(req, user, { nome, documento }, c) {
   if (digitos(cep).length !== 8) throw falha(400, 'Confira o CEP.');
   if (!String(endereco || '').trim()) throw falha(400, 'Escreva o número do endereço.');
   if (![10, 11].includes(digitos(telefone).length)) throw falha(400, 'Confira o telefone, com o DDD.');
-  const ip = String(req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
   return {
     creditCard: { holderName: nome, number: n, expiryMonth: v.slice(0, 2), expiryYear: ano, ccv: digitos(cvv) },
     creditCardHolderInfo: { name: nome, email: user.email, cpfCnpj: documento, postalCode: digitos(cep), addressNumber: String(endereco).trim().slice(0, 20), phone: digitos(telefone) },
-    remoteIp: !ip || ip === '::1' ? '127.0.0.1' : ip,
+    remoteIp: ipDe(req) || '127.0.0.1',
   };
 }
 
@@ -246,6 +255,7 @@ async function assinar(req, user, b) {
     await encerra(id).catch((x) => console.error('[assinatura]', id, x.message));
     throw e;
   }
+  await meta.guardaOrigem(req, id);
   if (!cartao) return pixDe(primeira);
   const pago = await cobraCartao(id, primeira.id, cartao);
   if (pago) return pago;

@@ -15,6 +15,11 @@ function origin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   return `${proto}://${host}`;
 }
+// O IP de quem pede; '' no próprio computador
+function ipDe(req) {
+  const ip = String(req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+  return ip === '::1' ? '' : ip;
+}
 const isHttps = (req) => origin(req).startsWith('https:');
 
 function readCookie(req) {
@@ -57,13 +62,15 @@ function recusou(r) {
 
 // Conta bloqueada no /admin: o Supabase não renova a sessão, e aqui a que já estava aberta também para
 const bloqueado = (user) => !!(user && user.banned_until && new Date(user.banned_until) > new Date());
-// Para quem não tem sessão (a publicação automática). Lança erro se o Supabase não responder.
-async function contaBloqueada(userId) {
+// Para quem não tem sessão (a publicação automática e a compra confirmada pelo Asaas). Lança erro se o Supabase não responder.
+async function contaDe(userId) {
   const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const r = await supa('/auth/v1/admin/users/' + encodeURIComponent(userId), { headers: { apikey: sk, authorization: `Bearer ${sk}` } });
   if (!r.ok) throw new Error('não li a conta: ' + r.status);
-  return bloqueado(r.body);
+  return r.body;
 }
+const contaBloqueada = async (userId) => bloqueado(await contaDe(userId));
+const emailDe = async (userId) => (await contaDe(userId)).email || '';
 
 // Valida a sessão do cookie; renova o token se expirou. Retorna { user, cookie? } ou null.
 // Lança erro se o Supabase não responder (configuracoes.js mostra o aviso).
@@ -204,6 +211,11 @@ async function google(req, res) {
   redirect(res, url.toString());
 }
 
+// Conta que acabou de ser criada: o pixel (site/assets/pixel.js) conta o cadastro na próxima página e apaga o cookie.
+const cookieCadastro = (req, userId) => `perseu_cadastro=${userId}; Path=/; SameSite=Lax; Max-Age=600${isHttps(req) ? '; Secure' : ''}`;
+// No login do Google, a conta nasce no primeiro acesso: as duas datas ficam juntas
+const primeiroAcesso = (user) => Math.abs(Date.parse(user.last_sign_in_at) - Date.parse(user.created_at)) < 30e3 && Date.now() - Date.parse(user.created_at) < 10 * 60e3;
+
 // POST /api/auth/session — recebe os tokens da página /auth/callback e grava o cookie.
 async function session(req, res) {
   if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
@@ -211,7 +223,8 @@ async function session(req, res) {
   if (!b.access_token || !configured()) { res.writeHead(400); return res.end(); }
   const r = await getUser(b.access_token);
   if (!r.ok && recusou(r)) { res.writeHead(401); return res.end(); }
-  res.writeHead(204, { 'set-cookie': sessionCookie(req, { access_token: b.access_token, refresh_token: b.refresh_token }) });
+  const cookies = [sessionCookie(req, { access_token: b.access_token, refresh_token: b.refresh_token }), primeiroAcesso(r.body) && cookieCadastro(req, r.body.id)].filter(Boolean);
+  res.writeHead(204, { 'set-cookie': cookies });
   res.end();
 }
 
@@ -229,6 +242,7 @@ async function senha(req, res) {
   const pass = String(b.senha || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return json(400, { erro: 'Confira o e-mail.' });
   if (pass.length < 6 || pass.length > 72) return json(400, { erro: 'A senha precisa ter de 6 a 72 caracteres.' });
+  let criada = '';
   if (b.criar) {
     const sk = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
     if (!sk) return json(503, { erro: 'Criação de conta ainda não configurada.' });
@@ -240,11 +254,12 @@ async function senha(req, res) {
       const ja = c.status === 422 || /already|registered|exists/i.test(JSON.stringify(c.body));
       return json(ja ? 409 : 400, { erro: ja ? 'Esse e-mail já tem conta. Entre com a sua senha.' : 'Não deu para criar a conta agora.' });
     }
+    criada = c.body.id;
   }
   const t = await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
   if (!t.ok && /banned/i.test(JSON.stringify(t.body))) return json(403, { erro: 'Esta conta está bloqueada. Fale com a gente pela Ajuda.' });
   if (!t.ok && recusou(t)) return json(401, { erro: 'E-mail ou senha errados.' });
-  json(200, { ok: true }, { 'set-cookie': sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }) });
+  json(200, { ok: true }, { 'set-cookie': [sessionCookie(req, { access_token: t.body.access_token, refresh_token: t.body.refresh_token }), criada && cookieCadastro(req, criada)].filter(Boolean) });
 }
 
 // GET /api/auth/sair — encerra a sessão.
@@ -346,7 +361,7 @@ async function comecar(req, res) {
 
 // GET/POST /api/onboarding — lê e grava o progresso.
 // Versão dos textos em site/termos.html e site/privacidade.html; trocar quando eles mudarem (o app pede o aceite de novo).
-const TERMOS_VERSAO = '2026-12-29';
+const TERMOS_VERSAO = '2026-12-30';
 const aceiteValido = (a) => a && a.versao === TERMOS_VERSAO && a.termos === true && a.privacidade === true && a.maior18 === true && !Number.isNaN(Date.parse(a.em));
 
 async function onboardingApi(req, res) {
@@ -403,4 +418,4 @@ async function onboardingApi(req, res) {
   json(r.ok ? 200 : 503, { ok: r.ok });
 }
 
-module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, origin, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };
+module.exports = { TERMOS_VERSAO, google, session, senha, sair, painel, comecar, onboardingApi, configured, origin, ipDe, emailDe, contaBloqueada, bloqueado, currentUser, readCookie, readBody, page, send, redirect, env, lerOnboarding, salvarOnboarding, cookieGravou };

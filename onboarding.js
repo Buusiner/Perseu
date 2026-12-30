@@ -50,6 +50,7 @@ ${mascote.defs}<template id="mascote">${mascote.avatar('fone-av')}</template>
 <script src="/assets/comecar/cenas.js?v=1"></script>
 <script src="/assets/comecar/app.js?v=58"></script>${paga ? require('./painel-pagamento').noCadastro({ nome: nome === email ? '' : nome, email, logo: require('./painel-planos').logoPerseu(9), assinatura, precoTeste: precoTeste(email) }) : ''}
 <script src="/assets/visita.js" defer></script>
+${require('./meta').tagPixel(assinatura && assinatura.compra)}
 </body></html>`;
 }
 

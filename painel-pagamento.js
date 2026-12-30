@@ -211,6 +211,9 @@ const tela = (assinatura, planos) => `
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j;});});};
     var vezes=function(e){return e.plano==='basic'?e.contas:1},mensal=function(e){return N[e.plano].m*vezes(e)},total=function(e){return N[e.plano].v*vezes(e)*(e.ciclo==='anual'?10:1)};
     var sobeDe=function(e){return mensal(e)>mensal(S)||(mensal(e)===mensal(S)&&e.ciclo==='anual'&&S.ciclo==='mensal')};
+    // O pixel da Meta (site/assets/pixel.js) pode estar bloqueado: a tela não depende dele
+    var mede=function(evento,dados){try{window.pixelPerseu[evento](dados)}catch(e){}};
+    var creditoDe=function(e){return S.acesso&&sobeDe(e)?S.credito||0:0};
     function tela(id,titulo,texto){
       ['pg-form','pg-pix','pg-conferir','pg-feito'].forEach(function(x){$('#'+x).hidden=x!==id});
       $('#pg-acao').hidden=$('#pg-regra').hidden=id!=='pg-form';
@@ -244,15 +247,17 @@ const tela = (assinatura, planos) => `
       $('#pg-credito-l').hidden=!credito;$('#pg-credito').textContent='− '+reais.format(credito);
       $('#pg-total').textContent=reais.format(hoje);
       $('#pg-total-t').textContent='Total hoje';}
-    function feito(){mudou=true;tela('pg-feito','Pagamento confirmado');$('#pg-total-t').textContent='Total pago';mostraTela();}
+    // n: a situação que confirmou o pagamento; no cartão ela ainda não foi lida
+    function feito(n){mudou=true;(n?Promise.resolve(n):chama()).then(function(s){mede('compra',s.compra)},function(){});tela('pg-feito','Pagamento confirmado');$('#pg-total-t').textContent='Total pago';mostraTela();}
     // O pagamento caiu quando a assinatura que esperava deixa de esperar ou, na renovação, quando o vencimento avança
     function olha(esperava){espera=setTimeout(function(){
       if(document.hidden)return olha(esperava);
       chama(null,true).then(function(n){
         if(!pg.open)return;
         if(!n.acesso||n.estado==='cortesia'||n.aguardando||!(esperava||n.pagoAte!==S.pagoAte))return olha(esperava);
-        feito();},function(){if(pg.open)olha(esperava);});},5000);}
+        feito(n);},function(){if(pg.open)olha(esperava);});},5000);}
     function mostra(j,esperava){
+      mede('esperaCompra');
       if(j.pago)return feito();
       mudou=true;
       if(j.pix){
@@ -274,7 +279,7 @@ const tela = (assinatura, planos) => `
     if(sessionStorage.getItem('pg-volta')){sessionStorage.removeItem('pg-volta');if(!calmo.matches)voltaPlanos(0);}
     function resumo(){
       if(escolha.plano==='basic')escolha.contas=Math.max(1,Math.min(50,parseInt($('#pg-contas').value,10)||1));
-      var v=total(escolha),credito=S.acesso&&sobeDe(escolha)?S.credito||0:0;
+      var v=total(escolha),credito=creditoDe(escolha);
       if(semCampos)conta(v,0,0,dataBr(S.pagoAte));else conta(v,credito,Math.max(0,v-credito));
       textos();}
     function textos(){var pix=$('[name=forma]:checked').value==='pix',ano=escolha.ciclo==='anual',v=reais.format(total(escolha))+(ano?' por ano':' por mês');
@@ -296,7 +301,8 @@ const tela = (assinatura, planos) => `
         :semCampos?'A troca vale a partir de '+dataBr(S.pagoAte)+'. Até lá, você continua no '+N[S.plano].nome+' e nada é cobrado.'
         :S.estado==='ativa'?'O plano novo vale assim que o pagamento cair. O que você não usou do plano atual vira desconto nesta primeira cobrança.'
         :S.estado==='cancelada'&&!sobeDe(escolha)?'O período novo começa em '+dataBr(S.pagoAte)+', quando termina o que você já pagou.':'');
-      resumo();mostraTela();}
+      resumo();mostraTela();
+      if(!semCampos)mede('iniciaPagamento',{plano:plano,nome:N[plano].nome,ciclo:cicloNovo,valor:Math.max(0,total(escolha)-creditoDe(escolha))});}
     $('#pg-contas').oninput=resumo;$('#pg-nao').onclick=fecha;
     $('#pg-doc').oninput=function(){var d=this.value.replace(/\\D/g,'').slice(0,14);
       this.value=d.length<=11?d.replace(/(\\d{3})(?=\\d)/,'$1.').replace(/(\\d{3}\\.\\d{3})(?=\\d)/,'$1.').replace(/(\\.\\d{3}\\.\\d{3})(?=\\d)/,'$1-'):d.replace(/^(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d*)$/,function(_,a,b,c,e,f){return a+'.'+b+'.'+c+'/'+e+(f?'-'+f:'')});};
